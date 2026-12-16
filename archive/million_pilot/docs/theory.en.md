@@ -19,7 +19,7 @@ $$
 we obtain
 
 $$
-Y^3=nX^3+bX. \tag{1}
+Y^3=nX^3+bX. \qquad \text{(1)}
 $$
 
 Conversely, an integer solution of (1) gives a solution of the original problem precisely when
@@ -28,11 +28,11 @@ $$
 X>n,\qquad X\equiv n-1\pmod2,\qquad Y>0,\qquad 2\mid Y.
 $$
 
-Then $`k=(X-n+1)/2`$ and $`y=Y/2`$ are positive integers. The condition $`X>n`$ is the exact translation of $`k>0`$.
+Then $`k=(X-n+1)/2`$ and $`y=Y/2`$ are positive integers. The condition $`X\gt n`$ is the exact translation of $`k\gt 0`$.
 
 ## 2. Finitely many Thue equations
 
-Let $`g=\gcd(X,Y)`$ and write $`X=qg`$, $`Y=pg`$, with $`\gcd(p,q)=1`$ and $`p,q,g>0`$. Substitution into (1) gives
+Let $`g=\gcd(X,Y)`$ and write $`X=qg`$, $`Y=pg`$, with $`\gcd(p,q)=1`$ and $`p,q,g\gt 0`$. Substitution into (1) gives
 
 $$
 g^2(p^3-nq^3)=bq.
@@ -44,10 +44,10 @@ $$
 D=p^3-nq^3,\qquad h=g^2/q.
 $$
 
-First, $`\gcd(D,q)=1`$: a common prime divisor of $`D,q`$ would divide $`p`$, contradicting coprimality. Since $`q\mid Dg^2`$, it follows that $`q\mid g^2`$, so $`h`$ is an integer. For $`n>1`$, positivity of $`b,q,g`$ also gives $`D>0`$. Hence
+First, $`\gcd(D,q)=1`$: a common prime divisor of $`D,q`$ would divide $`p`$, contradicting coprimality. Since $`q\mid Dg^2`$, it follows that $`q\mid g^2`$, so $`h`$ is an integer. For $`n\gt 1`$, positivity of $`b,q,g`$ also gives $`D\gt 0`$. Hence
 
 $$
-D\mid b,\qquad Dh=b,\qquad g^2=qh. \tag{2}
+D\mid b,\qquad Dh=b,\qquad g^2=qh. \qquad \text{(2)}
 $$
 
 The construction is reversible. Given coprime positive $`p,q`$ satisfying $`p^3-nq^3=D`$ for some $`D\mid b`$, put $`h=b/D`$. If $`qh`$ is a square, choose $`g=\sqrt{qh}`$ and $`X=qg`$, $`Y=pg`$. Equation (1) follows. The inverse conditions on $`X,Y`$ recover positive $`k,y`$.
@@ -57,7 +57,7 @@ Therefore every original solution occurs in the following finite process:
 1. enumerate all positive divisors $`D`$ of $`n(n^2-1)`$;
 2. solve $`p^3-nq^3=D`$;
 3. require positive coprime $`p,q`$ and square $`qh`$;
-4. check the parity and $`X>n`$ conditions and reconstruct $`k,y`$.
+4. check the parity and $`X\gt n`$ conditions and reconstruct $`k,y`$.
 
 A badness conclusion requires all these branches to finish without a legal reconstructed solution and without an unresolved numerical error.
 
@@ -123,15 +123,15 @@ If no residue classes satisfy these conditions, the branch is impossible. The pr
 
 Prime-valuation conditions are also necessary. If $`\ell\mid\gcd(n,D)`$, then $`\ell\nmid q`$. With $`a=v_\ell(n)`$ and $`d=v_\ell(D)`$, comparison of valuations gives
 
-- $`d<a\Rightarrow3\mid d`$;
-- $`d>a\Rightarrow3\mid a`$.
+- $`d\lt a\Rightarrow3\mid d`$;
+- $`d\gt a\Rightarrow3\mid a`$.
 
 Furthermore $`g^2=qh`$ imposes parity and square-class restrictions. If $`\ell\nmid q`$, then $`v_\ell(h)=2v_\ell(g)`$ is even. If $`\ell\mid q`$, then $`p^3\equiv D\pmod\ell`$, so non-cubic-residue cases can be eliminated. Unit cases are checked modulo the appropriate prime or modulo 8 for the prime 2. Cases not covered by a stronger test are retained, never silently discarded.
 
 For the unit filter, let $`\alpha^3=d`$. Then
 
 $$
-\operatorname{Norm}(p-q\alpha)=p^3-dq^3.
+\mathrm{Norm}(p-q\alpha)=p^3-dq^3.
 $$
 
 At a completely split prime $`\ell`$, let $`r_1,r_2,r_3`$ be the roots modulo $`\ell`$. The three images of $`\gamma=p-q\alpha`$ are $`\gamma_i=p-qr_i`$, hence
@@ -151,7 +151,7 @@ A fundamental unit acts by $`\gamma\mapsto\gamma\varepsilon^t`$. Only $`t`$ modu
 Large fundamental units can make generic Thue reduction expensive. The balanced solver uses logarithmic embeddings to choose a representative $`\gamma\varepsilon^t`$ with smaller embeddings. It reconstructs a candidate algebraic integer $`w`$ and checks the exact identity
 
 $$
-\operatorname{Norm}(w)=D.
+\mathrm{Norm}(w)=D.
 $$
 
 A successful reconstruction lies in the same unit orbit. If reconstruction fails, the solver returns the original exact representative. Floating-point approximations therefore improve representatives only; they never prove nonexistence. Numerical errors lead to retry or an unresolved status, not to a badness claim.
@@ -164,10 +164,10 @@ $$
 Z^3=X^3+CX.
 $$
 
-Since $`X>m^3`$, we have $`Z>X`$. Put $`a=Z-X>0`$. Then
+Since $`X\gt m^3`$, we have $`Z\gt X`$. Put $`a=Z-X\gt 0`$. Then
 
 $$
-3aX^2+(3a^2-C)X+a^3=0. \tag{3}
+3aX^2+(3a^2-C)X+a^3=0. \qquad \text{(3)}
 $$
 
 Moreover,
@@ -179,7 +179,7 @@ $$
 so
 
 $$
-1\le a\le\left\lfloor\frac{C}{3m^3}\right\rfloor. \tag{4}
+1\le a\le\left\lfloor\frac{C}{3m^3}\right\rfloor. \qquad \text{(4)}
 $$
 
 Thus there are only finitely many possible $`a`$.
@@ -196,9 +196,9 @@ $$
 X=\frac{C-3a^2\pm\sqrt\Delta}{6a}.
 $$
 
-Both signs are tested for integrality, positivity, parity, and $`X>m^3`$. Since $`\Delta`$ is strictly decreasing for $`a>0`$, the loop may stop as soon as $`\Delta<0`$.
+Both signs are tested for integrality, positivity, parity, and $`X\gt m^3`$. Since $`\Delta`$ is strictly decreasing for $`a\gt 0`$, the loop may stop as soon as $`\Delta\lt 0`$.
 
-The C++ program uses 128-bit integers. In this range $`C^2<10^{24}<2^{80}`$, so these intermediates cannot overflow. Floating-point square roots are only initial approximations: integer increment and decrement loops correct them before any divisibility or square decision is made. Hence no mathematical conclusion depends on floating-point rounding.
+The C++ program uses 128-bit integers. In this range $`C^2\lt 10^{24}\lt 2^{80}`$, so these intermediates cannot overflow. Floating-point square roots are only initial approximations: integer increment and decrement loops correct them before any divisibility or square decision is made. Hence no mathematical conclusion depends on floating-point rounding.
 
 This exhaustive procedure finds exactly 65 non-trivial cubic good integers. All other cubic $`n`$ in the range are excluded by the same finite computation, not by a bounded search in $`k`$.
 

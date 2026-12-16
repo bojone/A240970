@@ -40,7 +40,7 @@ The audit also checks positivity, range, uniqueness of the 87 integers, the 24 n
 
 For non-cubic $`n`$, every positive divisor $`D`$ of $`n(n^2-1)`$ must be considered. Modular and valuation filters are necessary conditions only. Every remaining equation is handled by an unconditional Thue computation or by a documented exact recovery. A numerical failure must be repaired; it cannot be ignored.
 
-The inverse reconstruction checks positive coprime $`p,q`$, divisibility by $`m`$ after cube-free reduction, square $`qh`$, parity, and $`X>n`$. Thus a formal Thue solution that would give $`k\le0`$ is not reported as a good integer.
+The inverse reconstruction checks positive coprime $`p,q`$, divisibility by $`m`$ after cube-free reduction, square $`qh`$, parity, and $`X\gt n`$. Thus a formal Thue solution that would give $`k\le0`$ is not reported as a good integer.
 
 For $`n=m^3`$, an independent finite discriminant enumeration is used. C++ and Python implementations both obtain the same 65 solutions. Every other cubic integer in the range is excluded by this finite proof, not by an unsuccessful search in $`k`$.
 

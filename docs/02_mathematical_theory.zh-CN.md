@@ -22,7 +22,7 @@ $$
 则 $`k\ge1`$ 等价于 $`X\ge n+1\gt n`$ 且 $`X\equiv n-1\pmod 2`$，并且
 
 $$
-S(n,k)=y^3 \iff nX(X^2+n^2-1)=8y^3 \iff nX^3+AX=(2y)^3. \tag{2.1}
+S(n,k)=y^3 \iff nX(X^2+n^2-1)=8y^3 \iff nX^3+AX=(2y)^3. \qquad \text{(2.1)}
 $$
 
 ---
@@ -105,7 +105,7 @@ $$
 对存活分支，考虑纯三次域 $`K=\mathbb{Q}(\theta)`$，$`\theta^3=d`$。由 Dedekind–Kummer 定理，$`\mathcal{O}_K`$ 的整基为 $`[1,\theta,\theta^2]`$（当 $`d\not\equiv\pm1\pmod9`$）或 $`[1,\theta,(\theta^2\pm\theta+1)/3]`$（当 $`d\equiv\pm1\pmod9`$）。求解 (2.2) 等价于求范数方程
 
 $$
-\mathrm{N}_{K/\mathbb{Q}}(\beta)=D,\qquad \beta\in\mathcal{O}_K, \tag{2.3}
+\mathrm{N}_{K/\mathbb{Q}}(\beta)=D,\qquad \beta\in\mathcal{O}_K, \qquad \text{(2.3)}
 $$
 
 再乘以单位群 $`\mathcal{O}_K^\times=\{\pm\varepsilon^b:b\in\mathbb{Z}\}`$（单位秩 $`r=1`$）。

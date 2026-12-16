@@ -44,6 +44,10 @@ for path in doc_paths:
             display_delimiters += line.count('$$')
             if line.count('$`') != line.count('`$'):
                 errors.append(f'{rel}:{number}: unbalanced inline math delimiters')
+            math_line = re.sub(r'(?<!\$)`[^`]+`', '', line)
+            for bad_macro in ('\\tag{', '\\operatorname', '\\label{', '\\eqref{'):
+                if bad_macro in math_line:
+                    errors.append(f'{rel}:{number}: {bad_macro} breaks GitHub MathML rendering; use \\qquad\\text{{(...)}} or \\mathrm{{...}}')
             for span in re.findall(r'\$`([^`\n]*)`\$', line):
                 if '<' in span or '>' in span or '&' in span:
                     errors.append(f'{rel}:{number}: literal <, >, or HTML entity inside inline math gets double-escaped by GitHub; use \\lt or \\gt')
