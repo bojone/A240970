@@ -133,7 +133,7 @@ SAGE_PYTHON=/path/to/sage-python make mordell-check
 
 原始 Sage 日志位于 `certificates/e48_integral_sage.txt` 和 `certificates/mordell_K*_integral_sage.txt`。四曲线升级记录为 `certificates/integral_scheduler_change.json`，六曲线扩展记录为 `certificates/integral_extended_change.json`，12 曲线记录为 `certificates/integral_batch3_change.json`，$`K=363`$ 的记录为 `certificates/k363_change.json` 和 `certificates/mordell_k363_audit.txt`，第 14 条曲线的记录为 `certificates/K1058065200_change.json` 和 `certificates/mordell_K1058065200_audit.txt`，第 15 条曲线的记录为 `certificates/K8112_change.json` 和 `certificates/mordell_K8112_audit.txt`。空整点集与缺表分别编码，静态检查必须同时验证这两种状态。完整编号证明与普通分支筛选必须区分：只有各编号独立的 `SEARCH_OK` 和对应 `CHUNK_FINISHED` 才能计入认证。第三批有 11 个完整样本和 3 个超时样本，超时的固定曲线分支另有 `PARTIAL_OK` 定向证明，不能把这些定向结果当成整编号证明。
 
-第 15 条 $`K=8112`$ 的秩、挠阶和饱和指数均为 1，完整整点为 $`(52,-364)`$ 和 $`(52,364)`$。在 $`D=13^3`$ 的对应类中有 $`B=4`$，故 $`K=B^2C=8112`，而不是 $`8112n^2`。代入错误已隔离在 `certificates/K8112_rejected_curve_manifest.json` 和 `certificates/K8112_rejected_curve.tar.gz`，不作为证明。正确回代 $`r=26/n`$ 对 `1625779` 不是整数，因而排除该类。可复现整点计算及整编号接管：
+第 15 条 $`K=8112`$ 的秩、挠阶和饱和指数均为 1，完整整点为 $`(52,-364)`$ 和 $`(52,364)`$。在 $`D=13^3`$ 的对应类中有 $`B=4`$，故 $``K=B^2C=8112`，而不是 `$`8112n^2`。代入错误已隔离在 `certificates/K8112_rejected_curve_manifest.json` 和 `certificates/K8112_rejected_curve.tar.gz`，不作为证明。正确回代 $`r=26/n`$ 对 `1625779` 不是整数，因而排除该类。可复现整点计算及整编号接管：
 
 ```bash
 ../.sageenv/bin/python experiments/integral_curve_certificate.py \
@@ -165,7 +165,7 @@ python3 scripts/run_search.py --start 1604751 --limit 1604751 \
 
 ### $`h=1`$ 的必然排除与 `1716934`
 
-当 $`D=n(n^2-1)`$ 时，$`h=1`，所以 $`q=g=X=1`，从而 $`k=(2-n)/2`$ 不可能为正整数。这个条件与具体数域无关，已在普通、下降、约化、反向、平衡及分组求解器中启用。`1716934` 的 $`D=A`$ 分支会在性能分析输出中显示为 `H1_EXCLUDED`，普通路径超时仍只触发后备，不能据此判坏。
+当 $`D=n(n^2-1)`$ 时，$``h=1`，所以 `$`q=g=X=1`，从而 $`k=(2-n)/2`$ 不可能为正整数。这个条件与具体数域无关，已在普通、下降、约化、反向、平衡及分组求解器中启用。`1716934` 的 $`D=A`$ 分支会在性能分析输出中显示为 `H1_EXCLUDED`，普通路径超时仍只触发后备，不能据此判坏。
 
 复现正式接管：
 
@@ -604,14 +604,14 @@ python3 scripts/run_search.py \
 
 ### 8.11 大 delta 的可选最后后备
 
-对 $\delta>40$ 的奇数困难实例，v2 的结果并不一致：
+对 $`\delta\gt 40`$ 的奇数困难实例，v2 的结果并不一致：
 
 - $`1029001`$：旧高精度路径 435.540 秒，v2 为 303.875 秒，约快 30%；
 - $`1093501`$：旧平衡路径 139.772 秒，v2 为 386.442 秒，明显更慢；
 - $`1093499`$：旧平衡路径 49.089 秒，v2 为 194.085 秒，明显更慢；
 - $`1132057`$：v2 在 197.755 秒完成；主目录中的普通平衡路径随后也在 193.314 秒完成，因此新证明是独立替代方案，而不是唯一可用的证明。
 
-因此不把大 $\delta$ 路径作为提前默认路径，而提供默认关闭的 `--descent-v2`，只在普通长路径失败后、4096 位平衡之前尝试，默认限时 600 秒：
+因此不把大 $`\delta`$ 路径作为提前默认路径，而提供默认关闭的 `--descent-v2`，只在普通长路径失败后、4096 位平衡之前尝试，默认限时 600 秒：
 
 ```bash
 python3 scripts/run_search.py --start 1132057 --limit 1132057 \
@@ -620,7 +620,7 @@ python3 scripts/run_search.py --start 1132057 --limit 1132057 \
   --out work/descent_v2_last_1132057
 ```
 
-`fulldescentv2` 与 `fulldescent` 分开记录，`descent_v2_ok` 单独计数。最后后备未完成时仍保留 4096 位平衡及未决状态，不能把大 $\delta$ 超时当成坏数。分组调度也支持相同选项。混合结果和原始哈希见 `certificates/descent_v2_large_delta_pilot.json`。
+`fulldescentv2` 与 `fulldescent` 分开记录，`descent_v2_ok` 单独计数。最后后备未完成时仍保留 4096 位平衡及未决状态，不能把大 $`\delta`$ 超时当成坏数。分组调度也支持相同选项。混合结果和原始哈希见 `certificates/descent_v2_large_delta_pilot.json`。
 
 ### 8.12 前 115 万连续覆盖
 
@@ -796,7 +796,7 @@ python3 scripts/recover_gpu_batch.py --out work \
 
 此命令只适用于已停止的旧批次及对应源码哈希；本次恢复 46 项，异常文件为 0。不要在仍写入的进程上执行恢复。CUDA 检查输出 `work/gpu_batch_sanitizer.txt` 为 `ERROR SUMMARY: 0 errors`，前 1000 项和九百万两项均与原下降版独立复算一致。
 
-本轮还发现新好数 $`n=1997568`，其见证为 $`k=1108621,y=283954536`。原始证明位于 `work/thue_retries/000199/1997568_fullcrt16.txt`，可用 `build/verify_witnesses work/solutions.tsv` 直接复算当前全部见证。本次输出为 `WITNESSES_OK 25`，其中 25 指非立方解组数，不是全部已知好数数量；后者还包括独立立方数好数分支和 $`n=1`$，暂为 165。所有切换记录和哈希见 `certificates/descent_main_gpu_change.json`，千万全量结论仍以最终完整收集为准。
+本轮还发现新好数 $``n=1997568`，其见证为 `$`k=1108621,y=283954536`。原始证明位于 `work/thue_retries/000199/1997568_fullcrt16.txt`，可用 `build/verify_witnesses work/solutions.tsv` 直接复算当前全部见证。本次输出为 `WITNESSES_OK 25`，其中 25 指非立方解组数，不是全部已知好数数量；后者还包括独立立方数好数分支和 $`n=1`$，暂为 165。所有切换记录和哈希见 `certificates/descent_main_gpu_change.json`，千万全量结论仍以最终完整收集为准。
 
 ### 8.17 第 16 条曲线与 1942751
 
@@ -1137,7 +1137,7 @@ DESCENTTRACE=0 NOINVERT=0 /path/to/gp -q src/thue_crt_inverted_descent.gp
 
 ### 8.30 错误缩放事件的复核与标准重证
 
-事件文件为 `certificates/scaled_K27_rejected_manifest.json` 和 `certificates/scaled_K27_rejected.tar.gz`。错误在于 $`X=nx,Y=ny`$ 应导出 $`y^2=n x^3-27`，而不是 $`y^2=x^3-27`。隔离档案包含错误 solver、两个输出、回代脚本及回归输出，共 19 项路径记录；它们不作为证明。真实解 $`(49,291,1155)`$ 的缺失是发现错误的直接原因。
+事件文件为 `certificates/scaled_K27_rejected_manifest.json` 和 `certificates/scaled_K27_rejected.tar.gz`。错误在于 $`X=nx,Y=ny`$ 应导出 $``y^2=n x^3-27`，而不是 `$`y^2=x^3-27`。隔离档案包含错误 solver、两个输出、回代脚本及回归输出，共 19 项路径记录；它们不作为证明。真实解 $`(49,291,1155)`$ 的缺失是发现错误的直接原因。
 
 可独立检查隔离与修复：
 
@@ -2452,7 +2452,7 @@ python3 experiments/build_targeted_family_v3.py
 python3 experiments/regress_targeted_family_v2.py --family certificates/targeted_family_v3.json
 ```
 
-完整整点集只有 $`(43,\pm172),(5719,\pm432494)`$。对 $`t=129`$ 的最小类，正偏移为 $`432494-387=432107`，大于 $`\delta=258`，不能直接排除。`build_targeted_family_v3.py` 枚举正偏移的因子和立方商，唯一形式回代例外是 $`n=432107,r=1,s=5719,p=432365,q=5719`，满足 $`p^3-nq^3=\delta^3`。`K49923_generic_exception.json` 因而明确 `generic_minimal_class_excluded=false`，这个形式候选不是原立方和的见证，也不是实际可达分支的证明。
+完整整点集只有 $`(43,\pm172),(5719,\pm432494)`$。对 $`t=129`$ 的最小类，正偏移为 $``432494-387=432107`，大于 `$`\delta=258`，不能直接排除。`build_targeted_family_v3.py` 枚举正偏移的因子和立方商，唯一形式回代例外是 $``n=432107,r=1,s=5719,p=432365,q=5719`，满足 `$`p^3-nq^3=\delta^3`。`K49923_generic_exception.json` 因而明确 `generic_minimal_class_excluded=false`，这个形式候选不是原立方和的见证，也不是实际可达分支的证明。
 
 通用回归脚本沿用原文件名以保持兼容，`--family` 可选择新版本。它沿 `base_certificate` 累计曲线数和表项数，第二版旧记录经再次检查后字节不变。第三版共有 80 条实验曲线、98 条表项，合并证书映射为 64 条。
 
@@ -2706,7 +2706,7 @@ $`D=8`$ 的 $`K=231018144136443`$ 使用高力度 PARI 秩搜索和 Sage 饱和�
   2> certificates/mordell_K231018144136443_pari_integral_sage.log
 ```
 
-应看到饱和指数 1 和 `INTEGRAL_POINTS []`。$`D=343`$ 的正确曲线是 $`K=147(12n)^2=181118225002971312`，不能误写为 $`1764n^2`。其秩零证明为：
+应看到饱和指数 1 和 `INTEGRAL_POINTS []`。$`D=343`$ 的正确曲线是 $``K=147(12n)^2=181118225002971312`，不能误写为 `$`1764n^2`。其秩零证明为：
 
 ```bash
 K=181118225002971312 timeout 300 \
@@ -4870,7 +4870,7 @@ python3 experiments/certify_targeted_n.py --n 3750447 --K 42197558099427 \
 
 ### 8.174 推广曲线后备并执行统一审计
 
-3756271 使用 $`K=380958439286907`，3768199 使用 $`K=33396809350869552`。对应的精确秩证据分别保存在 `rank_K380958439286907_effort100.txt` 和 `rank_K33396809350869552_effort100.txt`，输入点、饱和基和空整点集分别保存在 `mordell_K380958439286907_integral.json`、`mordell_K33396809350869552_integral.json`。曲线证明均按第 8.173 节的同一 `integral_curve_certificate.py` 参数规则生成，不能用秩界或生成元替代完整整点枚举。
+3756271 使用 $``K=380958439286907`，3768199 使用 `$`K=33396809350869552`。对应的精确秩证据分别保存在 `rank_K380958439286907_effort100.txt` 和 `rank_K33396809350869552_effort100.txt`，输入点、饱和基和空整点集分别保存在 `mordell_K380958439286907_integral.json`、`mordell_K33396809350869552_integral.json`。曲线证明均按第 8.173 节的同一 `integral_curve_certificate.py` 参数规则生成，不能用秩界或生成元替代完整整点枚举。
 
 ```bash
 python3 experiments/build_D8_curve_family.py \
@@ -6372,13 +6372,13 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/certify_balanced_split.py \
   --n 4630499 >> work/balanced_split_4630499_driver.log 2>&1
 ```
 
-扫描文件 `work/balanced_candidate_scan_4630499.json` 列出203个必要分支，`base=635,strong=203,ne=16205,after=7` 与完整证明一致。已完成的25组分片覆盖195个分支，可由 `validate_scan()` 和 `validate_group_branch()` 逐份复核。最后一组包含 `$D=27,125,343,1107,1763,3375,8127,9261`$，因组内串行累计耗时达到1800秒而未完成，报告 `work/balanced_branch_queue_4630499.json` 明确将这8项列入 `unresolved`。最后的合成步骤因此以断言失败退出；这是正确的拒绝行为，不是数学判定的失败，也不产生合成证书。不能删除未决项、截取组内输出或仅凭已有195个分支宣称整编号完成。
+扫描文件 `work/balanced_candidate_scan_4630499.json` 列出203个必要分支，`base=635,strong=203,ne=16205,after=7` 与完整证明一致。已完成的25组分片覆盖195个分支，可由 `validate_scan()` 和 `validate_group_branch()` 逐份复核。最后一组包含 `$`D=27,125,343,1107,1763,3375,8127,9261``$，因组内串行累计耗时达到1800秒而未完成，报告 `work/balanced_branch_queue_4630499.json` 明确将这8项列入 `unresolved`。最后的合成步骤因此以断言失败退出；这是正确的拒绝行为，不是数学判定的失败，也不产生合成证书。不能删除未决项、截取组内输出或仅凭已有195个分支宣称整编号完成。
 
 已有完整无下降证书后，无须继续该分片后备。若需要重新运行诊断，应保留旧报告和原始输出，使用新的输出目录或先完成可审计归档，不能覆盖仍在读取的证据。后续连续前缀以 `work/global_evidence.json` 的实时值为准；8.241节不表示一千万范围已全部完成。
 
 ### 8.242 前导单分支模式及4649023的完整分片证书
 
-`experiments/run_balanced_branch_queue.py` 的 `--leading-singles N` 把扫描列表前 `$N$` 个分支分别作为单分支任务，其余分支仍按 `--group-size` 分组。缺省 `$N=0$`，任务列表与旧版一致；混合的单分支和分组输出由原有 `validate_queue()` 统一核验，数学覆盖条件不变。
+`experiments/run_balanced_branch_queue.py` 的 `--leading-singles N` 把扫描列表前 `$`N`$` 个分支分别作为单分支任务，其余分支仍按 `--group-size` 分组。缺省 `$`N=0`$`，任务列表与旧版一致；混合的单分支和分组输出由原有 `validate_queue()` 统一核验，数学覆盖条件不变。
 
 `4649023` 的实际命令为：
 
@@ -6393,13 +6393,13 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/certify_balanced_split.py \
   --n 4649023 >> work/balanced_split_4649023_driver.log 2>&1
 ```
 
-全流程墙钟约1235.54秒。42份分片文件包括8份单分支原件与34份分组原件，合计覆盖276个不同的 `$D$`，报告 `unresolved=[]`。合成结果为 `base=313,strong=276,ne=17848,after=7,time=11927849`，没有解。`time` 是各分片 GP 时间之和，不是墙钟时间；`branches=42` 是验证器返回的分片文件数，也不是 `$D$` 的数量。所有7个最终候选均已精确求解，不能把反向路径的 `after=0` 误写到此证书上。
+全流程墙钟约1235.54秒。42份分片文件包括8份单分支原件与34份分组原件，合计覆盖276个不同的 `$`D`$`，报告 `unresolved=[]`。合成结果为 `base=313,strong=276,ne=17848,after=7,time=11927849`，没有解。`time` 是各分片 GP 时间之和，不是墙钟时间；`branches=42` 是验证器返回的分片文件数，也不是 `$`D`$` 的数量。所有7个最终候选均已精确求解，不能把反向路径的 `after=0` 误写到此证书上。
 
 原始合成证书为 `work/thue_retries/000464/4649023_fullbalancedsplit.txt`，其覆盖及逐文件哈希由 `certificates/balanced_split_4649023.json` 绑定。独立复核后，将完全相同的原文和空日志原子归档为 `work/forward_cuberoot/thue_retries/000464/4649023_fullbalancedsplit.txt` 及对应日志。复核记录为 `work/balanced_split_4649023_archive.json`，其中 `covered_D_branches=276`、`after=7`、`solutions=[]`。统一快照收录后连续前缀达到4,673,806，仍不表示一千万全量判定完成。
 
 `n=4` 的新模式回归使用 `--leading-singles 1 --group-size 8 --resume`，复用并复核已有 `$D=12$` 原件，必须保留 `$S(4,11)=20^3$`；对应检查已加入 `scripts/regression.py`，报告为 `work/balanced_branch_queue_4_leading_single_smoke.json`。不能用“已有其他完整证明则跳过”的结果冒充分支测试，测试时对 `complete_sources` 的补丁只用于强制复核真实分支原件。
 
-另以 `NOCUBEDESCENT=1`、`INVERTEDTHUELIMIT=5` 和驱动器的 `--allow-inverted` 测试了保留反向 Thue 的完整路径。`n=3,4,20` 的已知解全部精确保留，但 `4649023` 的 `$D=8$` 普通分支在1200秒上限内未完成；`work/no_cube_descent_inverted_4649023.json` 明确记录 `UNRESOLVED_NOT_A_CERTIFICATE`。该否定性结果不否定反向变换的数学正确性，但说明此例不能依靠它避开困难的首分支，也不能声称获得加速。最终采用上述276分支完整证书，而非任何超时输出。
+另以 `NOCUBEDESCENT=1`、`INVERTEDTHUELIMIT=5` 和驱动器的 `--allow-inverted` 测试了保留反向 Thue 的完整路径。`n=3,4,20` 的已知解全部精确保留，但 `4649023` 的 `$`D=8`$` 普通分支在1200秒上限内未完成；`work/no_cube_descent_inverted_4649023.json` 明确记录 `UNRESOLVED_NOT_A_CERTIFICATE`。该否定性结果不否定反向变换的数学正确性，但说明此例不能依靠它避开困难的首分支，也不能声称获得加速。最终采用上述276分支完整证书，而非任何超时输出。
 
 ### 8.243 选择性关闭反向下降及普通展开的对照
 
@@ -6437,7 +6437,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_cuberoot_reproof.py \
 
 其完整输出为 `base=1429,strong=666,ne=20785,after=3,inverted=0,time=1518832`，墙钟约1527.931秒，解集为空。三个最终候选均已精确求解；与旧路径的两个候选计数不同，是因为关闭主下降后需要多处理一个普通分支，不能把两个数字混写。
 
-`D=27` 的两份性能诊断分别是 `work/unbalanced_4649023_D27.txt` 和 `work/unbalanced_noideal_4649023_D27.txt`，仅第二份将 `IDEALREPS` 设为0，其余主要参数保持一致。两者均在1200秒外部上限内未完成，不含 `PARTIAL_OK`，不能作为分支或整编号证明。关闭理想规范化后，`THUE_BEGIN` 的时间戳确实提前，但最终 Thue 未完成，所以不能把预处理改善等同于整分支加速。有效对照仍是8.242节中完整结束的平衡 `$D=27$` 原件；这些否定性实验不进入认证来源。
+`D=27` 的两份性能诊断分别是 `work/unbalanced_4649023_D27.txt` 和 `work/unbalanced_noideal_4649023_D27.txt`，仅第二份将 `IDEALREPS` 设为0，其余主要参数保持一致。两者均在1200秒外部上限内未完成，不含 `PARTIAL_OK`，不能作为分支或整编号证明。关闭理想规范化后，`THUE_BEGIN` 的时间戳确实提前，但最终 Thue 未完成，所以不能把预处理改善等同于整分支加速。有效对照仍是8.242节中完整结束的平衡 `$`D=27`$` 原件；这些否定性实验不进入认证来源。
 
 ### 8.244 自动筛查完整但含反向下降保留项的输出
 
@@ -6484,7 +6484,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_selective_descent_scheduler
 
 ### 8.245 4745521的高精度单分支与全覆盖合成
 
-普通无下降求解器和单位均衡求解器在8192位有效数字下都在 `$D=474552$` 抛出 `e_PREC`。对应报告 `work/no_cube_descent_4745521.json` 与 `work/balanced_4745521.json` 都是 `UNRESOLVED_NOT_A_CERTIFICATE`，不能用于判坏。改为只对这一分支执行32768位有效数字的均衡 Thue：
+普通无下降求解器和单位均衡求解器在8192位有效数字下都在 `$`D=474552`$` 抛出 `e_PREC`。对应报告 `work/no_cube_descent_4745521.json` 与 `work/balanced_4745521.json` 都是 `UNRESOLVED_NOT_A_CERTIFICATE`，不能用于判坏。改为只对这一分支执行32768位有效数字的均衡 Thue：
 
 ```bash
 NMIN=4745521 NMAX=4745521 NLIST=0 NESELECT=1 \
@@ -6509,7 +6509,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/certify_balanced_split.py \
   --n 4745521 >> work/balanced_split_4745521_driver.log 2>&1
 ```
 
-扫描得到 `base=345,strong=146,ne=3210,after=7`，所有146个分支都必须闭合。队列 `work/balanced_branch_queue_4745521.json` 有 `complete_branches=145`、`unresolved=[]`，`excluded_running_branches` 中的 `$D=474552$` 再由上述高精度原件验收。合成器输出 `BALANCED_SPLIT_AUDIT_OK`，20份分片文件覆盖146个分支，没有解，汇总为 `base=345,strong=146,ne=3210,after=7,time=2109006`。这里的 `time` 是各分片 GP 时间之和，不是墙钟时间，也不能把并行任务的墙钟直接相加。
+扫描得到 `base=345,strong=146,ne=3210,after=7`，所有146个分支都必须闭合。队列 `work/balanced_branch_queue_4745521.json` 有 `complete_branches=145`、`unresolved=[]`，`excluded_running_branches` 中的 `$`D=474552`$` 再由上述高精度原件验收。合成器输出 `BALANCED_SPLIT_AUDIT_OK`，20份分片文件覆盖146个分支，没有解，汇总为 `base=345,strong=146,ne=3210,after=7,time=2109006`。这里的 `time` 是各分片 GP 时间之和，不是墙钟时间，也不能把并行任务的墙钟直接相加。
 
 证书 `certificates/balanced_split_4745521.json` 绑定全部原件、覆盖扫描及 SHA-256。独立复核后，将相同原文和空日志归档为 `work/forward_cuberoot/thue_retries/000474/4745521_fullbalancedsplit.txt` 及对应日志，归档记录为 `work/balanced_split_4745521_archive.json`，其中 `covered_D_branches=146`、`targeted_D=474552`、`targeted_precision=32768`、`targeted_time=903012`、`solutions=[]`。`retry_actions()` 对该归档返回 `True`。只有此完整合成证书用于分类，8192位未决输出及高精度单分支均不单独作为整编号证明。曲线后备没有参与此次分类。
 
@@ -6557,7 +6557,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_frontier_reproof_scheduler.
 
 默认1800秒是收集过程的工程上限，不减少任何来源验收；失败仍保留上一代检查点，不输出伪造完成状态。增量收集从报告显式引用的索引和见证表恢复，冻结的 `work` 根仍须具有已有的立方根证据审查记录，其他根重新检查新文件或变化文件。
 
-可选下降标记需要按控制流解释。`src/thue_crt_descent_cuberoot.gp` 中 `cube_descent_filter()` 达到 `DESCENTPAIRS` 或 `DESCENTCASES` 上限时输出 `CUBE_DESCENT_DEFER` 并返回0，含义只是该可选筛除没有完成排除。`checkn()` 随后仍执行普通数域、范数代表及无条件 Thue 后备；只有全部 `$D$` 分支处理完毕且没有 `THUE_ERROR` 才输出 `SEARCH_OK`。实际 `n=728` 的变换分支出现 `CUBE_DESCENT_DEFER n=8281 delta=-18 tested=200001`，最终 `SEARCH_OK 728 ... after=2`，两个候选均走了精确后备。故 `successful_output()` 继续以整段输出的完整后备语义验收，而不是见到可选标记便否定整份证明。
+可选下降标记需要按控制流解释。`src/thue_crt_descent_cuberoot.gp` 中 `cube_descent_filter()` 达到 `DESCENTPAIRS` 或 `DESCENTCASES` 上限时输出 `CUBE_DESCENT_DEFER` 并返回0，含义只是该可选筛除没有完成排除。`checkn()` 随后仍执行普通数域、范数代表及无条件 Thue 后备；只有全部 `$`D`$` 分支处理完毕且没有 `THUE_ERROR` 才输出 `SEARCH_OK`。实际 `n=728` 的变换分支出现 `CUBE_DESCENT_DEFER n=8281 delta=-18 tested=200001`，最终 `SEARCH_OK 728 ... after=2`，两个候选均走了精确后备。故 `successful_output()` 继续以整段输出的完整后备语义验收，而不是见到可选标记便否定整份证明。
 
 这不放宽其他边界：单独的 `CUBE_DESCENT_DEFER` 不能排除分支，`SEARCH_UNRESOLVED`、`THUE_ERROR`、`N_ERROR`、`PARTIAL_OK`、`FILTER_OK`、错误日志、非法见证以及缺失或重复完成标记仍须拒绝；`reprove()` 对任何保留标记继续采用保守拒绝并另算完整证明。`scripts/regression.py` 已加入真实见证的分代提交中断恢复、见证表和索引自检以及可选标记后完整后备的回归。首次把可选标记一律拒绝的实验被真实前1000项回归否决，未用于正式分类；诊断日志为 `work/checkpoint_atomic_full_regression_initial_failure.log` 和 `work/global_evidence_overreject_diagnostic.log`。修正后的完整 `make smoke` 已通过，`scripts/regression.py` 内部计时约 **1011.652** 秒，报告见 `certificates/pari_regression.json`，完整输出见 `work/checkpoint_atomic_full_regression.log`。该时间包含高负载下的真实 GP 回归，不是全量搜索耗时，也不能用定向测试代替完整回归。
 
@@ -6573,7 +6573,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_frontier_reproof_scheduler.
 
 真实 `000483` 分片有11,218份文件；在对应快照下，旧规则会读取1,218份已有认证编号的未变化备选，新规则全部跳过。生产单次增量报告的 `new_source_files` 从先前约13.5万的一次值降为1,874，表示实际进入验收的来源数量显著减少；输入快照不同，不能据此承诺固定加速比或忽略真实新文件。正式回归在 `$S(3,3)=6^3$` 与 `$S(4,11)=20^3$` 的真实见证上验证：旧备选不被调用、新编号即使时间较旧也完整验收、第二次无变化时不读取任何备选、触碰旧备选后重新调用验收。时间差显式取5秒，避免文件系统时间粒度影响测试。对应检查名为 `unchanged_alternate_source_skipping`，完整输出为 `work/checkpoint_alternate_full_regression.log`。最终完整 `make smoke` 全部通过，`scripts/regression.py` 内部计时约 **1063.298** 秒，设备脱敏检查与文档检查也通过；这只是回归时间，不是全量搜索耗时。
 
-在连续前缀达到4,900,170后，首缺口 `4900171` 的第四版补证以约195.566秒结束，但 `$D=1225043$` 分支出现 `THUE_ERROR ... e_PREC`，故报告为 `UNRESOLVED_NOT_A_CERTIFICATE`，没有归档或判坏。主搜索随后自动启动同编号的4096位平衡高精度路径，但最终正文为空，仍不是完整证明。已有活动路径时不重复启动同一补证；只有取得唯一完整成功标记、干净日志和见证复算后才纳入统一证据。空输出、先前精度错误及超时均不能作为坏数证明。
+在连续前缀达到4,900,170后，首缺口 `4900171` 的第四版补证以约195.566秒结束，但 `$`D=1225043`$` 分支出现 `THUE_ERROR ... e_PREC`，故报告为 `UNRESOLVED_NOT_A_CERTIFICATE`，没有归档或判坏。主搜索随后自动启动同编号的4096位平衡高精度路径，但最终正文为空，仍不是完整证明。已有活动路径时不重复启动同一补证；只有取得唯一完整成功标记、干净日志和见证复算后才纳入统一证据。空输出、先前精度错误及超时均不能作为坏数证明。
 
 ### 8.247 K4945968的完整整点集与4900171整编号证明
 
@@ -6581,7 +6581,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_frontier_reproof_scheduler.
 $$
 A=2ga=88203078,\quad B=4gb=12,\quad C=3\delta^2=34347,\quad K=B^2C=4945968.
 $$
-对应 Mordell 曲线为 `$Y^2=X^3-4945968$`。先独立生成精确秩证据：
+对应 Mordell 曲线为 `$`Y^2=X^3-4945968`$`。先独立生成精确秩证据：
 
 ```bash
 ../pari-2.19.0-gmp/Olinux-x86_64/gp-sta -q \
@@ -6603,7 +6603,7 @@ timeout 1200 ../.sageenv/bin/python \
   > certificates/mordell_K4945968_integral_sage.txt 2>&1
 ```
 
-Sage 验证挠群平凡、饱和基仍为 `$ (228,2628)$`、饱和指数为1，并输出 `INTEGRAL_POINTS [[228,-2628],[228,2628]]` 与 `INTEGRAL_ENUMERATION_FINISHED`。完整整点枚举本身约 **0.577** 秒，不能只用候选点代替这一完整集合。证书为 `certificates/mordell_K4945968_integral.json`，原始输出为 `certificates/mordell_K4945968_integral_sage.txt`。
+Sage 验证挠群平凡、饱和基仍为 `$` (228,2628)`$`、饱和指数为1，并输出 `INTEGRAL_POINTS [[228,-2628],[228,2628]]` 与 `INTEGRAL_ENUMERATION_FINISHED`。完整整点枚举本身约 **0.577** 秒，不能只用候选点代替这一完整集合。证书为 `certificates/mordell_K4945968_integral.json`，原始输出为 `certificates/mordell_K4945968_integral_sage.txt`。
 
 逐点回代由 `experiments/check_k4945968_class.py` 复核：
 
@@ -6612,7 +6612,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/check_k4945968_class.py \
   > certificates/K4945968_4900171_class_check.json
 ```
 
-两点都有 `$X=228$`，故 `$s=X/B=19$`；正纵坐标给出 `$U=219$`，偏移 `$U-321=-102<0$`，负纵坐标给出 `$U=-219$`，偏移为 `-540`。因此没有任何点进入后续 `$r=N/A$` 的立方条件，幸存类为空。类证书状态为 `K4945968_CLASS_EXCLUDED_NOT_A_WHOLE_INTEGER_CERTIFICATE`，明确不单独冒充整编号证明。
+两点都有 `$X=228$`，故 `$s=X/B=19$`；正纵坐标给出 `$U=219$`，偏移 `$U-321=-102<0$`，负纵坐标给出 `$U=-219$``，偏移为 `-540`。因此没有任何点进入后续 ``$r=N/A$` 的立方条件，幸存类为空。类证书状态为 `K4945968_CLASS_EXCLUDED_NOT_A_WHOLE_INTEGER_CERTIFICATE`，明确不单独冒充整编号证明。
 
 独立求解器 `experiments/thue_crt_inverted_descent_K4945968_cuberoot.gp` 复制自第四版路径，只在完整 Mordell 表中加入 `$K=4945968$` 的上述两点，其余分支、无条件 Thue 后备和错误处理不变。先用 `$n=3,4,20$` 验证：
 
@@ -6639,7 +6639,7 @@ python3 -u experiments/run_cuberoot_reproof.py 4900171 \
   --report work/K4945968_4900171.json > work/K4945968_4900171_driver.log 2>&1
 ```
 
-新输出明确记录 `MORDELL_INTEGRAL_TABLE K=4945968 points=2`，12类最终 `unresolved=[]`，不再调用 `$D=1225043$` 的 Thue 求解。最终 `SEARCH_OK 4900171 base=311 strong=74 ne=61 after=0 inverted=0 time=55690`，解集为空，故 `4900171` 是**坏数**。驱动器单项计时约 **55.813** 秒，工具墙钟约 **56.923** 秒；先前精度失败和空输出都不是完整基线，不据此计算虚假固定加速比。证明 SHA-256 为 `b5eae41923fc83cdd5c63787330a11ad6fd29e2cdc5d74f37277e8fad915b156`，求解器 SHA-256 为 `1ea0d2535483ec609c7c7ee448ab4b5fc102e161b080f6dd90b5fc31c9d3d663`。
+新输出明确记录 `MORDELL_INTEGRAL_TABLE K=4945968 points=2`，12类最终 `unresolved=[]`，不再调用 `$`D=1225043`$` 的 Thue 求解。最终 `SEARCH_OK 4900171 base=311 strong=74 ne=61 after=0 inverted=0 time=55690`，解集为空，故 `4900171` 是**坏数**。驱动器单项计时约 **55.813** 秒，工具墙钟约 **56.923** 秒；先前精度失败和空输出都不是完整基线，不据此计算虚假固定加速比。证明 SHA-256 为 `b5eae41923fc83cdd5c63787330a11ad6fd29e2cdc5d74f37277e8fad915b156`，求解器 SHA-256 为 `1ea0d2535483ec609c7c7ee448ab4b5fc102e161b080f6dd90b5fc31c9d3d663`。
 
 正式证明为 `work/forward_cuberoot/thue_retries/000490/4900171_fullCuberoot.txt`，`retry_actions()` 验收为真。统一收集后连续前缀由4,900,170推进到 **4,913,790**，而非只闭合一个局部曲线。`scripts/regression.py` 新增 `K4945968_4900171_complete_badness` 检查，将精确秩、饱和指数、完整整点集、逐点回代、已知好数、求解器哈希和整编号输出绑定复核；完整输出为 `work/K4945968_full_regression.log`。最终完整 `make smoke` 全部通过，`scripts/regression.py` 内部计时约 **1055.988** 秒，设备脱敏和文档检查均通过。此求解器目前用于定向补证，不据此宣称所有编号都能用曲线法加速，也不要求为单一案例重启长期主搜索。
 
@@ -6661,7 +6661,7 @@ python3 -u experiments/run_cuberoot_reproof.py 4900171 \
 
 `experiments/check_4920751_curves.py` 按 `$ \delta$` 奇偶分别重算 `$A,B,C$` 和 `$K=B^2C$`，对每个完整整点检查坐标整除性、正性、偏移、整数及立方参数和最终 `$p^3-nq^3=\delta^3$`。非整除坐标、非正偏移、非整数 `$r$` 和非立方 `$r$` 都是明确排除原因，不能混为“没有找到解”。输出 `certificates/curve_4920751_class_check.json` 包含所有曲线证书哈希及逐点结果，九类 `survivors=[]`，`all_classes_excluded=true`，但 `whole_integer_certificate=false`，仍需整编号求解。
 
-先加入其中五条表：`K=34992,130086675,168592330800,10537020675,54675`，得到 `experiments/thue_crt_inverted_descent_4920751_curves_cuberoot.gp`。它们覆盖 `$ \delta=27,30,135,270$` 的全部未决类，包括两个精度失败分支；其他曲线和无条件 Thue 后备保持不变。`n=3,4,20$` 的全部四组已知见证回归通过。整编号命令为：
+先加入其中五条表：`K=34992,130086675,168592330800,10537020675,54675`，得到 `experiments/thue_crt_inverted_descent_4920751_curves_cuberoot.gp`。它们覆盖 `$` \delta=27,30,135,270`$` 的全部未决类，包括两个精度失败分支；其他曲线和无条件 Thue 后备保持不变。`n=3,4,20$` 的全部四组已知见证回归通过。整编号命令为：
 
 ```bash
 NOCUBEDESCENT=0 NOINVERTEDCUBEDESCENT=0 INVERTEDTHUELIMIT=5 \
@@ -6674,19 +6674,19 @@ python3 -u experiments/run_cuberoot_reproof.py 4920751 \
   --report work/curve_4920751_proof.json > work/curve_4920751_proof_driver.log 2>&1
 ```
 
-最终输出为 `SEARCH_OK 4920751 base=1482 strong=552 ne=12108 after=5 inverted=0 time=993488`，解集为空，因此 `4920751` 是**坏数**。驱动器单项计时约 **998.783** 秒，工具墙钟约 **1000.478** 秒。`after=5` 对应 `$ \delta=2,3,5,10$` 等分支的最终候选，均已精确求解，不能误写成 `after=0`。主证明为 `work/forward_cuberoot/thue_retries/000492/4920751_fullCuberoot.txt`，SHA-256 为 `e337e668f4356c0196a54680eeb540fd2d574ac356c5291992b20242fb1c3590`，求解器 SHA-256 为 `8fe98ff1ba0a310039c41d1c8bcff37083d83b580f37c6f50ee400d9198879df`。`retry_actions()` 验收通过。
+最终输出为 `SEARCH_OK 4920751 base=1482 strong=552 ne=12108 after=5 inverted=0 time=993488`，解集为空，因此 `4920751` 是**坏数**。驱动器单项计时约 **998.783** 秒，工具墙钟约 **1000.478** 秒。`after=5` 对应 `$` \delta=2,3,5,10`$` 等分支的最终候选，均已精确求解，不能误写成 `after=0`。主证明为 `work/forward_cuberoot/thue_retries/000492/4920751_fullCuberoot.txt`，SHA-256 为 `e337e668f4356c0196a54680eeb540fd2d574ac356c5291992b20242fb1c3590`，求解器 SHA-256 为 `8fe98ff1ba0a310039c41d1c8bcff37083d83b580f37c6f50ee400d9198879df`。`retry_actions()` 验收通过。
 
-九条曲线的完整证书齐备后，另建立 `experiments/thue_crt_inverted_descent_4920751_all_curves_cuberoot.gp`，加入其余 `$K=578163,83255472,231265200,14454075$` 的完整表。该路径保留 `$n=3,4,20$` 的全部四组已知见证，并在独立目录完成整编号证明：`ne=12096,after=1`，约 **250.762** 秒，解集为空。唯一剩余类是 `$ \delta=54$` 的 `$ (g,a,b,c)=(1,11209,439,1)$`，不能将九表结果写成 `after=0`。
+九条曲线的完整证书齐备后，另建立 `experiments/thue_crt_inverted_descent_4920751_all_curves_cuberoot.gp`，加入其余 `$K=578163,83255472,231265200,14454075$` 的完整表。该路径保留 `$n=3,4,20$`` 的全部四组已知见证，并在独立目录完成整编号证明：`ne=12096,after=1`，约 **250.762** 秒，解集为空。唯一剩余类是 ``$ \delta=54$` 的 `$ (g,a,b,c)=(1,11209,439,1)$`，不能将九表结果写成 `after=0`。
 
-进一步计算 `$K=421480827$` 的精确秩为2、挠群平凡、饱和指数为1，Sage 在约 **0.502** 秒完成完整整点枚举并确认整点集为空。秩证据为 `work/mordell_421480827_rank.txt`，证书为 `certificates/mordell_K421480827_integral.json`。`experiments/check_4920751_curves.py` 已扩展为十类检查，`certificates/curve_4920751_class_check.json` 中十类均无幸存点，包含 `$ \delta=54$`，而不是只覆盖前述九类。
+进一步计算 `$`K=421480827`$` 的精确秩为2、挠群平凡、饱和指数为1，Sage 在约 **0.502** 秒完成完整整点枚举并确认整点集为空。秩证据为 `work/mordell_421480827_rank.txt`，证书为 `certificates/mordell_K421480827_integral.json`。`experiments/check_4920751_curves.py` 已扩展为十类检查，`certificates/curve_4920751_class_check.json` 中十类均无幸存点，包含 `$` \delta=54`$`，而不是只覆盖前述九类。
 
-最后将该空表加入 `experiments/thue_crt_inverted_descent_4920751_all10_curves_cuberoot.gp`。已知好数回归通过后，在独立目录 `work/curve_4920751_all10_reproof` 和 `work/curve_4920751_all10_archive` 完成第三份整编号证明。所有 `$ \delta=2,3,5,6,10,15,27,30,54,135,270$` 的 `CUBE_DESCENT` 输出均为 `unresolved=[]`，最终 `SEARCH_OK 4920751 base=1482 strong=552 ne=12076 after=0 inverted=0 time=54361`，解集为空。驱动器单项计时约 **54.626** 秒，工具墙钟约 **56.288** 秒。证明 SHA-256 为 `17b156f2f9243f6d5e06a5a7dba1b51c75d3a299218aeaa958cf02474519e532`，求解器 SHA-256 为 `d92552577d8f0b6b1ed78e4f002576df6a689b6a610daa122930520b043c8dcb`。
+最后将该空表加入 `experiments/thue_crt_inverted_descent_4920751_all10_curves_cuberoot.gp`。已知好数回归通过后，在独立目录 `work/curve_4920751_all10_reproof` 和 `work/curve_4920751_all10_archive` 完成第三份整编号证明。所有 `$` \delta=2,3,5,6,10,15,27,30,54,135,270`$` 的 `CUBE_DESCENT` 输出均为 `unresolved=[]`，最终 `SEARCH_OK 4920751 base=1482 strong=552 ne=12076 after=0 inverted=0 time=54361`，解集为空。驱动器单项计时约 **54.626** 秒，工具墙钟约 **56.288** 秒。证明 SHA-256 为 `17b156f2f9243f6d5e06a5a7dba1b51c75d3a299218aeaa958cf02474519e532`，求解器 SHA-256 为 `d92552577d8f0b6b1ed78e4f002576df6a689b6a610daa122930520b043c8dcb`。
 
 `certificates/curve_4920751_comparison.json` 绑定三份完整证明及其哈希、最终候选计数和计时。十表对五表的驱动器时间比为 **18.284151**，GP 时间比为 **18.275749**；十表对九表的驱动器时间比为 **4.590557**。这些比例只比较同一编号的完整严格证明，不使用普通路径的超时或精度失败作为基线，也不外推为其他编号的固定加速比。五表主证明保持不变，九表和十表均在独立目录，不重复增加认证数。`scripts/regression.py` 新增 `curve_4920751_ten_complete_curve_classes` 和 `curve_4920751_three_complete_proofs` 检查，同时验证已知见证、曲线回代、三份证明及求解器哈希；完整输出为 `work/curve_4920751_full_regression.log`。最终完整 `make smoke` 全部通过，内部计时约 **1069.890** 秒，设备脱敏及文档检查均通过。
 
 ### 8.249 通用只读Mordell下降分析器
 
-`experiments/mordell_fallback_common.py` 将前述手工流程整理为独立只读组件。`extract_classes()` 只接受目标 `$n$` 的 `CUBE_DESCENT` 未决列表，忽略反向变换后其他编号的输出；按 `$ \delta$` 奇偶分别计算 `$A,B,C$`，再由 `$K=B^2C$` 得到曲线。`rank_records()` 使用安全 AST 子集解析 GP 秩界、挠群标记及整数或有理坐标，不能执行任意表达式。
+`experiments/mordell_fallback_common.py` 将前述手工流程整理为独立只读组件。`extract_classes()` 只接受目标 `$`n`$` 的 `CUBE_DESCENT` 未决列表，忽略反向变换后其他编号的输出；按 `$ \delta$` 奇偶分别计算 `$A,B,C$`，再由 `$K=B^2C$` 得到曲线。`rank_records()` 使用安全 AST 子集解析 GP 秩界、挠群标记及整数或有理坐标，不能执行任意表达式。
 
 `load_curve_certificate()` 要求曲线证书具有相等的精确秩上下界、平凡挠群、饱和指数1及唯一 `INTEGRAL_ENUMERATION_FINISHED`，同时复算秩证据和曲线原件 SHA-256，并要求秩日志为空。`evaluate_class()` 对完整整点集逐点检查 `$X/B$`、`$Y/B$` 的整除性、正性、偏移、整数及立方参数与 `$p^3-nq^3=\delta^3$`，不把非整除或非正偏移混写成普通的“未找到”。
 
@@ -6699,11 +6699,11 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/mordell_fallback_common.py \
   --out work/mordell_fallback_4920751_analysis.json
 ```
 
-实际结果为 `curve_class_count=10`、`complete_curve_table_count=10`、`missing_curve_certificates=[]`、`unresolved_rank_evidence=[]`、`all_classes_excluded=true`，与8.248节手工整理的十类完全一致，包含 `$ \delta=54$`。每个类都绑定原曲线证书、SHA-256、完整整点及逐点回代结果。报告始终标记 `whole_integer_certificate=false`，不直接给出好数或坏数结论，也不改写正在运行的 GP 源码。
+实际结果为 `curve_class_count=10`、`complete_curve_table_count=10`、`missing_curve_certificates=[]`、`unresolved_rank_evidence=[]`、`all_classes_excluded=true`，与8.248节手工整理的十类完全一致，包含 `$` \delta=54`$`。每个类都绑定原曲线证书、SHA-256、完整整点及逐点回代结果。报告始终标记 `whole_integer_certificate=false`，不直接给出好数或坏数结论，也不改写正在运行的 GP 源码。
 
 `all_classes_excluded` 必须同时满足每个类都有有效完整曲线证书且没有幸存点。回归中另将全部证书加载临时替换为缺失，即使此时没有幸存点，仍必须得到 `all_classes_excluded=false` 和10个缺失证书，防止把“没有检查到幸存点”误当成“已经排除”。对应正式检查为 `generic_mordell_analysis_ten_classes` 和 `generic_mordell_missing_certificates_rejected`，完整回归输出为 `work/mordell_analyzer_full_regression.log`。最终完整 `make smoke` 全部通过，内部计时约 **1068.659** 秒。该组件目前只做读取、核验和分析；生成新曲线证书、构建新求解器以及整编号证明仍须经过前述独立严格流程。
 
-分析器也已用于新的 `4961153`：自动提取 `$ \delta=7,28$` 的两个未决类，对应 `$K=12533808$` 和 `$K=28201068$`，均具有精确秩1。独立 PARI 秩证据在 `work/mordell_4961153_rank.txt`，日志为空。Sage 验证两条曲线饱和指数均为1：`K=12533808$` 的完整整点集为空，`K=28201068$` 只有 `$ (1533,\pm59787)$`。完整枚举分别约0.520和0.517秒，见 `certificates/mordell_K12533808_integral.json` 和 `certificates/mordell_K28201068_integral.json`。重新运行分析器后，两表完整且回代无幸存点，`all_classes_excluded=true`，报告为 `work/mordell_fallback_4961153_analysis.json`。原整编号证明约2524.723秒，解集为空，因此无需为分类重复计算；独立两表对照只用于测量真实收益，不改变主证明。
+分析器也已用于新的 `4961153`：自动提取 `$ \delta=7,28$` 的两个未决类，对应 `$K=12533808$` 和 `$K=28201068$``，均具有精确秩1。独立 PARI 秩证据在 `work/mordell_4961153_rank.txt`，日志为空。Sage 验证两条曲线饱和指数均为1：`K=12533808`$` 的完整整点集为空，`K=28201068$` 只有 `$ (1533,\pm59787)$`。完整枚举分别约0.520和0.517秒，见 `certificates/mordell_K12533808_integral.json` 和 `certificates/mordell_K28201068_integral.json`。重新运行分析器后，两表完整且回代无幸存点，`all_classes_excluded=true`，报告为 `work/mordell_fallback_4961153_analysis.json`。原整编号证明约2524.723秒，解集为空，因此无需为分类重复计算；独立两表对照只用于测量真实收益，不改变主证明。
 
 ### 8.250 4961153的两条曲线与完整加速对照
 
@@ -6719,7 +6719,7 @@ K=28201068;E=ellinit([0,0,0,0,-K]);R=ellrank(E);print("TARGET_K ",K," ",R);
 GP
 ```
 
-分别运行 `integral_curve_certificate_pari_rank.py`：第一条以 `3796/9,213452/27` 为输入点，第二条以 `1533,59787` 为输入点。两条均要求精确秩1、饱和指数1和唯一 `INTEGRAL_ENUMERATION_FINISHED`。第一条完整整点集为空；第二条完整整点为 `$ (1533,\pm59787)$`。通用分析器随后按奇偶不同的回代公式确认两个类都没有幸存点，且没有缺失证书或不确定秩界。
+分别运行 `integral_curve_certificate_pari_rank.py`：第一条以 `3796/9,213452/27` 为输入点，第二条以 `1533,59787` 为输入点。两条均要求精确秩1、饱和指数1和唯一 `INTEGRAL_ENUMERATION_FINISHED`。第一条完整整点集为空；第二条完整整点为 `$` (1533,\pm59787)`$`。通用分析器随后按奇偶不同的回代公式确认两个类都没有幸存点，且没有缺失证书或不确定秩界。
 
 `experiments/thue_crt_inverted_descent_4961153_curves_cuberoot.gp` 在原第四版求解器基础上只加入这两条完整表，其他分支不变。`n=3,4,20$` 的全部四组已知见证回归通过后，执行独立对照：
 
@@ -6734,25 +6734,25 @@ python3 -u experiments/run_cuberoot_reproof.py 4961153 \
   --report work/curve_4961153_proof.json > work/curve_4961153_proof_driver.log 2>&1
 ```
 
-新输出中 `$ \delta=7,28$` 的 `CUBE_DESCENT` 均为 `unresolved=[]`，不再出现 `$D=343$` 或 `$D=21952$` 的 Thue 调用。最终 `SEARCH_OK 4961153 base=565 strong=276 ne=4019 after=0 inverted=0 time=117269`，解集为空，驱动器单项计时约 **120.828** 秒，工具墙钟约 **122.713** 秒。证明 SHA-256 为 `944e150c8986e47927c1b9120ae1f433560a27eb29a51e2758e1a26ddb032b52`，求解器 SHA-256 为 `4f636645842c17cf5d91c3b7509105f6e93b900afa5cdb988fb59fd542508093`。
+新输出中 `$` \delta=7,28`$` 的 `CUBE_DESCENT` 均为 `unresolved=[]`，不再出现 `$D=343$` 或 `$D=21952$` 的 Thue 调用。最终 `SEARCH_OK 4961153 base=565 strong=276 ne=4019 after=0 inverted=0 time=117269`，解集为空，驱动器单项计时约 **120.828** 秒，工具墙钟约 **122.713** 秒。证明 SHA-256 为 `944e150c8986e47927c1b9120ae1f433560a27eb29a51e2758e1a26ddb032b52`，求解器 SHA-256 为 `4f636645842c17cf5d91c3b7509105f6e93b900afa5cdb988fb59fd542508093`。
 
 `certificates/curve_4961153_comparison.json` 绑定原证明、两条曲线、新证明及计时。两表对原路径的驱动器时间比为 **20.895205**，GP 时间比为 **21.235987**。这次原路径已经完整结束，故加速比有明确基线；不同时间的机器负载仍可能影响墙钟，不能把该单例外推为全区间固定加速比。新对照位于独立目录，不改变主证明、不重复增加认证数。`scripts/regression.py` 新增 `curve_4961153_two_complete_curve_classes` 和 `curve_4961153_complete_speedup_comparison` 检查，同时验证分析器、原证明、新证明、已知见证和时间比；完整输出为 `work/curve_4961153_full_regression.log`。最终完整 `make smoke` 全部通过，内部计时约 **1023.167** 秒，设备脱敏及文档检查均通过。
 
 ### 8.251 秩界、生成元数量与未决实验的边界
 
-通用分析器不仅要求秩上下界相等，还要求可用于饱和的独立生成元数量等于该精确秩。`4983551` 的 `$K=33728991267$` 虽有精确秩2，但 PARI 只返回一个生成点，故不能把这一点当作完整 Mordell–Weil 基。第一次直接调用 `integral_curve_certificate_pari_rank.py` 因而以 `the number of independent points must equal the exact rank` 拒绝，未生成曲线证书。随后改用 Sage 独立寻找第二个生成元，也在1200秒上限内超时退出，没有生成证书。Sage 输出只有秩界、挠群和曲线定义，没有饱和基或完整整点集，不能用于判坏或加速；`4983551` 已由其他完整路径在约2170.549秒完成，解集为空。
+通用分析器不仅要求秩上下界相等，还要求可用于饱和的独立生成元数量等于该精确秩。`4983551` 的 `$`K=33728991267`$` 虽有精确秩2，但 PARI 只返回一个生成点，故不能把这一点当作完整 Mordell–Weil 基。第一次直接调用 `integral_curve_certificate_pari_rank.py` 因而以 `the number of independent points must equal the exact rank` 拒绝，未生成曲线证书。随后改用 Sage 独立寻找第二个生成元，也在1200秒上限内超时退出，没有生成证书。Sage 输出只有秩界、挠群和曲线定义，没有饱和基或完整整点集，不能用于判坏或加速；`4983551` 已由其他完整路径在约2170.549秒完成，解集为空。
 
-`K=303560921403$` 的秩界为 `$[1,3]$`，`K=4856974742448$` 虽精确秩1但没有返回生成点，也不能直接饱和。分析器在 `work/mordell_fallback_4983551_analysis.json` 中将三者都列入 `unresolved_rank_evidence`，且 `all_classes_excluded=false`。另一个相关实验 `$K=4842144852912$` 在1200秒生成元搜索上限内没有给出完整基，其 Sage 输出不能用于判坏或加速；原 `4975937` 已由其他完整路径证明，解集为空，不受该实验影响。
+`K=303560921403$` 的秩界为 `$[1,3]$``，`K=4856974742448`$` 虽精确秩1但没有返回生成点，也不能直接饱和。分析器在 `work/mordell_fallback_4983551_analysis.json` 中将三者都列入 `unresolved_rank_evidence`，且 `all_classes_excluded=false`。另一个相关实验 `$`K=4842144852912`$` 在1200秒生成元搜索上限内没有给出完整基，其 Sage 输出不能用于判坏或加速；原 `4975937` 已由其他完整路径证明，解集为空，不受该实验影响。
 
 `K=21482928$` 与 `$K=302634053307$` 则分别取得了精确秩1、饱和指数1和完整空整点集，证明对应类可排除；这些成功案例与上述未决实验必须严格区分。`scripts/regression.py` 新增 `generic_mordell_incomplete_rank_rejected`，检查秩2缺第二生成元、秩界不确定和缺生成元均不会被误判为可排除。首次完整回归的启动早于该检查的写入，故其通过结果不覆盖新检查；随后以当前源码重新运行，日志明确包含 `generic_mordell_incomplete_rank_rejected=true` 和 `ALL_PARI_REGRESSIONS_PASSED`，内部计时约 **1030.783** 秒，最终输出为 `work/mordell_rank_guard_full_regression.log`。设备脱敏及文档检查均通过。
 
 ### 8.252 K85258683的空整点集与5002255的完整对照
 
-`5002255` 的唯一未决下降类为 `$ (g,a,b,c)=(3,8445,1777,3)$`，对应 `$ \delta=2$`。偶数情形给出 `$A=ga=25335$`、`B=gb=5331$`、`C=3$`，故 `$K=B^2C=85258683$`。PARI 精确秩为1，返回有理点 `$ (1777/4,12439/8)$`；独立秩证据为 `work/mordell_5002255_rank.txt`，伴随日志为空。Sage 进一步确认挠群平凡、饱和指数1，并在约 **0.519** 秒完成 `INTEGRAL_POINTS []` 和 `INTEGRAL_ENUMERATION_FINISHED`，证书为 `certificates/mordell_K85258683_5002255_integral.json`。
+`5002255` 的唯一未决下降类为 `$ (g,a,b,c)=(3,8445,1777,3)$`，对应 `$ \delta=2$`。偶数情形给出 `$A=ga=25335$``、`B=gb=5331`$`、`C=3$`，故 `$K=B^2C=85258683$`。PARI 精确秩为1，返回有理点 `$ (1777/4,12439/8)$`；独立秩证据为 `work/mordell_5002255_rank.txt`，伴随日志为空。Sage 进一步确认挠群平凡、饱和指数1，并在约 **0.519** 秒完成 `INTEGRAL_POINTS []` 和 `INTEGRAL_ENUMERATION_FINISHED`，证书为 `certificates/mordell_K85258683_5002255_integral.json`。
 
 空整点集直接排除该类，不需要再用候选点估计解的大小。通用分析器在 `work/mordell_fallback_5002255_analysis.json` 中确认一类、一份完整证书、无缺失秩证据、无幸存点，`all_classes_excluded=true`，但单独这份分析仍不是整编号证明。
 
-`experiments/thue_crt_inverted_descent_5002255_curves_cuberoot.gp` 在原第四版求解器上只增加 `K=85258683` 的空表。先用 `$n=3,4,20$` 验证全部四组已知见证，再在独立目录执行整编号对照：
+`experiments/thue_crt_inverted_descent_5002255_curves_cuberoot.gp` 在原第四版求解器上只增加 `K=85258683` 的空表。先用 `$`n=3,4,20`$` 验证全部四组已知见证，再在独立目录执行整编号对照：
 
 ```bash
 NOCUBEDESCENT=0 NOINVERTEDCUBEDESCENT=0 INVERTEDTHUELIMIT=5 \
@@ -6765,13 +6765,13 @@ python3 -u experiments/run_cuberoot_reproof.py 5002255 \
   --report work/curve_5002255_proof.json > work/curve_5002255_proof_driver.log 2>&1
 ```
 
-输出明确包含 `MORDELL_INTEGRAL_TABLE K=85258683 points=0`，下降类变为 `unresolved=[]`，不再出现 `$D=8$` 的 Thue 调用。最终 `SEARCH_OK 5002255 base=431 strong=285 ne=5190 after=0 inverted=0 time=68209`，解集为空。驱动器单项计时约 **68.644** 秒，工具墙钟约 **70.585** 秒；原完整路径驱动器约 **736.646** 秒、GP 时间约 **729.691** 秒、`after=1`。新证明 SHA-256 为 `21579946530cb89cb2b549eede802ea1062511698acb91fbd06399a5a9b6407e`，求解器 SHA-256 为 `155ff2030c52012af4182325e341063883e9818f9fd45b2a852103abb86f09bf`。
+输出明确包含 `MORDELL_INTEGRAL_TABLE K=85258683 points=0`，下降类变为 `unresolved=[]`，不再出现 `$`D=8`$` 的 Thue 调用。最终 `SEARCH_OK 5002255 base=431 strong=285 ne=5190 after=0 inverted=0 time=68209`，解集为空。驱动器单项计时约 **68.644** 秒，工具墙钟约 **70.585** 秒；原完整路径驱动器约 **736.646** 秒、GP 时间约 **729.691** 秒、`after=1`。新证明 SHA-256 为 `21579946530cb89cb2b549eede802ea1062511698acb91fbd06399a5a9b6407e`，求解器 SHA-256 为 `155ff2030c52012af4182325e341063883e9818f9fd45b2a852103abb86f09bf`。
 
 `certificates/curve_5002255_comparison.json` 绑定两份完整证明、曲线证书、分析报告及时间比：驱动器约 **10.731331** 倍，GP 约 **10.697870** 倍。这里原路径已经完整结束，因此加速比有有效基线；它仍是单编号测量，不外推为固定全局加速。主证明保持不变，新对照在独立目录，不重复计数。`scripts/regression.py` 新增 `curve_5002255_empty_integral_class` 和 `curve_5002255_complete_speedup_comparison`，同时验证曲线证书、已知见证、两份证明和求解器哈希；完整输出为 `work/curve_5002255_full_regression.log`。
 
 ### 8.253 同名曲线证书的不可变兼容修复
 
-`K=85258683$` 也已用于旧编号 `3751247`。首次为 `5002255` 写入同名证书时，旧文件 `certificates/mordell_K85258683_integral.json` 的证据路径和 SHA-256 被改变，导致既有曲线族在 `write_json()` 的不可变断言处拒绝。这是元数据冲突，不是整点集差异：旧 Sage 原件与新 Sage 结果均为同一有理点 `$(1777/4,12439/8)$`、饱和指数1及完整空整点集。
+`K=85258683$`` 也已用于旧编号 `3751247`。首次为 `5002255` 写入同名证书时，旧文件 `certificates/mordell_K85258683_integral.json` 的证据路径和 SHA-256 被改变，导致既有曲线族在 `write_json()` 的不可变断言处拒绝。这是元数据冲突，不是整点集差异：旧 Sage 原件与新 Sage 结果均为同一有理点 ``$(1777/4,12439/8)$`、饱和指数1及完整空整点集。
 
 首先将本次新证据独立保存为 `certificates/mordell_K85258683_5002255_integral.json` 和 `certificates/mordell_K85258683_5002255_integral_sage.txt`，其秩证据为 `work/mordell_5002255_rank.txt`。随后用旧证据 `work/targeted_family_3751247.txt` 及旧生成点重新生成原证书，并用旧原件 `work/K85258683_integral.txt` 恢复原 Sage 文件。恢复后的 SHA-256 分别为 `02f724b1715532547ccad227967312929349ff6cc00de5a3b57a6de70c516411` 和 `7eeb9e33649cce194a870daec597c808d8cfbe9afd329b12d2eacfa0169035ce`，与旧曲线族 `certificates/D8_K42197558099427_K85258683_family.json` 中的记录逐字一致。旧审计 `validate_curve_experiment(85258683,3751247)` 再次通过，恢复原 `gp_time_ratio=8.598694406612502`，不以新对照改写历史。
 
@@ -6779,13 +6779,13 @@ python3 -u experiments/run_cuberoot_reproof.py 5002255 \
 
 ### 8.254 四条曲线覆盖5026321的五个下降类
 
-`5026321` 的原输出包含 `CUBE_DESCENT_DEFER`，故严格驱动器报告 `UNRESOLVED_NOT_A_CERTIFICATE`，不能直接归档或作为加速基线。通用分析器识别出五个未决类，分别位于 `$ \delta=3,7,7,14,21$，对应四条曲线： `$K=22654512,123341232,1110071088,7708827$`。其中 `$K=1110071088$` 同时用于 `$ \delta=7$` 和 `$ \delta=21$` 的两个类。所有曲线都有相等的精确秩上下界和数量足够的独立生成元，包括两条秩2曲线。
+`5026321` 的原输出包含 `CUBE_DESCENT_DEFER`，故严格驱动器报告 `UNRESOLVED_NOT_A_CERTIFICATE`，不能直接归档或作为加速基线。通用分析器识别出五个未决类，分别位于 `$` \delta=3,7,7,14,21`$，对应四条曲线： `$K=22654512,123341232,1110071088,7708827$`。其中 `$K=1110071088$` 同时用于 `$ \delta=7$` 和 `$ \delta=21$` 的两个类。所有曲线都有相等的精确秩上下界和数量足够的独立生成元，包括两条秩2曲线。
 
-独立秩证据统一保存在 `work/mordell_5026321_rank.txt`，伴随日志为空。Sage 逐条验证挠群平凡、饱和指数1及唯一 `INTEGRAL_ENUMERATION_FINISHED`： `$K=123341232$` 的完整整点集为空；`K=22654512$` 有 `$ (2977,\pm162361)$`；`K=1110071088$` 有8个整点；`K=7708827$` 有 `$ (1603,\pm64120)$`。所有新证书均按 `5026321` 命名，避免同名覆盖：`mordell_K<K>_5026321_integral.json` 和对应 Sage 文件。完整枚举约0.25–0.61秒。
+独立秩证据统一保存在 `work/mordell_5026321_rank.txt`，伴随日志为空。Sage 逐条验证挠群平凡、饱和指数1及唯一 `INTEGRAL_ENUMERATION_FINISHED`： `$`K=123341232`$` 的完整整点集为空；`K=22654512$` 有 `$ (2977,\pm162361)$``；`K=1110071088`$` 有8个整点；`K=7708827$` 有 `$ (1603,\pm64120)$`。所有新证书均按 `5026321` 命名，避免同名覆盖：`mordell_K<K>_5026321_integral.json` 和对应 Sage 文件。完整枚举约0.25–0.61秒。
 
 `work/mordell_fallback_5026321_analysis.json` 按各 `$ \delta$` 的奇偶和 `$ (g,a,b,c)$` 逐点回代，五个类均无幸存点，`complete_curve_table_count=4`，`all_classes_excluded=true`。该分析只证明类排除，不替代整编号证明。
 
-`experiments/thue_crt_selective_5026321_curves_cuberoot.gp` 在已验证的选择性求解器上加入四条完整表。设置 `NOCUBEDESCENT=0` 保留主下降，设置 `NOINVERTEDCUBEDESCENT=1` 只关闭反向可选下降，同时保留无条件 Thue 和其他后备。先用 `$n=3,4,20$` 验证全部已知见证，再执行：
+`experiments/thue_crt_selective_5026321_curves_cuberoot.gp` 在已验证的选择性求解器上加入四条完整表。设置 `NOCUBEDESCENT=0` 保留主下降，设置 `NOINVERTEDCUBEDESCENT=1` 只关闭反向可选下降，同时保留无条件 Thue 和其他后备。先用 `$`n=3,4,20`$` 验证全部已知见证，再执行：
 
 ```bash
 NOCUBEDESCENT=0 NOINVERTEDCUBEDESCENT=1 INVERTEDTHUELIMIT=5 \
@@ -6798,17 +6798,17 @@ python3 -u experiments/run_cuberoot_reproof.py 5026321 \
   --report work/curve_5026321_proof.json > work/curve_5026321_proof_driver.log 2>&1
 ```
 
-最终 `$ \delta=3,7,14,21$` 的 `CUBE_DESCENT` 均为 `unresolved=[]`，输出 `SEARCH_OK 5026321 base=2749 strong=1057 ne=31090 after=0 inverted=0 time=131109`，解集为空，且没有下降保留标记。驱动器单项计时约 **131.789** 秒，工具墙钟约 **133.674** 秒。证明 SHA-256 为 `80501ccc27a655f0e8e3b7b9c21d6f5846e548902ff2e8875a4f51cf540a5798`，求解器 SHA-256 为 `0d954e13c1b43a63fa9d78171ee2cc826905198d8982bec68c098ea9b5e17884`。
+最终 `$` \delta=3,7,14,21`$` 的 `CUBE_DESCENT` 均为 `unresolved=[]`，输出 `SEARCH_OK 5026321 base=2749 strong=1057 ne=31090 after=0 inverted=0 time=131109`，解集为空，且没有下降保留标记。驱动器单项计时约 **131.789** 秒，工具墙钟约 **133.674** 秒。证明 SHA-256 为 `80501ccc27a655f0e8e3b7b9c21d6f5846e548902ff2e8875a4f51cf540a5798`，求解器 SHA-256 为 `0d954e13c1b43a63fa9d78171ee2cc826905198d8982bec68c098ea9b5e17884`。
 
 新证明和日志按原字节原子归档为 `work/forward_cuberoot/thue_retries/000502/5026321_fullCuberoot.txt`，`retry_actions()` 验收通过；归档记录为 `work/curve_5026321_adoption.json`。统一连续前缀已达到 **5,032,382**，证明该编号已被正式接受。`scripts/regression.py` 新增 `curve_5026321_four_curve_classes` 和 `curve_5026321_complete_badness`，同时检查按编号命名的证书、五类回代、无保留项证明、已知见证及归档哈希；完整输出为 `work/curve_5026321_full_regression.log`，报告明确包含 `curve_5026321_four_curve_classes=5`、`curve_5026321_complete_badness=true` 和 `ALL_PARI_REGRESSIONS_PASSED`，内部计时约 **1057.119** 秒，设备脱敏及文档检查均通过。原含保留项输出不作为完整加速基线，本案例也不外推为全局固定加速比。
 
 ### 8.255 两条秩2曲线与5044465的完整加速对照
 
-`5044465` 的两个未决类分别位于 `$ \delta=2,3$`，对应 `$K=2061723$` 和 `$K=296888112$`，均为精确秩2且具有两个独立生成点。独立秩证据统一保存在 `work/mordell_5044465_rank.txt`，伴随日志为空。Sage 验证两条曲线挠群平凡、饱和指数1，并在约0.58秒完成完整整点枚举：`K=2061723$` 的整点集为空，`K=296888112$` 只有 `$ (3612,\pm216396)$`。
+`5044465` 的两个未决类分别位于 `$ \delta=2,3$`，对应 `$K=2061723$` 和 `$K=296888112$``，均为精确秩2且具有两个独立生成点。独立秩证据统一保存在 `work/mordell_5044465_rank.txt`，伴随日志为空。Sage 验证两条曲线挠群平凡、饱和指数1，并在约0.58秒完成完整整点枚举：`K=2061723`$` 的整点集为空，`K=296888112$` 只有 `$ (3612,\pm216396)$`。
 
-`K=296888112$` 的 `$B=3316$`，而 `$3612-3316=296$`，故两点坐标都不能被 `$B$` 整除，无法进入后续回代。`K=2061723$` 则因完整空集直接排除。分析器在 `work/mordell_fallback_5044465_analysis.json` 中确认两个类均排除且无幸存点，证书均按 `5044465` 命名，避免同名覆盖。
+`K=296888112$` 的 `$B=3316$`，而 `$3612-3316=296$`，故两点坐标都不能被 `$B$`` 整除，无法进入后续回代。`K=2061723`$` 则因完整空集直接排除。分析器在 `work/mordell_fallback_5044465_analysis.json` 中确认两个类均排除且无幸存点，证书均按 `5044465` 命名，避免同名覆盖。
 
-`experiments/thue_crt_inverted_descent_5044465_curves_cuberoot.gp` 在原第四版路径上只加入这两条完整表。先用 `$n=3,4,20$` 验证全部四组已知见证，再在独立目录执行：
+`experiments/thue_crt_inverted_descent_5044465_curves_cuberoot.gp` 在原第四版路径上只加入这两条完整表。先用 `$`n=3,4,20`$` 验证全部四组已知见证，再在独立目录执行：
 
 ```bash
 NOCUBEDESCENT=0 NOINVERTEDCUBEDESCENT=0 INVERTEDTHUELIMIT=5 \
@@ -6821,13 +6821,13 @@ python3 -u experiments/run_cuberoot_reproof.py 5044465 \
   --report work/curve_5044465_proof.json > work/curve_5044465_proof_driver.log 2>&1
 ```
 
-输出中 `$ \delta=2,3$` 的 `CUBE_DESCENT` 均为 `unresolved=[]`，不再出现 `$D=8$` 或 `$D=27$` 的 Thue 调用。最终 `SEARCH_OK 5044465 base=239 strong=154 ne=6915 after=0 inverted=2 time=66666`，解集为空。驱动器单项计时约 **67.064** 秒，工具墙钟约 **83.568** 秒；原完整路径驱动器约 **1004.682** 秒、GP 时间约 **992.877** 秒、`after=2`。新证明 SHA-256 为 `7b7ac698059957e51ae998ce94afeee832b50bca21746969d347c419c2141f4b`，求解器 SHA-256 为 `b62b6f4b35e13155d7980addebb6d94b7e397de82111cf2b61410ab76d8c9dda`。
+输出中 `$` \delta=2,3`$` 的 `CUBE_DESCENT` 均为 `unresolved=[]`，不再出现 `$D=8$` 或 `$D=27$` 的 Thue 调用。最终 `SEARCH_OK 5044465 base=239 strong=154 ne=6915 after=0 inverted=2 time=66666`，解集为空。驱动器单项计时约 **67.064** 秒，工具墙钟约 **83.568** 秒；原完整路径驱动器约 **1004.682** 秒、GP 时间约 **992.877** 秒、`after=2`。新证明 SHA-256 为 `7b7ac698059957e51ae998ce94afeee832b50bca21746969d347c419c2141f4b`，求解器 SHA-256 为 `b62b6f4b35e13155d7980addebb6d94b7e397de82111cf2b61410ab76d8c9dda`。
 
 `certificates/curve_5044465_comparison.json` 绑定两份完整证明、曲线证书、分析报告和实际时间比：驱动器约 **14.980938** 倍，GP 约 **14.893304** 倍。这次原路径本身是有效完整证明，故加速比有明确基线；单例结果仍不表示全局固定加速。主证明保持不变，新对照在独立目录，不重复计数。`scripts/regression.py` 新增 `curve_5044465_two_complete_curve_classes` 和 `curve_5044465_complete_speedup_comparison`，同时检查秩证据、曲线证书、两份证明、已知见证和求解器哈希；完整输出为 `work/curve_5044465_full_regression.log`，报告明确包含 `curve_5044465_two_complete_curve_classes=2`、`curve_5044465_complete_speedup_comparison=true` 和 `ALL_PARI_REGRESSIONS_PASSED`，内部计时约 **1040.630** 秒，设备脱敏及文档检查均通过。
 
 ### 8.256 K3032003043的空整点集与5054769的完整对照
 
-`5054769` 的唯一未决下降类为 `$ (g,a,b,c)=(3,53,10597,1)$`，对应 `$ \delta=2$`。偶数情形给出 `$A=ga=159$`、`B=gb=31791$`、`C=3`，故 `$K=B^2C=31791^2\times3=3032003043$`。通用分析器按 `$B=gb$` 独立重算 `$K=B^2C$，与原始 `$K=3032003043$` 一致。PARI 精确秩为1，返回有理点 `$ (3431276809/992016,193490903110501/988047936)$`；独立秩证据为 `work/mordell_5054769_rank.txt`，日志为空。Sage 验证挠群平凡、饱和指数1，并在约 **0.992** 秒完成 `INTEGRAL_POINTS []` 和 `INTEGRAL_ENUMERATION_FINISHED`，证书为 `certificates/mordell_K3032003043_5054769_integral.json`。
+`5054769` 的唯一未决下降类为 `$ (g,a,b,c)=(3,53,10597,1)$`，对应 `$ \delta=2$`。偶数情形给出 `$A=ga=159$``、`B=gb=31791`$`、`C=3`，故 `$K=B^2C=31791^2\times3=3032003043$`。通用分析器按 `$B=gb$` 独立重算 `$K=B^2C$`，与原始 ``$K=3032003043$` 一致。PARI 精确秩为1，返回有理点 `$ (3431276809/992016,193490903110501/988047936)$`；独立秩证据为 `work/mordell_5054769_rank.txt`，日志为空。Sage 验证挠群平凡、饱和指数1，并在约 **0.992** 秒完成 `INTEGRAL_POINTS []` 和 `INTEGRAL_ENUMERATION_FINISHED`，证书为 `certificates/mordell_K3032003043_5054769_integral.json`。
 
 空整点集直接排除该类。通用分析器在 `work/mordell_fallback_5054769_analysis.json` 中确认一类、一份完整证书、无缺失秩证据、无幸存点，`all_classes_excluded=true`，但单独这份分析仍不是整编号证明。
 
@@ -6844,19 +6844,19 @@ python3 -u experiments/run_cuberoot_reproof.py 5054769 \
   --report work/curve_5054769_proof.json > work/curve_5054769_proof_driver.log 2>&1
 ```
 
-输出明确包含 `MORDELL_INTEGRAL_TABLE K=3032003043 points=0`，下降类变为 `unresolved=[]`，不再出现 `$D=8$` 的 Thue 调用。最终 `SEARCH_OK 5054769 base=336 strong=226 ne=1536 after=0 inverted=2 time=34813`，解集为空。驱动器单项计时约 **35.070** 秒，工具墙钟约 **38.645** 秒；原完整路径 GP 时间约 **461.681** 秒、`after=1`，其中 `$D=8$` 从43441毫秒到461555毫秒，约 **418.114** 秒。新证明 SHA-256 为 `0046b432439229f623d9de6b7e0fdd95213d81a1703b5fed0cd4f4ae84a310c2`，求解器 SHA-256 为 `5fe0bf8fd54a7bd62f3bf2a989b1b96246c22589cdeda23b444b1655f92f70af`。
+输出明确包含 `MORDELL_INTEGRAL_TABLE K=3032003043 points=0`，下降类变为 `unresolved=[]`，不再出现 `$`D=8`$` 的 Thue 调用。最终 `SEARCH_OK 5054769 base=336 strong=226 ne=1536 after=0 inverted=2 time=34813`，解集为空。驱动器单项计时约 **35.070** 秒，工具墙钟约 **38.645** 秒；原完整路径 GP 时间约 **461.681** 秒、`after=1`，其中 `$`D=8`$` 从43441毫秒到461555毫秒，约 **418.114** 秒。新证明 SHA-256 为 `0046b432439229f623d9de6b7e0fdd95213d81a1703b5fed0cd4f4ae84a310c2`，求解器 SHA-256 为 `5fe0bf8fd54a7bd62f3bf2a989b1b96246c22589cdeda23b444b1655f92f70af`。
 
 `certificates/curve_5054769_comparison.json` 绑定两份完整证明、曲线证书、分析报告及时间比：驱动器约 **13.242807** 倍，GP 约 **13.261741** 倍。这里原路径已经完整结束，因此加速比有有效基线；它仍是单编号测量，不外推为固定全局加速。主证明保持不变，新对照在独立目录，不重复计数。`scripts/regression.py` 新增 `curve_5054769_empty_integral_class` 和 `curve_5054769_complete_speedup_comparison`，同时验证曲线证书、已知见证、两份证明和求解器哈希；完整输出为 `work/curve_5054769_full_regression.log`。最终回归日志明确包含 `curve_5054769_empty_integral_class=true`、`curve_5054769_complete_speedup_comparison=true` 和 `ALL_PARI_REGRESSIONS_PASSED`，内部计时约 **1087.271** 秒，工具墙钟约 **1091.457** 秒；设备脱敏及文档检查均通过。
 
 ### 8.257 通用完整曲线表构建器及两个新前沿对照
 
-本节将8.249节的只读分析器推进为可复现的独立求解器构建流程。新组件为 `experiments/build_verified_mordell_solver.py`，基础求解器、派生求解器和证书均保留 SHA-256。它不是在全区间搜索时在线替换 GP 文件，而是为指定 `$n$` 生成单独文件，因而不会改变已经运行的任务。
+本节将8.249节的只读分析器推进为可复现的独立求解器构建流程。新组件为 `experiments/build_verified_mordell_solver.py`，基础求解器、派生求解器和证书均保留 SHA-256。它不是在全区间搜索时在线替换 GP 文件，而是为指定 `$`n`$` 生成单独文件，因而不会改变已经运行的任务。
 
 构建器从原输出中提取本编号的 `CUBE_DESCENT` 未决类，按 `$ \delta$` 的奇偶重算 `$A,B,C,K$`，然后调用 `load_curve_certificate(K,n)`。只有以下项目全部满足才会写入 `mordell_integral_table(K)`：
 
 - PARI 秩上下界相等，独立生成点数量等于精确秩，秩证据日志为空；
 - Sage 验证挠群平凡、饱和指数为1，且饱和基的大小等于秩；
-- 原始 Sage 输出恰有一个 `INTEGRAL_ENUMERATION_FINISHED`，整点集满足 `$Y^2=X^3-K$`；
+- 原始 Sage 输出恰有一个 `INTEGRAL_ENUMERATION_FINISHED`，整点集满足 `$`Y^2=X^3-K`$`；
 - 原始输出的 `INTEGRAL_POINTS` 与 JSON 证书中的整点集完全一致。既支持新版的整数对列表，也支持旧版的 Sage 射影坐标文本；
 - 优先使用 `mordell_K<K>_<n>_integral.json` 和对应 Sage 原件，避免同名曲线覆盖历史证据。旧证书若缺少独立秩证据，不能直接借用其“完整”字样，须为新编号重新建立证据链。
 
@@ -6864,11 +6864,11 @@ python3 -u experiments/run_cuberoot_reproof.py 5054769 \
 
 本轮共完成16条新曲线的独立秩证据、饱和和完整整点枚举。按编号分组如下：
 
-- `4947967`：`$K=3195072$`，秩2，4个整点；`4995249`：`$K=8256843$`，秩1，2个整点；`5025727`：`$K=293495643$`，秩1；`5031181`：`$K=915393072$`，秩2。
-- `4889123`：`$K=163163510832$`，秩1；`4943249`：`$K=73210800$`，秩2；`4988593`：`$K=27560883$` 和 `$K=440974128$`，秩分别为2和1。
+- `4947967`：`$`K=3195072`$`，秩2，4个整点；`4995249`：`$`K=8256843`$`，秩1，2个整点；`5025727`：`$`K=293495643`$`，秩1；`5031181`：`$`K=915393072`$`，秩2。
+- `4889123`：`$`K=163163510832`$`，秩1；`4943249`：`$`K=73210800`$`，秩2；`4988593`：`$K=27560883$` 和 `$K=440974128$`，秩分别为2和1。
 - `5022207`：`$K=173371212$` 的完整整点集为空，`$K=693484848$` 为秩3且有12个整点。这里实际验证秩3的饱和基和完整枚举，不是只对高秩作启发式跳过。
-- `5074319`：`$K=2193322563$`，秩1，完整整点集为空。GP 秩输出的第三个数值不是本流程采用的挠群阶；另以 `elltors` 和 Sage 独立确认挠群平凡。
-- `5084421`：`$K=38570515632$`，秩1，2个整点；`5086001`：`$K=705675$` 的完整整点集为空，`$K=101617200$` 有2个整点。
+- `5074319`：`$`K=2193322563`$`，秩1，完整整点集为空。GP 秩输出的第三个数值不是本流程采用的挠群阶；另以 `elltors` 和 Sage 独立确认挠群平凡。
+- `5084421`：`$`K=38570515632`$`，秩1，2个整点；`5086001`：`$K=705675$` 的完整整点集为空，`$K=101617200$` 有2个整点。
 
 首次批处理有8条曲线因有理坐标被错误转换为形如 `[ numerator , denominator ]` 的命令行参数而退出。这些输出没有完整枚举结束标记，也没有用于判定；原件保存在 `work/incomplete_mordell/`。修正为分数文本后重跑，全部获得完整证书。这种输入错误与秩界不确定、生成元缺失和枚举超时严格区分。
 
@@ -6914,9 +6914,9 @@ python3 -u experiments/run_cuberoot_reproof.py 5084421 \
 
 - `5088251`：`$K=397488$`，秩1；`$K=9937200$`，秩2。前者已有旧版整点记录，但旧 JSON 没有 `pari_rank_evidence` 字段，不能直接通过新分析器验收；因此按编号重新生成 `mordell_K397488_5088251_integral.json`，而不是覆盖旧文件。
 - `5097169`：`$K=229320147$`，秩2；`$K=18574931907$`，秩1。
-- `5098673`：`$K=54969425307$`，秩1；`5100113`：`$K=417787698123$`，秩1。
+- `5098673`：`$`K=54969425307`$`，秩1；`5100113`：`$`K=417787698123`$`，秩1。
 
-六条曲线均有独立 PARI 秩证据、平凡挠群、饱和指数1、完整整点枚举和逐点回代检查。相应的独立选择性求解器均通过 `$n=3,4,20$` 的四组见证检查，整编号严格输出如下：
+六条曲线均有独立 PARI 秩证据、平凡挠群、饱和指数1、完整整点枚举和逐点回代检查。相应的独立选择性求解器均通过 `$`n=3,4,20`$` 的四组见证检查，整编号严格输出如下：
 
 - `5088251`：`SEARCH_OK 5088251 base=219 strong=97 ne=865 after=0 inverted=0 time=77049`，解集为空，证明 SHA-256 为 `7aa91fc77a70aa716b31febd6ce058af6b287cd87912aaec1cd7b74c85e422aa`。
 - `5097169`：`SEARCH_OK 5097169 base=1877 strong=560 ne=9754 after=0 inverted=0 time=59151`，解集为空，证明 SHA-256 为 `67f3b5e6fdc2ff50f79e066d8258da71946306bd8e4c54dd6a8c68352b49824d`。
@@ -6939,20 +6939,20 @@ python3 -u experiments/run_cuberoot_reproof.py 5084421 \
 
 `experiments/run_mordell_frontier.py` 将8.257和8.258节的步骤组成单编号队列。输入为明确的 `$n$` 列表，不使用搜索结果缓存代替证明。每个任务依次执行：读取直接下降类、独立复算 PARI 秩、检查精确秩与生成元数量、独立 Sage 饱和及完整整点枚举、逐点回代、构建独立选择性求解器、复核 `$n=3,4,20$` 的四组见证、运行整编号严格证明、原子采用主证明。采用时先写日志再写证明，使用不覆盖已有文件的硬链接；若另一任务已经写入主证明，则保留它并核对两组解集。队列返回 `ALREADY_CERTIFIED` 时不重复计算。
 
-原输出可以只包含 `CUBE_DESCENT` 而未包含秩数据。队列不要求原日志已经调用过 `ellrank`，而是从 `$K=B^2C$` 重新独立计算。`integral_curve_certificate_pari_rank.py` 继续处理正秩且生成点足够的情形；新增 `integral_curve_certificate_pari_rank0.py` 处理 PARI 已严格证明秩0的情形。后者要求秩证据为 `$[0,0,\text{flag},[]]$`、日志为空、Sage 挠群平凡，再调用 `integral_points(mw_base=[],both_signs=True)`，仍要求唯一完整枚举结束标记和整点集一致。
+原输出可以只包含 `CUBE_DESCENT` 而未包含秩数据。队列不要求原日志已经调用过 `ellrank`，而是从 `$`K=B^2C`$` 重新独立计算。`integral_curve_certificate_pari_rank.py` 继续处理正秩且生成点足够的情形；新增 `integral_curve_certificate_pari_rank0.py` 处理 PARI 已严格证明秩0的情形。后者要求秩证据为 `$`[0,0,\text{flag},[]]`$`、日志为空、Sage 挠群平凡，再调用 `integral_points(mw_base=[],both_signs=True)`，仍要求唯一完整枚举结束标记和整点集一致。
 
 这条秩0路径在数学上很直接：代数秩严格为0且挠群平凡时，没有仿射有理点，故没有仿射整点。它不依赖点搜索的高度上限，也不依赖数值近似。`5121691` 的 `$K=1058922020460649008$` 即属此情形，完整空整点枚举约 **0.016** 秒。这说明大 `$K$` 本身不等于无法处理，关键是能否取得严格秩和完整的 Mordell–Weil 信息。
 
 自动队列给出两份新的严格单编号证明：
 
-- `5120303`：`$K=65791467$`，精确秩1，完整整点集为空。新证明为 `base=216,strong=123,ne=337,after=0,inverted=0,time=61001`，解集为空，驱动器约 **61.143** 秒，SHA-256 为 `8cbdeafb22e7297606865acfe1999c770fdc99c1f8dbfcc47a38c7b7c1c65bbd`。原完整路径约 **439.112** 秒，驱动器时间比约 **7.181694**，GP 时间比约 **7.048130**。原主证明保留，额外对照不重复计数。
-- `5123843`：`$K=36556531632$`，精确秩2，完整整点集为空。新证明为 `base=71,strong=33,ne=139,after=0,inverted=0,time=41790`，解集为空，驱动器约 **41.947** 秒，SHA-256 为 `fffd6fe891bb0381b45f9b913e5898ca6cef96de4b80dc3ffdc0be83156f814e`。此证明由队列原子采用为主证明，见 `work/mordell_frontier_queue_batch1.json`。
+- `5120303`：`$`K=65791467`$`，精确秩1，完整整点集为空。新证明为 `base=216,strong=123,ne=337,after=0,inverted=0,time=61001`，解集为空，驱动器约 **61.143** 秒，SHA-256 为 `8cbdeafb22e7297606865acfe1999c770fdc99c1f8dbfcc47a38c7b7c1c65bbd`。原完整路径约 **439.112** 秒，驱动器时间比约 **7.181694**，GP 时间比约 **7.048130**。原主证明保留，额外对照不重复计数。
+- `5123843`：`$`K=36556531632`$`，精确秩2，完整整点集为空。新证明为 `base=71,strong=33,ne=139,after=0,inverted=0,time=41790`，解集为空，驱动器约 **41.947** 秒，SHA-256 为 `fffd6fe891bb0381b45f9b913e5898ca6cef96de4b80dc3ffdc0be83156f814e`。此证明由队列原子采用为主证明，见 `work/mordell_frontier_queue_batch1.json`。
 
 `5121691` 的独立秩0对照同样完整：`base=313,strong=160,ne=1203,after=0,inverted=0,time=113797`，解集为空，驱动器约 **115.414** 秒，证明 SHA-256 为 `8f903934661bcacdb4c3a3e4b2f19acbf8c9722200a5aaac4be1d8bcdeadbc77`。原完整路径约 **109.845** 秒，因此时间比只有 **0.951745**，GP 时间比为 **0.958426**，即这条对照略慢而非加速。该案例用于验证秩0功能的完整性和正确性，不作为速度宣传。两份有效对照分别记录于 `certificates/curve_5120303_comparison.json` 和 `certificates/curve_5121691_comparison.json`。
 
-另对10个大参数曲线做独立探测，得到5个严格秩0类；对应编号在送入队列前已由主路径完成，因此全部正确跳过，不能写成新增认证。其余4个为精确秩1但没有返回生成点，1个秩界为 `$[0,2]$`。提高 `ellrank` 点搜索强度仍未解决那4个缺生成点案例，故没有生成曲线证书或判坏结论。
+另对10个大参数曲线做独立探测，得到5个严格秩0类；对应编号在送入队列前已由主路径完成，因此全部正确跳过，不能写成新增认证。其余4个为精确秩1但没有返回生成点，1个秩界为 `$`[0,2]`$`。提高 `ellrank` 点搜索强度仍未解决那4个缺生成点案例，故没有生成曲线证书或判坏结论。
 
-`5120959` 的 `$K=708053969151387$` 具有精确秩1但没有生成点，Sage `gens(proof=True)` 在900秒内未完成。`5085551` 的 `$K=4521210123$` 经 `ellanalyticrank` 得到数值解析秩0，但 PARI 文档说明零值由 `eps` 阈值判定，不能单独作为严格代数秩0证明；其 Sage `rank(proof=True)` 在1200秒上限内未完成。这两个实验均未用于判定，也没有把数值零或搜索超时当成无解证明。
+`5120959` 的 `$`K=708053969151387`$` 具有精确秩1但没有生成点，Sage `gens(proof=True)` 在900秒内未完成。`5085551` 的 `$`K=4521210123`$` 经 `ellanalyticrank` 得到数值解析秩0，但 PARI 文档说明零值由 `eps` 阈值判定，不能单独作为严格代数秩0证明；其 Sage `rank(proof=True)` 在1200秒上限内未完成。这两个实验均未用于判定，也没有把数值零或搜索超时当成无解证明。
 
 `5119297` 的 `$K=78621605322627$` 秩界为 `$[0,2]$`，同样不能进入饱和枚举流程。回归中的 `rank_bounds_or_generator_shortage_rejected` 明确要求这类输入被拒绝；`rank0_large_curve_complete_badness` 验证超大参数秩0证书、已知见证和完整整编号证明；`generic_verified_mordell_frontier_queue` 及两个 `curve_<n>_queue_complete_badness` 检查验证自动队列。完整回归输出为 `work/mordell_rank0_queue_full_regression.log`，必须明确出现新增检查和 `ALL_PARI_REGRESSIONS_PASSED`，并通过设备脱敏与文档检查。最终日志明确包含全部新增检查及 `ALL_PARI_REGRESSIONS_PASSED`，内部计时约 **1071.549** 秒，工具墙钟约 **1074.607** 秒，设备脱敏及文档检查均通过。
 
@@ -7021,21 +7021,21 @@ flock -n work/candidate_checkpoint_watch.lock \
 
 在24路困难队列之外，另从下一分片选择没有活动任务的编号进行两路曲线补证，得到三份新证明。三条曲线均为精确秩1，独立 Sage 饱和和完整整点枚举均给出空集：
 
-- `5176129`：`$K=30165723$`。整编号输出 `base=147,strong=93,ne=49,after=0,inverted=0,time=51873`，驱动器约 **52.602** 秒，解集为空。证明 SHA-256 为 `3137b51433e5107e1ffa58d2ff8bc111a0b7780656ce49a22f8b1f9ab6fa8d89`。
-- `5177303`：`$K=521576931888$`。整编号输出 `base=153,strong=72,ne=1571,after=0,inverted=0,time=48522`，驱动器约 **49.098** 秒，解集为空。证明 SHA-256 为 `a829c42e08ad2d04ea0396cf176470d65663351aad8d3f56eb6ecd0aa974c644`。
-- `5177343`：`$K=80414641618947$`，同一条曲线覆盖两个下降类。整编号输出 `base=36,strong=18,ne=234,after=0,inverted=0,time=77262`，驱动器约 **77.865** 秒，解集为空。证明 SHA-256 为 `8759b76bf431afce3a8e3e4972899c19c9a9a8aaeb9c956cbea5b0ad146af423`。
+- `5176129`：`$`K=30165723`$`。整编号输出 `base=147,strong=93,ne=49,after=0,inverted=0,time=51873`，驱动器约 **52.602** 秒，解集为空。证明 SHA-256 为 `3137b51433e5107e1ffa58d2ff8bc111a0b7780656ce49a22f8b1f9ab6fa8d89`。
+- `5177303`：`$`K=521576931888`$`。整编号输出 `base=153,strong=72,ne=1571,after=0,inverted=0,time=48522`，驱动器约 **49.098** 秒，解集为空。证明 SHA-256 为 `a829c42e08ad2d04ea0396cf176470d65663351aad8d3f56eb6ecd0aa974c644`。
+- `5177343`：`$`K=80414641618947`$`，同一条曲线覆盖两个下降类。整编号输出 `base=36,strong=18,ne=234,after=0,inverted=0,time=77262`，驱动器约 **77.865** 秒，解集为空。证明 SHA-256 为 `8759b76bf431afce3a8e3e4972899c19c9a9a8aaeb9c956cbea5b0ad146af423`。
 
-三者均为**坏数**，主证明由队列原子采用，记录为 `work/mordell_frontier_queue_next_shard.json`。各派生求解器先通过 `$n=3,4,20$` 的全部已知见证，整编号证明又经过 `retry_actions()` 和快速检查点合并复核。旧输出不构成完整基线，因此不计算虚构的加速比。
+三者均为**坏数**，主证明由队列原子采用，记录为 `work/mordell_frontier_queue_next_shard.json`。各派生求解器先通过 `$`n=3,4,20`$` 的全部已知见证，整编号证明又经过 `retry_actions()` 和快速检查点合并复核。旧输出不构成完整基线，因此不计算虚构的加速比。
 
-`5170285` 以及随后选取的 `5173741`、`5173361`、`5176555` 在队列启动前已由其他路径认证，故返回 `ALREADY_CERTIFIED`，不重复计数。`5173741` 的独立大参数曲线 `$K=11563601443954992$` 虽然可严格确定为秩0，也不需要为该编号再跑一次完整对照。
+`5170285` 以及随后选取的 `5173741`、`5173361`、`5176555` 在队列启动前已由其他路径认证，故返回 `ALREADY_CERTIFIED`，不重复计数。`5173741` 的独立大参数曲线 `$`K=11563601443954992`$` 虽然可严格确定为秩0，也不需要为该编号再跑一次完整对照。
 
 ### 8.263 秩0案例5208785与主路径案例5209265
 
-完成防重修复后，队列继续从后续分片选取未排队编号。`5208785` 的下降类对应 `$K=3255772941147$`。独立 PARI 证据为 `TARGET_K 3255772941147 [0, 0, 0, []]`，即严格代数秩0；Sage 挠群平凡，空基完整整点枚举约 **0.030** 秒并明确结束，证书为 `certificates/mordell_K3255772941147_5208785_integral.json`。
+完成防重修复后，队列继续从后续分片选取未排队编号。`5208785` 的下降类对应 `$`K=3255772941147`$`。独立 PARI 证据为 `TARGET_K 3255772941147 [0, 0, 0, []]`，即严格代数秩0；Sage 挠群平凡，空基完整整点枚举约 **0.030** 秒并明确结束，证书为 `certificates/mordell_K3255772941147_5208785_integral.json`。
 
-`5208785` 的独立选择性求解器通过 `$n=3,4,20$` 的全部见证。整编号输出 `SEARCH_OK 5208785 base=445 strong=185 ne=10544 after=0 inverted=0 time=76600`，对应类为 `unresolved=[]`，没有下降保留项，解集为空，因此是**坏数**。驱动器单项约 **80.033** 秒，证明 SHA-256 为 `72409115563d22fa9ce1918a1156c0a7e4654cad8a6785621ff0d7a009d5b539`，求解器 SHA-256 为 `b767516e2ac30008c9dff2cfca317bdb598614d8e1afd1e11a2b69f529051480`。主证明由队列原子采用，随后 `collect_candidate_checkpoint.py` 重新验收并实际新增一个认证编号，见 `work/curve_5208785_collection.log`。
+`5208785` 的独立选择性求解器通过 `$`n=3,4,20`$` 的全部见证。整编号输出 `SEARCH_OK 5208785 base=445 strong=185 ne=10544 after=0 inverted=0 time=76600`，对应类为 `unresolved=[]`，没有下降保留项，解集为空，因此是**坏数**。驱动器单项约 **80.033** 秒，证明 SHA-256 为 `72409115563d22fa9ce1918a1156c0a7e4654cad8a6785621ff0d7a009d5b539`，求解器 SHA-256 为 `b767516e2ac30008c9dff2cfca317bdb598614d8e1afd1e11a2b69f529051480`。主证明由队列原子采用，随后 `collect_candidate_checkpoint.py` 重新验收并实际新增一个认证编号，见 `work/curve_5208785_collection.log`。
 
-`5209265` 的一条相关曲线 `$K=29307357187443$` 为精确秩1但没有返回生成点，因此曲线队列不能据此生成饱和基或完整整点表。主困难队列随后通过完整第四版路径在约 **81.916** 秒内完成，解集为空，证明 SHA-256 为 `2c0ec1dae1371400d769111a73058afe12684c2d3f6114a4927f2eec9e3b2ba3`。这里使用已有的完整主证明，不为了曲线方法重复计算，也不把缺生成元解释为无解。
+`5209265` 的一条相关曲线 `$`K=29307357187443`$` 为精确秩1但没有返回生成点，因此曲线队列不能据此生成饱和基或完整整点表。主困难队列随后通过完整第四版路径在约 **81.916** 秒内完成，解集为空，证明 SHA-256 为 `2c0ec1dae1371400d769111a73058afe12684c2d3f6114a4927f2eec9e3b2ba3`。这里使用已有的完整主证明，不为了曲线方法重复计算，也不把缺生成元解释为无解。
 
 `5207569` 和 `5209297` 在辅助任务启动前已经认证，返回 `ALREADY_CERTIFIED`；`5207749` 和 `5209751` 被主队列接手，返回 `ACTIVE_IN_MAIN_SCHEDULER_NOT_DUPLICATED`。这些状态都不是失败，也不构成重复认证。`5208785` 的旧输出没有完整基线，因此不计算加速比。当前工作继续遵循“先检查活动任务、单编号加锁、完整证明、原子采用、统一复验”的顺序。
 
@@ -7043,11 +7043,11 @@ flock -n work/candidate_checkpoint_watch.lock \
 
 `5216335` 的 `$K=3783387$` 为精确秩2，PARI 返回两个独立生成点；Sage 验证饱和和完整整点枚举后，整点集为空。独立选择性求解器保留 `$n=3,4,20$` 的全部见证，整编号输出 `SEARCH_OK 5216335 base=342 strong=99 ne=220 after=0 inverted=0 time=50563`，解集为空，因此是**坏数**。驱动器约 **52.827** 秒，证明 SHA-256 为 `7bee177982ced85384dbd880c9797b94348d790235ecee36b861352c325f84cc`。
 
-`5216941` 的 `$K=11757516507711792$` 为严格秩0，挠群平凡，完整整点集为空。整编号输出 `SEARCH_OK 5216941 base=31 strong=18 ne=141 after=0 inverted=0 time=40852`，解集为空，因此是**坏数**。驱动器约 **41.409** 秒，证明 SHA-256 为 `0e86083674106d823e62b7b672c6ab9f35768eb61ac65b398306490abe92b545`。
+`5216941` 的 `$`K=11757516507711792`$` 为严格秩0，挠群平凡，完整整点集为空。整编号输出 `SEARCH_OK 5216941 base=31 strong=18 ne=141 after=0 inverted=0 time=40852`，解集为空，因此是**坏数**。驱动器约 **41.409** 秒，证明 SHA-256 为 `0e86083674106d823e62b7b672c6ab9f35768eb61ac65b398306490abe92b545`。
 
 两份证明均由队列原子采用，记录为 `work/mordell_frontier_queue_521_shard.json`。随后常规全目录汇总已经收录，故显式快速合并返回“无检查点变化”，没有重复计数。
 
-`5216833` 的 `$K=81646039649667$` 秩界为 `$[0,2]$`，没有足够生成元；`5217169` 的 `$K=734909014113147$` 为精确秩1但没有返回生成点。二者都不能仅凭这些秩数据生成完整曲线证书，更不能据此判坏。
+`5216833` 的 `$K=81646039649667$` 秩界为 `$[0,2]$``，没有足够生成元；`5217169` 的 ``$K=734909014113147$` 为精确秩1但没有返回生成点。二者都不能仅凭这些秩数据生成完整曲线证书，更不能据此判坏。
 
 对后一种“精确秩已知、生成元缺失”的情况，可以尝试与 `gens(proof=True)` 不同的路线：以 `gens(proof=False)` 或其他启发式方法寻找非挠点，再由 Sage 独立执行饱和。若曲线严格秩为1、挠群平凡，则任何非挠点都生成有限指数子群；饱和过程与所得饱和基才是后续完整整点枚举的依据。启发式搜索结果本身不是完整证明，必须继续验证点确实在曲线上、不是挠点、饱和成功且整点枚举完整结束。若饱和指数大于1，必须明确饱和基覆盖整个秩1 Mordell–Weil 群的数学依据，不能直接沿用只接受指数1的旧证书格式。未找到点、超时或输出只有开始标记均不视为证明。
 
@@ -7055,12 +7055,12 @@ flock -n work/candidate_checkpoint_watch.lock \
 
 ### 8.265 522分片的四份完整证明
 
-本批从522分片选取未进入主困难队列的编号，两路并行完成四份严格坏数证明。所有派生求解器均先保留 `$n=3,4,20$` 的四组见证，再完成整编号复算，最终解集均为空。
+本批从522分片选取未进入主困难队列的编号，两路并行完成四份严格坏数证明。所有派生求解器均先保留 `$`n=3,4,20`$` 的四组见证，再完成整编号复算，最终解集均为空。
 
-- `5221369`：`$K=11777483909157552$`，严格秩0、挠群平凡、完整整点集为空。输出 `base=106,strong=68,ne=1751,after=0,inverted=0,time=58790`，驱动器约 **59.340** 秒。证明 SHA-256 为 `702dd5cbc0296be007809f14f8b08e5a9d6d46b3c5ca286b9236d7a284aa6f63`。
+- `5221369`：`$`K=11777483909157552`$`，严格秩0、挠群平凡、完整整点集为空。输出 `base=106,strong=68,ne=1751,after=0,inverted=0,time=58790`，驱动器约 **59.340** 秒。证明 SHA-256 为 `702dd5cbc0296be007809f14f8b08e5a9d6d46b3c5ca286b9236d7a284aa6f63`。
 - `5221505`：三条曲线全部取得完整证书。`$K=13086774943212$` 为严格秩0，整点集为空；`$K=18872131788$` 为精确秩1，整点集为空；`$K=674028$` 为精确秩1，有 `$ (237,\pm3555)$` 两个整点，均不产生合法回代解。输出 `base=1131,strong=222,ne=2518,after=0,inverted=0,time=70073`，驱动器约 **70.288** 秒。证明 SHA-256 为 `3c77186142efe66265ff0ec8c33afe1b654fd17eea099d84294ec57f2e9a1032`。
-- `5223419`：`$K=1029498979248$` 为精确秩2，两个独立生成点饱和成功，完整整点集为空。输出 `base=231,strong=156,ne=517,after=0,inverted=0,time=52677`，驱动器约 **52.850** 秒。证明 SHA-256 为 `a28bf769ada1830ad011316c8f3e0a9b6e4ae108c1f53ab18c0d3bafcb0b9981`。
-- `5223149`：`$K=623117232$` 为精确秩1，完整整点集为空。输出 `base=193,strong=81,ne=1045,after=0,inverted=0,time=47245`，驱动器约 **47.500** 秒。证明 SHA-256 为 `aaf0e8e2fe17417a6282d165c47ede33ece7a9e9d214778129be1425914c0795`。
+- `5223419`：`$`K=1029498979248`$` 为精确秩2，两个独立生成点饱和成功，完整整点集为空。输出 `base=231,strong=156,ne=517,after=0,inverted=0,time=52677`，驱动器约 **52.850** 秒。证明 SHA-256 为 `a28bf769ada1830ad011316c8f3e0a9b6e4ae108c1f53ab18c0d3bafcb0b9981`。
+- `5223149`：`$`K=623117232`$` 为精确秩1，完整整点集为空。输出 `base=193,strong=81,ne=1045,after=0,inverted=0,time=47245`，驱动器约 **47.500** 秒。证明 SHA-256 为 `aaf0e8e2fe17417a6282d165c47ede33ece7a9e9d214778129be1425914c0795`。
 
 因此 `5221369`、`5221505`、`5223419`、`5223149` 均为**坏数**。队列报告为 `work/mordell_frontier_queue_522_shard.json`，四份主证明均原子采用。快速合并时三份作为新认证计入，另一份已被常规汇总收录；`work/curve_522_shard_collection.log` 中 `newly_certified_n=3`，没有把四份简单相加为四个新增编号。旧输出没有构成完整基线，故不计算加速比。
 
@@ -7070,8 +7070,8 @@ flock -n work/candidate_checkpoint_watch.lock \
 
 第二批得到两份完整坏数证明：
 
-- `5226173`：`$K=592376112$` 为精确秩2，完整整点集有两个点，均不能合法回代。整编号输出 `base=16,strong=11,ne=143,after=0,inverted=0,time=38357`，驱动器约 **39.166** 秒，解集为空。证明 SHA-256 为 `6305f1e4512a27a7672b27fbc42f2b9259a92d069aff503c18157747e1b97fb2`。
-- `5226735`：`$K=11343429243$` 为精确秩1，完整整点集为空，同一曲线表用于两个下降类。整编号输出 `base=1023,strong=314,ne=81,after=0,inverted=0,time=63374`，驱动器约 **67.355** 秒，解集为空。证明 SHA-256 为 `a0bdc26b667759f5e7811b789b601b7e104a0577a1c701ca238413a8416f1f79`。
+- `5226173`：`$`K=592376112`$` 为精确秩2，完整整点集有两个点，均不能合法回代。整编号输出 `base=16,strong=11,ne=143,after=0,inverted=0,time=38357`，驱动器约 **39.166** 秒，解集为空。证明 SHA-256 为 `6305f1e4512a27a7672b27fbc42f2b9259a92d069aff503c18157747e1b97fb2`。
+- `5226735`：`$`K=11343429243`$` 为精确秩1，完整整点集为空，同一曲线表用于两个下降类。整编号输出 `base=1023,strong=314,ne=81,after=0,inverted=0,time=63374`，驱动器约 **67.355** 秒，解集为空。证明 SHA-256 为 `a0bdc26b667759f5e7811b789b601b7e104a0577a1c701ca238413a8416f1f79`。
 
 两份主证明由队列原子采用，记录为 `work/mordell_frontier_queue_522_shard2.json`，随后由常规汇总收录，显式快速合并没有重复计数。`5222401` 已由其他路径认证并跳过。
 
@@ -7081,7 +7081,7 @@ flock -n work/candidate_checkpoint_watch.lock \
 
 `5224129` 的端到端测试输出为 `work/mordell_frontier_queue_partial_5224129.json`，驱动器日志为 `work/mordell_frontier_queue_partial_5224129_driver.log`。实际运行时主路径已经先认证，故队列返回 `ALREADY_CERTIFIED`，随后在独立目录执行部分表对照，主证明未覆盖，也未重复计数。
 
-对照中只插入 `$K=81874571425923$` 的严格秩0空表，manifest 明确 `verified_table_count=1`、`classes_without_certificates=[8701729347]`、`all_classes_excluded=false`。原输出中的 `$K=8701729347$` 类仍保留，并实际执行 `THUE_BEGIN 5224129 D=8`。最终 `SEARCH_OK 5224129 base=687 strong=165 ne=683 after=1 inverted=0 time=538644`，解集为空，严格整编号证明成立。证明 SHA-256 为 `a645539753514636a3dc8891ce84aa4b83951600cb36f89937fdf81918b8cff2`，求解器 SHA-256 为 `5df58e3afc71ebd54c68a912669841a7b276a6ce21198abaa423ba1b7cee7d6b`。
+对照中只插入 `$`K=81874571425923`$` 的严格秩0空表，manifest 明确 `verified_table_count=1`、`classes_without_certificates=[8701729347]`、`all_classes_excluded=false`。原输出中的 `$`K=8701729347`$` 类仍保留，并实际执行 `THUE_BEGIN 5224129 D=8`。最终 `SEARCH_OK 5224129 base=687 strong=165 ne=683 after=1 inverted=0 time=538644`，解集为空，严格整编号证明成立。证明 SHA-256 为 `a645539753514636a3dc8891ce84aa4b83951600cb36f89937fdf81918b8cff2`，求解器 SHA-256 为 `5df58e3afc71ebd54c68a912669841a7b276a6ce21198abaa423ba1b7cee7d6b`。
 
 这次部分表路径约 **542.178** 秒，原高精度完整路径 GP 时间约 **260.493** 秒，新路径 GP 时间约 **538.644** 秒，时间比约 **0.483609**，即并未加速。它证明部分曲线表可以安全进入完整后备，而不是每个案例都更快；`certificates/curve_5224129_partial_comparison.json` 绑定两份完整证明和实测比例。回归另以 `D=8` 的实际调用检查未覆盖分支没有被跳过。`work/mordell_partial_table_full_regression.log` 最终明确包含 `partial_curve_table_full_n_proof=true`、`partial_curve_table_preserves_uncovered_branch=true` 和 `ALL_PARI_REGRESSIONS_PASSED`，内部计时约 **1026.892** 秒，工具墙钟约 **1031.014** 秒，设备脱敏及文档检查均通过。
 
@@ -7093,9 +7093,9 @@ flock -n work/candidate_checkpoint_watch.lock \
 
 `5235793` 使用三张完整曲线表：`$K=82240585016547$` 为严格秩0，整点集为空；`$K=30028206627$` 为精确秩1，整点集为空；`$K=665523$` 为精确秩1，有 `$ (1099,\pm36424)$` 两个整点，均不产生合法回代解。整编号输出 `SEARCH_OK 5235793 base=49 strong=15 ne=22 after=0 inverted=0 time=60830`，解集为空，驱动器约 **61.187** 秒，证明 SHA-256 为 `7a56175388d997be63c1f02120a2145bbcbe5629a2c211bc311f2bd3233777fc`。
 
-`5236927` 的 `$K=82276213209987$` 为严格秩0，挠群平凡，完整整点集为空。整编号输出 `SEARCH_OK 5236927 base=157 strong=108 ne=558 after=0 inverted=0 time=64111`，解集为空，驱动器约 **64.412** 秒，证明 SHA-256 为 `4c545bdb75bae3f7d0dcff86dfc5dd59eda491cdd306e2bbf968eed0c21944cc`。
+`5236927` 的 `$`K=82276213209987`$` 为严格秩0，挠群平凡，完整整点集为空。整编号输出 `SEARCH_OK 5236927 base=157 strong=108 ne=558 after=0 inverted=0 time=64111`，解集为空，驱动器约 **64.412** 秒，证明 SHA-256 为 `4c545bdb75bae3f7d0dcff86dfc5dd59eda491cdd306e2bbf968eed0c21944cc`。
 
-两份证明的派生求解器均先保留 `$n=3,4,20$` 的四组见证，整编号再经 `retry_actions()` 验收。主证明由队列原子采用，记录为 `work/mordell_frontier_queue_523_shard.json`。旧输出没有完整基线，不计算加速比。
+两份证明的派生求解器均先保留 `$`n=3,4,20`$` 的四组见证，整编号再经 `retry_actions()` 验收。主证明由队列原子采用，记录为 `work/mordell_frontier_queue_523_shard.json`。旧输出没有完整基线，不计算加速比。
 
 `5236433` 和 `5239295` 没有任何可用的完整曲线表，不能以部分分析判坏；`5236999` 由主队列接手并跳过，未重复启动求解。
 
@@ -7103,7 +7103,7 @@ flock -n work/candidate_checkpoint_watch.lock \
 
 `5241241` 的 `$K=11867302319074992$` 被 PARI 严格确定为秩0，Sage 挠群平凡，完整整点集为空。派生选择性求解器保留 `$n=3,4,20$` 的全部见证，整编号输出 `SEARCH_OK 5241241 base=111 strong=75 ne=1157 after=0 inverted=0 time=44376`，解集为空，因此是**坏数**。驱动器约 **44.632** 秒，证明 SHA-256 为 `449202583aa6636d20e498385220f6b2f513c29792a34186aa38bdeda96b3f9d`，求解器 SHA-256 为 `c133b1d372377c5f8da7725fdef71c2a3607d1516a6d55d1bce9ec9331ad9f00`。主证明由队列原子采用，常规汇总随后收录，显式合并没有重复计数。
 
-`5241727` 的曲线证书和整编号计算不是同一件事。虽然 `$K=1284476592$` 取得了精确秩1及完整整点枚举，其他未覆盖分支仍须执行完整 Thue。实际输出先进入 `D=9261`，随后进入 `D=21952`，在 **1200.053** 秒达到本任务上限，没有唯一 `SEARCH_OK` 和匹配的 `CHUNK_FINISHED`。严格报告为 `UNRESOLVED_NOT_A_CERTIFICATE`，中间文件 SHA-256 为 `8a42c3bfd279ea55e22450709957a8a18de20e27bd450e324927dfe34d579542`。该文件没有用于判坏，也未被当成“搜索很久所以无解”的证据。
+`5241727` 的曲线证书和整编号计算不是同一件事。虽然 `$`K=1284476592`$` 取得了精确秩1及完整整点枚举，其他未覆盖分支仍须执行完整 Thue。实际输出先进入 `D=9261`，随后进入 `D=21952`，在 **1200.053** 秒达到本任务上限，没有唯一 `SEARCH_OK` 和匹配的 `CHUNK_FINISHED`。严格报告为 `UNRESOLVED_NOT_A_CERTIFICATE`，中间文件 SHA-256 为 `8a42c3bfd279ea55e22450709957a8a18de20e27bd450e324927dfe34d579542`。该文件没有用于判坏，也未被当成“搜索很久所以无解”的证据。
 
 超时后，主困难队列已经接手 `5241727`，因此没有另行启动重复的高精度任务。`5242351` 已认证并跳过，`5242927` 由主队列接手并跳过；`5242735`、`5241937`、`5242511` 没有可用的完整曲线表，同样不据此判坏。这个案例再次说明部分表只消去已解决分支，最终证明必须覆盖全部原始分支。
 
@@ -7111,22 +7111,22 @@ flock -n work/candidate_checkpoint_watch.lock \
 
 与慢缺口 `5241727` 并行，另外三项整编号求解均完成，解集为空，因此都是**坏数**。
 
-- `5247871`：`$K=330481800391692$` 为严格秩0，完整整点集为空。输出 `base=96,strong=55,ne=333,after=0,inverted=0,time=219154`，驱动器约 **219.728** 秒。证明 SHA-256 为 `57bae266513d9f36e969d397502f13141f13f110b86eec234017e87235c56e99`。
-- `5248721`：`$K=34415307$` 为精确秩1，完整整点集为空。输出 `base=91,strong=57,ne=81,after=0,inverted=0,time=96307`，驱动器约 **96.660** 秒。证明 SHA-256 为 `9acf95ff11792e01597e535faf0c1246b730b658c4f2b242ae723b56552ad50e`。
+- `5247871`：`$`K=330481800391692`$` 为严格秩0，完整整点集为空。输出 `base=96,strong=55,ne=333,after=0,inverted=0,time=219154`，驱动器约 **219.728** 秒。证明 SHA-256 为 `57bae266513d9f36e969d397502f13141f13f110b86eec234017e87235c56e99`。
+- `5248721`：`$`K=34415307`$` 为精确秩1，完整整点集为空。输出 `base=91,strong=57,ne=81,after=0,inverted=0,time=96307`，驱动器约 **96.660** 秒。证明 SHA-256 为 `9acf95ff11792e01597e535faf0c1246b730b658c4f2b242ae723b56552ad50e`。
 - `5248001`：三类原始下降类中，`$K=98330035225392$` 为精确秩2，两个生成点饱和成功，完整整点集为空；`$K=10925559469488$` 和 `$K=17071186671075$` 没有完整曲线证书。构建器明确 `verified_table_count=1`、`all_classes_excluded=false`，其余类仍经完整后备。最终输出 `base=2731,strong=1026,ne=1790,after=0,inverted=0,time=692998`，驱动器约 **701.763** 秒。证明 SHA-256 为 `b91154f03e925090a7289e8ad6d5ace5a9c9451bb760509437ddc17ad3a118ee`。
 
-三项均使用 `$n=3,4,20$` 的全部见证作前置检查，主证明由队列原子采用，记录为 `work/mordell_frontier_queue_524_shard3.json`。快速合并实际新增1个认证，另外两份已由常规汇总收录，见 `work/curve_524_shard3_collection.log`。`5246255`、`5244479`、`5248045` 已认证并跳过，没有重复计数。
+三项均使用 `$`n=3,4,20`$` 的全部见证作前置检查，主证明由队列原子采用，记录为 `work/mordell_frontier_queue_524_shard3.json`。快速合并实际新增1个认证，另外两份已由常规汇总收录，见 `work/curve_524_shard3_collection.log`。`5246255`、`5244479`、`5248045` 已认证并跳过，没有重复计数。
 
 `5248001` 是部分表路径的第二个实际整编号案例。它说明未覆盖类不会因为只插入了一张曲线表而被省略；`after=0` 和空解集是在全部原始分支完成后才得到的。本批没有完整基线用于比较加速，因此不声称这些较慢任务比原路径更快。
 
 ### 8.270 525分片的四份完整证明
 
-本批与慢缺口并行完成四份坏数证明，均先通过 `$n=3,4,20$` 的全部见证，再完成整编号严格复算，最终解集为空。
+本批与慢缺口并行完成四份坏数证明，均先通过 `$`n=3,4,20`$` 的全部见证，再完成整编号严格复算，最终解集为空。
 
-- `5254685`：`$K=2696112$` 为精确秩1，完整整点集有两个点，均无合法回代。输出 `base=1223,strong=350,ne=1165,after=0,inverted=0,time=26963`，驱动器约 **27.262** 秒。证明 SHA-256 为 `fe7bf291149ef90c30b1fe85f1f5fa2443729d3c0a00a1da062f002e6205e55a`。
-- `5253659`：`$K=76568112$` 为精确秩1，完整整点集为空。输出 `base=535,strong=359,ne=3444,after=0,inverted=0,time=60316`，驱动器约 **62.879** 秒。证明 SHA-256 为 `b528cbbae80bcb50109f7d6074cf425f1e967a7ce8fe0441a08516d6926f0761`。
-- `5253695`：`$K=3312157338363$` 为严格秩0，完整整点集为空。输出 `base=187,strong=88,ne=2862,after=0,inverted=0,time=56914`，驱动器约 **58.490** 秒。证明 SHA-256 为 `0650037ca1e9108fab762cd36eae4c706a3df73f7babb40cd0c4cab8c1a9b9ce`。
-- `5254199`：`$K=4064688$` 为精确秩1，完整整点集有两个点，均无合法回代。输出 `base=343,strong=140,ne=2608,after=0,inverted=0,time=41132`，驱动器约 **42.876** 秒。证明 SHA-256 为 `b3762b6ebf922504c9178e73959889f5d14035b6af846211e03ea22385c8d293`。
+- `5254685`：`$`K=2696112`$` 为精确秩1，完整整点集有两个点，均无合法回代。输出 `base=1223,strong=350,ne=1165,after=0,inverted=0,time=26963`，驱动器约 **27.262** 秒。证明 SHA-256 为 `fe7bf291149ef90c30b1fe85f1f5fa2443729d3c0a00a1da062f002e6205e55a`。
+- `5253659`：`$`K=76568112`$` 为精确秩1，完整整点集为空。输出 `base=535,strong=359,ne=3444,after=0,inverted=0,time=60316`，驱动器约 **62.879** 秒。证明 SHA-256 为 `b528cbbae80bcb50109f7d6074cf425f1e967a7ce8fe0441a08516d6926f0761`。
+- `5253695`：`$`K=3312157338363`$` 为严格秩0，完整整点集为空。输出 `base=187,strong=88,ne=2862,after=0,inverted=0,time=56914`，驱动器约 **58.490** 秒。证明 SHA-256 为 `0650037ca1e9108fab762cd36eae4c706a3df73f7babb40cd0c4cab8c1a9b9ce`。
+- `5254199`：`$`K=4064688`$` 为精确秩1，完整整点集有两个点，均无合法回代。输出 `base=343,strong=140,ne=2608,after=0,inverted=0,time=41132`，驱动器约 **42.876** 秒。证明 SHA-256 为 `b3762b6ebf922504c9178e73959889f5d14035b6af846211e03ea22385c8d293`。
 
 四份主证明由队列原子采用，记录为 `work/mordell_frontier_queue_525_shard.json`。`5252241` 由主队列接手并跳过；`5252209` 没有可用的完整曲线表，未据此判坏。旧输出不构成完整基线，不计算加速比。
 
@@ -7136,14 +7136,14 @@ flock -n work/candidate_checkpoint_watch.lock \
 
 独立秩证据统一保存在 `work/mordell_5241727_all_rank.txt`，日志为空。四张完整曲线表为：
 
-- `$K=58981068$`：精确秩2，两个独立生成点饱和成功，完整整点集为空；
+- `$`K=58981068`$`：精确秩2，两个独立生成点饱和成功，完整整点集为空；
 - `$K=1284476592$`：精确秩1，整点为 `$ (2956,\pm156668)$`，均不产生合法回代解；
-- `$K=2890072332$`：精确秩1，完整整点集为空；
-- `$K=11560289328$`：精确秩1，完整整点集为空。
+- `$`K=2890072332`$`：精确秩1，完整整点集为空；
+- `$`K=11560289328`$`：精确秩1，完整整点集为空。
 
 独立 Sage 饱和与完整整点枚举均明确结束，证书按 `5241727` 命名。构建器使用完整的原输出，而不仅是早期部分输出，manifest 为 `certificates/mordell_solver_5241727_all_curves.json`，其中 `curve_class_count=5`、`verified_table_count=4`、`classes_without_certificates=[]`、`all_classes_excluded=true`。派生求解器为 `experiments/thue_crt_selective_5241727_all_curves_cuberoot.gp`，SHA-256 为 `0baffaf15fb7456083640c0c572ecdfa1c9fdda64935178e314ca542692d072b`。
 
-先以 `$n=3,4,20$` 复核全部四组见证，再以4096位精度运行整编号重证：
+先以 `$`n=3,4,20`$` 复核全部四组见证，再以4096位精度运行整编号重证：
 
 ```bash
 NOCUBEDESCENT=0 NOINVERTEDCUBEDESCENT=1 INVERTEDTHUELIMIT=5 \
@@ -7157,19 +7157,19 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
   --report work/curve_5241727_all_proof.json
 ```
 
-重证输出中，原来未决的 `$ \delta=7,12,21,28,84$` 均变为 `unresolved=[]`，说明四张表确实覆盖了遗漏分支。其余普通 Thue 分支仍需全部完成。类级 `all_classes_excluded=true` 本身不是整编号证明；只有最终唯一 `SEARCH_OK`、匹配结束标记、干净日志、无保留项及解集复算全部通过，才可原子采用并合并。
+重证输出中，原来未决的 `$` \delta=7,12,21,28,84`$` 均变为 `unresolved=[]`，说明四张表确实覆盖了遗漏分支。其余普通 Thue 分支仍需全部完成。类级 `all_classes_excluded=true` 本身不是整编号证明；只有最终唯一 `SEARCH_OK`、匹配结束标记、干净日志、无保留项及解集复算全部通过，才可原子采用并合并。
 
 最终整编号输出为 `SEARCH_OK 5241727 base=546 strong=185 ne=47453 after=0 inverted=0 time=788119`，解集为空，因此 `5241727` 是**坏数**。驱动器单项约 **802.041** 秒，工具墙钟约 **803.973** 秒。证明 SHA-256 为 `3efa2fb3677d0a3ab079d7f5907bad7856a3e8c6929f2d6a2425713c2e9da50a`，求解器 SHA-256 为 `0baffaf15fb7456083640c0c572ecdfa1c9fdda64935178e314ca542692d072b`。主证明由 `adopt()` 原子采用，并经快速检查点合并复核。合并后连续前缀由 **5,241,726** 跃升至 **5,257,600**，见 `work/curve_5241727_all_collection.log`。原路径含精度错误或超时，不能作为有效加速基线，故不计算加速比。
 
-`scripts/regression.py` 新增 `curve_5241727_all_curves_complete_badness`，检查五类均由四张完整证书覆盖、秩证据哈希、已知见证、4096位精度、最终空解集、证明与求解器哈希，以及 `$ \delta=7,12,21,28,84$` 均为 `unresolved=[]`。完整回归输出为 `work/curve_5241727_all_full_regression.log`，必须明确出现该检查和 `ALL_PARI_REGRESSIONS_PASSED`，并通过设备脱敏及文档检查。最终日志明确包含 `curve_5241727_all_curves_complete_badness=true` 和 `ALL_PARI_REGRESSIONS_PASSED`，内部计时约 **1033.270** 秒，工具墙钟约 **1038.038** 秒，设备脱敏及文档检查均通过。
+`scripts/regression.py` 新增 `curve_5241727_all_curves_complete_badness`，检查五类均由四张完整证书覆盖、秩证据哈希、已知见证、4096位精度、最终空解集、证明与求解器哈希，以及 `$` \delta=7,12,21,28,84`$` 均为 `unresolved=[]`。完整回归输出为 `work/curve_5241727_all_full_regression.log`，必须明确出现该检查和 `ALL_PARI_REGRESSIONS_PASSED`，并通过设备脱敏及文档检查。最终日志明确包含 `curve_5241727_all_curves_complete_badness=true` 和 `ALL_PARI_REGRESSIONS_PASSED`，内部计时约 **1033.270** 秒，工具墙钟约 **1038.038** 秒，设备脱敏及文档检查均通过。
 
 ### 8.272 526分片的三份完整证明
 
-本批得到三份坏数证明，均以 `$n=3,4,20$` 的全部见证作前置检查，整编号最终解集为空。
+本批得到三份坏数证明，均以 `$`n=3,4,20`$` 的全部见证作前置检查，整编号最终解集为空。
 
-- `5266297`：`$K=11981037927834288$` 为严格秩0，完整整点集为空。输出 `base=107,strong=50,ne=3825,after=0,inverted=0,time=58762`，驱动器约 **61.346** 秒。证明 SHA-256 为 `97424d9317fde40e19f0f14045aaf33b9a164eeb6386d0a1ec42cc9e8b3dde30`。
-- `5268881`：`$K=1202067$` 为精确秩1，完整整点集为空。输出 `base=163,strong=111,ne=149,after=0,inverted=0,time=91016`，驱动器约 **94.318** 秒。证明 SHA-256 为 `c460b2010426580c30c0b58a734b2f7a5f10aa27c9a8594ec3d2eca06f18f2e5`。
-- `5266351`：`$K=83203358565603$` 为严格秩0，完整整点集为空。输出 `base=351,strong=120,ne=2106,after=0,inverted=0,time=81050`，驱动器约 **82.869** 秒。证明 SHA-256 为 `95ada01548fae49d7d94f663c2e33226434fba52999763a64464b349410ff17a`。
+- `5266297`：`$`K=11981037927834288`$` 为严格秩0，完整整点集为空。输出 `base=107,strong=50,ne=3825,after=0,inverted=0,time=58762`，驱动器约 **61.346** 秒。证明 SHA-256 为 `97424d9317fde40e19f0f14045aaf33b9a164eeb6386d0a1ec42cc9e8b3dde30`。
+- `5268881`：`$`K=1202067`$` 为精确秩1，完整整点集为空。输出 `base=163,strong=111,ne=149,after=0,inverted=0,time=91016`，驱动器约 **94.318** 秒。证明 SHA-256 为 `c460b2010426580c30c0b58a734b2f7a5f10aa27c9a8594ec3d2eca06f18f2e5`。
+- `5266351`：`$`K=83203358565603`$` 为严格秩0，完整整点集为空。输出 `base=351,strong=120,ne=2106,after=0,inverted=0,time=81050`，驱动器约 **82.869** 秒。证明 SHA-256 为 `95ada01548fae49d7d94f663c2e33226434fba52999763a64464b349410ff17a`。
 
 三份主证明由队列原子采用，记录为 `work/mordell_frontier_queue_526_shard.json`。`5264251`、`5264977`、`5266159`、`5260561` 已认证并跳过，没有重复计算。旧输出不构成完整基线，不计算加速比。
 
@@ -7183,30 +7183,30 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
 
 ### 8.274 527分片第二批的三份完整证明
 
-本批得到三份坏数证明，均先通过 `$n=3,4,20$` 的全部见证，再完成整编号复算，最终解集为空。
+本批得到三份坏数证明，均先通过 `$`n=3,4,20`$` 的全部见证，再完成整编号复算，最终解集为空。
 
-- `5276751`：`$K=615463930800$` 为精确秩1，完整整点集为空，同一曲线表用于两个下降类。输出 `base=335,strong=111,ne=53,after=0,inverted=0,time=58431`，驱动器约 **58.808** 秒。证明 SHA-256 为 `c4ce2d0337d8945e3ea63b4ede560a0ca219f6505eb48bbc9a77dfd3db4e1eb3`。
-- `5276801`：`$K=22885932$` 为精确秩2，完整整点集有两个点，均不能合法回代。输出 `base=388,strong=143,ne=1285,after=0,inverted=0,time=85211`，驱动器约 **85.723** 秒。证明 SHA-256 为 `dbd17beb66622e60666f583a41c66a2cf6191e40201ec2e07f24c4c8634c5db3`。
-- `5274613`：`$K=8088305328$` 为精确秩1，完整整点集为空。输出 `base=221,strong=149,ne=560,after=0,inverted=0,time=46545`，驱动器约 **46.658** 秒。证明 SHA-256 为 `0597ae92aa125e6148a3a4c94a0efabfa10784fa122bb020a425fa92673107e2`。
+- `5276751`：`$`K=615463930800`$` 为精确秩1，完整整点集为空，同一曲线表用于两个下降类。输出 `base=335,strong=111,ne=53,after=0,inverted=0,time=58431`，驱动器约 **58.808** 秒。证明 SHA-256 为 `c4ce2d0337d8945e3ea63b4ede560a0ca219f6505eb48bbc9a77dfd3db4e1eb3`。
+- `5276801`：`$`K=22885932`$` 为精确秩2，完整整点集有两个点，均不能合法回代。输出 `base=388,strong=143,ne=1285,after=0,inverted=0,time=85211`，驱动器约 **85.723** 秒。证明 SHA-256 为 `dbd17beb66622e60666f583a41c66a2cf6191e40201ec2e07f24c4c8634c5db3`。
+- `5274613`：`$`K=8088305328`$` 为精确秩1，完整整点集为空。输出 `base=221,strong=149,ne=560,after=0,inverted=0,time=46545`，驱动器约 **46.658** 秒。证明 SHA-256 为 `0597ae92aa125e6148a3a4c94a0efabfa10784fa122bb020a425fa92673107e2`。
 
 三份主证明由队列原子采用，记录为 `work/mordell_frontier_queue_527_shard2.json`。`5273039` 已认证并跳过；`5276865` 和 `5275001` 没有可用的完整曲线表，未据此判坏。旧输出不构成完整基线，不计算加速比。
 
 ### 8.275 5278033与5276671的秩0证明
 
-`5278033` 的 `$K=83572897047267$` 为严格秩0，挠群平凡，完整整点集为空。整编号输出 `SEARCH_OK 5278033 base=51 strong=37 ne=55 after=0 inverted=0 time=42489`，解集为空，驱动器约 **43.167** 秒，证明 SHA-256 为 `62c679ff7a5e4c0b97fc47d740b18fc66744548a38e04aa7e40a35b6ad5a93e2`。
+`5278033` 的 `$`K=83572897047267`$` 为严格秩0，挠群平凡，完整整点集为空。整编号输出 `SEARCH_OK 5278033 base=51 strong=37 ne=55 after=0 inverted=0 time=42489`，解集为空，驱动器约 **43.167** 秒，证明 SHA-256 为 `62c679ff7a5e4c0b97fc47d740b18fc66744548a38e04aa7e40a35b6ad5a93e2`。
 
-`5276671` 的 `$K=83529770526723$` 同样为严格秩0，空基完整整点枚举约 **0.011** 秒并明确结束。整编号输出 `SEARCH_OK 5276671 base=144 strong=74 ne=247 after=0 inverted=0 time=263603`，解集为空，驱动器约 **266.381** 秒，证明 SHA-256 为 `953f03daca4971c3fbe06d0413b472f8cf3b93e6bd23f0bd62a94baf9a8aa097`。
+`5276671` 的 `$`K=83529770526723`$` 同样为严格秩0，空基完整整点枚举约 **0.011** 秒并明确结束。整编号输出 `SEARCH_OK 5276671 base=144 strong=74 ne=247 after=0 inverted=0 time=263603`，解集为空，驱动器约 **266.381** 秒，证明 SHA-256 为 `953f03daca4971c3fbe06d0413b472f8cf3b93e6bd23f0bd62a94baf9a8aa097`。
 
-二者均为**坏数**。派生求解器均先保留 `$n=3,4,20$` 的全部见证，主证明由队列原子采用，记录为 `work/mordell_frontier_queue_527_shard3.json`。`5277071`、`5271857` 已认证并跳过；`5279727`、`5276911` 没有可用的完整曲线表，未据此判坏。旧输出不构成完整基线，不计算加速比。
+二者均为**坏数**。派生求解器均先保留 `$`n=3,4,20`$` 的全部见证，主证明由队列原子采用，记录为 `work/mordell_frontier_queue_527_shard3.json`。`5277071`、`5271857` 已认证并跳过；`5279727`、`5276911` 没有可用的完整曲线表，未据此判坏。旧输出不构成完整基线，不计算加速比。
 
 ### 8.276 528分片的五份完整证明
 
-本批得到五份坏数证明，均先通过 `$n=3,4,20$` 的全部见证，再完成整编号严格复算，最终解集为空。
+本批得到五份坏数证明，均先通过 `$`n=3,4,20`$` 的全部见证，再完成整编号严格复算，最终解集为空。
 
-- `5281091`：`$K=124569083952$` 为精确秩1，完整整点集为空。输出 `base=225,strong=147,ne=474,after=0,inverted=0,time=40139`，驱动器约 **40.300** 秒。证明 SHA-256 为 `38476070715fd500c4c1fc1249b04207e04048cdc8fe56df89f7c51cff465e6c`。
-- `5280605`：`$K=1939248$` 为精确秩1，完整整点集为空。输出 `base=460,strong=312,ne=3368,after=0,inverted=0,time=49925`，驱动器约 **50.051** 秒。证明 SHA-256 为 `fea4cf6a6230841baba0f947c23128be243ac346b327728ee4e9b13bcdaf6b0d`。
+- `5281091`：`$`K=124569083952`$` 为精确秩1，完整整点集为空。输出 `base=225,strong=147,ne=474,after=0,inverted=0,time=40139`，驱动器约 **40.300** 秒。证明 SHA-256 为 `38476070715fd500c4c1fc1249b04207e04048cdc8fe56df89f7c51cff465e6c`。
+- `5280605`：`$`K=1939248`$` 为精确秩1，完整整点集为空。输出 `base=460,strong=312,ne=3368,after=0,inverted=0,time=49925`，驱动器约 **50.051** 秒。证明 SHA-256 为 `fea4cf6a6230841baba0f947c23128be243ac346b327728ee4e9b13bcdaf6b0d`。
 - `5283571`：两条曲线全部完成。`$K=18037559333808$` 为严格秩0，整点集为空；`$K=590928481334883888$` 为精确秩2，有两个整点，均无合法回代。输出 `base=463,strong=186,ne=129,after=0,inverted=0,time=49678`，驱动器约 **49.777** 秒。证明 SHA-256 为 `c2639eebdfb5e37016875c947397f44984f83db711195af2350eb16cbd423d7c`。
-- `5281777`：`$K=83691504833187$` 为严格秩0，完整整点集为空。输出 `base=82,strong=27,ne=297,after=0,inverted=0,time=16070`，驱动器约 **16.122** 秒。证明 SHA-256 为 `970d8db3f3ac86f4d7f641d53110fbe99abcdd64e0630cb02ef09bb2c99f61e8`。
+- `5281777`：`$`K=83691504833187`$` 为严格秩0，完整整点集为空。输出 `base=82,strong=27,ne=297,after=0,inverted=0,time=16070`，驱动器约 **16.122** 秒。证明 SHA-256 为 `970d8db3f3ac86f4d7f641d53110fbe99abcdd64e0630cb02ef09bb2c99f61e8`。
 - `5283361`：`$K=415152$` 为精确秩1，整点为 `$ (217,\pm3131)$`，均不能合法回代。输出 `base=611,strong=611,ne=9956,after=0,inverted=0,time=81884`，驱动器约 **82.264** 秒。证明 SHA-256 为 `0411968c4c3d9095e20c28d12df9ce7ee469d10698f1f94592170da4669bba21`。
 
 五份主证明由队列原子采用，记录为 `work/mordell_frontier_queue_528_shard.json`。`5282751` 没有可用的完整曲线表，未据此判坏。旧输出不构成完整基线，不计算加速比。
@@ -7215,13 +7215,13 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
 
 本批五项均为精确秩1曲线，独立 Sage 饱和和完整整点枚举均完成。整编号解集均为空，因此都是**坏数**。
 
-- `5285303`：`$K=934779312$`，整点集为空。输出 `base=145,strong=50,ne=728,after=0,inverted=0,time=27888`，驱动器约 **27.977** 秒。证明 SHA-256 为 `6a25a06f72407b17d65c11753b9fb23991b4e9fe3eb799b46996cda36f6e1c70`。
-- `5284873`：`$K=118569091248$`，整点集为空。输出 `base=80,strong=36,ne=899,after=0,inverted=0,time=42265`，驱动器约 **42.494** 秒。证明 SHA-256 为 `2707e3e97afa6ae4b9fc8db27ded7e72e59575902a6fd4fe4e9d4b580d568d97`。
-- `5285393`：`$K=29147067$，整点集为空。输出 `base=69,strong=44,ne=141,after=0,inverted=0,time=41779`，驱动器约 **42.014** 秒。证明 SHA-256 为 `41dc849ba27e8e7a748021d45c91afc201112b01f0f3a8fe675b7252ee9693cd`。
-- `5286923`：`$K=22654512$，有两个整点，均无合法回代。输出 `base=33,strong=33,ne=84,after=0,inverted=0,time=36690`，驱动器约 **36.795** 秒。证明 SHA-256 为 `50b68809aa46ef015fb95c1257c95892552ae2450d87c9a0c8b7b67ced8189cd`。
-- `5286401`：`$K=11832588$，整点集为空。输出 `base=535,strong=163,ne=2142,after=0,inverted=0,time=57631`，驱动器约 **57.821** 秒。证明 SHA-256 为 `d9b1c420dcfbe4d474d1fcec51dab814e96b7451bcfae3542a30988117d88772`。
+- `5285303`：`$`K=934779312`$`，整点集为空。输出 `base=145,strong=50,ne=728,after=0,inverted=0,time=27888`，驱动器约 **27.977** 秒。证明 SHA-256 为 `6a25a06f72407b17d65c11753b9fb23991b4e9fe3eb799b46996cda36f6e1c70`。
+- `5284873`：`$`K=118569091248`$`，整点集为空。输出 `base=80,strong=36,ne=899,after=0,inverted=0,time=42265`，驱动器约 **42.494** 秒。证明 SHA-256 为 `2707e3e97afa6ae4b9fc8db27ded7e72e59575902a6fd4fe4e9d4b580d568d97`。
+- `5285393`：`$`K=29147067`$，整点集为空。输出 `base=69,strong=44,ne=141,after=0,inverted=0,time=41779`，驱动器约 **42.014** 秒。证明 SHA-256 为 `41dc849ba27e8e7a748021d45c91afc201112b01f0f3a8fe675b7252ee9693cd`。
+- `5286923`：`$`K=22654512`$，有两个整点，均无合法回代。输出 `base=33,strong=33,ne=84,after=0,inverted=0,time=36690`，驱动器约 **36.795** 秒。证明 SHA-256 为 `50b68809aa46ef015fb95c1257c95892552ae2450d87c9a0c8b7b67ced8189cd`。
+- `5286401`：`$`K=11832588`$，整点集为空。输出 `base=535,strong=163,ne=2142,after=0,inverted=0,time=57631`，驱动器约 **57.821** 秒。证明 SHA-256 为 `d9b1c420dcfbe4d474d1fcec51dab814e96b7451bcfae3542a30988117d88772`。
 
-五项均以 `$n=3,4,20$` 的全部见证作前置检查，主证明由队列原子采用，记录为 `work/mordell_frontier_queue_528_shard2.json`。快速合并实际新增3个认证，另外两份由常规汇总收录，见 `work/curve_528_shard2_collection.log`。`5281409`、`5281009` 已认证并跳过。旧输出不构成完整基线，不计算加速比。
+五项均以 `$`n=3,4,20`$` 的全部见证作前置检查，主证明由队列原子采用，记录为 `work/mordell_frontier_queue_528_shard2.json`。快速合并实际新增3个认证，另外两份由常规汇总收录，见 `work/curve_528_shard2_collection.log`。`5281409`、`5281009` 已认证并跳过。旧输出不构成完整基线，不计算加速比。
 
 ### 8.278 5289473的秩2完整证明
 
@@ -7233,9 +7233,9 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
 
 ### 8.279 5293745、5294753与多曲线部分表5292433
 
-`5293745` 的 `$K=3362848335003$` 为严格秩0，完整整点集为空。输出 `base=175,strong=85,ne=226,after=0,inverted=0,time=32071`，驱动器约 **32.292** 秒，解集为空。证明 SHA-256 为 `7f47ce7f16d33a5e44474a01e56fcce3a04dc2d01e22ef470dcfccfdfa4b3684`。
+`5293745` 的 `$`K=3362848335003`$` 为严格秩0，完整整点集为空。输出 `base=175,strong=85,ne=226,after=0,inverted=0,time=32071`，驱动器约 **32.292** 秒，解集为空。证明 SHA-256 为 `7f47ce7f16d33a5e44474a01e56fcce3a04dc2d01e22ef470dcfccfdfa4b3684`。
 
-`5294753` 的 `$K=4311450634032$` 为严格秩0，完整整点集为空。输出 `base=47,strong=32,ne=103,after=0,inverted=0,time=16705`，驱动器约 **16.783** 秒，解集为空。证明 SHA-256 为 `ec7aefb1f7e72b2d819ab9dd8c74015d9a99131fb66346a002c5f608eed2ed35`。
+`5294753` 的 `$`K=4311450634032`$` 为严格秩0，完整整点集为空。输出 `base=47,strong=32,ne=103,after=0,inverted=0,time=16705`，驱动器约 **16.783** 秒，解集为空。证明 SHA-256 为 `ec7aefb1f7e72b2d819ab9dd8c74015d9a99131fb66346a002c5f608eed2ed35`。
 
 `5292433` 则有五个下降类，构建器插入三张完整表：`$K=9948123$` 和 `$K=159169968$` 为精确秩1，`$K=12100253929699248$` 为严格秩0。另两条 `$K=32841055152$`、`$K=84029541178467$` 没有完整曲线证书，保留 `classes_without_certificates` 和 `all_classes_excluded=false`。整编号仍完成全部原始分支，输出 `SEARCH_OK 5292433 base=122 strong=84 ne=424 after=3 inverted=0 time=419027`。`after=3` 的三个最终候选均已精确求解，不是未决；解集为空，驱动器约 **425.228** 秒。证明 SHA-256 为 `417b15247ac170473f5a7829900dede0a31da5e1ebd745dc85b2dee236f08364`。
 
@@ -7243,22 +7243,22 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
 
 ### 8.280 5299291与5297663的秩1完整证明
 
-`5299291` 的 `$K=24972023088$` 为精确秩1，独立饱和和完整整点枚举均完成，整点集为空。整编号输出 `SEARCH_OK 5299291 base=459 strong=210 ne=3510 after=0 inverted=0 time=50766`，解集为空，驱动器约 **52.252** 秒，证明 SHA-256 为 `b429ef5fe202393656a2b4b6f9b27a3a20e94c8591bf41dc3dd3254b4bc382c6`。
+`5299291` 的 `$`K=24972023088`$` 为精确秩1，独立饱和和完整整点枚举均完成，整点集为空。整编号输出 `SEARCH_OK 5299291 base=459 strong=210 ne=3510 after=0 inverted=0 time=50766`，解集为空，驱动器约 **52.252** 秒，证明 SHA-256 为 `b429ef5fe202393656a2b4b6f9b27a3a20e94c8591bf41dc3dd3254b4bc382c6`。
 
-`5297663` 的 `$K=140603148$` 为精确秩1，完整整点集为空。整编号输出 `SEARCH_OK 5297663 base=251 strong=131 ne=403 after=0 inverted=0 time=55103`，解集为空，驱动器约 **56.402** 秒，证明 SHA-256 为 `d80fe7c9eab48cb590d1ee231d8a418f09bc9503b0cd556124dfb5382e7cfa0c`。
+`5297663` 的 `$`K=140603148`$` 为精确秩1，完整整点集为空。整编号输出 `SEARCH_OK 5297663 base=251 strong=131 ne=403 after=0 inverted=0 time=55103`，解集为空，驱动器约 **56.402** 秒，证明 SHA-256 为 `d80fe7c9eab48cb590d1ee231d8a418f09bc9503b0cd556124dfb5382e7cfa0c`。
 
 二者均为**坏数**，主证明由队列原子采用，记录为 `work/mordell_frontier_queue_529_shard2.json`。`5295679`、`5295553`、`5292673` 已认证并跳过；`5297039`、`5298673` 没有可用的完整曲线表，未据此判坏。旧输出不构成完整基线，不计算加速比。
 
 ### 8.281 530分片的六份完整证明
 
-本批六项均先通过 `$n=3,4,20$` 的全部四组见证，再完成整编号严格复算。每份曲线证据都有相等的精确秩上下界、平凡挠群、饱和指数1、数量匹配的独立生成元及唯一完整整点枚举结束标记。整编号解集均为空，因此六项都是**坏数**。
+本批六项均先通过 `$`n=3,4,20`$` 的全部四组见证，再完成整编号严格复算。每份曲线证据都有相等的精确秩上下界、平凡挠群、饱和指数1、数量匹配的独立生成元及唯一完整整点枚举结束标记。整编号解集均为空，因此六项都是**坏数**。
 
 - `5300047`：六个下降类中有五张完整曲线表，其中 `$K=84271494606627$` 与 `$K=758443451459643$` 为严格秩0、空整点集，`$K=62967166128$` 为精确秩1、空整点集；另复用 `$K=578163$` 的秩2空表和 `$K=83255472$` 的秩1两点表。`$K=437271987$` 的秩界为 `$[0,2]$`，没有可用证书，故 `classes_without_certificates=[437271987]`、`all_classes_excluded=false`，该类继续走完整 Thue 后备。输出 `base=343,strong=104,ne=1816,after=1,inverted=0,time=53814`，最终候选已精确求解。驱动器约 **54.132** 秒，证明 SHA-256 为 `b7385f25d98a9d010f90b7e558d88c3a8fad9f79bbd6eaa075520b1b313373d5`。
-- `5301287`：`$K=129925050313392$` 为严格秩0、空整点集。输出 `base=89,strong=52,ne=1534,after=0,inverted=0,time=35820`，驱动器约 **36.054** 秒，证明 SHA-256 为 `3ef69e5ff0f325a83c73600b9523670b3552d3cbb6eb7cee66cd387237456924`。
-- `5301395`：`$K=314327088$` 为精确秩1、空整点集。输出 `base=295,strong=198,ne=266,after=0,inverted=0,time=38684`，驱动器约 **39.598** 秒，证明 SHA-256 为 `4fe2b6e4a7fad70d197c785ecc63ed931e91d167764f657afb89452f524c0467`。
+- `5301287`：`$`K=129925050313392`$` 为严格秩0、空整点集。输出 `base=89,strong=52,ne=1534,after=0,inverted=0,time=35820`，驱动器约 **36.054** 秒，证明 SHA-256 为 `3ef69e5ff0f325a83c73600b9523670b3552d3cbb6eb7cee66cd387237456924`。
+- `5301395`：`$`K=314327088`$` 为精确秩1、空整点集。输出 `base=295,strong=198,ne=266,after=0,inverted=0,time=38684`，驱动器约 **39.598** 秒，证明 SHA-256 为 `4fe2b6e4a7fad70d197c785ecc63ed931e91d167764f657afb89452f524c0467`。
 - `5301761`：`$K=2462508$` 为精确秩1，完整整点集为 `$ (453,\pm9513)$`，均不能合法回代。输出 `base=403,strong=122,ne=613,after=0,inverted=0,time=60638`，驱动器约 **61.167** 秒，证明 SHA-256 为 `f51d9bf77a993158c24fb6796cf58197b629675e8b83306a01c510d63607e746`。
-- `5301883`：`$K=12143504165337648$` 为严格秩0、空整点集。输出 `base=45,strong=29,ne=144,after=0,inverted=0,time=51201`，驱动器约 **51.584** 秒，证明 SHA-256 为 `ed90917dde224c7540d5f4cc66cc444f7d9ba1976dd3b39ef63d2f814561c7e2`。
-- `5302313`：`$K=1939248$` 为精确秩1、空整点集。输出 `base=33,strong=23,ne=38,after=0,inverted=0,time=38179`，驱动器约 **38.559** 秒，证明 SHA-256 为 `1a2ecb2fdfd0d8fe621127d1bad51a3db1310430e490df4fd075d2b67afc7180`。
+- `5301883`：`$`K=12143504165337648`$` 为严格秩0、空整点集。输出 `base=45,strong=29,ne=144,after=0,inverted=0,time=51201`，驱动器约 **51.584** 秒，证明 SHA-256 为 `ed90917dde224c7540d5f4cc66cc444f7d9ba1976dd3b39ef63d2f814561c7e2`。
+- `5302313`：`$`K=1939248`$` 为精确秩1、空整点集。输出 `base=33,strong=23,ne=38,after=0,inverted=0,time=38179`，驱动器约 **38.559** 秒，证明 SHA-256 为 `1a2ecb2fdfd0d8fe621127d1bad51a3db1310430e490df4fd075d2b67afc7180`。
 
 六份主证明由队列原子采用，记录为 `work/mordell_frontier_queue_530_shard.json`。显式快速合并重新读取全部六份原文并逐份复验，日志为 `work/curve_530_shard_collection.log`；结果显示 `skipped_unchanged_certified=6`，因为常规全量汇总已先行收录，并非证明丢失。`scripts/regression.py` 对六项逐一检查曲线清单、缺失证书边界、原始整编号证明、哈希、解集和四组已知见证。
 
@@ -7291,7 +7291,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_mordell_raw_continuous.py \
 
 ### 8.283 秩1缺生成元曲线的限时补充试验
 
-`5313215` 的另一条曲线 `$K=30488673927123$` 为精确秩1，但默认 `ellrank` 不返回生成点。`ellheegner` 在240秒上限内没有找到点，退出码124；`ellrank(E,10)` 正常结束但仍返回 `[1, 1, 2, []]`，没有生成元；`ellrank(E,100)` 在300秒上限内同样未完成。另一未认证暂缓候选 `5334673` 的 `$K=768385872457083$` 也采用短时 `ellrank(E,10)`，约 **5.652** 秒正常结束，仍为 `[1, 1, 0, []]`。
+`5313215` 的另一条曲线 `$`K=30488673927123`$` 为精确秩1，但默认 `ellrank` 不返回生成点。`ellheegner` 在240秒上限内没有找到点，退出码124；`ellrank(E,10)` 正常结束但仍返回 `[1, 1, 2, []]`，没有生成元；`ellrank(E,100)` 在300秒上限内同样未完成。另一未认证暂缓候选 `5334673` 的 `$`K=768385872457083`$` 也采用短时 `ellrank(E,10)`，约 **5.652** 秒正常结束，仍为 `[1, 1, 0, []]`。
 
 原始输出分别保存在 `work/heegner_K30488673927123.txt/.log`、`work/rank_effort10_K30488673927123.txt/.log`、`work/rank_effort100_K30488673927123.txt/.log` 和 `work/rank_effort10_K768385872457083.txt/.log`。这些结果都没有提供数量足够的独立生成元，不能构造饱和基或完整整点集，均未用于分类。`5313215` 的判定继续依赖已经严格验收的“部分曲线表＋完整 Thue 后备”整编号证明，不受上述补充试验影响。
 
@@ -7303,7 +7303,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_mordell_raw_continuous.py \
 
 回归 `raw_mordell_frontier_complete_fulldescent_reuse` 强制将后续曲线入口设为异常，验证这个真实 `after=1` 文件直接复用且哈希一致，同时保留其余116份不完整来源的后续证明边界。完整项目回归日志为 `work/raw_mordell_fulldescent_reuse_full_regression.log`，该检查名及 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现；内部计时约 **1038.562** 秒，工具墙钟约 **1041.932** 秒。两项实际下降解检查、设备脱敏及文档检查均通过。这只是回归耗时，不是全量搜索耗时。
 
-另对 `5343473` 的 `$K=7481711163$` 做 `ellrank(E,10)`，约 **2.174** 秒正常结束，秩界仍为 `$[0,2]$`，见 `work/rank_effort10_K7481711163.txt/.log`。本地 Sage 没有四下降模块，`three_selmer_rank()` 明确依赖 Magma，而当前环境未安装 Magma，故没有用三 Selmer 方法得到新的秩界。工具缺失、秩界不定和超时均未用于分类；此编号的完整结论只来自上述已验收的整编号原始证明。
+另对 `5343473` 的 `$`K=7481711163`$` 做 `ellrank(E,10)`，约 **2.174** 秒正常结束，秩界仍为 `$`[0,2]`$`，见 `work/rank_effort10_K7481711163.txt/.log`。本地 Sage 没有四下降模块，`three_selmer_rank()` 明确依赖 Magma，而当前环境未安装 Magma，故没有用三 Selmer 方法得到新的秩界。工具缺失、秩界不定和超时均未用于分类；此编号的完整结论只来自上述已验收的整编号原始证明。
 
 ### 8.285 原始完整下降证明的快速持续汇总
 
@@ -7339,10 +7339,10 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_raw_complete_checkpoint
 
 ### 8.286 Simon与Heegner补点试验的边界及5382911的独立完整证明
 
-为探索秩证据不足的曲线，先以 `$K=7481711163$` 验证 Sage 的 `simon_two_descent()`，约 **1.350** 秒返回 `$ (0,2,[])$`，没有改善原来的秩界 `$[0,2]$`。随后在未决候选 `5382911` 上尝试两条曲线：
+为探索秩证据不足的曲线，先以 `$`K=7481711163`$` 验证 Sage 的 `simon_two_descent()`，约 **1.350** 秒返回 `$ (0,2,[])$`，没有改善原来的秩界 `$[0,2]$`。随后在未决候选 `5382911` 上尝试两条曲线：
 
 - `$K=3116898867$` 已知精确秩2和一个独立点 `$ (32233/4,5769707/8)$`。PARI 核验该点确实在曲线上；`ellrank(E,10,[P])` 与 Simon 默认及提高限额搜索均只返回这一个点，没有第二独立点。`ellrank(E,100,[P])` 在180秒上限内未完成。
-- `$K=28052089803$` 为精确秩1但无生成元。`ellrank(E,10)` 仍返回 `[1, 1, 0, []]`；`ellheegner` 在120秒上限内没有找到点，退出码124。
+- `$`K=28052089803`$` 为精确秩1但无生成元。`ellrank(E,10)` 仍返回 `[1, 1, 0, []]`；`ellheegner` 在120秒上限内没有找到点，退出码124。
 
 原始输出为 `work/rank_effort10_known_K3116898867.txt`、`work/rank_effort100_known_K3116898867.txt`、`work/simon_K3116898867.txt`、`work/simon_high_K3116898867.txt`、`work/rank_effort10_K28052089803.txt` 和 `work/heegner_K28052089803.txt` 及对应日志。它们均没有形成数量足够的独立生成元、饱和基或完整整点集，未用于排除任何下降类，更没有用于判坏。
 
@@ -7396,19 +7396,19 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_supplementary_evidence.
 
 ### 8.291 新曲线证书触发暂缓编号重评
 
-旧曲线调度器的暂缓签名只含原始终端、反向终端及秩文件。若某编号最初因缺曲线证书而暂缓，之后相同 `$K$` 的证书由其他编号补齐，旧签名不会变化，导致本可复用证书的编号被长期跳过。`run_mordell_raw_continuous.py` 现在把 `certificates/mordell_K<K>_<n>_integral.json` 与 `certificates/mordell_K<K>_integral.json` 的存在性和修改时间加入签名。证书出现或变化时允许重评，签名不变时继续暂缓，非暂缓编号不再重复计算签名。最终仍须由 `analyze()` 逐份验证证书、回代和整编号证明，签名变化本身不是排除依据。
+旧曲线调度器的暂缓签名只含原始终端、反向终端及秩文件。若某编号最初因缺曲线证书而暂缓，之后相同 `$`K`$` 的证书由其他编号补齐，旧签名不会变化，导致本可复用证书的编号被长期跳过。`run_mordell_raw_continuous.py` 现在把 `certificates/mordell_K<K>_<n>_integral.json` 与 `certificates/mordell_K<K>_integral.json` 的存在性和修改时间加入签名。证书出现或变化时允许重评，签名不变时继续暂缓，非暂缓编号不再重复计算签名。最终仍须由 `analyze()` 逐份验证证书、回代和整编号证明，签名变化本身不是排除依据。
 
 只读筛查发现 `5447681` 的唯一未决类具有 `$K=22654512$`。完整曲线为精确秩1、挠群平凡、饱和指数1，整点为 `$ (2977,\pm162361)$`，证书 SHA-256 为 `1e75886e58be731f5190c05b437ab07ff0798c525fa680d8519292046b0a8f17`。两点坐标均不满足回代所需整除性，因此唯一曲线类可严格排除，且 `all_classes_excluded=true`。
 
-但曲线类可排除不等于整编号已经完成。首次严格重证在1200秒上限停止于 `$D=110592$`，没有精度错误或 `SEARCH_OK`，报告 `work/mordell_5447681_certificate_reuse.json` 明确为 `UNRESOLVED_NOT_A_CERTIFICATE`，不能判坏。随后以同一已验证求解器进行3600秒完整重证，输出及报告为 `work/mordell_5447681_long_reproof/`、`work/mordell_5447681_long_proof.json`；最终结果以唯一成功和结束标记为准。
+但曲线类可排除不等于整编号已经完成。首次严格重证在1200秒上限停止于 `$`D=110592`$`，没有精度错误或 `SEARCH_OK`，报告 `work/mordell_5447681_certificate_reuse.json` 明确为 `UNRESOLVED_NOT_A_CERTIFICATE`，不能判坏。随后以同一已验证求解器进行3600秒完整重证，输出及报告为 `work/mordell_5447681_long_reproof/`、`work/mordell_5447681_long_proof.json`；最终结果以唯一成功和结束标记为准。
 
-调度回归 `raw_mordell_frontier_retries_new_curve_certificate` 使用 `$K=549552$` 验证证书路径由不存在变为存在后允许重试，而新签名稳定后不再重复计算，见 `work/raw_mordell_certificate_retry_targeted.log`。完整项目回归日志为 `work/raw_mordell_certificate_retry_full_regression.log`，该检查名及 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现，内部计时约 **1078.822** 秒，两项实际下降解检查、设备脱敏及文档检查均通过。
+调度回归 `raw_mordell_frontier_retries_new_curve_certificate` 使用 `$`K=549552`$` 验证证书路径由不存在变为存在后允许重试，而新签名稳定后不再重复计算，见 `work/raw_mordell_certificate_retry_targeted.log`。完整项目回归日志为 `work/raw_mordell_certificate_retry_full_regression.log`，该检查名及 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现，内部计时约 **1078.822** 秒，两项实际下降解检查、设备脱敏及文档检查均通过。
 
-针对上述困难分支，先由 `run_balanced_candidate_scan.py --n 5447681` 生成并验证完整覆盖扫描，要求369个精确分支，计数为 `base=1249,strong=369,ne=18635,after=5,time=69222`。随后以512位精度单独求解 `$D=110592$`，得到 `PARTIAL_OK 5447681 D_values=[110592] base=1 strong=1 ne=28 after=1 time=467804`，`CHUNK_FINISHED` 唯一、日志符合允许的资源警告且没有原问题解。该分支耗时约 **467.804 GP 秒**，原始文件为 `work/balanced_5447681_D110592.txt`，队列记录为 `work/balanced_branch_queue_5447681_D110592.json`。它只是369个必要分支之一，不是整编号证明。
+针对上述困难分支，先由 `run_balanced_candidate_scan.py --n 5447681` 生成并验证完整覆盖扫描，要求369个精确分支，计数为 `base=1249,strong=369,ne=18635,after=5,time=69222`。随后以512位精度单独求解 `$`D=110592`$`，得到 `PARTIAL_OK 5447681 D_values=[110592] base=1 strong=1 ne=28 after=1 time=467804`，`CHUNK_FINISHED` 唯一、日志符合允许的资源警告且没有原问题解。该分支耗时约 **467.804 GP 秒**，原始文件为 `work/balanced_5447681_D110592.txt`，队列记录为 `work/balanced_branch_queue_5447681_D110592.json`。它只是369个必要分支之一，不是整编号证明。
 
-全平衡队列随后以4个 worker、前16个单分支和其余每项8分支一组运行，复用已完成的 `$D=110592$`，报告为 `work/balanced_branch_queue_5447681_full.json`，墙钟约 **968.626** 秒。全部369个分支完成后，`certify_balanced_split.py` 的61份分支/分组证明覆盖校验和计数合成均通过，得到 `base=1249,strong=369,ne=18635,after=5,time=4252712`，解集为空，因此 `5447681` 是**坏数**。证书为 `certificates/balanced_split_5447681.json`，`newly_certified=true`，正式证明为 `work/thue_retries/000544/5447681_fullbalancedsplit.txt`，SHA-256 为 `295197f0c517927f434439ade60098bb3e6388d72ca2ba5f8c0e52c5621ae546`。
+全平衡队列随后以4个 worker、前16个单分支和其余每项8分支一组运行，复用已完成的 `$`D=110592`$`，报告为 `work/balanced_branch_queue_5447681_full.json`，墙钟约 **968.626** 秒。全部369个分支完成后，`certify_balanced_split.py` 的61份分支/分组证明覆盖校验和计数合成均通过，得到 `base=1249,strong=369,ne=18635,after=5,time=4252712`，解集为空，因此 `5447681` 是**坏数**。证书为 `certificates/balanced_split_5447681.json`，`newly_certified=true`，正式证明为 `work/thue_retries/000544/5447681_fullbalancedsplit.txt`，SHA-256 为 `295197f0c517927f434439ade60098bb3e6388d72ca2ba5f8c0e52c5621ae546`。
 
-统一候选合并见 `work/balanced_split_5447681_collection.log`，当时检查点为 `certified_n=5532243`、`contiguous_prefix=5446526`、`solution_rows=26`、`complete=false`。3600秒独立重证仍在 `$D=110592$` 未结束，`work/mordell_5447681_long_proof.json` 为 `UNRESOLVED_NOT_A_CERTIFICATE`，没有作为证明或有效计时基线。单分支完成和全分支合成的关系不能混淆，最终分类只来自369个分支的完整覆盖。新证书的完整项目回归日志为 `work/balanced_split_5447681_full_regression.log`，`ALL_PARI_REGRESSIONS_PASSED` 已实际出现，内部计时约 **992.991** 秒，工具墙钟约 **996.040** 秒，两项实际下降解检查、设备脱敏及文档检查均通过。证书触发重试的新调度器也已恢复运行。
+统一候选合并见 `work/balanced_split_5447681_collection.log`，当时检查点为 `certified_n=5532243`、`contiguous_prefix=5446526`、`solution_rows=26`、`complete=false`。3600秒独立重证仍在 `$`D=110592`$` 未结束，`work/mordell_5447681_long_proof.json` 为 `UNRESOLVED_NOT_A_CERTIFICATE`，没有作为证明或有效计时基线。单分支完成和全分支合成的关系不能混淆，最终分类只来自369个分支的完整覆盖。新证书的完整项目回归日志为 `work/balanced_split_5447681_full_regression.log`，`ALL_PARI_REGRESSIONS_PASSED` 已实际出现，内部计时约 **992.991** 秒，工具墙钟约 **996.040** 秒，两项实际下降解检查、设备脱敏及文档检查均通过。证书触发重试的新调度器也已恢复运行。
 
 项目已有的 `validate_balanced_split_certificates()` 又逐份审查了9份平衡证书，目标结果为 `BALANCED_SPLIT_AUDIT_OK`、`branches=61`、`newly_certified=true`，见 `work/balanced_split_5447681_targeted_review.log`。完整 `make review` 在更早的历史阶段因缺少 `certificates/search_index.tsv.gz` 而停止，错误为 `FileNotFoundError`，与本证书的正确性无关；没有用缺失文件或未经核验的替代文件掩盖该问题。
 
@@ -7420,7 +7420,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_supplementary_evidence.
 
 ### 8.293 5447679长时未决后的普通完成与避免无效改道
 
-`5447679` 曾在普通路径运行约20分钟时停在 `$D=4096$，且有一条缺生成元的曲线类，因此先生成独立平衡覆盖扫描，准备必要时切换到平衡路径。普通路径随后继续完成，最终输出 `base=211,strong=64,ne=1954,after=1,inverted=1,time=1424336`，约 **1424.336 GP 秒**，唯一 `SEARCH_OK` 和结束标记，解集为空，因此是**坏数**，没有再启动全平衡队列。
+`5447679` 曾在普通路径运行约20分钟时停在 `$`D=4096`$，且有一条缺生成元的曲线类，因此先生成独立平衡覆盖扫描，准备必要时切换到平衡路径。普通路径随后继续完成，最终输出 `base=211,strong=64,ne=1954,after=1,inverted=1,time=1424336`，约 **1424.336 GP 秒**，唯一 `SEARCH_OK` 和结束标记，解集为空，因此是**坏数**，没有再启动全平衡队列。
 
 独立扫描 `work/balanced_candidate_scan_5447679.json` 给出 `base=211,strong=64,ne=1970,after=2,time=126350`，与普通路径的分支覆盖计数 `base`、`strong` 一致，但 `ne`、`after` 不同。该案例说明早期停顿不能单独作为改道依据；应在比较普通路径进展后再投入全分支计算。独立扫描用于覆盖对照，最终判定仍来自普通完整输出，候选计数差异不解释为遗漏分支。
 
@@ -7442,21 +7442,21 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_supplementary_evidence.
 
 ### 8.296 外部来源快照与9000503的空曲线整编号证明
 
-GPU 未决记录中的 `9000503` 用普通 CPU 完整求解器运行1200秒仍停在 `$D=27$`，与 `9000721$` 一同被标为 `UNRESOLVED_NOT_A_CERTIFICATE`，没有判坏。其唯一未决类对应 `$K=21482928$`。已有完整曲线证书为精确秩1、挠群平凡、饱和指数1、整点集为空，证书为 `certificates/mordell_K21482928_integral.json`，SHA-256 为 `a3643fd788c0462278b909239ca0b33516962f1433ef92300349d03836f0cdf0`。
+GPU 未决记录中的 `9000503` 用普通 CPU 完整求解器运行1200秒仍停在 `$`D=27`$`，与 `9000721$`` 一同被标为 `UNRESOLVED_NOT_A_CERTIFICATE`，没有判坏。其唯一未决类对应 ``$K=21482928$`。已有完整曲线证书为精确秩1、挠群平凡、饱和指数1、整点集为空，证书为 `certificates/mordell_K21482928_integral.json`，SHA-256 为 `a3643fd788c0462278b909239ca0b33516962f1433ef92300349d03836f0cdf0`。
 
 最初直接调用固定 `run_mordell_frontier.py` 入口时，因为来源位于 `work/gpu_unresolved_cpu_reproof/` 而不是约定的 `_fulldescent` 或反向目录，快速返回 `FileNotFoundError`，没有产生证明。随后新增 `experiments/certify_external_mordell.py`，先把外部原文固定为 `work/mordell_external_sources/9000503_cuberoot.txt`，再调用独立秩证据、完整曲线表、派生求解器、四组已知见证、严格 `reprove()` 和原子采用，避免读取正在追加的来源产生不一致。清单 `certificates/mordell_solver_9000503_selective.json` 为 `curve_class_count=1`、`verified_table_count=1`、`all_classes_excluded=true`。
 
-最终整编号输出为 `SEARCH_OK 9000503 base=126 strong=57 ne=1131 after=0 inverted=0 time=124965`，含 `MORDELL_INTEGRAL_TABLE K=21482928 points=0`，且 `$ \delta=3$` 的下降类变为 `unresolved=[]`。解集为空，因此 `9000503` 是**坏数**。GP 时间约 **124.965** 秒，驱动器约 **126.738** 秒，未复用已有整编号输出。证明 SHA-256 为 `a059043d9ad27796702cd149a5969cfeda4ccf25c15833eaf3280626324e8ebc`，求解器 SHA-256 为 `e5aa0aef69c7a5d4e4fdf14a41a8e9c77d9a6d1cfbed726965aa8f50bff86b11`。
+最终整编号输出为 `SEARCH_OK 9000503 base=126 strong=57 ne=1131 after=0 inverted=0 time=124965`，含 `MORDELL_INTEGRAL_TABLE K=21482928 points=0`，且 `$` \delta=3`$` 的下降类变为 `unresolved=[]`。解集为空，因此 `9000503` 是**坏数**。GP 时间约 **124.965** 秒，驱动器约 **126.738** 秒，未复用已有整编号输出。证明 SHA-256 为 `a059043d9ad27796702cd149a5969cfeda4ccf25c15833eaf3280626324e8ebc`，求解器 SHA-256 为 `e5aa0aef69c7a5d4e4fdf14a41a8e9c77d9a6d1cfbed726965aa8f50bff86b11`。
 
 `9000503` 已原子采用，`work/mordell_9000503_external_collection.log` 记录新增1个认证，当时全局 `certified_n=5580266`、`contiguous_prefix=5455310`。普通1200秒超时不能作为完整加速基线，故不计算加速比。`external_mordell_9000503_complete_badness` 已加入 `scripts/regression.py`，检查快照、清单、四组见证、解集、最终计数及证明和求解器哈希；完整回归日志为 `work/external_mordell_9000503_full_regression.log`，该检查名及 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现，内部计时约 **976.255** 秒，两项实际下降解检查、设备脱敏及文档检查均通过。另一试点编号 `9000721` 的普通超时仍不构成判定。
 
 ### 8.297 9000721的D8分支完成与全平衡覆盖队列
 
-`9000721` 的普通 CPU 路径在 `$D=8$` 超时，不能直接判坏。独立覆盖扫描要求47个精确分支，计数为 `base=72,strong=47,ne=457,after=3,time=64594`。以512位精度单独运行 `$D=8$`，得到 `PARTIAL_OK 9000721 D_values=[8] base=1 strong=1 ne=2 after=1 time=698087`，约 **698.087 GP 秒**，没有解且结束标记唯一。分支原件为 `work/balanced_9000721_D8.txt`，记录为 `work/balanced_branch_queue_9000721_D8.json`。
+`9000721` 的普通 CPU 路径在 `$`D=8`$` 超时，不能直接判坏。独立覆盖扫描要求47个精确分支，计数为 `base=72,strong=47,ne=457,after=3,time=64594`。以512位精度单独运行 `$`D=8`$`，得到 `PARTIAL_OK 9000721 D_values=[8] base=1 strong=1 ne=2 after=1 time=698087`，约 **698.087 GP 秒**，没有解且结束标记唯一。分支原件为 `work/balanced_9000721_D8.txt`，记录为 `work/balanced_branch_queue_9000721_D8.json`。
 
 曾尝试独立秩计算，但第一次输入的 `$K$` 与 `$3\cdot9000721^2$` 不一致，因此该次输出明确移入 `work/incomplete_outputs/mordell_9000721_wrong_K243038944655523_rank.txt/.log`，没有用于曲线证书或分类。后续不依赖这次错误的秩计算。
 
-全平衡队列使用4个 worker、前两个 `$D=8,27$` 单分支和其余每项8分支一组，`--resume` 复用已完成原件。单分支 `$D=27$` 得到 `base=1,strong=1,ne=4,after=1,time=695212`，约 **695.212 GP 秒**；含 `$D=216$` 的8分支组得到 `base=8,strong=8,ne=98,after=1,time=699434`，约 **699.434 GP 秒**。两项都没有原问题解，结束标记唯一且日志干净。最终队列报告为 `work/balanced_branch_queue_9000721.json`，47个精确分支全部完成、未决列表为空；由8份单分支或分组证明合成，得到 `base=72,strong=47,ne=457,after=3,time=2403360`，解集为空，因此 `9000721` 是**坏数**。
+全平衡队列使用4个 worker、前两个 `$`D=8,27`$` 单分支和其余每项8分支一组，`--resume` 复用已完成原件。单分支 `$`D=27`$` 得到 `base=1,strong=1,ne=4,after=1,time=695212`，约 **695.212 GP 秒**；含 `$`D=216`$` 的8分支组得到 `base=8,strong=8,ne=98,after=1,time=699434`，约 **699.434 GP 秒**。两项都没有原问题解，结束标记唯一且日志干净。最终队列报告为 `work/balanced_branch_queue_9000721.json`，47个精确分支全部完成、未决列表为空；由8份单分支或分组证明合成，得到 `base=72,strong=47,ne=457,after=3,time=2403360`，解集为空，因此 `9000721` 是**坏数**。
 
 前一轮命令把自定义 `--out work/balanced_branch_queue_9000721_full.json` 与合成器的默认汇总路径混用。新结果完成时，自定义文件仍是前一轮含8个未决分支的旧报告，脚本按防覆盖断言退出；这不是数学失败。保留该旧报告作运行记录，以相同分组恢复成功原件并在默认路径生成完整报告后，合成器逐份核对证明及日志哈希、47个分支的无重无漏覆盖、`strong/ne/after` 与覆盖扫描的一致性，再生成正式证明。所有实际分支只计算一次，没有为恢复汇总重跑困难分支。`time=2403360` 是各分支 GP 时间之和，不能当成4 worker 的墙钟耗时。
 
@@ -7476,7 +7476,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_candidate_checkpoint.py
 
 完整回归日志为 `work/balanced_split_9000721_full_regression.log`。回归新增 `balanced_split_9000721_complete_badness`，除调用既有逐分支验证外，还固定检查 `base=72,strong=47,ne=457,after=3,time=2403360` 与空解集；该检查名及 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现。内部计时约 **1010.733** 秒，工具墙钟约 **1014.039** 秒，两项实际下降解检查、设备脱敏及文档检查均通过。项目 `validate_balanced_split_certificates()` 另对当时全部10份平衡证书逐份复核，目标记录为 `branches=8`、`newly_certified=true`，见 `work/balanced_split_9000721_targeted_review.log`。首次审查命令漏加项目 `scripts` 模块目录，报 `ModuleNotFoundError`，修正调用路径后通过；这不是证书错误。首次完整回归则被后台600秒默认时限中止，不是断言失败；以1800秒上限重新运行后得到上述完整通过结果。完整 `make review` 仍可能提前遇到历史缺失文件 `certificates/search_index.tsv.gz`，不以它替代上述实际执行的目标审查。
 
-作为后续加速探索，对正确的 `$K=243038935559523=3\cdot9000721^2$` 重新独立执行 `ellrank`，约 **0.232** 秒返回 `$[0,2,0,[]]$`，即秩界仍为 `$[0,2]$`、没有生成元，见 `work/mordell_9000721_rank.txt` 和 `work/mordell_9000721_rank_driver.log`。另一次 Simon 调用因 Sage 导入环境错误而未实际运行，错误保留在 `work/simon_K243038935559523.log`，不构成任何秩结论。两项均未用于 `9000721` 的判定，也没有据此声称曲线加速成功；正式坏数结论完全来自上述已验证的47分支无条件 Thue 覆盖。
+作为后续加速探索，对正确的 `$`K=243038935559523=3\cdot9000721^2`$` 重新独立执行 `ellrank`，约 **0.232** 秒返回 `$[0,2,0,[]]$`，即秩界仍为 `$[0,2]$`、没有生成元，见 `work/mordell_9000721_rank.txt` 和 `work/mordell_9000721_rank_driver.log`。另一次 Simon 调用因 Sage 导入环境错误而未实际运行，错误保留在 `work/simon_K243038935559523.log`，不构成任何秩结论。两项均未用于 `9000721` 的判定，也没有据此声称曲线加速成功；正式坏数结论完全来自上述已验证的47分支无条件 Thue 覆盖。
 
 ### 8.298 GPU未决记录分类与三个完整曲线证明
 
@@ -7484,8 +7484,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_candidate_checkpoint.py
 
 四个有实际下降类的候选中，三个已通过 `certify_external_mordell.py` 的固定来源快照、独立秩证据、完整曲线表、四组已知见证、严格 `reprove()` 和原子采用形成整编号证明：
 
-- `9003119`：唯一未决类对应 `$K=34737799347$`，精确秩1、挠群平凡、饱和指数1，完整整点集为空。独立秩计算约 **0.051 秒**，整点枚举约 **0.520 秒**。最终 `SEARCH_OK 9003119 base=453 strong=312 ne=1101 after=0 inverted=0 time=238227`，解集为空，故为**坏数**。驱动器约 **241.865 秒**，证明 SHA-256 为 `3486c7457d73194cf81cc3b1c988b0b170e47bf7cfcdfb49c3eab7d09ee3585a`。
-- `9625601`：唯一未决类对应 `$K=1016172$`，精确秩1、挠群平凡、饱和指数1，完整整点集为空。独立秩计算约 **0.056 秒**，整点枚举约 **0.474 秒**。最终 `SEARCH_OK 9625601 base=631 strong=144 ne=1045 after=0 inverted=0 time=309084`，解集为空，故为**坏数**。驱动器约 **314.908 秒**，证明 SHA-256 为 `30f97d350dc597464c0bc2e507edf9d2c77ab78f5aec65c1ce87977074206fd3`。
+- `9003119`：唯一未决类对应 `$`K=34737799347`$`，精确秩1、挠群平凡、饱和指数1，完整整点集为空。独立秩计算约 **0.051 秒**，整点枚举约 **0.520 秒**。最终 `SEARCH_OK 9003119 base=453 strong=312 ne=1101 after=0 inverted=0 time=238227`，解集为空，故为**坏数**。驱动器约 **241.865 秒**，证明 SHA-256 为 `3486c7457d73194cf81cc3b1c988b0b170e47bf7cfcdfb49c3eab7d09ee3585a`。
+- `9625601`：唯一未决类对应 `$`K=1016172`$`，精确秩1、挠群平凡、饱和指数1，完整整点集为空。独立秩计算约 **0.056 秒**，整点枚举约 **0.474 秒**。最终 `SEARCH_OK 9625601 base=631 strong=144 ne=1045 after=0 inverted=0 time=309084`，解集为空，故为**坏数**。驱动器约 **314.908 秒**，证明 SHA-256 为 `30f97d350dc597464c0bc2e507edf9d2c77ab78f5aec65c1ce87977074206fd3`。
 - `9877713`：两条待排除记录共用 `$K=149488443$`，曲线精确秩3、挠群平凡、三个独立生成元的饱和指数1。完整整点集为 `$ (543,\pm3258),(7059,\pm592956),(53859,\pm12499344)$`，全部回代排除，枚举约 **0.387 秒**。最终 `SEARCH_OK 9877713 base=935 strong=168 ne=7489 after=0 inverted=0 time=418241`，解集为空，故为**坏数**。驱动器约 **424.934 秒**，证明 SHA-256 为 `cdd4157f0bfebd3b3338330aa615ebc4f3047aeae76655391bc5ba62cc9f1e4c`。
 
 三份正式证明分别位于 `work/forward_cuberoot/thue_retries/000900/9003119_fullCuberoot.txt`、`000962/9625601_fullCuberoot.txt`、`000987/9877713_fullCuberoot.txt`。对应曲线 JSON、选择性求解器清单、固定来源和运行报告分别为 `certificates/mordell_K<K>_<n>_integral.json`、`certificates/mordell_solver_<n>_selective.json`、`work/mordell_external_sources/<n>_cuberoot.txt` 和 `work/mordell_<n>_external_proof.json`。三次统一候选合并各新增1个认证，见 `work/mordell_9003119_external_collection.log`、`work/mordell_9625601_external_collection.log`、`work/mordell_9877713_external_collection.log`；好数及见证数均未改变。原始 GPU 输出中的 `e_STACK` 不是这些证明的依据，最终判定只来自完整整编号输出及独立复验。
@@ -7530,7 +7530,7 @@ GPU 驱动 `scripts/run_gpu_batch_worker.py` 新增两个独立参数：
 
 程序先对原始 GP 求解器建立不可变快照，再只替换严格匹配的第一行 `default(parisizemax,1000000000);`，生成以新内容 SHA-256 命名的栈上限派生快照。数学代码保持逐字节不变。每批报告同时记录 `source_solver`、`source_script_sha256`、实际执行脚本的 `script_sha256`、初始栈和最大栈，不能用一个未标来源的临时脚本替换证据。初始栈大于最大栈会在启动前拒绝。旧长期进程仍使用其启动时的不可变快照，新代码不会被 retroactively 写入旧输出。
 
-真实 GPU 小编号回归 `work/gpu_highstack_smoke_driver.log` 已保留 `$ (3,3,6)$`，批次状态为 `GPU_BATCH_COMPLETE`，用时约 **5.5 秒**。`9001793` 另作原 `e_STACK` 编号的高栈 GPU 完整对照，结果须以其最终报告和整编号证明为准；在这一对照完成前，不把参数修复外推为全部125个编号都能快速完成，也不直接重启长期 GPU 队列。
+真实 GPU 小编号回归 `work/gpu_highstack_smoke_driver.log` 已保留 `$` (3,3,6)`$`，批次状态为 `GPU_BATCH_COMPLETE`，用时约 **5.5 秒**。`9001793` 另作原 `e_STACK` 编号的高栈 GPU 完整对照，结果须以其最终报告和整编号证明为准；在这一对照完成前，不把参数修复外推为全部125个编号都能快速完成，也不直接重启长期 GPU 队列。
 
 高栈 GPU 完整对照现已完成。`9001793` 的原始输出曾含 `N_ERROR 9001793 e_STACK`，新路径实际运行约 **824.987 秒**，`process_returncode=0`、`timed_out=false`、`unterminated_output=false`、`stderr_clean=true`，得到：
 
@@ -7550,7 +7550,7 @@ CHUNK_FINISHED 9001793 9001793
 
 ### 8.300 已有理想类GCD证书的复验与GPU跨路径去重
 
-高栈 GPU 的 `9750063` 单编号任务运行1200秒后只有一条含两个未决类的 `CUBE_DESCENT`，没有完整证明，仍不能判坏。但项目实际上早已存在这个编号的完整替代证明：`certificates/ideal_gcd_split_9750063.json` 将15个普通 Thue 分支与 `$D=8$` 的理想类 GCD 分支合成，覆盖全部16个精确分支。最终 `base=26,strong=16,covered=16,thue_solved=15,ideal_crt_gcd=1,after=0,time=937107`，解集为空，因此 `9750063` 早已确定为**坏数**，不是本轮新发现的好数或仍待判定的编号。
+高栈 GPU 的 `9750063` 单编号任务运行1200秒后只有一条含两个未决类的 `CUBE_DESCENT`，没有完整证明，仍不能判坏。但项目实际上早已存在这个编号的完整替代证明：`certificates/ideal_gcd_split_9750063.json` 将15个普通 Thue 分支与 `$`D=8`$` 的理想类 GCD 分支合成，覆盖全部16个精确分支。最终 `base=26,strong=16,covered=16,thue_solved=15,ideal_crt_gcd=1,after=0,time=937107`，解集为空，因此 `9750063` 早已确定为**坏数**，不是本轮新发现的好数或仍待判定的编号。
 
 其中 `$D=8$` 对应 `$\delta=2$`。独立理想类计算核验范数理想2个、主理想2个、范数代表2个，在216个分裂素数上做 CRT 同余筛选后只剩代表2；最大阶整基为 `$[1,x,x^2]$`，由剩余代表与 GCD 条件排除全部本原解。原始重放为 `work/ideal_gcd_9750063_D8_replay.txt`，含 `PRINCIPAL_IDEAL_SETS_EQUAL 2 2`、`CRT_SURVIVORS 216 [2]` 和 `NO_PRIMITIVE_SOLUTION`。该路线不需要求那两条困难 Mordell 曲线的生成元，但单个分支仍不代替其余15个分支。
 
@@ -7558,7 +7558,7 @@ CHUNK_FINISHED 9001793 9001793
 
 重复求解的原因是 GPU 原先只检查自身 `_fullgpubatch.txt` 和本地 `certified_n.txt`，没有读取其他路径已经纳入的统一证据。`scripts/run_gpu_batch_worker.py` 现在每批调度前重新读取 `work/global_evidence.json`，检查区间有序、无重叠且覆盖调度范围，只跳过当前统一证据确实认证的编号，并记录 `global_evidence_generation`。全局跳过单独计入 `global_evidence_skipped`，不冒充本轮新求解数量。`--global-evidence` 可指定独立证据快照，`--no-global-evidence` 仅用于明确需要独立重证的试验。
 
-真实端到端对照 `work/gpu_global_skip_9750063.log` 对这个已有完整证书的编号直接跳过，GP 求解批次为0，`global_evidence_skipped=1`，并记录实际代际。新增回归 `gpu_global_evidence_refreshed_each_batch` 还模拟跨路径并发：编号3预先由其他路径认证；GPU 只求解4；求解期间另一路径将5纳入新代际，下一批必须跳过5。测试要求实际求解调用仅为 `$n=4$`，批次记录旧代际、最终状态记录新代际，且全局跳过数为2。该机制只减少重复计算，不放宽任何证明条件。
+真实端到端对照 `work/gpu_global_skip_9750063.log` 对这个已有完整证书的编号直接跳过，GP 求解批次为0，`global_evidence_skipped=1`，并记录实际代际。新增回归 `gpu_global_evidence_refreshed_each_batch` 还模拟跨路径并发：编号3预先由其他路径认证；GPU 只求解4；求解期间另一路径将5纳入新代际，下一批必须跳过5。测试要求实际求解调用仅为 `$`n=4`$`，批次记录旧代际、最终状态记录新代际，且全局跳过数为2。该机制只减少重复计算，不放宽任何证明条件。
 
 另两次 Simon 直接模块试验分别在 `$K=2249753387787387$` 和 `$K=243038935559523$` 的 `bnfinit` 阶段报 `small_norm` 精度不足，原件为 `work/simon_direct_K<K>.txt/.log`。它们没有给出新的秩界或生成元，不用于分类。`9128209` 的 Heegner 尝试同样因栈溢出未得到点，仍保持未决。
 
@@ -7574,13 +7574,13 @@ CHUNK_FINISHED 9001793 9001793
 
 理论补证方面，`9128209` 的 `$D=8$` 分支已由通用理想类 GCD 路径完成。原曲线虽然精确秩1，却缺生成元；新路线不需要这个生成元。范数理想2个、主理想2个、范数代表2个，197个分裂素数的 CRT 筛选后只剩 `$2$`，最大阶整基为 `$[1,x,x^2]$`，因此没有本原解。完整生成、重放和独立验证总墙钟约 **676.682 秒**。
 
-分支证书为 `certificates/ideal_gcd_9128209_D8.json`，缓存 SHA-256 为 `e6a7a031062e5566ef99b33bd5fa31b3944db3220e2d28619247415e795e0672`，重放 SHA-256 为 `831f82b8f50c22cfd61407bff2b7d1798bcb5ea5cea4edf2efbb805fd9c39f69`。证书明确标记 `whole_integer_certificate=false`，所以这里只排除 `$D=8$` 分支，不据此判定整个 `9128209`。整编号结论必须再由 `run_balanced_candidate_scan.py` 得到完整分支清单，用 `run_balanced_branch_queue.py --exclude 8` 求解其余分支，最后经 `certify_ideal_gcd_composite.py` 无重无漏合成。
+分支证书为 `certificates/ideal_gcd_9128209_D8.json`，缓存 SHA-256 为 `e6a7a031062e5566ef99b33bd5fa31b3944db3220e2d28619247415e795e0672`，重放 SHA-256 为 `831f82b8f50c22cfd61407bff2b7d1798bcb5ea5cea4edf2efbb805fd9c39f69`。证书明确标记 `whole_integer_certificate=false`，所以这里只排除 `$`D=8`$` 分支，不据此判定整个 `9128209`。整编号结论必须再由 `run_balanced_candidate_scan.py` 得到完整分支清单，用 `run_balanced_branch_queue.py --exclude 8` 求解其余分支，最后经 `certify_ideal_gcd_composite.py` 无重无漏合成。
 
-`9128209` 的完整覆盖扫描已完成，见 `work/balanced_candidate_scan_9128209.json`。它需要 **104** 个精确分支，计数为 `base=331,strong=104,ne=4019,after=1,time=275464`；GP 时间约 **275.464 秒**，驱动器墙钟约 **280.757 秒**。`$D=8$` 已由上述理想类证书排除，剩余103个分支按每组8个、4个 worker 运行，`--exclude 8 --resume` 防止重复计算。最终合成必须验证 `excluded_running_branches=[8]`、其余103个分支无重无漏、分支计数与扫描一致，不能把这个扫描或理想类单分支误当成整编号结论。
+`9128209` 的完整覆盖扫描已完成，见 `work/balanced_candidate_scan_9128209.json`。它需要 **104** 个精确分支，计数为 `base=331,strong=104,ne=4019,after=1,time=275464`；GP 时间约 **275.464 秒**，驱动器墙钟约 **280.757 秒**。`$`D=8`$` 已由上述理想类证书排除，剩余103个分支按每组8个、4个 worker 运行，`--exclude 8 --resume` 防止重复计算。最终合成必须验证 `excluded_running_branches=[8]`、其余103个分支无重无漏、分支计数与扫描一致，不能把这个扫描或理想类单分支误当成整编号结论。
 
 ### 8.302 9128209的104分支完整判定与数域缓存试验边界
 
-`9128209` 的103个剩余分支已全部完成，13份分组输出均未发现原问题解，队列墙钟约 **1066.973 秒**，报告为 `work/balanced_branch_queue_9128209.json`。最终 `certify_ideal_gcd_composite.py` 独立检查 `$D=8$` 理想类证书、其余103个 Thue 分支、104个精确分支的无重无漏覆盖、脚本和输出哈希，得到：
+`9128209` 的103个剩余分支已全部完成，13份分组输出均未发现原问题解，队列墙钟约 **1066.973 秒**，报告为 `work/balanced_branch_queue_9128209.json`。最终 `certify_ideal_gcd_composite.py` 独立检查 `$`D=8`$` 理想类证书、其余103个 Thue 分支、104个精确分支的无重无漏覆盖、脚本和输出哈希，得到：
 
 ```text
 base=331 strong=104 covered=104 thue_solved=103 ideal_crt_gcd=1 after=0 time=3454668
@@ -7599,13 +7599,13 @@ solutions=[]
 
 ### 8.303 5465087的跨GP版本45分支证明与连续前缀推进
 
-`5465087` 曾是连续前缀后的首个未决编号。反向补证约 **749.682 秒**后仍含7个下降类，并在 `$D=681472$` 报 `e_PREC`。独立高强度秩搜索为 `$K=1856893923$` 和 `$K=3594946634928$` 找到了精确秩1所需的大坐标生成元；Sage 均验证挠群平凡、饱和指数1、完整整点集为空。两条独立秩证据分别固定在 `work/mordell_rank_K1856893923_5465087.txt` 和 `work/mordell_rank_K3594946634928_5465087.txt`，防止后续追加共享秩文件使既有证书哈希失效。其他曲线的高强度搜索超时或缺生成元，未作为排除依据。
+`5465087` 曾是连续前缀后的首个未决编号。反向补证约 **749.682 秒**后仍含7个下降类，并在 `$`D=681472`$` 报 `e_PREC`。独立高强度秩搜索为 `$K=1856893923$` 和 `$K=3594946634928$` 找到了精确秩1所需的大坐标生成元；Sage 均验证挠群平凡、饱和指数1、完整整点集为空。两条独立秩证据分别固定在 `work/mordell_rank_K1856893923_5465087.txt` 和 `work/mordell_rank_K3594946634928_5465087.txt`，防止后续追加共享秩文件使既有证书哈希失效。其他曲线的高强度搜索超时或缺生成元，未作为排除依据。
 
-`experiments/certify_mordell_high_precision.py` 使用这两张空整点表、四组已知见证和512位精度完整后备重证，约 **283.864 秒**后仍在 `$D=681472$` 报 `e_PREC`，报告 `work/mordell_5465087_hp_proof.json` 明确为 `UNRESOLVED_NOT_A_CERTIFICATE`。已有4096位输出也在同一分支报同类错误，因此该编号没有因两张空表或提高精度而被判坏。这两条曲线表只用于尝试，最终跨版本分支证明不依赖它们。
+`experiments/certify_mordell_high_precision.py` 使用这两张空整点表、四组已知见证和512位精度完整后备重证，约 **283.864 秒**后仍在 `$`D=681472`$` 报 `e_PREC`，报告 `work/mordell_5465087_hp_proof.json` 明确为 `UNRESOLVED_NOT_A_CERTIFICATE`。已有4096位输出也在同一分支报同类错误，因此该编号没有因两张空表或提高精度而被判坏。这两条曲线表只用于尝试，最终跨版本分支证明不依赖它们。
 
 理想类 GCD 试验也遇到明确边界：`5465087` 的最大阶整基为 `$[1,x,(x^2-x+1)/3]$`，不是首一整基 `$[1,x,x^2]$`。虽然 `$D=8$` 的两个主理想与两个范数代表相符、CRT 后只剩代表2，通用脚本的整基守卫仍正确拒绝，未生成整编号证书，见 `work/ideal_gcd_5465087_D8.txt` 和 `work/ideal_gcd_5465087_D8_replay.log`。没有为了复用前例而放宽整基条件。
 
-平衡覆盖扫描 `work/balanced_candidate_scan_5465087.json` 要求45个精确分支，计数为 `base=144,strong=45,ne=305,after=5,time=33686`，驱动器约 **35.617 秒**。首轮队列有37个完整分支，含 `$D=681472$` 的8分支组因精度错误不能作为整组证书。将该分支单独排除后，其余44个分支重新按每组8个组成6份完整输出，合计 `strong=44,ne=295,after=4,time=732593`。一次调度失败只是旧汇总文件与新排除列表不一致触发防覆盖断言，并非重新计算失败；旧汇总保留为 `work/balanced_branch_queue_5465087_initial_unresolved.json` 和 `work/balanced_branch_queue_5465087_pre_exclusion_unresolved.json`，随后恢复全部已完成原件生成 `work/balanced_branch_queue_5465087.json`。
+平衡覆盖扫描 `work/balanced_candidate_scan_5465087.json` 要求45个精确分支，计数为 `base=144,strong=45,ne=305,after=5,time=33686`，驱动器约 **35.617 秒**。首轮队列有37个完整分支，含 `$`D=681472`$` 的8分支组因精度错误不能作为整组证书。将该分支单独排除后，其余44个分支重新按每组8个组成6份完整输出，合计 `strong=44,ne=295,after=4,time=732593`。一次调度失败只是旧汇总文件与新排除列表不一致触发防覆盖断言，并非重新计算失败；旧汇总保留为 `work/balanced_branch_queue_5465087_initial_unresolved.json` 和 `work/balanced_branch_queue_5465087_pre_exclusion_unresolved.json`，随后恢复全部已完成原件生成 `work/balanced_branch_queue_5465087.json`。
 
 PARI 2.19 的 `bnfisintnorm(bnf,D,1)` 允许返回因式分解形式，PARI 2.13 只接受两个参数；两版文档都说明返回的是模正范数单位的完整解系，第三参数只改变表示形式，不改变解集合。`experiments/run_gp213_balanced_branch.py` 从 `src/thue_balanced.gp` 生成独立兼容脚本 `work/thue_balanced_gp213_compat.gp`，唯一变化是把 `bnfisintnorm(bnf,D,1)` 改为 `bnfisintnorm(bnf,D)`，其余字节保持一致。原脚本 SHA-256 为 `08a0b2e5cec7de8be51bf7bbc237db7a7caf53697d15f5387aaca1d39fef0f91`，兼容脚本 SHA-256 为 `d8e3588b371908a1c6bffbf4427045a95a8523bb8964a6f6fa1a19015af97d70`，执行版本明确为 **2.13.3**。
 
@@ -7627,7 +7627,7 @@ CHUNK_FINISHED 5465087 5465087
 
 回归新增 `gp213_5465087_complete_badness`，再次执行合成器并固定检查7份文件、45个分支、空解集、实际版本、计数和证明哈希。最终完整回归结果见 `work/gp213_5465087_full_regression.log`。
 
-兼容脚本还用 `$n=3,4,20$` 做了正例检查，`work/gp213_compat_positive_smoke.txt` 精确返回 `$ (3,3,6),(4,11,20),(20,3,40),(20,15,70)$`，每个都重新通过原始立方和复算，日志符合允许的栈增长警告。由此不仅验证困难分支没有解，也验证普通范数表示不会漏掉这四组已知好数见证。该正例检查与最终45分支证书是两类独立证据，不把正例数量加入 `5465087` 的解集。
+兼容脚本还用 `$`n=3,4,20`$` 做了正例检查，`work/gp213_compat_positive_smoke.txt` 精确返回 `$` (3,3,6),(4,11,20),(20,3,40),(20,15,70)`$`，每个都重新通过原始立方和复算，日志符合允许的栈增长警告。由此不仅验证困难分支没有解，也验证普通范数表示不会漏掉这四组已知好数见证。该正例检查与最终45分支证书是两类独立证据，不把正例数量加入 `5465087` 的解集。
 
 `5465087` 的完整项目回归已通过，见 `work/gp213_5465087_full_regression.log`。内部计时约 **464.986 秒**，工具墙钟约 **465.938 秒**；`gp213_5465087_complete_badness` 和 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现，两项实际下降解、设备脱敏及文档检查通过。不同回归运行的机器负载和缓存状态不同，不把这次较短墙钟解释为算法加速比。后续统一快照已继续推进，不能把上一段记录的5466830当成停滞位置。
 
@@ -7658,7 +7658,7 @@ CHUNK_FINISHED 5467391 5467391
 
 ### 8.305 5467519的独立完整重证
 
-`5467519` 的原始 `_fulldescent.txt` 已排除 `$\delta=4$`，并有两条反向立方下降排除记录，但没有整编号 `SEARCH_OK` 和结束标记，不能判坏。主调度汇总证据期间，使用 `experiments/run_cuberoot_reproof.py` 在独立输出目录重证，保留反向下降及完整无条件后备，不依赖曲线生成元。
+`5467519` 的原始 `_fulldescent.txt` 已排除 `$`\delta=4`$`，并有两条反向立方下降排除记录，但没有整编号 `SEARCH_OK` 和结束标记，不能判坏。主调度汇总证据期间，使用 `experiments/run_cuberoot_reproof.py` 在独立输出目录重证，保留反向下降及完整无条件后备，不依赖曲线生成元。
 
 最终输出为：
 
@@ -7829,7 +7829,7 @@ CHUNK_FINISHED 5472501 5472501
 
 独立复验再次检查唯一 `SEARCH_OK`、唯一匹配的 `CHUNK_FINISHED`、干净日志、空解集、无 `THUE_ERROR/N_ERROR/SEARCH_UNRESOLVED` 或下降保留标记，以及报告和归档哈希。随后停止仍在运行的 GP 2.13 高栈对照，并清理其已确认的旧子进程；其不完整输出没有参与判定。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5472501_fullCuberoot.txt`，采用日志为 `work/targeted_5472501_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5472501_collection.log`；当次检查点为 `certified_n=5735106`、`contiguous_prefix=5472640`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空，连续前缀由 **5472500** 推进到 **5472640**。
 
-本次还做了两项明确不作为证明的局部筛诊断。`work/thue_local_diagnostic.gp` 只列出原局部条件后的幸存分支，`work/local_diagnostic_5472501.txt` 得到 `base=91,strong=53`，故原筛不能单独闭合该编号。`work/thue_local_extended_diagnostic.gp` 在原模集合后增加素数 `$59,61,67,71,73,79,83,89,97$`，`work/local_extended_diagnostic_5472501.txt` 仍精确保留同样53个分支，新增素数没有排除任何分支。两份诊断脚本 SHA-256 分别为 `2818631943fb691ac960219113af1eef764df6870c364986d32b9a87eff73562` 和 `50a0ab45f0362d751fa501cdc61f623469486b76e8d589733a954e5117a2dfff`。这些 `FILTER_OK` 文件只用于否定“继续堆普通小素数即可直接解决本例”的猜想，不参与认证；最终判坏完全依赖上述完整高栈证明。
+本次还做了两项明确不作为证明的局部筛诊断。`work/thue_local_diagnostic.gp` 只列出原局部条件后的幸存分支，`work/local_diagnostic_5472501.txt` 得到 `base=91,strong=53`，故原筛不能单独闭合该编号。`work/thue_local_extended_diagnostic.gp` 在原模集合后增加素数 `$`59,61,67,71,73,79,83,89,97`$`，`work/local_extended_diagnostic_5472501.txt` 仍精确保留同样53个分支，新增素数没有排除任何分支。两份诊断脚本 SHA-256 分别为 `2818631943fb691ac960219113af1eef764df6870c364986d32b9a87eff73562` 和 `50a0ab45f0362d751fa501cdc61f623469486b76e8d589733a954e5117a2dfff`。这些 `FILTER_OK` 文件只用于否定“继续堆普通小素数即可直接解决本例”的猜想，不参与认证；最终判坏完全依赖上述完整高栈证明。
 
 复现正式路径的命令为：
 
@@ -7844,7 +7844,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_cuberoot_reproof.py 5472501
 
 ### 8.316 5472641的完整证明、直接立方下降与反向覆盖边界
 
-`5472641` 的旧 `fullcrtlong32` 输出在 `$D=64$` 出现 `THUE_ERROR ... e_STACK`，随后还有 `e_TYPE`；`fullcrthp` 也在同一分支出现栈错误。这些都不是空解证明。本次使用与第8.315节相同的8 GB最大栈完整求解器，从头运行并保留反向下降及无条件后备，约 **532.056 秒**完成，`reused_existing=false`。最终输出为：
+`5472641` 的旧 `fullcrtlong32` 输出在 `$`D=64`$` 出现 `THUE_ERROR ... e_STACK`，随后还有 `e_TYPE`；`fullcrthp` 也在同一分支出现栈错误。这些都不是空解证明。本次使用与第8.315节相同的8 GB最大栈完整求解器，从头运行并保留反向下降及无条件后备，约 **532.056 秒**完成，`reused_existing=false`。最终输出为：
 
 ```text
 SEARCH_OK 5472641 base=379 strong=303 ne=3829 after=0 inverted=0 time=523669
@@ -7855,7 +7855,7 @@ CHUNK_FINISHED 5472641 5472641
 
 独立复验日志 `work/targeted_5472641_8g_verification.log` 明确包含 `5472641_INDEPENDENT_BADNESS_PROOF_OK`，并记录空解集、哈希和驱动器耗时。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5472641_fullCuberoot.txt`，见 `work/targeted_5472641_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5472641_collection.log`；当次检查点为 `certified_n=5735139`、`contiguous_prefix=5472976`、`solution_rows=26`、`complete=false`，随后读取全局证据确认 `good_n=23`、冲突为空。连续前缀由 **5472640** 推进到 **5472976**。
 
-本次 `$D=64=4^3$` 没有再依赖旧路径中失败的直接 Thue 调用。独立覆盖诊断首先输出：
+本次 `$`D=64=4^3`$` 没有再依赖旧路径中失败的直接 Thue 调用。独立覆盖诊断首先输出：
 
 ```text
 CUBE_DESCENT n=5472641 delta=4 cases=6 unresolved=[]
@@ -7885,7 +7885,7 @@ CHUNK_FINISHED 5472977 5472977
 
 本次合并使连续前缀由 **5472976** 推进到 **5473616**。这段推进是多条路径共同完成的：在主调度及其他路径已经认证后续编号的情况下，补上首个空缺会自动连接既有认证区间，不能把区间内的所有编号都归因于这一份新证明。
 
-正式求解前的覆盖诊断 `work/inverted_coverage_diagnostic_5472977.txt` 得到 `base=66,strong=57`，其中 `$D=8$` 对应的直接立方下降输出为 `CUBE_DESCENT n=5472977 delta=2 cases=6 unresolved=[]`，其余 **56个分支全部需要主数域**，没有 `INVERTED_AVAILABLE`。诊断 SHA-256 为 `7c6542b032d111a55f041faa53255ec8fa587e43fec5e73be0b3a0ca8a159cdb`。它与最终 `inverted=0` 一致，也说明本例无法通过先处理反向分支来消除主数域初始化。该诊断只用于选择完整路径，不参与判坏。
+正式求解前的覆盖诊断 `work/inverted_coverage_diagnostic_5472977.txt` 得到 `base=66,strong=57`，其中 `$`D=8`$` 对应的直接立方下降输出为 `CUBE_DESCENT n=5472977 delta=2 cases=6 unresolved=[]`，其余 **56个分支全部需要主数域**，没有 `INVERTED_AVAILABLE`。诊断 SHA-256 为 `7c6542b032d111a55f041faa53255ec8fa587e43fec5e73be0b3a0ca8a159cdb`。它与最终 `inverted=0` 一致，也说明本例无法通过先处理反向分支来消除主数域初始化。该诊断只用于选择完整路径，不参与判坏。
 
 ### 8.318 5473617的两个反向分支与完整证明
 
@@ -7917,7 +7917,7 @@ CHUNK_FINISHED 5473679 5473679
 
 独立复验日志 `work/targeted_5473679_8g_verification.log` 包含 `5473679_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5473679_fullCuberoot.txt`，采用日志为 `work/targeted_5473679_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5473679_collection.log`；当次检查点为 `certified_n=5735276`、`contiguous_prefix=5474128`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空，连续前缀由 **5473678** 推进到 **5474128**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5473679.txt` 给出 `base=153,strong=153`，其中 `$D=8$` 的直接立方下降为 `CUBE_DESCENT n=5473679 delta=2 cases=6 unresolved=[]`，其余 **152个分支全部需要主数域**，没有反向可用分支。诊断 SHA-256 为 `7a669ed7935fb9f8bf307f71d247816bcfa6722e4cb222ff8e0ce3874692f8c6`，与最终 `inverted=0` 一致。该诊断只解释计算结构，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5473679.txt` 给出 `base=153,strong=153`，其中 `$`D=8`$` 的直接立方下降为 `CUBE_DESCENT n=5473679 delta=2 cases=6 unresolved=[]`，其余 **152个分支全部需要主数域**，没有反向可用分支。诊断 SHA-256 为 `7a669ed7935fb9f8bf307f71d247816bcfa6722e4cb222ff8e0ce3874692f8c6`，与最终 `inverted=0` 一致。该诊断只解释计算结构，不参与认证。
 
 从本阶段开始，首个空缺和下一真实空缺分别由独立的 `run_cuberoot_reproof.py` 任务并行计算，输出目录、报告和验收日志按编号隔离。每项仍须独立完成并通过统一验收；并行只减少等待，不允许用另一编号的成功或部分输出替代本编号证明，也不据此宣称固定的加速比。
 
@@ -7934,7 +7934,7 @@ CHUNK_FINISHED 5474129 5474129
 
 独立复验日志 `work/targeted_5474129_8g_verification.log` 包含 `5474129_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5474129_fullCuberoot.txt`，采用日志为 `work/targeted_5474129_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5474129_collection.log`；当次检查点为 `certified_n=5735309`、`contiguous_prefix=5474318`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空，连续前缀由 **5474128** 推进到 **5474318**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5474129.txt` 给出 `base=255,strong=174`，其中 `$D=8$` 的直接立方下降为 `CUBE_DESCENT n=5474129 delta=2 cases=6 unresolved=[]`，其余 **173个分支全部需要主数域**，没有反向可用分支。诊断 SHA-256 为 `eeb14a9b9f646e13e0789c086a61031b80e739c2eb050f17eb167f7749d40d14`，与最终 `inverted=0` 一致。该诊断不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5474129.txt` 给出 `base=255,strong=174`，其中 `$`D=8`$` 的直接立方下降为 `CUBE_DESCENT n=5474129 delta=2 cases=6 unresolved=[]`，其余 **173个分支全部需要主数域**，没有反向可用分支。诊断 SHA-256 为 `eeb14a9b9f646e13e0789c086a61031b80e739c2eb050f17eb167f7749d40d14`，与最终 `inverted=0` 一致。该诊断不参与认证。
 
 此任务与 `5473679` 的计算存在时间重叠，但两者分别生成完整输出、独立报告和独立验收日志。并行没有减少 `5474129` 的任何必要分支；其238.333秒是本次完整任务的墙钟时间，不与前一个未完成或不同负载的任务拼接计算加速比。
 
@@ -7996,7 +7996,7 @@ CHUNK_FINISHED 5474687 5474687
 
 独立复验日志 `work/targeted_5474687_8g_verification.log` 包含 `5474687_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5474687_fullCuberoot.txt`，采用日志为 `work/targeted_5474687_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5474687_collection.log`；当次检查点为 `certified_n=5736323`、`contiguous_prefix=5474998`、`solution_rows=26`、`complete=false`，随后确认 `good_n=23`、冲突为空。连续前缀由 **5474686** 推进到 **5474998**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5474687.txt` 给出73个强分支：一个 `$D=64=4^3$` 的直接立方下降分支和72个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5474687 delta=4 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `9d2a1f70bca322c7bb45c21fb9d8d4bccca44081d9b6ed7110398ac1e1010b99`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5474687.txt` 给出73个强分支：一个 `$`D=64=4^3`$` 的直接立方下降分支和72个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5474687 delta=4 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `9d2a1f70bca322c7bb45c21fb9d8d4bccca44081d9b6ed7110398ac1e1010b99`，不参与认证。
 
 ### 8.325 5474999的完整证明与D=125直接下降
 
@@ -8011,9 +8011,9 @@ CHUNK_FINISHED 5474999 5474999
 
 独立复验日志 `work/targeted_5474999_8g_verification.log` 包含 `5474999_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5474999_fullCuberoot.txt`，采用日志为 `work/targeted_5474999_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5474999_collection.log`；当次检查点为 `certified_n=5736324`、`contiguous_prefix=5475088`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空，连续前缀由 **5474998** 推进到 **5475088**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5474999.txt` 给出73个强分支：一个 `$D=125=5^3$` 的直接立方下降分支和72个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5474999 delta=5 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `5e7ce2afd7d80128ebe8c9fd850c36b61efc54669852742cb42dc0033ce7bb44`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5474999.txt` 给出73个强分支：一个 `$`D=125=5^3`$` 的直接立方下降分支和72个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5474999 delta=5 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `5e7ce2afd7d80128ebe8c9fd850c36b61efc54669852742cb42dc0033ce7bb44`，不参与认证。
 
-`5474687` 与 `5474999` 的完整计算存在时间重叠，两份证明先后独立验收、采用和合并，各新增1个认证，没有重复计数。两个案例也说明直接立方下降的 `$D$` 并不局限于8；必须以实际 `delta` 和完整分支覆盖为准。
+`5474687` 与 `5474999` 的完整计算存在时间重叠，两份证明先后独立验收、采用和合并，各新增1个认证，没有重复计数。两个案例也说明直接立方下降的 `$`D`$` 并不局限于8；必须以实际 `delta` 和完整分支覆盖为准。
 
 ### 8.326 5475089的完整证明
 
@@ -8028,7 +8028,7 @@ CHUNK_FINISHED 5475089 5475089
 
 独立复验日志 `work/targeted_5475089_8g_verification.log` 包含 `5475089_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5475089_fullCuberoot.txt`，采用日志为 `work/targeted_5475089_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5475089_collection.log`；当次检查点为 `certified_n=5736373`、`contiguous_prefix=5475790`、`solution_rows=26`、`complete=false`，随后确认 `good_n=23`、冲突为空。连续前缀由 **5475088** 推进到 **5475790**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5475089.txt` 给出46个强分支：一个 `$D=8$` 的直接立方下降分支和45个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5475089 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `06b956d59efb31048639ce7efde4ffcd3c8b603beccd03cfce8f20a566705a48`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5475089.txt` 给出46个强分支：一个 `$`D=8`$` 的直接立方下降分支和45个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5475089 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `06b956d59efb31048639ce7efde4ffcd3c8b603beccd03cfce8f20a566705a48`，不参与认证。
 
 ### 8.327 5475791的完整证明及直接下降中的秩零曲线
 
@@ -8060,7 +8060,7 @@ CHUNK_FINISHED 5476141 5476141
 
 独立复验日志 `work/targeted_5476141_8g_verification.log` 包含 `5476141_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5476141_fullCuberoot.txt`，采用日志为 `work/targeted_5476141_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5476141_collection.log`；当次检查点为 `certified_n=5738650`、`contiguous_prefix=5476432`、`solution_rows=26`、`complete=false`，随后确认 `good_n=23`、冲突为空。连续前缀由 **5476140** 推进到 **5476432**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5476141.txt` 给出310个强分支：一个 `$D=27=3^3$` 的直接立方下降分支、2个反向可用分支和307个主数域分支。直接下降为 `CUBE_DESCENT n=5476141 delta=3 cases=4 unresolved=[]`，两个反向分支在正式输出中完整排除，与 `inverted=2` 一致。诊断 SHA-256 为 `8d00bd476909ed4a29a521c6f942a79503108bf7d1b57fee8d68565cec814e36`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5476141.txt` 给出310个强分支：一个 `$`D=27=3^3`$` 的直接立方下降分支、2个反向可用分支和307个主数域分支。直接下降为 `CUBE_DESCENT n=5476141 delta=3 cases=4 unresolved=[]`，两个反向分支在正式输出中完整排除，与 `inverted=2` 一致。诊断 SHA-256 为 `8d00bd476909ed4a29a521c6f942a79503108bf7d1b57fee8d68565cec814e36`，不参与认证。
 
 ### 8.329 5476433的完整证明与并行原子合并
 
@@ -8075,7 +8075,7 @@ CHUNK_FINISHED 5476433 5476433
 
 独立复验日志 `work/targeted_5476433_8g_verification.log` 包含 `5476433_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5476433_fullCuberoot.txt`，采用日志为 `work/targeted_5476433_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5476433_collection.log`；当次检查点为 `certified_n=5738659`、`contiguous_prefix=5476798`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空，连续前缀由 **5476432** 推进到 **5476798**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5476433.txt` 给出171个强分支：一个 `$D=8$` 的直接立方下降分支和170个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5476433 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `6fe240c2b42c2c1adcdba66774d9913f14f42b257b10ffdae5e63af7ec52cdf9`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5476433.txt` 给出171个强分支：一个 `$`D=8`$` 的直接立方下降分支和170个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5476433 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `6fe240c2b42c2c1adcdba66774d9913f14f42b257b10ffdae5e63af7ec52cdf9`，不参与认证。
 
 本组两份证明同时执行独立复验和 `adopt()`，随后通过统一检查点锁串行原子合并。两份日志分别显示 `accepted_rows=1`、`newly_certified_n=1`、`rejected_candidates=[]`，最终认证数和连续前缀一致，验证了并行收尾不会重复计数，也不会因提交顺序不同而覆盖证据。
 
@@ -8128,9 +8128,9 @@ CHUNK_FINISHED 5478383 5478383
 
 ### 8.333 5477233的D=8理想类分支证书与合成覆盖启动
 
-`5477233` 的一条直接下降类涉及 `$K=810002196079803$`，`rank_data=[1,1,0,[]]` 只有秩1信息而没有生成元，因此 `CUBE_DESCENT ... unresolved=[[3,3,5477233,3]]` 不能用于排除该分支。通用完整求解器随后进入 `$D=8$` 的 Thue 后备并长期未结束，这些部分输出均不是整编号证明。
+`5477233` 的一条直接下降类涉及 `$`K=810002196079803`$`，`rank_data=[1,1,0,[]]` 只有秩1信息而没有生成元，因此 `CUBE_DESCENT ... unresolved=[[3,3,5477233,3]]` 不能用于排除该分支。通用完整求解器随后进入 `$`D=8`$` 的 Thue 后备并长期未结束，这些部分输出均不是整编号证明。
 
-独立理想类/CRT路径首先完成生成，工具墙钟约 **198.501 秒**。输出 `work/ideal_gcd_5477233_D8.txt` 给出2个范数理想、2个主理想、206个分裂素数以及唯一幸存有理代表2，整基为 `$[1,x,x^2]$`。缓存重放及独立分支认证约 **176.665 秒**完成，重放明确包含：
+独立理想类/CRT路径首先完成生成，工具墙钟约 **198.501 秒**。输出 `work/ideal_gcd_5477233_D8.txt` 给出2个范数理想、2个主理想、206个分裂素数以及唯一幸存有理代表2，整基为 `$`[1,x,x^2]`$`。缓存重放及独立分支认证约 **176.665 秒**完成，重放明确包含：
 
 ```text
 CASE N=5477233 D=8
@@ -8143,22 +8143,22 @@ NO_PRIMITIVE_SOLUTION
 AFTER
 ```
 
-分支证书为 `certificates/ideal_gcd_5477233_D8.json`，状态 `IDEAL_CRT_GCD_NO_PRIMITIVE_SOLUTIONS_NOT_A_CLASSIFICATION`。缓存 SHA-256 为 `e2dd74cbed6da77c16d24aca592a138106c6ec30c3add6984151a0339edc3ea6`，重放 SHA-256 为 `73983a4f1c6e0c861d3249d7d207b09c468bc1d4f063c377a397e14fb01c7c1f`，重放日志 SHA-256 为 `816dccdb39be63d671297f699cce331925114769e36611af1ffa4afeb947213a`。证书明确 `whole_integer_certificate=false`：**它只证明 `$D=8$` 分支没有本原解，不直接判定整个 `5477233`**。
+分支证书为 `certificates/ideal_gcd_5477233_D8.json`，状态 `IDEAL_CRT_GCD_NO_PRIMITIVE_SOLUTIONS_NOT_A_CLASSIFICATION`。缓存 SHA-256 为 `e2dd74cbed6da77c16d24aca592a138106c6ec30c3add6984151a0339edc3ea6`，重放 SHA-256 为 `73983a4f1c6e0c861d3249d7d207b09c468bc1d4f063c377a397e14fb01c7c1f`，重放日志 SHA-256 为 `816dccdb39be63d671297f699cce331925114769e36611af1ffa4afeb947213a`。证书明确 `whole_integer_certificate=false`：**它只证明 `$`D=8`$` 分支没有本原解，不直接判定整个 `5477233`**。
 
-为覆盖其余分支，`run_balanced_candidate_scan.py --n 5477233` 已完成严格扫描，得到 `base=103,strong=56,ne=188,after=1,time=169801`，共56个互异精确分支，扫描 SHA-256 为 `8ebdf38e754fb0e2101191d4da25ddb6ef8823adf36474a7effa364e75fd8819`。排除已由理想证书覆盖的 `$D=8$` 后，剩余 **55个分支** 已由 `run_balanced_branch_queue.py --n 5477233 --exclude 8 --workers 4 --group-size 8 --timeout 3600 --resume` 开始求解。
+为覆盖其余分支，`run_balanced_candidate_scan.py --n 5477233` 已完成严格扫描，得到 `base=103,strong=56,ne=188,after=1,time=169801`，共56个互异精确分支，扫描 SHA-256 为 `8ebdf38e754fb0e2101191d4da25ddb6ef8823adf36474a7effa364e75fd8819`。排除已由理想证书覆盖的 `$`D=8`$` 后，剩余 **55个分支** 已由 `run_balanced_branch_queue.py --n 5477233 --exclude 8 --workers 4 --group-size 8 --timeout 3600 --resume` 开始求解。
 
-其余分支队列启动后，停止了已在 `$D=8$` 重复消耗约 **939.996 秒**但未完成的通用主任务，并清理其旧 GP 子进程；该任务的部分输出不参与认证。当前 `5477233` 仍保持未决，必须等55个分支全部完成，再由 `certify_ideal_gcd_composite.py --n 5477233 --D 8` 检查无重无漏覆盖后才能形成整编号结论。不能把理想分支的198.501秒与未完成主任务的939.996秒直接写成整编号加速比。
+其余分支队列启动后，停止了已在 `$`D=8`$` 重复消耗约 **939.996 秒**但未完成的通用主任务，并清理其旧 GP 子进程；该任务的部分输出不参与认证。当前 `5477233` 仍保持未决，必须等55个分支全部完成，再由 `certify_ideal_gcd_composite.py --n 5477233 --D 8` 检查无重无漏覆盖后才能形成整编号结论。不能把理想分支的198.501秒与未完成主任务的939.996秒直接写成整编号加速比。
 
 ### 8.334 5477233的56分支完整合成与坏数结论
 
-第8.333节的 `$D=8$` 理想类/CRT证书保持不变。其余55个分支由4个 worker 分7组完成，队列墙钟约 **326.165 秒**，所有分支日志干净、解集为空且 `unresolved=[]`。合成器 `certify_ideal_gcd_composite.py --n 5477233 --D 8` 重新检查精确排除、完整覆盖、各分支输出、缓存、脚本和哈希，得到：
+第8.333节的 `$`D=8`$` 理想类/CRT证书保持不变。其余55个分支由4个 worker 分7组完成，队列墙钟约 **326.165 秒**，所有分支日志干净、解集为空且 `unresolved=[]`。合成器 `certify_ideal_gcd_composite.py --n 5477233 --D 8` 重新检查精确排除、完整覆盖、各分支输出、缓存、脚本和哈希，得到：
 
 ```text
 SEARCH_OK 5477233 base=103 strong=56 covered=56 thue_solved=55 ideal_crt_gcd=1 after=0 time=1129143
 CHUNK_FINISHED 5477233 5477233
 ```
 
-因此 **`5477233` 是坏数**。这里的 `time=1129143` 是各分支 GP 时间之和，不是4 worker 的墙钟。正式证明为 `work/forward_cuberoot/thue_retries/000547/5477233_fullIdealGCD.txt`，SHA-256 为 `a25c8c7d8b345a1d8bbac60bcbadb972337ea02f0a707445022dcabbb724d0a4`；合成证书为 `certificates/ideal_gcd_split_5477233.json`，SHA-256 为 `8e46379adefbf5d2132fd936d3363ae0be47a67f525c181bbd394ec7b382712a`。分支队列报告 SHA-256 为 `2a6f4a0a307a54b530645918fe50a0f72cd8dd94641bc95f2024fb4cd4f9ac52`，`$D=8$` 分支证书 SHA-256 为 `84968752194a4dc1004646738aad10a0dbe308370b0d33c0386f8eec11af9897`。
+因此 **`5477233` 是坏数**。这里的 `time=1129143` 是各分支 GP 时间之和，不是4 worker 的墙钟。正式证明为 `work/forward_cuberoot/thue_retries/000547/5477233_fullIdealGCD.txt`，SHA-256 为 `a25c8c7d8b345a1d8bbac60bcbadb972337ea02f0a707445022dcabbb724d0a4`；合成证书为 `certificates/ideal_gcd_split_5477233.json`，SHA-256 为 `8e46379adefbf5d2132fd936d3363ae0be47a67f525c181bbd394ec7b382712a`。分支队列报告 SHA-256 为 `2a6f4a0a307a54b530645918fe50a0f72cd8dd94641bc95f2024fb4cd4f9ac52`，`$`D=8`$` 分支证书 SHA-256 为 `84968752194a4dc1004646738aad10a0dbe308370b0d33c0386f8eec11af9897`。
 
 独立验收日志 `work/ideal_gcd_5477233_independent_verification.log` 包含 `5477233_INDEPENDENT_BADNESS_PROOF_OK`，再次检查唯一成功与结束标记、56个分支无重无漏、55个普通分支与1个理想分支的计数、全部分支输出和证书哈希、空解集以及 `retry_actions()` 的全部动作。
 
@@ -8181,7 +8181,7 @@ CHUNK_FINISHED 5479751 5479751
 
 本例没有推进连续前缀，因为更早的 `5478719` 仍在计算。`5479751` 已被统一证据认证，但前缀仍停在 **5478718**，不能用后方证明替代当前首个未决编号。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5479751.txt` 给出120个强分支：一个 `$D=8$` 的直接立方下降分支和119个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5479751 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `4957c3f8fc6932c370c2769469b6ad3c8bce1ddad67215fc18510d321b740948`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5479751.txt` 给出120个强分支：一个 `$`D=8`$` 的直接立方下降分支和119个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5479751 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `4957c3f8fc6932c370c2769469b6ad3c8bce1ddad67215fc18510d321b740948`，不参与认证。
 
 ### 8.336 5478719的2 GB数域初始化与完整证明
 
@@ -8196,7 +8196,7 @@ CHUNK_FINISHED 5478719 5478719
 
 独立复验日志 `work/targeted_5478719_8g_verification.log` 包含 `5478719_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5478719_fullCuberoot.txt`，采用日志为 `work/targeted_5478719_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5478719_collection.log`；当次检查点为 `certified_n=5747219`、`contiguous_prefix=5479822`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空，连续前缀由 **5478718** 连接到 **5479822**，其中包括此前已认证的 `5479751`。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5478719.txt` 给出95个强分支：一个 `$D=8$` 的直接立方下降分支和94个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5478719 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `9bd93c15549e31583e0f0abeaf8020a9403c572284bd936967da7cf1c37bbd6d`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5478719.txt` 给出95个强分支：一个 `$`D=8`$` 的直接立方下降分支和94个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5478719 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `9bd93c15549e31583e0f0abeaf8020a9403c572284bd936967da7cf1c37bbd6d`，不参与认证。
 
 ### 8.337 5479823的完整证明
 
@@ -8211,7 +8211,7 @@ CHUNK_FINISHED 5479823 5479823
 
 独立复验日志 `work/targeted_5479823_8g_verification.log` 包含 `5479823_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5479823_fullCuberoot.txt`，采用日志为 `work/targeted_5479823_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5479823_collection.log`；当次检查点为 `certified_n=5747236`、`contiguous_prefix=5479920`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空，连续前缀由 **5479822** 推进到 **5479920**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5479823.txt` 给出83个强分支：一个 `$D=8$` 的直接立方下降分支和82个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5479823 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `b468f863162155c8b905f584750be1aded7f2e1ba56849d45bd7bcd9980118e8`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5479823.txt` 给出83个强分支：一个 `$`D=8`$` 的直接立方下降分支和82个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5479823 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `b468f863162155c8b905f584750be1aded7f2e1ba56849d45bd7bcd9980118e8`，不参与认证。
 
 ### 8.338 5480591的完整证明与前缀外认证
 
@@ -8226,9 +8226,9 @@ CHUNK_FINISHED 5480591 5480591
 
 独立复验日志 `work/targeted_5480591_8g_verification.log` 包含 `5480591_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5480591_fullCuberoot.txt`，采用日志为 `work/targeted_5480591_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5480591_collection.log`；当次检查点为 `certified_n=5747277`、`contiguous_prefix=5479920`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。
 
-本例没有推进连续前缀，因为更早的 `5479921` 仍在 `$D=8$` 的完整 Thue 后备中。`5480591` 已被统一证据认证，但前缀仍停在 **5479920**，不能用后方证明替代首个未决编号。
+本例没有推进连续前缀，因为更早的 `5479921` 仍在 `$`D=8`$` 的完整 Thue 后备中。`5480591` 已被统一证据认证，但前缀仍停在 **5479920**，不能用后方证明替代首个未决编号。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5480591.txt` 给出47个强分支：一个 `$D=8$` 的直接立方下降分支和46个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5480591 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `542119e39062735d8d1998af6a9a4e4dd4b9ac331c8c696104a51bd17a9d5489`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5480591.txt` 给出47个强分支：一个 `$`D=8`$` 的直接立方下降分支和46个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5480591 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `542119e39062735d8d1998af6a9a4e4dd4b9ac331c8c696104a51bd17a9d5489`，不参与认证。
 
 ### 8.339 5481407的完整证明与前缀外认证
 
@@ -8243,7 +8243,7 @@ CHUNK_FINISHED 5481407 5481407
 
 独立复验日志 `work/targeted_5481407_8g_verification.log` 包含 `5481407_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5481407_fullCuberoot.txt`，采用日志为 `work/targeted_5481407_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5481407_collection.log`；当次检查点为 `certified_n=5749910`、`contiguous_prefix=5479920`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。
 
-本例没有推进连续前缀，因为更早的 `5479921` 仍在 `$D=8$` 的完整后备中。`5481407` 已被统一证据认证，但前缀仍停在 **5479920**。
+本例没有推进连续前缀，因为更早的 `5479921` 仍在 `$`D=8`$` 的完整后备中。`5481407` 已被统一证据认证，但前缀仍停在 **5479920**。
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5481407.txt` 给出73个强分支：一个 `$D=8$` 的直接立方下降分支和72个主数域分支，没有反向可用分支。直接下降共6类，其中 `$K=3$` 的 Mordell 曲线为 `rank_data=[0,0,0,[]]`，即精确秩0且挠群平凡；全部6类以 `CUBE_DESCENT n=5481407 delta=2 cases=6 unresolved=[]` 完成。其余72个主数域分支仍不可省略，最终 `inverted=0`。诊断 SHA-256 为 `cdcba59f17c316afae99fb4e0cce0462e9a25191bf0f93e2f765769895c923ba`，不参与认证。
 
@@ -8257,7 +8257,7 @@ CHUNK_FINISHED 5481407 5481407
 
 第一次新验证器调用把 `CACHE_REPRESENTATIVES 2` 误作无参数整行匹配而失败，GP重放本身没有错误。现已改为整行或以空格开头的前缀匹配，并对现有重放直接复验通过。最终分支记录状态为 `IDEAL_CRT_GCD_GENERAL_BASIS_NO_PRIMITIVE_SOLUTIONS_NOT_A_CLASSIFICATION`，明确 `power_integral_basis=false`、`whole_integer_certificate=false`。缓存 SHA-256 为 `946e6540e6e3034dca8bd1f780790b8dcf5db3586a7d1c8eb2389b57d2f673d1`，重放 SHA-256 为 `1910944e3235db93c9adf51667c3d9ff2e6b784c49f69413304fe34085549530`，重放脚本 SHA-256 为 `03694efa97b9253c9fd3b1180c18bf05a424f4fd64516629895c0002ccdc80b5`。
 
-完整平衡扫描给出 `base=671,strong=197,ne=5801,after=3,time=69532`，所以 `$D=8$` 之外实际需要 **196个分支**，不能根据早期局部输出估计分支数。扫描 SHA-256 为 `ba5b4963247eb6704b63718aae190558b3daea2669120cb64ec660d2f8ea8210`。其余196个分支已由4个 worker 分组启动，记录时首批6组48个分支均已完成且解集为空。重复主任务在队列启动后停止并清理旧子进程，其约1090.577秒的不完整输出不参与认证。当前 `5479921` 仍未决，必须等全部196个分支完成并通过 `certify_ideal_gcd_general_basis.py` 的无重无漏合成后才能判定。
+完整平衡扫描给出 `base=671,strong=197,ne=5801,after=3,time=69532`，所以 `$`D=8`$` 之外实际需要 **196个分支**，不能根据早期局部输出估计分支数。扫描 SHA-256 为 `ba5b4963247eb6704b63718aae190558b3daea2669120cb64ec660d2f8ea8210`。其余196个分支已由4个 worker 分组启动，记录时首批6组48个分支均已完成且解集为空。重复主任务在队列启动后停止并清理旧子进程，其约1090.577秒的不完整输出不参与认证。当前 `5479921` 仍未决，必须等全部196个分支完成并通过 `certify_ideal_gcd_general_basis.py` 的无重无漏合成后才能判定。
 
 ### 8.341 5481473的两个直接下降分支与完整证明
 
@@ -8287,11 +8287,11 @@ CHUNK_FINISHED 5482049 5482049
 
 独立复验日志 `work/targeted_5482049_8g_verification.log` 包含 `5482049_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5482049_fullCuberoot.txt`，采用日志为 `work/targeted_5482049_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5482049_collection.log`；当次检查点为 `certified_n=5752738`、`contiguous_prefix=5479920`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀没有推进，因为更早的 `5479921` 尚未完成。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5482049.txt` 给出 `base=1367,strong=611`，其中 `$D=8$` 的直接立方下降为 `CUBE_DESCENT n=5482049 delta=2 cases=6 unresolved=[]`，其余 **610个分支全部需要主数域**，没有反向可用分支。诊断 SHA-256 为 `e9b10e4f1755ed1f4fdf79c358ba9e53a4066b0f966e020e246c69dad8467a9f`，与最终 `inverted=0` 一致，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5482049.txt` 给出 `base=1367,strong=611`，其中 `$`D=8`$` 的直接立方下降为 `CUBE_DESCENT n=5482049 delta=2 cases=6 unresolved=[]`，其余 **610个分支全部需要主数域**，没有反向可用分支。诊断 SHA-256 为 `e9b10e4f1755ed1f4fdf79c358ba9e53a4066b0f966e020e246c69dad8467a9f`，与最终 `inverted=0` 一致，不参与认证。
 
 ### 8.343 5479921的194普通分支与三个理想分支完整合成
 
-`5479921` 的严格覆盖扫描为 `base=671,strong=197,ne=5801,after=3,time=69532`。最终合成由 **194个普通 Thue 分支与 `$D=8,27,216$` 三个非幂整基理想/CRT分支**组成，解集为空，因此 **`5479921` 是坏数**：
+`5479921` 的严格覆盖扫描为 `base=671,strong=197,ne=5801,after=3,time=69532`。最终合成由 **194个普通 Thue 分支与 `$`D=8,27,216`$` 三个非幂整基理想/CRT分支**组成，解集为空，因此 **`5479921` 是坏数**：
 
 ```text
 SEARCH_OK 5479921 base=671 strong=197 covered=197 thue_solved=194 ideal_crt_gcd=3 after=0 time=1402574
@@ -8300,15 +8300,15 @@ CHUNK_FINISHED 5479921 5479921
 
 `time=1402574` 是各普通分支 GP 时间之和，不是墙钟。正式证明为 `work/forward_cuberoot/thue_retries/000547/5479921_fullIdealGCD.txt`，SHA-256 为 `25174b99cc851453bdbf08d3b9ced72f08dbee070b9844f107f401ba4cec7100`；合成证书为 `certificates/ideal_gcd_split_5479921.json`，SHA-256 为 `989b4c8565119cf69e2665212d571272155986043dcba49d8428ef0261bd8860`。25个普通证明组的队列 SHA-256 为 `fc41bba7597872d3bfc9c71b31a15d7986442385a040f20e50fd98b28f157a6c`。
 
-三个理想分支都在 `$[1,x,(x^2+x+1)/3]$` 上独立生成、重放并验证：
+三个理想分支都在 `$`[1,x,(x^2+x+1)/3]`$` 上独立生成、重放并验证：
 
-- `$D=8$`：2个目标理想均为主理想，206个分裂素数后仅余代表2，生成约106.136秒；
-- `$D=27$`：4个目标理想均为主理想，206个分裂素数后仅余代表3，生成约122.321秒；
-- `$D=216$`：8个目标理想均为主理想，206个分裂素数后仅余代表6，生成约240.244秒。
+- `$`D=8`$`：2个目标理想均为主理想，206个分裂素数后仅余代表2，生成约106.136秒；
+- `$`D=27`$`：4个目标理想均为主理想，206个分裂素数后仅余代表3，生成约122.321秒；
+- `$`D=216`$`：8个目标理想均为主理想，206个分裂素数后仅余代表6，生成约240.244秒。
 
 每个分支都满足整基无关的互素性矛盾：任一 `$p+q\alpha$` 必须生成目标主理想，若其所有单位陪集经 CRT 后只剩 `$\delta$`，则 `$p,q$` 同时被 `$\delta$` 整除，违反互素条件。不能由“有目标理想”或“CRT输出非空”直接跳到该结论，主理想覆盖、范数、单位陪集和幸存代表均须逐项验收。
 
-普通分支的194项覆盖由旧24组共188个已完成证明和一组新补算的6个分支组成。新补算 `$[1161,4130,6993,9288,55944,56322]$` 约 **56.315 秒**完成，`base=strong=6,ne=159,after=0,time=55715`，解集为空。只补与困难 `$D=216$` 同组的非立方分支，没有整批重算。独立验收 `work/ideal_gcd_general_5479921_independent_verification.log` 包含 `5479921_INDEPENDENT_BADNESS_PROOF_OK`，复核197个分支、25个普通证明组、三个理想证书、全部输出哈希及 `retry_actions()`。
+普通分支的194项覆盖由旧24组共188个已完成证明和一组新补算的6个分支组成。新补算 `$`[1161,4130,6993,9288,55944,56322]`$` 约 **56.315 秒**完成，`base=strong=6,ne=159,after=0,time=55715`，解集为空。只补与困难 `$`D=216`$` 同组的非立方分支，没有整批重算。独立验收 `work/ideal_gcd_general_5479921_independent_verification.log` 包含 `5479921_INDEPENDENT_BADNESS_PROOF_OK`，复核197个分支、25个普通证明组、三个理想证书、全部输出哈希及 `retry_actions()`。
 
 持续收集器先收录证明，因此 `work/ideal_gcd_general_5479921_collection.log` 返回 `CANDIDATES_REVALIDATED_NO_CHECKPOINT_CHANGE`，跳过1份 unchanged 证据、接受0行、无重复提交。随后 `5482689` 的合并使连续前缀连接至 **5483408**；最新读取为 `certified_n=5752796`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。
 
@@ -8327,7 +8327,7 @@ CHUNK_FINISHED 5482689 5482689
 
 独立复验日志 `work/targeted_5482689_8g_verification.log` 包含 `5482689_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5482689_fullCuberoot.txt`，采用日志为 `work/targeted_5482689_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5482689_collection.log`；当次检查点为 `certified_n=5752788`、`contiguous_prefix=5483408`、`solution_rows=26`、`complete=false`，随后确认 `good_n=23`、冲突为空。连续前缀由 **5482688** 推进到 **5483408**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5482689.txt` 给出22个强分支：一个 `$D=8$` 的直接立方下降分支和21个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5482689 delta=2 cases=8 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `efc185cbfbd65f9f2aa4fe0638f7e962d5132f8d30b34140edee1614b7912ab8`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5482689.txt` 给出22个强分支：一个 `$`D=8`$` 的直接立方下降分支和21个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5482689 delta=2 cases=8 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `efc185cbfbd65f9f2aa4fe0638f7e962d5132f8d30b34140edee1614b7912ab8`，不参与认证。
 
 ### 8.345 5483409的完整证明与连续前缀推进
 
@@ -8342,7 +8342,7 @@ CHUNK_FINISHED 5483409 5483409
 
 独立复验日志 `work/targeted_5483409_8g_verification.log` 包含 `5483409_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5483409_fullCuberoot.txt`，采用日志为 `work/targeted_5483409_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5483409_collection.log`；当次检查点为 `certified_n=5755499`、`contiguous_prefix=5483758`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空，连续前缀由 **5483408** 推进到 **5483758**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5483409.txt` 给出53个强分支：一个 `$D=8$` 的直接立方下降分支和52个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5483409 delta=2 cases=8 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `4b1357095b2fd81ff2e8e04621504ec573634f9afd908ab8baf63ad9a21b16d4`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5483409.txt` 给出53个强分支：一个 `$`D=8`$` 的直接立方下降分支和52个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5483409 delta=2 cases=8 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `4b1357095b2fd81ff2e8e04621504ec573634f9afd908ab8baf63ad9a21b16d4`，不参与认证。
 
 ### 8.346 5483759的341分支完整证明
 
@@ -8357,7 +8357,7 @@ CHUNK_FINISHED 5483759 5483759
 
 独立复验日志 `work/targeted_5483759_8g_verification.log` 包含 `5483759_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5483759_fullCuberoot.txt`，采用日志为 `work/targeted_5483759_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5483759_collection.log`；当次检查点为 `certified_n=5755524`、`contiguous_prefix=5483998`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空，连续前缀由 **5483758** 推进到 **5483998**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5483759.txt` 给出341个强分支：一个 `$D=8$` 的直接立方下降分支和340个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5483759 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `20bee535718dbd355cc8387607584da0fd3dcd5153a2eed41fb8b4c6ff38b4ee`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5483759.txt` 给出341个强分支：一个 `$`D=8`$` 的直接立方下降分支和340个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5483759 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `20bee535718dbd355cc8387607584da0fd3dcd5153a2eed41fb8b4c6ff38b4ee`，不参与认证。
 
 ### 8.347 5483999的完整证明与D=125直接下降
 
@@ -8372,7 +8372,7 @@ CHUNK_FINISHED 5483999 5483999
 
 独立复验日志 `work/targeted_5483999_8g_verification.log` 包含 `5483999_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5483999_fullCuberoot.txt`，采用日志为 `work/targeted_5483999_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5483999_collection.log`；当次检查点为 `certified_n=5755541`、`contiguous_prefix=5485312`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空，连续前缀由 **5483998** 推进到 **5485312**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5483999.txt` 给出129个强分支：一个 `$D=125=5^3$` 的直接立方下降分支和128个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5483999 delta=5 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `4c1c78010caf62b5101653e7de1cd6dfda10ec5898adc9ba079553f9a0658365`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5483999.txt` 给出129个强分支：一个 `$`D=125=5^3`$` 的直接立方下降分支和128个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5483999 delta=5 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `4c1c78010caf62b5101653e7de1cd6dfda10ec5898adc9ba079553f9a0658365`，不参与认证。
 
 ### 8.348 非幂整基完整回归通过与5485457的证明
 
@@ -8389,7 +8389,7 @@ CHUNK_FINISHED 5485457 5485457
 
 独立复验日志 `work/targeted_5485457_8g_verification.log` 包含 `5485457_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5485457_fullCuberoot.txt`，采用日志为 `work/targeted_5485457_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5485457_collection.log`；当次检查点为 `certified_n=5758275`、`contiguous_prefix=5485312`、`solution_rows=26`、`complete=false`，随后确认 `good_n=23`、冲突为空。连续前缀没有推进，因为更早的 `5485313` 尚未完成。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5485457.txt` 给出36个强分支：一个 `$D=8$` 的直接立方下降分支和35个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5485457 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `922e4f1cc5b6de5398d992b17aac93370383cd064287ffeb43b12bc068154b93`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5485457.txt` 给出36个强分支：一个 `$`D=8`$` 的直接立方下降分支和35个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5485457 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `922e4f1cc5b6de5398d992b17aac93370383cd064287ffeb43b12bc068154b93`，不参与认证。
 
 ### 8.349 5485313的完整证明与连续前缀推进
 
@@ -8404,7 +8404,7 @@ CHUNK_FINISHED 5485313 5485313
 
 独立复验日志 `work/targeted_5485313_8g_verification.log` 包含 `5485313_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5485313_fullCuberoot.txt`，采用日志为 `work/targeted_5485313_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5485313_collection.log`；当次检查点为 `certified_n=5758308`、`contiguous_prefix=5486108`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空，连续前缀由 **5485312** 推进到 **5486108**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5485313.txt` 给出69个强分支：一个 `$D=8$` 的直接立方下降分支和68个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5485313 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `059ba906819b87c0863eda8244ce54e2627df0b15138aca864aad9cb00c4c8f0`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5485313.txt` 给出69个强分支：一个 `$`D=8`$` 的直接立方下降分支和68个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5485313 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `059ba906819b87c0863eda8244ce54e2627df0b15138aca864aad9cb00c4c8f0`，不参与认证。
 
 ### 8.350 5486207的D=64直接下降与完整证明
 
@@ -8419,7 +8419,7 @@ CHUNK_FINISHED 5486207 5486207
 
 独立复验日志 `work/targeted_5486207_8g_verification.log` 包含 `5486207_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5486207_fullCuberoot.txt`，采用日志为 `work/targeted_5486207_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5486207_collection.log`；当次检查点为 `certified_n=5758341`、`contiguous_prefix=5486108`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀当时未推进，因为 `5486109` 尚未完成。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5486207.txt` 给出210个强分支：一个 `$D=64=4^3$` 的直接立方下降分支和209个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5486207 delta=4 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `adf3703da50cc3bffc2cdbb4ce135c94a65d10879794f486902b0f0f9a3c52b9`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5486207.txt` 给出210个强分支：一个 `$`D=64=4^3`$` 的直接立方下降分支和209个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5486207 delta=4 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `adf3703da50cc3bffc2cdbb4ce135c94a65d10879794f486902b0f0f9a3c52b9`，不参与认证。
 
 ### 8.351 5486109的2 GB初始化、反向分支与完整证明
 
@@ -8449,7 +8449,7 @@ CHUNK_FINISHED 5489501 5489501
 
 独立复验日志 `work/targeted_5489501_8g_verification.log` 包含 `5489501_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5489501_fullCuberoot.txt`，采用日志为 `work/targeted_5489501_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5489501_collection.log`；当次检查点为 `certified_n=5761211`、`contiguous_prefix=5489638`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀由 **5489500** 推进到 **5489638**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5489501.txt` 给出41个强分支：一个 `$D=125=5^3$` 的直接立方下降分支和40个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5489501 delta=5 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `befac932f688653711eb6e65e964abf5dd7b9f25f48c84fb1a53d9be8aa23a7b`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5489501.txt` 给出41个强分支：一个 `$`D=125=5^3`$` 的直接立方下降分支和40个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5489501 delta=5 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `befac932f688653711eb6e65e964abf5dd7b9f25f48c84fb1a53d9be8aa23a7b`，不参与认证。
 
 ### 8.353 5489639的两个反向分支与完整证明
 
@@ -8464,7 +8464,7 @@ CHUNK_FINISHED 5489639 5489639
 
 独立复验日志 `work/targeted_5489639_8g_verification.log` 包含 `5489639_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5489639_fullCuberoot.txt`，采用日志为 `work/targeted_5489639_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5489639_collection.log`；当次检查点为 `certified_n=5761220`、`contiguous_prefix=5489920`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀由 **5489638** 推进到 **5489920**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5489639.txt` 给出295个强分支：一个 `$D=27=3^3$` 的直接立方下降分支、两个反向可用分支和292个主数域分支。直接下降为 `CUBE_DESCENT n=5489639 delta=3 cases=2 unresolved=[]`；最终 `inverted=2` 与诊断一致，但其余292个分支仍由主数域完整路径覆盖，不能只凭反向分支判坏。诊断 SHA-256 为 `ee873321a95ff7eea34f6074a97061af537dc06facd2b83865ba2b6cbdba49a9`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5489639.txt` 给出295个强分支：一个 `$`D=27=3^3`$` 的直接立方下降分支、两个反向可用分支和292个主数域分支。直接下降为 `CUBE_DESCENT n=5489639 delta=3 cases=2 unresolved=[]`；最终 `inverted=2` 与诊断一致，但其余292个分支仍由主数域完整路径覆盖，不能只凭反向分支判坏。诊断 SHA-256 为 `ee873321a95ff7eea34f6074a97061af537dc06facd2b83865ba2b6cbdba49a9`，不参与认证。
 
 ### 8.354 5489921的212分支完整证明
 
@@ -8479,7 +8479,7 @@ CHUNK_FINISHED 5489921 5489921
 
 独立复验日志 `work/targeted_5489921_8g_verification.log` 包含 `5489921_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5489921_fullCuberoot.txt`，采用日志为 `work/targeted_5489921_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5489921_collection.log`；当次检查点为 `certified_n=5761269`、`contiguous_prefix=5491000`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀由 **5489920** 推进到 **5491000**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5489921.txt` 给出212个强分支：一个 `$D=8$` 的直接立方下降分支和211个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5489921 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `2859f4e7ea2f779617bbcfbc8d795e64393650e53ca8f7cce1d920e2345b666a`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5489921.txt` 给出212个强分支：一个 `$`D=8`$` 的直接立方下降分支和211个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5489921 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `2859f4e7ea2f779617bbcfbc8d795e64393650e53ca8f7cce1d920e2345b666a`，不参与认证。
 
 ### 8.355 5491001的D=125直接下降与完整证明
 
@@ -8494,7 +8494,7 @@ CHUNK_FINISHED 5491001 5491001
 
 独立复验日志 `work/targeted_5491001_8g_verification.log` 包含 `5491001_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000549/5491001_fullCuberoot.txt`，采用日志为 `work/targeted_5491001_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5491001_collection.log`；当次检查点为 `certified_n=5761270`、`contiguous_prefix=5491216`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀由 **5491000** 推进到 **5491216**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5491001.txt` 给出82个强分支：一个 `$D=125=5^3$` 的直接立方下降分支和81个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5491001 delta=5 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `64a77d3ab718cf4ad5d9d46d6e8523f3c2359d92c34c29433481b6b069ee749e`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5491001.txt` 给出82个强分支：一个 `$`D=125=5^3`$` 的直接立方下降分支和81个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5491001 delta=5 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `64a77d3ab718cf4ad5d9d46d6e8523f3c2359d92c34c29433481b6b069ee749e`，不参与认证。
 
 ### 8.356 5491217的11分支完整证明
 
@@ -8509,7 +8509,7 @@ CHUNK_FINISHED 5491217 5491217
 
 独立复验日志 `work/targeted_5491217_8g_verification.log` 包含 `5491217_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000549/5491217_fullCuberoot.txt`，采用日志为 `work/targeted_5491217_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5491217_collection.log`；当次检查点为 `certified_n=5763867`、`contiguous_prefix=5491792`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀由 **5491216** 推进到 **5491792**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5491217.txt` 给出11个强分支：一个 `$D=8$` 的直接立方下降分支和10个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5491217 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `2735e10ee780e9f764f21defb61c0889891f60111cddfacdcda6cddc91226f3a`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5491217.txt` 给出11个强分支：一个 `$`D=8`$` 的直接立方下降分支和10个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5491217 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `2735e10ee780e9f764f21defb61c0889891f60111cddfacdcda6cddc91226f3a`，不参与认证。
 
 ### 8.357 5491793的完整证明及初始化耗时
 
@@ -8524,7 +8524,7 @@ CHUNK_FINISHED 5491793 5491793
 
 独立复验日志 `work/targeted_5491793_8g_verification.log` 包含 `5491793_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000549/5491793_fullCuberoot.txt`，采用日志为 `work/targeted_5491793_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5491793_collection.log`；当次检查点为 `certified_n=5763868`、`contiguous_prefix=5492030`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀由 **5491792** 推进到 **5492030**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5491793.txt` 给出55个强分支：一个 `$D=8$` 的直接立方下降分支和54个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5491793 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `1e967625f2075ef657da8c64253223860ebca6ab69b22f089793a2a237ac6681`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5491793.txt` 给出55个强分支：一个 `$`D=8`$` 的直接立方下降分支和54个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5491793 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `1e967625f2075ef657da8c64253223860ebca6ab69b22f089793a2a237ac6681`，不参与认证。
 
 该原件的首个 `STAGE number_field 5491793 216475` 出现在216.475秒处，而整任务墙钟约217.539秒。这是首次主数域初始化的实际时点，不是估计的分支平均耗时。后续优化应优先研究不同编号间的数域复用、同核调度以及初始化本身，不能仅凭增加普通模筛来推断整体会加速。该观察不改变本编号依靠全部55个分支完成判坏的结论。
 
@@ -8541,7 +8541,7 @@ CHUNK_FINISHED 5492033 5492033
 
 独立复验日志 `work/targeted_5492033_8g_verification.log` 包含 `5492033_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000549/5492033_fullCuberoot.txt`，采用日志为 `work/targeted_5492033_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5492033_collection.log`；当次检查点为 `certified_n=5763909`、`contiguous_prefix=5492030`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。前缀当时未推进，因为更早的 `5492031` 尚未完成。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5492033.txt` 给出103个强分支：一个 `$D=8$` 的直接立方下降分支、两个反向可用分支和100个主数域分支。直接下降为 `CUBE_DESCENT n=5492033 delta=2 cases=6 unresolved=[]`；最终 `inverted=2` 与诊断一致，但其余100个分支仍由主数域完整路径覆盖，不能只凭反向分支判坏。诊断 SHA-256 为 `02907a659aeade5da566b094e79ced47d9b215637f5c734c962fc579a1c656d5`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5492033.txt` 给出103个强分支：一个 `$`D=8`$` 的直接立方下降分支、两个反向可用分支和100个主数域分支。直接下降为 `CUBE_DESCENT n=5492033 delta=2 cases=6 unresolved=[]`；最终 `inverted=2` 与诊断一致，但其余100个分支仍由主数域完整路径覆盖，不能只凭反向分支判坏。诊断 SHA-256 为 `02907a659aeade5da566b094e79ced47d9b215637f5c734c962fc579a1c656d5`，不参与认证。
 
 ### 8.359 5492031的105分支完整证明
 
@@ -8556,7 +8556,7 @@ CHUNK_FINISHED 5492031 5492031
 
 独立复验日志 `work/targeted_5492031_8g_verification.log` 包含 `5492031_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000549/5492031_fullCuberoot.txt`，采用日志为 `work/targeted_5492031_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5492031_collection.log`；当次检查点为 `certified_n=5763926`、`contiguous_prefix=5492116`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀由 **5492030** 推进到 **5492116**，并连接了此前完成的 `5492033`。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5492031.txt` 给出105个强分支：一个 `$D=8$` 的直接立方下降分支和104个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5492031 delta=2 cases=8 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `0c0b7ca915d455dc02f361b5bfadbe6d2674074cf2b9e66b7998185d7c9e13e3`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5492031.txt` 给出105个强分支：一个 `$`D=8`$` 的直接立方下降分支和104个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5492031 delta=2 cases=8 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `0c0b7ca915d455dc02f361b5bfadbe6d2674074cf2b9e66b7998185d7c9e13e3`，不参与认证。
 
 ### 8.360 5492117的D=343直接下降与完整证明
 
@@ -8571,7 +8571,7 @@ CHUNK_FINISHED 5492117 5492117
 
 独立复验日志 `work/targeted_5492117_8g_verification.log` 包含 `5492117_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000549/5492117_fullCuberoot.txt`，采用日志为 `work/targeted_5492117_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5492117_collection.log`；当次检查点为 `certified_n=5763935`、`contiguous_prefix=5492394`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀由 **5492116** 推进到 **5492394**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5492117.txt` 给出50个强分支：一个 `$D=343=7^3$` 的直接立方下降分支和49个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5492117 delta=7 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `310cb00eb9c04164e6861f385f57feeeddec9e3f662bd60b1f72136b057b2716`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5492117.txt` 给出50个强分支：一个 `$`D=343=7^3`$` 的直接立方下降分支和49个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5492117 delta=7 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `310cb00eb9c04164e6861f385f57feeeddec9e3f662bd60b1f72136b057b2716`，不参与认证。
 
 ### 8.361 5492395的407分支完整证明
 
@@ -8586,7 +8586,7 @@ CHUNK_FINISHED 5492395 5492395
 
 独立复验日志 `work/targeted_5492395_8g_verification.log` 包含 `5492395_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000549/5492395_fullCuberoot.txt`，采用日志为 `work/targeted_5492395_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5492395_collection.log`；当次检查点为 `certified_n=5766710`、`contiguous_prefix=5492732`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀由 **5492394** 推进到 **5492732**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5492395.txt` 给出407个强分支：一个 `$D=27=3^3$` 的直接立方下降分支、两个反向可用分支和404个主数域分支。直接下降为 `CUBE_DESCENT n=5492395 delta=3 cases=4 unresolved=[]`；最终 `inverted=2` 与诊断一致，但其余404个分支仍由主数域完整路径覆盖。诊断 SHA-256 为 `65c626b316142b9e89d583e7e99123e063d00fb8e2eef3f0466e6e5c906422df`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5492395.txt` 给出407个强分支：一个 `$`D=27=3^3`$` 的直接立方下降分支、两个反向可用分支和404个主数域分支。直接下降为 `CUBE_DESCENT n=5492395 delta=3 cases=4 unresolved=[]`；最终 `inverted=2` 与诊断一致，但其余404个分支仍由主数域完整路径覆盖。诊断 SHA-256 为 `65c626b316142b9e89d583e7e99123e063d00fb8e2eef3f0466e6e5c906422df`，不参与认证。
 
 ### 8.362 5492733的D=4913直接下降与完整证明
 
@@ -8601,7 +8601,7 @@ CHUNK_FINISHED 5492733 5492733
 
 独立复验日志 `work/targeted_5492733_8g_verification.log` 包含 `5492733_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000549/5492733_fullCuberoot.txt`，采用日志为 `work/targeted_5492733_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5492733_collection.log`；当次检查点为 `certified_n=5766711`、`contiguous_prefix=5492800`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀由 **5492732** 推进到 **5492800**。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5492733.txt` 给出38个强分支：一个 `$D=4913=17^3$` 的直接立方下降分支、两个反向可用分支和35个主数域分支。直接下降为 `CUBE_DESCENT n=5492733 delta=17 cases=8 unresolved=[]`；最终 `inverted=2` 与诊断一致，但其余35个分支仍由主数域完整路径覆盖。诊断 SHA-256 为 `ade964458fc4fd756f8c7e421049f151613ed2284f0a5c2b68cbd51876d9f912`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5492733.txt` 给出38个强分支：一个 `$`D=4913=17^3`$` 的直接立方下降分支、两个反向可用分支和35个主数域分支。直接下降为 `CUBE_DESCENT n=5492733 delta=17 cases=8 unresolved=[]`；最终 `inverted=2` 与诊断一致，但其余35个分支仍由主数域完整路径覆盖。诊断 SHA-256 为 `ade964458fc4fd756f8c7e421049f151613ed2284f0a5c2b68cbd51876d9f912`，不参与认证。
 
 ### 8.363 非阻塞汇总与认证区间候选重建
 
@@ -8643,14 +8643,14 @@ CONDITIONAL_FIELD_PILOT n=5491217 class_number=1 regulator=6179610.2713520988806
 CONDITIONAL_FIELD_PILOT n=5492033 class_number=1 regulator=5416139.4466893278693158508012674230480 ms=115879
 ```
 
-早先通过标准输入的空输出探针没有被采用；上述结果来自与正式求解器一致的GP脚本加载方式，返回码为0且日志仅含允许的栈上限提示。两字段类数均为1，满足上述 `$h=1$` 特例，而不是小调节子条件。
+早先通过标准输入的空输出探针没有被采用；上述结果来自与正式求解器一致的GP脚本加载方式，返回码为0且日志仅含允许的栈上限提示。两字段类数均为1，满足上述 `$`h=1`$` 特例，而不是小调节子条件。
 
 完整派生对照报告为 `work/class1_field_pilot_pair.json`，SHA-256 为 `6acb56f17495bdc68f8168663b81ba94ea23a9693dc97ca720553104fe6d66f8`：
 
 - `5491217` 约 **113.403 秒**，原完整任务约215.898秒，单例时间比约 **1.903806**；仍为 `base=15,strong=11,ne=61,after=0,inverted=0`，解集为空，派生证明 SHA-256 为 `47f03406c595df888dba81eda8f4420cb64d9eaf3ae0b7d44590952bf388214b`；
 - `5492033` 约 **126.035 秒**，原完整任务约197.614秒，单例时间比约 **1.567925**；仍为 `base=155,strong=103,ne=5562,after=0,inverted=2`，解集为空，派生证明 SHA-256 为 `fbd3c7bb452e726e12fcc01d0acac7a991b7f7bc81b88cca8c6e1b58370c2b87`。
 
-两项均只出现一条 `$h=1$` 的 `UNCONDITIONAL_FAST_FIELD`，没有严格回退或异常标记。`work/class1_field_pilot_pair_verification.log` 独立核对派生源码哈希、唯一成功和结束标记、日志、解集、归档字节以及原新分支统计，最终为 `CLASS1_TWO_FULL_PROOFS_COMPARISON_OK_NOT_YET_CERTIFIED`。这些时间来自不同后台负载下的两个实例，不是全区间加速比承诺。
+两项均只出现一条 `$`h=1`$` 的 `UNCONDITIONAL_FAST_FIELD`，没有严格回退或异常标记。`work/class1_field_pilot_pair_verification.log` 独立核对派生源码哈希、唯一成功和结束标记、日志、解集、归档字节以及原新分支统计，最终为 `CLASS1_TWO_FULL_PROOFS_COMPARISON_OK_NOT_YET_CERTIFIED`。这些时间来自不同后台负载下的两个实例，不是全区间加速比承诺。
 
 另对 `5491217` 单独执行完整 `bnfcertify`，输出 `BNF_CERTIFY_PILOT n=5491217 result=1 ms=105117`，探针 SHA-256 为 `8084e8a73174fa22e9d7c5cd86da6c520f36da9359b5d3ba3d47afdbb0163a93`，独立复验见 `work/class1_bnfcertify_5491217_verification.log`。连同快速初始化总墙钟约220.894秒，因此额外完整认证本身并不比原严格路径快；实验关注点是文档明确允许的类数1无条件特例，而不是对所有字段省略认证。
 
@@ -8669,7 +8669,7 @@ CHUNK_FINISHED 5493377 5493377
 
 独立复验日志 `work/targeted_5493377_8g_verification.log` 包含 `5493377_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000549/5493377_fullCuberoot.txt`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5493377_collection.log`；当次检查点为 `certified_n=5766768`、`contiguous_prefix=5492800`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5493377.txt` 给出111个强分支：一个 `$D=64=4^3$` 的直接立方下降分支和110个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5493377 delta=4 cases=6 unresolved=[]`。诊断 SHA-256 为 `3a3f3e94b6f856a2db7abbba4ecb62a1d674281e891081ac5937dd843919b027`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5493377.txt` 给出111个强分支：一个 `$`D=64=4^3`$` 的直接立方下降分支和110个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5493377 delta=4 cases=6 unresolved=[]`。诊断 SHA-256 为 `3a3f3e94b6f856a2db7abbba4ecb62a1d674281e891081ac5937dd843919b027`，不参与认证。
 
 `5492801` 的独立完整任务约 **430.726 秒**完成，`reused_existing=false`。最终输出为：
 
@@ -8682,7 +8682,7 @@ CHUNK_FINISHED 5492801 5492801
 
 独立复验日志 `work/targeted_5492801_8g_verification.log` 包含 `5492801_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000549/5492801_fullCuberoot.txt`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5492801_collection.log`；当次检查点为 `certified_n=5766769`、`contiguous_prefix=5494608`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀由 **5492800** 推进到 **5494608**，并连接了此前完成的 `5493377`。
 
-覆盖诊断 `work/inverted_coverage_diagnostic_5492801.txt` 给出401个强分支：三个直接立方下降分支和398个主数域分支，没有反向可用分支。三个直接下降分别为 `CUBE_DESCENT n=5492801 delta=2 cases=6 unresolved=[]`、`delta=7 cases=6 unresolved=[]`、`delta=14 cases=6 unresolved=[]`，对应 `$D=8,343,2744$`。诊断 SHA-256 为 `0fb32d76673ef590d63292809b6be4b4219ac3ec2f156eadb6e1ca7caa504dc5`，不参与认证。
+覆盖诊断 `work/inverted_coverage_diagnostic_5492801.txt` 给出401个强分支：三个直接立方下降分支和398个主数域分支，没有反向可用分支。三个直接下降分别为 `CUBE_DESCENT n=5492801 delta=2 cases=6 unresolved=[]`、`delta=7 cases=6 unresolved=[]`、`delta=14 cases=6 unresolved=[]`，对应 `$`D=8,343,2744`$`。诊断 SHA-256 为 `0fb32d76673ef590d63292809b6be4b4219ac3ec2f156eadb6e1ca7caa504dc5`，不参与认证。
 
 ### 8.366 23个非立方好数与26组解的基线修复
 
@@ -8730,7 +8730,7 @@ CLASS1_FIELD_PILOT_AUDIT_OK good_n=23 noncube_solution_rows=26 total_good_n=166
 
 第一次最终回归 `work/class1_interval_full_regression.log` 在 `validate_lut_change()` 处失败。原因是历史LUT原件只含截至351231的24组解，而断言把它直接与更新后的26组基线比较，同时要求 `known_good_solution_rows=24`。这不是类数1证明失败，也不能通过忽略新增两项来消除错误。
 
-修正后，`scripts/review_project.py` 对该历史原件只要求 `$n\le10^6$` 的24组解完全相等，两个新增见证则由第8.366节的独立证明和审计负责。定向复核明确返回 `LUT_HISTORICAL24_AND_CURRENT26_SCOPES_OK`，没有放宽原始解集合、日志或哈希要求。当前 `scripts/review_project.py` SHA-256 为 `46647440a61543a2384318a275c11d1e5d2e2b6ac17ca0fa637994dc4ec5dbbd`。
+修正后，`scripts/review_project.py` 对该历史原件只要求 `$`n\le10^6`$` 的24组解完全相等，两个新增见证则由第8.366节的独立证明和审计负责。定向复核明确返回 `LUT_HISTORICAL24_AND_CURRENT26_SCOPES_OK`，没有放宽原始解集合、日志或哈希要求。当前 `scripts/review_project.py` SHA-256 为 `46647440a61543a2384318a275c11d1e5d2e2b6ac17ca0fa637994dc4ec5dbbd`。
 
 随后完成的 `work/class1_interval_full_regression_v2.log` 明确包含：
 
@@ -8758,17 +8758,17 @@ CHUNK_FINISHED 5512697 5512697
 
 解集为空，因此 **`5512697` 是坏数**。原始输出为 `work/inverse_alarm_v4_frontier_reproof/000551/5512697_cuberoot.txt`，采用后的主证明为 `work/forward_cuberoot/thue_retries/000551/5512697_fullCuberoot.txt`，两者字节一致，SHA-256 均为 `9097b6e87dab538877c9a79e205e6e57c14587f4fb32d148603b682e00d40116`；日志 SHA-256 为 `32c48d4267646257abe0af91b57b2d17e45c946d276803ccbd228fa1a90ecc13`。`work/frontier_5512697_verification.log` 独立复核唯一成功与结束标记、错误及未决标记、空解集、归档字节和哈希，包含 `5512697_FRONTIER_INDEPENDENT_BADNESS_PROOF_OK`。合并后连续前缀推进到 **5538076**，当时 `certified_n=5771149`、`good_n=23`、`solution_rows=26`、冲突为空。
 
-该编号的 `$D=343=7^3$` 还取得了独立理想/CRT分支证书，作为非幂整基通用路径的新实例。`work/ideal_gcd_general_basis_5512697_D343.txt` 的生成约 **923.168 秒**，`work/ideal_gcd_5512697_D343_replay.txt` 在缓存形成后的重放约 **114.907 秒**，生成与重放合计工具墙钟约 **1038.524 秒**。两份日志 SHA-256 均为 `73c8d34047444a91ed1551f550b8b490a876a1636b6c6dd1c9a7a86e39d51dcb`。
+该编号的 `$`D=343=7^3`$` 还取得了独立理想/CRT分支证书，作为非幂整基通用路径的新实例。`work/ideal_gcd_general_basis_5512697_D343.txt` 的生成约 **923.168 秒**，`work/ideal_gcd_5512697_D343_replay.txt` 在缓存形成后的重放约 **114.907 秒**，生成与重放合计工具墙钟约 **1038.524 秒**。两份日志 SHA-256 均为 `73c8d34047444a91ed1551f550b8b490a876a1636b6c6dd1c9a7a86e39d51dcb`。
 
 生成与重放均确认：10个目标理想全部为主理想，范数代表数为10，206个分裂素数后只剩代表 `$7$`。实际整基为 `$[1,x,(x^2-x+1)/3]$`，不是幂整基。`certify_ideal_gcd_general_basis.validate_general_case()` 独立核验脚本来源、生成与重放、缓存、范数、主理想覆盖、日志、CRT幸存代表和互素条件后，形成 `certificates/ideal_gcd_5512697_D343.json`，SHA-256 为 `e460d619760194918e288501df9dfa0e7d972e54209eb795d9958994aaa63ce1`。缓存约5,650,513字节，保留原始生成结果。分支证书明确 `whole_integer_certificate=false`；整编号判坏仍由上述完整证明给出，不能只凭该分支推导。
 
-为准备可能的分支合成，另启动过排除 `$D=343$` 的350个分支队列，完成16组后，由于整编号完整证明和理想分支均已成立而停止。已完成原件保留，未将其冒充完整合成，也未重复计入认证。
+为准备可能的分支合成，另启动过排除 `$`D=343`$` 的350个分支队列，完成16组后，由于整编号完整证明和理想分支均已成立而停止。已完成原件保留，未将其冒充完整合成，也未重复计入认证。
 
 ### 8.370 直接完整认证与因式分解实验的验收边界
 
 对于不满足类数1或小调节子条件的 `5512697`，条件初始化约 **35.453 秒**，`bnfcertify` 约 **24.744 秒**并返回1，合计约 **60.197 秒**。原严格字段初始化时点约63.345秒，先尝试再回退的派生路径约92.038秒。因此又构造了“直接完整认证成功才保留，失败、异常或超时才回退”的实验版本。前1000项返回全部11组解，166个快速字段、807个直接完整认证字段、0个回退；该段墙钟约 **177.696 秒**，并不支持宣称小字段全面加速。全部26组解的回归仍在继续，未替换生产路径。
 
-另尝试了保留因式分解表示的 `famat_ideal()`：逐因子构造主理想并相乘，避免直接对 `t_MAT` 调用 `idealhnf`。小型独立探针中，一个非平凡复合元素的元素范数和理想范数均为32，且与展开形式一致；但真实 `$D=343$` 的第一个生成元虽为 `t_MAT`，`idealpow` 仍在8 GB处栈溢出。生成输出只有 `PRINCIPAL_IDEAL_SETS_EQUAL 10 0`，缓存为空，后续重放也明确报 `cached representatives do not cover every principal ideal`。这不是有效证明，也不能用输出中的 `NO_PRIMITIVE_SOLUTION` 字样或较短耗时作为成功依据。
+另尝试了保留因式分解表示的 `famat_ideal()`：逐因子构造主理想并相乘，避免直接对 `t_MAT` 调用 `idealhnf`。小型独立探针中，一个非平凡复合元素的元素范数和理想范数均为32，且与展开形式一致；但真实 `$`D=343`$` 的第一个生成元虽为 `t_MAT`，`idealpow` 仍在8 GB处栈溢出。生成输出只有 `PRINCIPAL_IDEAL_SETS_EQUAL 10 0`，缓存为空，后续重放也明确报 `cached representatives do not cover every principal ideal`。这不是有效证明，也不能用输出中的 `NO_PRIMITIVE_SOLUTION` 字样或较短耗时作为成功依据。
 
 失败原件保存在 `work/ideal_gcd_general_basis_5512697_D343_famat.txt` 和 `work/ideal_gcd_5512697_D343_famat_replay.txt`，拒绝记录为 `work/famat_ideal_pilot_rejected.json`。该路径没有生成正式证书，也没有用于整编号或全区间分类。原展开版成功证书与失败版严格区分，GP返回码或进程结束本身始终不足以代替完整标记、干净日志、主理想覆盖和缓存检查。
 
@@ -8787,7 +8787,7 @@ CHUNK_FINISHED 5555249 5555249
 
 候选窗口扩至1000后，扩展批次包含 `5512697` 和以下7个新候选。`5512697` 已由原调度器先完成，因此停止其重复任务，仅保留原证明，不重复计数。其余7项均逐份复核唯一成功与结束标记、干净日志、空解集、归档字节和哈希，并独立采用：
 
-| `$n$` | 墙钟秒数 | 证明 SHA-256 |
+| `$`n`$` | 墙钟秒数 | 证明 SHA-256 |
 |---|---:|---|
 | 5554751 | 338.105 | `1a15cd39e52e304f03b3fb4237f36492274191b0147551cc4af8f2f6e8047f2a` |
 | 5556251 | 403.224 | `3a9576002737cca0d2d35cb76390c0781e6c26079dc8b3e709d96ba1501a2b08` |
@@ -8817,23 +8817,23 @@ CHUNK_FINISHED 5555249 5555249
 
 切换前 `work/frontier_continuous_reproof_pre_class1_1000.json` 保存旧报告，`work/class1_1000_restart_request.json` 保存接续原因及当时24个活动编号。`work/class1_1000_quarantine.json` 记录22个未完成输出的隔离位置，位于 `work/incomplete_outputs/class1_1000/`；这些输出没有被当成证明。`5572433`、`5573063` 两份已完成输出则被独立复核并采用，SHA-256 分别为 `36e1145a977ffdcfb66829706fe423888b24ca30f52d531cadf64afd441073f0`、`9b0a0c9368c0f38ce67499ee50692c11a32e4d029cd0056ebe64561b9a3fbe4a`。
 
-新版启动时24个计算槽位全部占用，`collection_active=true`、无汇总错误。随后 `work/class1_first_production_verification.log` 对首批13份输出逐项检查唯一成功与结束标记、空解集、干净日志、归档字节、求解器及证明哈希。13项均为坏数，其中12项明确使用 `$h=1$` 快速字段，1项执行严格回退：
+新版启动时24个计算槽位全部占用，`collection_active=true`、无汇总错误。随后 `work/class1_first_production_verification.log` 对首批13份输出逐项检查唯一成功与结束标记、空解集、干净日志、归档字节、求解器及证明哈希。13项均为坏数，其中12项明确使用 `$`h=1`$` 快速字段，1项执行严格回退：
 
-| `$n$` | 秒数 | 字段路径 | 证明 SHA-256 |
+| `$`n`$` | 秒数 | 字段路径 | 证明 SHA-256 |
 |---|---:|---|---|
-| 5574719 | 120.881 | `$h=1$` | `3c14568eb4652a9cafd4f9fb6764b90492d75ce0c9dcff59aab53148ff218afd` |
-| 5575001 | 123.432 | `$h=1$` | `66c02db6426fa93a075677dcac14bfe0e4ce41174d113af4305336b2f6ee61f9` |
-| 5577359 | 128.694 | `$h=1$` | `0db26d8a9b27ee18a63c3e1f49442171c4d63a1333d16e9e01ed0ddaeb40a80c` |
-| 5573697 | 138.765 | `$h=1$` | `33ae84fc77f83ac0f923905cccf8be5328e128bb2dccbfdf923d6caa731b6bd7` |
-| 5576657 | 157.292 | `$h=1$` | `4ef010c49d24ddae1bc241bf694c52d1d06749ce333b61bc438bc88bfe890930` |
-| 5574399 | 162.119 | `$h=1$` | `8bad0df06760ef1413f3523c9cd4fb973ab1da5c695d957d5a2c740666da46bb` |
-| 5578241 | 163.956 | `$h=1$` | `4ba294bd357ee21ba6b52c53a7e580e0232bb5e6a51aed24a9bf8333757fea14` |
-| 5577521 | 166.455 | `$h=1$` | `e243414abaf69148a5cc434ca75d150caaeaa50a2d4ccc15ebcc559e8a85e7e7` |
-| 5577423 | 168.650 | `$h=1$` | `cfa2120b3f1feea25a9adb53f8c9376a5cdfa5140cb4d57c4322906aa1fa4d2d` |
-| 5569583 | 179.931 | `$h=1$` | `2085af44b53fd08b9dcd403144c3717b751140e420dd13643dff9fa2e7bb99f8` |
-| 5578553 | 214.374 | `$h=1$` | `33fcc545bdb35fddacffac246306a05fbb55e5f545bfea2f62073a28db4744a2` |
+| 5574719 | 120.881 | `$`h=1`$` | `3c14568eb4652a9cafd4f9fb6764b90492d75ce0c9dcff59aab53148ff218afd` |
+| 5575001 | 123.432 | `$`h=1`$` | `66c02db6426fa93a075677dcac14bfe0e4ce41174d113af4305336b2f6ee61f9` |
+| 5577359 | 128.694 | `$`h=1`$` | `0db26d8a9b27ee18a63c3e1f49442171c4d63a1333d16e9e01ed0ddaeb40a80c` |
+| 5573697 | 138.765 | `$`h=1`$` | `33ae84fc77f83ac0f923905cccf8be5328e128bb2dccbfdf923d6caa731b6bd7` |
+| 5576657 | 157.292 | `$`h=1`$` | `4ef010c49d24ddae1bc241bf694c52d1d06749ce333b61bc438bc88bfe890930` |
+| 5574399 | 162.119 | `$`h=1`$` | `8bad0df06760ef1413f3523c9cd4fb973ab1da5c695d957d5a2c740666da46bb` |
+| 5578241 | 163.956 | `$`h=1`$` | `4ba294bd357ee21ba6b52c53a7e580e0232bb5e6a51aed24a9bf8333757fea14` |
+| 5577521 | 166.455 | `$`h=1`$` | `e243414abaf69148a5cc434ca75d150caaeaa50a2d4ccc15ebcc559e8a85e7e7` |
+| 5577423 | 168.650 | `$`h=1`$` | `cfa2120b3f1feea25a9adb53f8c9376a5cdfa5140cb4d57c4322906aa1fa4d2d` |
+| 5569583 | 179.931 | `$`h=1`$` | `2085af44b53fd08b9dcd403144c3717b751140e420dd13643dff9fa2e7bb99f8` |
+| 5578553 | 214.374 | `$`h=1`$` | `33fcc545bdb35fddacffac246306a05fbb55e5f545bfea2f62073a28db4744a2` |
 | 5581169 | 65.843 | 严格回退 | `86548a984fd68e9f05fa1ed5b2e8c1ea3a66be5827d48d4c7882c0d962ef56a6` |
-| 5575601 | 230.577 | `$h=1$` | `45aae367088f0061eaf40898a70003833060d85efdcba1a8f8113e8f4bd935d7` |
+| 5575601 | 230.577 | `$`h=1`$` | `45aae367088f0061eaf40898a70003833060d85efdcba1a8f8113e8f4bd935d7` |
 
 所有13份均为 `reused_existing=false`，没有新增好数。对应 `SEARCH_OK` 统计及完整证明位于 `work/inverse_alarm_v4_frontier_reproof/` 与 `work/forward_cuberoot/thue_retries/`，哈希以 `work/class1_first_production_verification.log` 为准。首个缺口 `5538833` 当时仍在严格回退后的完整计算中，因此连续前缀仍为 **5538832**；后续13项完成不能被误写成连续前缀推进。之后调度继续补满24路。
 
@@ -8871,9 +8871,9 @@ complete=false
 
 ### 8.374 5538833的D=8与D=27理想/CRT证书及同编号性能对照
 
-`5538833` 的 `$D=8$` 和 `$D=27$` 两条非幂整基理想/CRT路径均已完成生成、缓存形成和独立重放，并通过 `validate_general_case()`。两条都明确使用 `$[1,x,(x^2-x+1)/3]$`，不是幂整基。分支结论均只针对对应 `$D$`，不替代整编号证明。
+`5538833` 的 `$D=8$` 和 `$D=27$`` 两条非幂整基理想/CRT路径均已完成生成、缓存形成和独立重放，并通过 `validate_general_case()`。两条都明确使用 ``$[1,x,(x^2-x+1)/3]$`，不是幂整基。分支结论均只针对对应 `$D$`，不替代整编号证明。
 
-`$D=8$` 的结果为：
+`$`D=8`$` 的结果为：
 
 ```text
 IDEAL_COUNT 2
@@ -8884,7 +8884,7 @@ NO_PRIMITIVE_SOLUTION
 
 生成约 **183.831 秒**，缓存形成后的重放约 **65.041 秒**，总工具墙钟约 **249.349 秒**。证书为 `certificates/ideal_gcd_5538833_D8.json`，SHA-256 为 `d3be97a9e4243f3830d88fd23be07bbb2a534b6ba81f4af8a4a212c403addd2c`。原始重放 SHA-256 为 `a74c774954407d753b1dd23c570fa685f2fee5d0e370e9a138855228d1b6fac8`。
 
-`$D=27$` 的结果为：
+`$`D=27`$` 的结果为：
 
 ```text
 IDEAL_COUNT 4
@@ -8897,7 +8897,7 @@ NO_PRIMITIVE_SOLUTION
 
 两条分支的生成脚本均由同一通用源精确派生，缓存分别位于 `work/5538833_D8_ideal_reps_general_basis.txt` 和 `work/5538833_D27_ideal_reps_general_basis.txt`。验证同时检查完整主理想集合、范数、代表数、缓存、日志、实际整基及幸存代表。`whole_integer_certificate=false`，不得把 `NO_PRIMITIVE_SOLUTION` 分支标记直接当成整编号坏数结论。当前整编号仍由生产完整求解器处理。
 
-同编号性能对照也已完成。`work/class1_fast_comparison_5574719.json` 记录：`5574719` 使用 `$h=1$` 快速字段约 **120.881 秒**，原严格路径约 **234.720 秒**，原新时间比约 **1.941738**。两条输出的 `base=117,strong=117,ne=403,after=0,inverted=0` 相同，解集均为空。原证明 SHA-256 为 `13da63a5eac25504ba3e69c63c14794ee0ece72d53f0879fa9c9d2e6134c6251`，类数1证明哈希沿用第8.372节。
+同编号性能对照也已完成。`work/class1_fast_comparison_5574719.json` 记录：`5574719` 使用 `$`h=1`$` 快速字段约 **120.881 秒**，原严格路径约 **234.720 秒**，原新时间比约 **1.941738**。两条输出的 `base=117,strong=117,ne=403,after=0,inverted=0` 相同，解集均为空。原证明 SHA-256 为 `13da63a5eac25504ba3e69c63c14794ee0ece72d53f0879fa9c9d2e6134c6251`，类数1证明哈希沿用第8.372节。
 
 `work/class1_fallback_comparison_5581169.json` 则记录：先尝试再严格回退约 **65.843 秒**，原严格路径约 **46.554 秒**，时间比约 **1.414335**，即该回退实例反而更慢。两者均为 `base=291,strong=235,ne=2265,after=0,inverted=0`，解集为空；原证明 SHA-256 为 `706bc8211285e3ea4fdcc47c6995f441922501fe1fc3ce8e9ef96692a90b55bd`。这证明快速字段的收益与回退成本必须同时报告，不能把类数1称为无条件全面加速。
 
@@ -8907,7 +8907,7 @@ NO_PRIMITIVE_SOLUTION
 
 第8.373节所述全项目回归现已完成，不再是“待验证”。`work/snapshot_guard_full_regression.log` 记录内部 **1320.753 秒**、工具墙钟约 **1324.902 秒**，SHA-256 为 `e8081c38bbc15008f8498677b5434cc45e7233fe1bc2967143bc91386d581c63`。结果含 `all_noncube_solutions_retained=26`、`class1_unconditional_field_pilot`、类数1生产源码哈希绑定、候选区间、非阻塞收集、实时主报告防误删和 `ALL_PARI_REGRESSIONS_PASSED`；两个实际立方下降回归分别通过31类和43类检查。
 
-理论复核还纠正了早期文档的一处过度限制：有理代表 `$r>1$` 的互素筛作用于原方程子环 `$Z[\theta]$` 的坐标 `$p+q\theta$`，并不要求极大整环采用幂整基。若 `$ru=p+q\theta=a+b\theta+c\theta^2`$，其中 `$a,b,c$` 为整数，则 `$p=ra,q=rb,c=0$`，所以不可能互素。旧说法“特殊三次整基下不执行该坐标整除性排除”已在 `docs/theory.zh-CN.md` 第123节修正，并在第133节给出完整证明。`work/general_primitive_coordinate_identity.log` 以 `$d=49$` 的非幂整基和 `$2(a+bx)=2a+2bx$` 做了独立核对。
+理论复核还纠正了早期文档的一处过度限制：有理代表 `$r>1$` 的互素筛作用于原方程子环 `$Z[\theta]$` 的坐标 `$p+q\theta$`，并不要求极大整环采用幂整基。若 `$ru=p+q\theta=a+b\theta+c\theta^2`$`，其中 ``$a,b,c$` 为整数，则 `$p=ra,q=rb,c=0$``，所以不可能互素。旧说法“特殊三次整基下不执行该坐标整除性排除”已在 `docs/theory.zh-CN.md` 第123节修正，并在第133节给出完整证明。`work/general_primitive_coordinate_identity.log` 以 ``$d=49$` 的非幂整基和 `$2(a+bx)=2a+2bx$` 做了独立核对。
 
 实验文件为 `work/thue_crt_inverted_descent_inverse_alarm_v4_cuberoot_8g_class1_general_primitive.gp`，SHA-256 为 `e0499192c01b8634659716acb19e4c34952ea8105ceedea8b6bb1461e0856fc1`。与类数1生产版的逐行差异仅为：非幂整基不再直接返回全部代表，而是打印实际整基，然后执行相同的有理整数互素排除；非有理代表仍保留，所有其他完整后备不变。前1000项完整回归通过11组解，耗时 **93.407571 秒**，有166个快速字段、807次严格回退、5457次非幂整基筛和48个非单位有理代表。后续全部23个非立方好数、26组解回归也已完成，耗时 **1035.206273 秒**，有6个快速字段、16次严格回退、1052次非幂整基筛，明确出现 `GENERAL_PRIMITIVE_FIRST1000_AND_ALL26_REGRESSION_OK`。驱动日志 `work/general_primitive_regression_driver.log` 的 SHA-256 为 `c420c6a817d92ed6373ace72cd7209cfdd0b8d058f19aa03f8cfd03847ca4c1e`。慢例6591没有被跳过。另增 `experiments/check_general_primitive_good.py`，按编号独立调用同一严格 `reprove()` 验收，避免整批3600秒上限被单个慢例耗尽；其最终结果另行记录，不在此预写通过。
 
@@ -8933,7 +8933,7 @@ SEARCH_OK 5538833 base=343 strong=99 ne=6653 after=0 inverted=0 time=706537
 CHUNK_FINISHED 5538833 5538833
 ```
 
-没有对上述三个 `$D$` 调用 Thue。原生产路径在这三个分支仍执行了完整 Thue，因此不能用三个分支耗时相减冒充严格全编号加速比。新证明 SHA-256 为 `4686f6ff32960dfb4759537489ab3b4eb16e09af48c104587ee6d04f132fb030`；报告为 `work/general_primitive_5538833_idealreps.json`，`reused_existing=false`、`allow_inverted=false`、解集为空。
+没有对上述三个 `$`D`$` 调用 Thue。原生产路径在这三个分支仍执行了完整 Thue，因此不能用三个分支耗时相减冒充严格全编号加速比。新证明 SHA-256 为 `4686f6ff32960dfb4759537489ab3b4eb16e09af48c104587ee6d04f132fb030`；报告为 `work/general_primitive_5538833_idealreps.json`，`reused_existing=false`、`allow_inverted=false`、解集为空。
 
 独立验收逐项复核唯一 `SEARCH_OK`、匹配且唯一的 `CHUNK_FINISHED`、干净日志、禁止的错误或未完成标记、空解集、求解器与证明哈希、归档字节及三个分支不调用 Thue。`adopt()` 返回 `newly_adopted=true`，原子候选合并新增1项，当时检查点为 **5781454** 个认证编号、连续前缀 **5620048**、26组解、无冲突且 `complete=false`。验证日志为 `work/general_primitive_5538833_verification.log`，SHA-256 为 `7b2e53b8c7da5551866d4dd089ecebc688083c8bf07996a6beecc04ac8dab5b1`。后续实时计数会继续增长，此段只固定这次合并事件。
 
@@ -8947,34 +8947,34 @@ CHUNK_FINISHED 5538833 5538833
 
 **修改源码不等于正在运行的调度器已经切换。** 原24路进程保有启动时导入的旧路径，继续产生有效证明；新调度器须等标准 `make smoke` 完整通过后，才按“保存旧报告、隔离未完成输出、抢救完整证明、重新装满24路”的流程接续。全项目日志为 `work/general_primitive_full_regression.log`。直接运行另一个 `--dry-run` 被现有调度锁拒绝，这是正常的单实例保护，不能绕过锁同时启动第二个生产调度器。最终还须重新核对 `ALL_PARI_REGRESSIONS_PASSED`，不能仅凭独立审计脚本通过就宣称生产接续完成。
 
-直接 `bnfcertify` 的另一条主数域全26组解对照在3600秒超时，最后到达49776的精确 Thue 分支，未出现完整通过标志，未用于分类或生产。这不否定单个字段认证返回值，也不替代已经通过的类数1及有理代表回归；后续按编号独立运行，以区分字段认证、Thue 成本和整批排队问题。补充的逐编号直接认证对照完成18个非立方好数后停止：其中14161约150.067秒、6591约967.832秒、21456约1703.404秒，均明确显示只认证而不修正 `$Ind$` 的成本。其余49776、176824、351231、1997568、2249390未运行完，未写成回归通过，也未用于分类。停止记录为 `work/certified_field_good_parallel_superseded.json`，SHA-256 为 `2b225630a356689edeccee26efe0ad370eb05af85cf3f46e3c316f8da231ab2f`；替代路径已经独立完成全部26组解。
+直接 `bnfcertify` 的另一条主数域全26组解对照在3600秒超时，最后到达49776的精确 Thue 分支，未出现完整通过标志，未用于分类或生产。这不否定单个字段认证返回值，也不替代已经通过的类数1及有理代表回归；后续按编号独立运行，以区分字段认证、Thue 成本和整批排队问题。补充的逐编号直接认证对照完成18个非立方好数后停止：其中14161约150.067秒、6591约967.832秒、21456约1703.404秒，均明确显示只认证而不修正 `$`Ind`$` 的成本。其余49776、176824、351231、1997568、2249390未运行完，未写成回归通过，也未用于分类。停止记录为 `work/certified_field_good_parallel_superseded.json`，SHA-256 为 `2b225630a356689edeccee26efe0ad370eb05af85cf3f46e3c316f8da231ab2f`；替代路径已经独立完成全部26组解。
 
 ### 8.377 完整认证后的Ind=1、5秒回退与6591显著加速
 
 第8.376节的有理代表候选已完成标准全项目回归：`work/general_primitive_full_regression.log` 含 `ALL_PARI_REGRESSIONS_PASSED`，工具墙钟约 **1295.283秒**（21分35.031秒），SHA-256 为 `23b97ea2a0aa1ff67100ed49514bb287eab0a57a02de87a0567b2448679aea4c`。这为底层有理代表筛提供了完整项目验证；随后新增的认证与回退改动仍须独立重跑，不能沿用这个通过标志。
 
-直接认证的实验首先证明“只认证、不改Thue参数”并不理想。`14161` 的完整认证本身几乎立即返回，但 `$Ind=\lfloor5R\rfloor=216$` 保持不变，两个真实Thue分支耗时约150秒；原严格路径同一好数只需约0.4秒。`5674703` 的120秒认证候选最终约 **545.868秒**，慢于有理代表版的约 **408.447秒**，说明大字段认证超时本身会成为额外成本。
+直接认证的实验首先证明“只认证、不改Thue参数”并不理想。`14161` 的完整认证本身几乎立即返回，但 `$`Ind=\lfloor5R\rfloor=216`$` 保持不变，两个真实Thue分支耗时约150秒；原严格路径同一好数只需约0.4秒。`5674703` 的120秒认证候选最终约 **545.868秒**，慢于有理代表版的约 **408.447秒**，说明大字段认证超时本身会成为额外成本。
 
 本地PARI源码 `src/modules/thue.c` 给出更精确的解释：条件 `inithue` 使用 `$Ind=\lfloor5R\rfloor$`，严格路径使用 `$Ind=1$`；完整 `$bnfcertify$` 认证类群与基本单位群后，可以把该参数安全设为1。候选实现保留已认证的高精度数域和其他Thue数据，只修改 `cached_tnf[7][7]`，并将认证尝试限制为 **5秒**。失败时，类数1或小调节器走文档保证的快速特例，其余字段回到原严格多项式初始化。理论及被拒绝的 `thueinit(tnf,1)` 接口实验见 `docs/theory.zh-CN.md` 第134节；带错误日志的伪成功标记没有用于任何证明。
 
 最终候选为 `experiments/thue_crt_inverted_descent_inverse_alarm_v4_cuberoot_8g_class1_general_primitive_certified_ind1_all5.gp`，SHA-256 为 `705aac0adf586e1018e83b450e625208f1995fc0cbbfdcc726ee3858f8f37d66`。`experiments/build_certified_ind1_all5_pilot.py` 记录从有理代表版本的精确派生。`experiments/audit_certified_ind1_all5.py` 逐项验证派生、认证后才赋值的顺序、前1000项、全部23个非立方好数、26组解、归档、日志和真实回退快照；证书为 `certificates/certified_ind1_all5.json`。
 
-前1000项结果：11组解全部保留，166个类数1快速字段，973个字段完成 `$Ind=1$` 认证，0次严格回退，耗时 **91.680912秒**，明确出现 `CERTIFIED_IND1_ALL5_FIRST1000_REGRESSION_OK`。输出 SHA-256 为 `98b4db6ff5fdb77b0edbaf09bfacab3cbc0855cc2c67756869fc756e53df0e96`。全部26组解并行回归也全部为新计算，`reused_existing=false`，总墙钟 **8.032648秒**，明确出现 `GENERAL_PRIMITIVE_PARALLEL_ALL26_REGRESSION_OK`；报告为 `work/certified_ind1_all5_good_parallel_v3.json`，SHA-256 为 `7b9a017be87e2c997deba4de24b6c02a87182f5c22d6bb390ce34c506064854e`。这个并行墙钟不能直接与先前串行1035秒当作同条件算法比。
+前1000项结果：11组解全部保留，166个类数1快速字段，973个字段完成 `$`Ind=1`$` 认证，0次严格回退，耗时 **91.680912秒**，明确出现 `CERTIFIED_IND1_ALL5_FIRST1000_REGRESSION_OK`。输出 SHA-256 为 `98b4db6ff5fdb77b0edbaf09bfacab3cbc0855cc2c67756869fc756e53df0e96`。全部26组解并行回归也全部为新计算，`reused_existing=false`，总墙钟 **8.032648秒**，明确出现 `GENERAL_PRIMITIVE_PARALLEL_ALL26_REGRESSION_OK`；报告为 `work/certified_ind1_all5_good_parallel_v3.json`，SHA-256 为 `7b9a017be87e2c997deba4de24b6c02a87182f5c22d6bb390ce34c506064854e`。这个并行墙钟不能直接与先前串行1035秒当作同条件算法比。
 
-`6591` 的同编号对照最显著：原条件路径 `$Ind=12$`，GP时间893064毫秒；认证后 `$Ind=1$`，GP时间227毫秒，时间比 **3934.202643**，新驱动约 **0.498499秒**。两条输出均为 `base=71,strong=29,ne=86,after=2,inverted=2`，均保留 `$(6591,305,82680)$`。对照为 `work/certified_ind1_all5_6591_comparison.json`，新证明 SHA-256 为 `7fd29fe5a3c5cd2526857ecfafdee89623d07491032cf177c96845c122030253`。这是特定类数1字段的受控收益，不是全体一千万编号的预估倍率。
+`6591` 的同编号对照最显著：原条件路径 `$Ind=12$`，GP时间893064毫秒；认证后 `$Ind=1$``，GP时间227毫秒，时间比 **3934.202643**，新驱动约 **0.498499秒**。两条输出均为 `base=71,strong=29,ne=86,after=2,inverted=2`，均保留 ``$(6591,305,82680)$`。对照为 `work/certified_ind1_all5_6591_comparison.json`，新证明 SHA-256 为 `7fd29fe5a3c5cd2526857ecfafdee89623d07491032cf177c96845c122030253`。这是特定类数1字段的受控收益，不是全体一千万编号的预估倍率。
 
-`351231` 还暴露了调度边界：可选倒置出现 `CUBE_DESCENT_DEFER` 时，严格 `reprove()` 初次拒绝出证，但见证 `$351231,418489,43104264$` 并未丢失。现已在 `experiments/run_cuberoot_reproof.py` 统一加入自动回退：保存首次输出，随后以 `NOINVERT=1$` 完整重算，第二次仍不完整才保留未决。首次输出最初用硬链接保存，后续截断会同时改写链接内容；独立审计发现后已改成独立字节快照，并用新版本目录和报告重新计算。`scripts/regression.py` 新增 `reprove_optional_inverted_retries_without_inversion`，检查两次环境、最终见证及首次未决标记仍存在于快照。该问题影响历史保存完整性，没有被用来改变任何好坏判定。
+`351231` 还暴露了调度边界：可选倒置出现 `CUBE_DESCENT_DEFER` 时，严格 `reprove()` 初次拒绝出证，但见证 `$`351231,418489,43104264`$` 并未丢失。现已在 `experiments/run_cuberoot_reproof.py` 统一加入自动回退：保存首次输出，随后以 `NOINVERT=1$` 完整重算，第二次仍不完整才保留未决。首次输出最初用硬链接保存，后续截断会同时改写链接内容；独立审计发现后已改成独立字节快照，并用新版本目录和报告重新计算。`scripts/regression.py` 新增 `reprove_optional_inverted_retries_without_inversion`，检查两次环境、最终见证及首次未决标记仍存在于快照。该问题影响历史保存完整性，没有被用来改变任何好坏判定。
 
 生产调度候选现指向上述5秒文件，当前调度器 SHA-256 为 `60b879a8e668b273284ddb79851cc6d5f82b18ccd1e78c1c31fadbc5615e61bb`，严格补证驱动 SHA-256 为 `fa0ec04750bdbe4c353ec020a5e3c8c57ef8a5549acf36dbb64e7e89ddfb2735`。最终标准回归写入 `work/certified_ind1_all5_full_regression.log`，困难编号对照写入 `work/certified_ind1_all5_frontier_pair.json`。**在这些检查完成及接续流程验收前，运行中的24路仍保持原启动版本，不能写成已切换生产，也不能把本节的单例收益当成全范围完成时间。**
 
 困难编号对照现已完成且均判坏，配置均为 `allow_inverted=false`：
 
-| `$n$` | 有理代表版驱动秒数 | 5秒认证版驱动秒数 | 新/旧驱动比 | 新/旧GP时间比 |
+| `$`n`$` | 有理代表版驱动秒数 | 5秒认证版驱动秒数 | 新/旧驱动比 | 新/旧GP时间比 |
 |---|---:|---:|---:|---:|
 | 5538833 | 718.273848 | 728.370386 | 1.014057 | 1.007940 |
 | 5674703 | 408.447 | 458.201968 | 1.121815 | 1.043556 |
 
-两者都没有新增解，5秒版仍排除 `$D=8,27,216$` 的互素代表分支。`5538833` 的两种版本很接近；`5674703` 的5秒版慢一些，但明显好于120秒认证版的545.868秒。因此 `$Ind=1$` 是分支优化，不是无条件全编号加速。对照为 `work/certified_ind1_all5_frontier_comparison.json`，SHA-256 为 `200c57311b330fcffb047f5649afbe38622a9694d596d33a445895fd922f143e`。另一组代表性对照完成5555249（53.889秒）、5574719（134.831秒）、5581169（75.162秒），均无解；它们的原始类数1时间分别约36.194、120.881、65.843秒，说明不能仅凭6591外推普遍加速。5512697也完成，约1147.429秒、解集为空，`$D=343$` 的有理代表7被排除而不再调用Thue，输出为 `base=1092,strong=351,ne=55590,after=0,inverted=0,time=1029914`；相对原严格证明约1901.844秒有整体收益，但这包含理想/互素筛和运行环境差异，不能单独归因于 `$Ind=1$`。
+两者都没有新增解，5秒版仍排除 `$`D=8,27,216`$` 的互素代表分支。`5538833` 的两种版本很接近；`5674703` 的5秒版慢一些，但明显好于120秒认证版的545.868秒。因此 `$`Ind=1`$` 是分支优化，不是无条件全编号加速。对照为 `work/certified_ind1_all5_frontier_comparison.json`，SHA-256 为 `200c57311b330fcffb047f5649afbe38622a9694d596d33a445895fd922f143e`。另一组代表性对照完成5555249（53.889秒）、5574719（134.831秒）、5581169（75.162秒），均无解；它们的原始类数1时间分别约36.194、120.881、65.843秒，说明不能仅凭6591外推普遍加速。5512697也完成，约1147.429秒、解集为空，`$`D=343`$` 的有理代表7被排除而不再调用Thue，输出为 `base=1092,strong=351,ne=55590,after=0,inverted=0,time=1029914`；相对原严格证明约1901.844秒有整体收益，但这包含理想/互素筛和运行环境差异，不能单独归因于 `$`Ind=1`$`。
 
 ### 8.378 最终全项目回归、生产接续与首批新证明
 
@@ -8988,7 +8988,7 @@ CHUNK_FINISHED 5538833 5538833
 
 首批4份新生产证明均 `reused_existing=false`，源码哈希正确，解集为空：
 
-| `$n$` | 秒数 | 证明 SHA-256 |
+| `$`n`$` | 秒数 | 证明 SHA-256 |
 |---|---:|---|
 | 5728389 | 139.461 | `f6fdf5bf4970964875d75fed2ed291e56cd5eeefc5bcd7ae06a755a2edd64e5a` |
 | 5728061 | 140.003 | `0045a8bfab078ee0deab328a8fed0644833961d582f88e533472c661f36cde56` |
@@ -8997,21 +8997,21 @@ CHUNK_FINISHED 5538833 5538833
 
 独立复验核对唯一完成标记、干净日志、禁止错误标记、空解集、证明和归档哈希后，`IND1_ALL5_FIRST_PRODUCTION_PROOFS_OK 4` 成立。持续收集器已先将它们纳入统一证据，因此手工复验显示 `newly_adopted=false`、4个 `skipped_unchanged_certified`，不是漏收或重复计数。验收日志 `work/ind1_all5_first_production_verification.log` 的 SHA-256 为 `8cb4139b6deedb166a41f7d4716201d45dea4952f1907b30d89136cba08e095a`；当时统一证据为 **5799348** 个编号、连续前缀 **5726336**，仍是23个非立方好数、26组解、无冲突且 `complete=false`。
 
-大调节器的120秒对照进一步支持5秒上限：`5573231` 在65.140秒完成认证并设置 `$Ind=1$`，但总驱动时间465.918秒，慢于5秒版的370.539秒；`5572001` 未在120秒内完成认证，总驱动时间434.782秒，慢于5秒版的333.516秒。两者均判坏，但长等待没有整体收益，生产不因个别字段而改回长认证等待。
+大调节器的120秒对照进一步支持5秒上限：`5573231` 在65.140秒完成认证并设置 `$`Ind=1`$`，但总驱动时间465.918秒，慢于5秒版的370.539秒；`5572001` 未在120秒内完成认证，总驱动时间434.782秒，慢于5秒版的333.516秒。两者均判坏，但长等待没有整体收益，生产不因个别字段而改回长认证等待。
 
 首批24份新生产证明也全部通过同一套独立复核，仍为 `reused_existing=false` 和空解集，统一收集器已先完成合并，手工验收没有重复计数。`IND1_ALL5_FIRST24_PRODUCTION_PROOFS_OK` 的日志为 `work/ind1_all5_first24_verification.log`，SHA-256 为 `fbcb55e0b9def6ea4a6fd0b30d0f91a8eba53a754348351233497a8975811bf8`。这24份的字段统计为：20个类数1快速字段、4次严格回退、2个非单位有理代表，但 **`CERTIFIED_TNF_IND1` 命中数为0**。因此目前大编号的主要收益仍来自理想/互素筛，5秒认证等待在这些大调节器字段上只是额外成本。
 
-`work/ind1_all5_first24_field_stats.json` 记录上述统计，SHA-256 为 `751a0ffac046d63bdf0a5b831d1cfb71f1582c64bf2a22116e9bec61f8746f18`。为此派生调节器门控实验 `experiments/build_certified_ind1_reg2000_pilot.py`：当 `$R>2000$` 时直接跳过认证，输出 `CERTIFICATION_SKIPPED_LARGE_REG`；当 `$R\le2000$` 时仍只给5秒认证机会，成功才设 `$Ind=1$`。阈值保留前1000项全部973个成功认证字段（其中最大实测调节器约1521.585），同时跳过首批24份中20个数百万量级的等待。派生文件 SHA-256 为 `4139b3670e4002c815dcc7195535ad871943567012fcca21708aa1f5906cf35d`。门控版先独立跑前1000项、全26组解和同编号对照，**尚未替换正在运行的5秒生产版本**。
+`work/ind1_all5_first24_field_stats.json` 记录上述统计，SHA-256 为 `751a0ffac046d63bdf0a5b831d1cfb71f1582c64bf2a22116e9bec61f8746f18`。为此派生调节器门控实验 `experiments/build_certified_ind1_reg2000_pilot.py`：当 `$`R\gt 2000`$` 时直接跳过认证，输出 `CERTIFICATION_SKIPPED_LARGE_REG`；当 `$R\le2000$` 时仍只给5秒认证机会，成功才设 `$Ind=1$`。阈值保留前1000项全部973个成功认证字段（其中最大实测调节器约1521.585），同时跳过首批24份中20个数百万量级的等待。派生文件 SHA-256 为 `4139b3670e4002c815dcc7195535ad871943567012fcca21708aa1f5906cf35d`。门控版先独立跑前1000项、全26组解和同编号对照，**尚未替换正在运行的5秒生产版本**。
 
 旧 `5620049` 的有理代表对照在3600秒超时并记录 `UNRESOLVED_NOT_A_CERTIFICATE`，但它此前已经由原生产完整证明认证，所以这不是全证据中的未决编号，也不推翻已有坏数结论。原始曲线任务在接续期间退出后已恢复，其额外完成的5730751和5731021两份证明也已由统一收集器验收，没有重复计数。
 
 ### 8.379 调节器2000门控的回归与同编号收益
 
-门控版前1000项完整回归通过11组解，166个类数1快速字段、973个 `$Ind=1$` 认证字段、0次严格回退、0次大调节器跳过，耗时 **73.542712秒**，出现 `CERTIFIED_IND1_REG2000_FIRST1000_REGRESSION_OK`。这一批没有触发门控，因此与前版91.680912秒的差异不能归因于门控本身，可能包含并发与机器负载差异。全26组解回归也全部为新证明并通过，保留23个非立方好数、26组解，包含一次自动关闭倒置回退，墙钟约 **7.286241秒**。报告为 `work/certified_ind1_reg2000_good_parallel.json`，求解器 SHA-256 为 `4139b3670e4002c815dcc7195535ad871943567012fcca21708aa1f5906cf35d`。
+门控版前1000项完整回归通过11组解，166个类数1快速字段、973个 `$`Ind=1`$` 认证字段、0次严格回退、0次大调节器跳过，耗时 **73.542712秒**，出现 `CERTIFIED_IND1_REG2000_FIRST1000_REGRESSION_OK`。这一批没有触发门控，因此与前版91.680912秒的差异不能归因于门控本身，可能包含并发与机器负载差异。全26组解回归也全部为新证明并通过，保留23个非立方好数、26组解，包含一次自动关闭倒置回退，墙钟约 **7.286241秒**。报告为 `work/certified_ind1_reg2000_good_parallel.json`，求解器 SHA-256 为 `4139b3670e4002c815dcc7195535ad871943567012fcca21708aa1f5906cf35d`。
 
 四个真实生产同编号对照均完整判坏且都快于5秒未门控版：
 
-| `$n$` | 原生产秒数 | 门控版秒数 | 门控/原时间比 |
+| `$`n`$` | 原生产秒数 | 门控版秒数 | 门控/原时间比 |
 |---|---:|---:|---:|
 | 5726639 | 144.173150 | 141.791049 | 0.983477 |
 | 5727251 | 141.142469 | 132.121953 | 0.936089 |
@@ -9024,7 +9024,7 @@ CHUNK_FINISHED 5538833 5538833
 
 最终全项目回归写入 `work/certified_ind1_reg2000_full_regression.log`，仍在运行。**运行中的生产进程继续使用5秒未门控版，只有回归通过并完成第二次现场接续后，才能称门控版投入生产。**
 
-扩大到前161份新生产证明后，161份均为新计算、解集为空，共排除30个非单位有理代表，55个类数1快速字段、106次严格回退；`CERTIFIED_TNF_IND1` 仍为零命中，55个快速字段的调节器全部超过2000。驱动秒数中位数约123.638，最大约418.451。`work/ind1_all5_production_field_stats.json` 保存统计和逐项命中表，SHA-256 为 `2188638a5a843a71fbf0ffd10056bfb66583305504686f1ad61120e9426628b3`。这进一步说明门控是针对真实生产开销，而不是只针对首批4个编号；同时也说明 `$Ind=1$` 对当前大编号区间的贡献不能夸大，理想/互素筛才是目前明确反复生效的优化。
+扩大到前161份新生产证明后，161份均为新计算、解集为空，共排除30个非单位有理代表，55个类数1快速字段、106次严格回退；`CERTIFIED_TNF_IND1` 仍为零命中，55个快速字段的调节器全部超过2000。驱动秒数中位数约123.638，最大约418.451。`work/ind1_all5_production_field_stats.json` 保存统计和逐项命中表，SHA-256 为 `2188638a5a843a71fbf0ffd10056bfb66583305504686f1ad61120e9426628b3`。这进一步说明门控是针对真实生产开销，而不是只针对首批4个编号；同时也说明 `$`Ind=1`$` 对当前大编号区间的贡献不能夸大，理想/互素筛才是目前明确反复生效的优化。
 
 ### 8.380 大证据索引的收集成本与300秒轮询
 
@@ -9059,7 +9059,7 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 
 首批5份新生产证明全部 `reused_existing=false`、解集为空，且每份都有一个 `CERTIFICATION_SKIPPED_LARGE_REG`：
 
-| `$n$` | 秒数 | 证明 SHA-256 |
+| `$`n`$` | 秒数 | 证明 SHA-256 |
 |---|---:|---|
 | 5737421 | 89.831 | `59ea563bb9f9c37c866b893708c403b65e1d6b399805551d93427992879f8e99` |
 | 5736559 | 94.192 | `1e0b954df873a1d1fdda10df4e46e8a438968497104cc8cb89f4559e42c4843d` |
@@ -9067,9 +9067,9 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 | 5737169 | 121.471 | `cdbc596377b589a1dcd9cd2459df1b7fbbd6c8bfae48819e22e407636c9f3950` |
 | 5737397 | 147.014 | `3df7b430a1544a45d3489feb18ad6b93cbc2f22e441254e19cf8553779719d01` |
 
-独立验收后原子合并新增 **5** 个认证，没有重复计数；当时统一证据为 **5804906**，连续前缀 **5736000**，26组解、无冲突且 `complete=false`。`IND1_REG2000_FIRST5_PRODUCTION_PROOFS_OK` 对应日志为 `work/ind1_reg2000_first5_verification.log`，SHA-256 为 `95bda9aa8892912ea0f68f6b1ba6d0cded1121f894b8cc3dff9442db7623ffce`。首缺口 `5736001` 的运行文件也明确显示 `$R=1633014.631652…>2000$` 时跳过认证并走严格后备，证明门控确实用于真实生产，而不是只存在于测试代码中。门控版已正式投入生产，但一千万全量判定仍未完成。
+独立验收后原子合并新增 **5** 个认证，没有重复计数；当时统一证据为 **5804906**，连续前缀 **5736000**，26组解、无冲突且 `complete=false`。`IND1_REG2000_FIRST5_PRODUCTION_PROOFS_OK` 对应日志为 `work/ind1_reg2000_first5_verification.log`，SHA-256 为 `95bda9aa8892912ea0f68f6b1ba6d0cded1121f894b8cc3dff9442db7623ffce`。首缺口 `5736001` 的运行文件也明确显示 `$`R=1633014.631652…\gt 2000`$` 时跳过认证并走严格后备，证明门控确实用于真实生产，而不是只存在于测试代码中。门控版已正式投入生产，但一千万全量判定仍未完成。
 
-门控生产的前944份结果均为新计算、解集为空。统计包括919次 `CERTIFICATION_SKIPPED_LARGE_REG`、20次实际 `CERTIFIED_TNF_IND1`、119个类数1快速字段、803次严格回退、83个非单位有理代表和7次自动关闭倒置重算。驱动秒数中位数约 **63.467902**，最大约 **633.959396**。`work/ind1_reg2000_production_field_stats.json` 保存逐项命中及哈希，SHA-256 为 `369a7b043aa7da0c22cdc40ce79431c3e3d6ea96ab945cd06ed38be07548c96e`。这证明 `$Ind=1$` 在门控后仍有真实命中，而大调节器跳过确实反复生效；样本编号构成与早期批次不同，不能用中位数直接计算全局加速比。
+门控生产的前944份结果均为新计算、解集为空。统计包括919次 `CERTIFICATION_SKIPPED_LARGE_REG`、20次实际 `CERTIFIED_TNF_IND1`、119个类数1快速字段、803次严格回退、83个非单位有理代表和7次自动关闭倒置重算。驱动秒数中位数约 **63.467902**，最大约 **633.959396**。`work/ind1_reg2000_production_field_stats.json` 保存逐项命中及哈希，SHA-256 为 `369a7b043aa7da0c22cdc40ce79431c3e3d6ea96ab945cd06ed38be07548c96e`。这证明 `$`Ind=1`$` 在门控后仍有真实命中，而大调节器跳过确实反复生效；样本编号构成与早期批次不同，不能用中位数直接计算全局加速比。
 
 ### 8.382 按路径与内容哈希消除重复候选读取
 
@@ -9085,14 +9085,14 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 
 ### 8.383 大调节器缓存完整认证的派生、对照与生产门控
 
-候选文件为 `experiments/thue_crt_inverted_descent_inverse_alarm_v4_cuberoot_8g_class1_general_primitive_certified_cached_large_reg.gp`，SHA-256 为 `42c945c3c183f82cf5cbbecd37a52db75ba68722698eae09d31b2616c25a1225`。`experiments/build_certified_cached_large_reg.py` 从门控版精确替换一处认证块，并同时生成 `work/` 下的同字节派生文件和 `work/certified_cached_large_reg_build.json`。构建器检查源哈希、唯一替换位置、派生一致性及 `$Ind=1$` 位于成功认证之后：
+候选文件为 `experiments/thue_crt_inverted_descent_inverse_alarm_v4_cuberoot_8g_class1_general_primitive_certified_cached_large_reg.gp`，SHA-256 为 `42c945c3c183f82cf5cbbecd37a52db75ba68722698eae09d31b2616c25a1225`。`experiments/build_certified_cached_large_reg.py` 从门控版精确替换一处认证块，并同时生成 `work/` 下的同字节派生文件和 `work/certified_cached_large_reg_build.json`。构建器检查源哈希、唯一替换位置、派生一致性及 `$`Ind=1`$` 位于成功认证之后：
 
 ```bash
 export PYTHONDONTWRITEBYTECODE=1
 python3 experiments/build_certified_cached_large_reg.py
 ```
 
-对于 `$R\le2000$`，仍最多用5秒执行完整 `bnfcertify`。对于 `$R>2000$` 的非类数1字段，直接在当前 `tnf[2]` 上运行默认标志0的完整认证，成功后才设 `$Ind=1$`，失败仍回到 `$thueinit(P,1)$`。对于 `$R>2000$` 的类数1字段，保留原快速路径，输出 `CERTIFICATION_SKIPPED_CLASS1_FAST`，不额外表认证。整个变更只复用数域和认证结果，不省略范数、理想、CRT或Thue分支。
+对于 `$`R\le2000`$`，仍最多用5秒执行完整 `bnfcertify`。对于 `$`R\gt 2000`$` 的非类数1字段，直接在当前 `tnf[2]` 上运行默认标志0的完整认证，成功后才设 `$Ind=1$`，失败仍回到 `$thueinit(P,1)$`。对于 `$R>2000$` 的类数1字段，保留原快速路径，输出 `CERTIFICATION_SKIPPED_CLASS1_FAST`，不额外表认证。整个变更只复用数域和认证结果，不省略范数、理想、CRT或Thue分支。
 
 前1000项与全部26组解分别由以下方式复现；`run` 输出目录必须按需要更换，不能覆盖既有证据：
 
@@ -9114,7 +9114,7 @@ python3 -u experiments/check_general_primitive_good.py \
   --workers 4 --timeout 3600
 ```
 
-前1000项的唯一完成标记、11组小范围见证、干净日志及禁止标记检查均通过，含166个快速字段和973个 `$Ind=1$` 字段。全部23个非立方好数、26组解均为新计算并逐项复算原立方和。墙钟分别为工具观测约59.458秒和12.506秒；当时还有其他生产及回归任务，不能把这些短例墙钟当成优化收益。综合定向记录为 `work/certified_cached_large_reg_targeted_validation.json`，SHA-256 为 `24c99505de1a77bcc8907371b15444cda589881a40d9f2544c5cb4d9f1e2a254`。
+前1000项的唯一完成标记、11组小范围见证、干净日志及禁止标记检查均通过，含166个快速字段和973个 `$`Ind=1`$` 字段。全部23个非立方好数、26组解均为新计算并逐项复算原立方和。墙钟分别为工具观测约59.458秒和12.506秒；当时还有其他生产及回归任务，不能把这些短例墙钟当成优化收益。综合定向记录为 `work/certified_cached_large_reg_targeted_validation.json`，SHA-256 为 `24c99505de1a77bcc8907371b15444cda589881a40d9f2544c5cb4d9f1e2a254`。
 
 12对困难编号对照统一设置 `NOINVERT=1`，两版均不使用已有输出。可用持久化脚本在新目录重跑，默认编号来自冻结的 `work/cached_large_reg_pair_comparison.json`：
 
@@ -9221,7 +9221,7 @@ python3 -u experiments/run_balanced_branch_queue.py \
 
 `work/balanced_candidate_scan_5757905.json` 记录 `base=147,strong=89,ne=539,after=3`，SHA-256 为 `00ddc4e309bc350345e02d1477e4b21df2b3cdb6e98a46a67b9439de2244dfcc`。扫描耗时约144.235 GP秒，返回码0，日志只有正常栈警告。它不是整编号证明。一个阶段性快照中80个分支完成，其余仍按未决处理。
 
-`$D=1331$` 的独立秩复核使用：
+`$`D=1331`$` 的独立秩复核使用：
 
 ```gp
 K=69319927330652592;
@@ -9240,9 +9240,9 @@ print("TARGET_K ",K," ",R);
   --rank 1 --point 59882212/121 303192852004/1331
 ```
 
-原始 Sage 输出含 `SATURATION 1`、`INTEGRAL_POINTS []` 和 `INTEGRAL_ENUMERATION_FINISHED`，枚举约0.257秒。证书 SHA-256 为 `3a53e05a2c2d4823b0ec4e6089802de4c4d03b1641d116b2e501ee331dfa213a`，Sage原文 SHA-256 为 `ab66c1eda3bcf36e300f76835953b2e70770ab502a4ada829d5e89c62ff53242`。秩文件 SHA-256 为 `00c3e46cc1f96f180308237b16d30adcdff3cb6037a44d4ae8d04c3af9bcd241`。另一张 `$K=35805747588147$` 证书 SHA-256 为 `decee0f3498776184dfdbf8970ae42b4ecddf4858187afd8bef6531ea8d1160f`，对应原文 SHA-256 为 `af0f23f851053168ace91fd14f4e595fc381fc7a3b7a7c0df2692cb07f4436d6`。
+原始 Sage 输出含 `SATURATION 1`、`INTEGRAL_POINTS []` 和 `INTEGRAL_ENUMERATION_FINISHED`，枚举约0.257秒。证书 SHA-256 为 `3a53e05a2c2d4823b0ec4e6089802de4c4d03b1641d116b2e501ee331dfa213a`，Sage原文 SHA-256 为 `ab66c1eda3bcf36e300f76835953b2e70770ab502a4ada829d5e89c62ff53242`。秩文件 SHA-256 为 `00c3e46cc1f96f180308237b16d30adcdff3cb6037a44d4ae8d04c3af9bcd241`。另一张 `$`K=35805747588147`$` 证书 SHA-256 为 `decee0f3498776184dfdbf8970ae42b4ecddf4858187afd8bef6531ea8d1160f`，对应原文 SHA-256 为 `af0f23f851053168ace91fd14f4e595fc381fc7a3b7a7c0df2692cb07f4436d6`。
 
-把 `$K=69319927330652592$` 的空整点表加入当前缓存求解器后，得到 `experiments/thue_crt_cached_5757905_K693.gp`，SHA-256 为 `79f96db532358d54c632395048419cf685a793064234369b61d86c0ebaa8b1e4`。构建记录为 `work/cached_5757905_K693_build.json`，SHA-256 为 `32851f460122779bc898407f33c2324c0a9047eae4a2bcbfa83cf31b2caad3bb`。新求解器先通过 `3,4,20` 的4组已知见证回归，再以 `NUMSPLIT=256,SPLITLIM=100000` 跑整编号；最终成功仍须检查全部89个分支和完成标记。另一张 `$K=35805747588147$` 曲线有独立证书，但没有加入这个求解器。
+把 `$`K=69319927330652592`$` 的空整点表加入当前缓存求解器后，得到 `experiments/thue_crt_cached_5757905_K693.gp`，SHA-256 为 `79f96db532358d54c632395048419cf685a793064234369b61d86c0ebaa8b1e4`。构建记录为 `work/cached_5757905_K693_build.json`，SHA-256 为 `32851f460122779bc898407f33c2324c0a9047eae4a2bcbfa83cf31b2caad3bb`。新求解器先通过 `3,4,20` 的4组已知见证回归，再以 `NUMSPLIT=256,SPLITLIM=100000` 跑整编号；最终成功仍须检查全部89个分支和完成标记。另一张 `$`K=35805747588147`$` 曲线有独立证书，但没有加入这个求解器。
 
 单分支筛选与组合诊断分别保存在：
 
@@ -9259,7 +9259,7 @@ print("TARGET_K ",K," ",R);
 
 后续检查发现，新调度在上述超时报告生成后启动了同一编号的全新计算，并重写了 `work/inverse_alarm_v4_frontier_reproof/000575/5757905_cuberoot.txt`。进程核对显示写入者属于新的24路调度，而不是首批已结束的父进程；因此不是两个旧、新 GP 同时写一个文件。旧报告中的 `proof_sha256=35fad4c9cd8148e3a9d33f33fb026102e8d433420b6d42598ba5779a428e233c` 与被重写文件不匹配，这是后续重写的结果，不能拿旧哈希去验收新文件，也不能把旧未决输出当成坏数证明。
 
-原始 `$D=1331$` 的来源快照已单独保存在 `work/mordell_5757905_D1331_source.txt`，用于曲线证书和派生求解器绑定；旧整编号未决报告仍保留作历史记录。新文件只有在当前计算独立满足唯一成功、唯一完成、干净日志、解集与原始立方和检查、来源哈希及原子归档后，才可能成为新证明。仅就报告重写本身没有增加任何认证；后来新增的认证来自第8.392节的独立完整计算及其正式归档。
+原始 `$`D=1331`$` 的来源快照已单独保存在 `work/mordell_5757905_D1331_source.txt`，用于曲线证书和派生求解器绑定；旧整编号未决报告仍保留作历史记录。新文件只有在当前计算独立满足唯一成功、唯一完成、干净日志、解集与原始立方和检查、来源哈希及原子归档后，才可能成为新证明。仅就报告重写本身没有增加任何认证；后来新增的认证来自第8.392节的独立完整计算及其正式归档。
 
 补充：`experiments/pari_stack_report.gp` 显示 `parisizemax=0`，故 Heegner 的 `e_STACK` 不是被默认 `parisizemax` 限制。首次使用8GB初始栈即失败；将单试验初始栈提高到12GB后，`work/mordell_5757905_D10648_heegner_12g.txt` 仍只有精确秩1及 `HEEGNER_ERROR e_STACK`，没有生成元。日志为空。此后不再盲目增加内存，也不把该结果解释为曲线无整点。`inverted_data_debug_5757905.gp` 另确认 `$T=n$`、 `$E=n^2D\ge D$`，所以 `$D=10648$` 没有可用的倒置映射。
 
@@ -9267,17 +9267,17 @@ print("TARGET_K ",K," ",R);
 
 对队列中80个完成分支，逐项复核 `PARTIAL_OK`、分片覆盖、唯一完成标记、日志、解集和证明哈希，形成 `work/balanced_5757905_80_branch_audit.json`，SHA-256 为 `51d102fbdefe8db3040fd87179600523016bc7861eae627f7ea9aafe0296f600`。
 
-`$D=8$` 使用4096个十进制有效数字的单分支输出，原始命令明确为 `-D realprecision=4096`；保留原1800秒超时文件于 `work/incomplete_outputs/balanced_5757905/`，并按缓存求解器输出的 `inverted=0` 字段验收，证明 SHA-256 为 `3049fbbb82a5007d58ddfd80ca35e69bd1e115a53b30b9410ed31bef32f0c054`。`$D=1331$` 使用完整空曲线，约0.137 GP秒完成 `PARTIAL_OK`，证明 SHA-256 为 `f6d93c4765c4c32869ca341567a7fa30320871381bae21785b91c57026e16076`。两者联合记录为 `work/balanced_5757905_D8_D1331_acceptance.json`。
+`$`D=8`$` 使用4096个十进制有效数字的单分支输出，原始命令明确为 `-D realprecision=4096`；保留原1800秒超时文件于 `work/incomplete_outputs/balanced_5757905/`，并按缓存求解器输出的 `inverted=0` 字段验收，证明 SHA-256 为 `3049fbbb82a5007d58ddfd80ca35e69bd1e115a53b30b9410ed31bef32f0c054`。`$`D=1331`$` 使用完整空曲线，约0.137 GP秒完成 `PARTIAL_OK`，证明 SHA-256 为 `f6d93c4765c4c32869ca341567a7fa30320871381bae21785b91c57026e16076`。两者联合记录为 `work/balanced_5757905_D8_D1331_acceptance.json`。
 
-剩余6个较小分支 `$D=4326,6798,9064,9240,10815,19965$` 以同一数域一次初始化处理，约149.87秒完成，`base=strong=6,ne=35,after=0,inverted=0`，没有 `THUE_BEGIN`。输出 `work/balanced_group_5757905_D4326_last19965.txt` 包含唯一 `PARTIAL_OK` 和 `CHUNK_FINISHED`，日志只有正常栈警告，解集为空。验收记录为 `work/balanced_5757905_remaining6_acceptance.json`。
+剩余6个较小分支 `$`D=4326,6798,9064,9240,10815,19965`$` 以同一数域一次初始化处理，约149.87秒完成，`base=strong=6,ne=35,after=0,inverted=0`，没有 `THUE_BEGIN`。输出 `work/balanced_group_5757905_D4326_last19965.txt` 包含唯一 `PARTIAL_OK` 和 `CHUNK_FINISHED`，日志只有正常栈警告，解集为空。验收记录为 `work/balanced_5757905_remaining6_acceptance.json`。
 
-三部分联合后，当时有 **88/89** 个分支独立验收通过，唯一未决为 `$D=10648$`。总审计为 `work/balanced_5757905_88_branch_audit.json`，SHA-256 为 `b21950c9f59426a4328716fbc9847a8443d1c5e83713031c1bdc3b85e87c0648`。旧验证器因 `PARTIAL_OK` 中的 `inverted` 字段而不能直接匹配这些缓存输出，因此当时使用展开字段逐项核对，而不是修改规则强行放行。该审计本身仍不是整编号证明；最终由第8.392节的完整整编号计算闭合，而不是把尚未完成的第89个单分支伪装成完成。
+三部分联合后，当时有 **88/89** 个分支独立验收通过，唯一未决为 `$`D=10648`$`。总审计为 `work/balanced_5757905_88_branch_audit.json`，SHA-256 为 `b21950c9f59426a4328716fbc9847a8443d1c5e83713031c1bdc3b85e87c0648`。旧验证器因 `PARTIAL_OK` 中的 `inverted` 字段而不能直接匹配这些缓存输出，因此当时使用展开字段逐项核对，而不是修改规则强行放行。该审计本身仍不是整编号证明；最终由第8.392节的完整整编号计算闭合，而不是把尚未完成的第89个单分支伪装成完成。
 
 ### 8.391 `PARTIAL_OK` 中 `inverted` 字段的正式兼容
 
 `experiments/certify_balanced_split.py` 和 `experiments/run_balanced_branch_queue.py` 的 `PARTIAL_OK` 解析已把 `inverted=<整数>` 作为**可选**字段，而不是必填字段。旧的 `after=<整数> time=<整数>` 和新的 `after=<整数> inverted=<整数> time=<整数>` 都支持，统一模式为 `after=(\d+)(?: inverted=\d+)? time=(\d+)`。除字段解析外，分支覆盖、唯一 `CHUNK_FINISHED`、日志清洁、禁止错误标记、见证复算和证明哈希检查均不放宽。
 
-`scripts/regression.py` 新增 `optional_inverted_partial_branch_format` 与 `legacy_partial_branch_format_without_inverted`：用已知见证 `$ (3,3,6)$` 同时覆盖单分支、分组分支以及有无 `inverted` 的两种格式。真实数据复核中，`validate_branch(5757905,8)`、`validate_branch(5757905,1331)`、6分支组和一个不带 `inverted` 的旧8分支组均通过，解集为空。对应源码 SHA-256 为：
+`scripts/regression.py` 新增 `optional_inverted_partial_branch_format` 与 `legacy_partial_branch_format_without_inverted`：用已知见证 `$` (3,3,6)`$` 同时覆盖单分支、分组分支以及有无 `inverted` 的两种格式。真实数据复核中，`validate_branch(5757905,8)`、`validate_branch(5757905,1331)`、6分支组和一个不带 `inverted` 的旧8分支组均通过，解集为空。对应源码 SHA-256 为：
 
 - `experiments/certify_balanced_split.py`：`5ef1462a875fdf895239adb749fe19ea92d5a55011c8f4f824f4d5ef463eb14e`。
 - `experiments/run_balanced_branch_queue.py`：`705737a172d3734df0f71528a8c3615ee2e7bf133dc995ae7b0815bd2e26e564`。
@@ -9310,7 +9310,7 @@ SEARCH_OK 5757905 base=147 strong=89 ne=537 after=1 inverted=0 time=1737936
 CHUNK_FINISHED 5757905 5757905
 ```
 
-其中 `time=1737936` 是 **1737.936 GP秒**（毫秒计数）。最后的 `$D=10648$` 已出现 `THUE_BEGIN` 并继续执行到后续全部分支和最终成功标记；`after=1` 表示有一个候选被送入 Thue，不表示求解后仍有未决分支。唯一成功、唯一完成、干净日志和空解集均通过复核。原始证明与正式归档逐字节一致：
+其中 `time=1737936` 是 **1737.936 GP秒**（毫秒计数）。最后的 `$`D=10648`$` 已出现 `THUE_BEGIN` 并继续执行到后续全部分支和最终成功标记；`after=1` 表示有一个候选被送入 Thue，不表示求解后仍有未决分支。唯一成功、唯一完成、干净日志和空解集均通过复核。原始证明与正式归档逐字节一致：
 
 - `work/crt256_K693_p512_5757905.txt`，SHA-256 `788e3c84d521b2e29a38082bed4cfd706953426383db737f106519c64b1e5160`。
 - `work/thue_retries/000575/5757905_fullCuberoot.txt`，SHA-256 同上。
@@ -9335,8 +9335,8 @@ CHUNK_FINISHED 5757905 5757905
 
 - 整编号墙钟比：`3307.4289837032557 / 1848.660 = 1.7890953359207509`。
 - GP时间比：`3165159 / 1737936 = 1.8212172369983706`。
-- 普通路径 `$D=1331$`：`210386 -> 1790243`，Thue 调用为 **1579857毫秒**；空曲线路径完全跳过它。
-- `$D=10648$`：普通路径为 **1515091毫秒**，空曲线路径为 **1628066毫秒**，后者反而多 **112975毫秒**。
+- 普通路径 `$`D=1331`$`：`210386 -> 1790243`，Thue 调用为 **1579857毫秒**；空曲线路径完全跳过它。
+- `$`D=10648`$`：普通路径为 **1515091毫秒**，空曲线路径为 **1628066毫秒**，后者反而多 **112975毫秒**。
 - 两份证明中的倒置标记行数均为0，不能把差异归因于实际倒置步骤。
 
 完整记录为 `work/cached_5757905_K693_production_comparison.json`，SHA-256 为 `24787a22be3d71d75fff1ca5be5935c5cfdc7d53a3bc8c4cb36b204ff0ef00dc`。普通路径使用32个分裂条件，空曲线路径使用256个条件且带证书缓存，因此这是不同配置的单编号对照；主要收益可归因于跳过 `$D=1331$`，但不能把总比值外推为普遍加速，也不能把 `$D=10648$` 的反向差异隐瞒掉。
@@ -9387,7 +9387,7 @@ GP
 
 原始输出含 `SATURATION 1`、`INTEGRAL_POINTS []` 和 `INTEGRAL_ENUMERATION_FINISHED`，整点枚举约0.204秒。证书 SHA-256 为 `0009257e498bf46805041d5bb1df939eeb7157736bc6793789ab84857c17eedb`，Sage原文 SHA-256 为 `88ebd8983cd4f03d0fb53396cfbb5efd68a40f20818f9743163f3b03a8589d80`。原验证器确认对应下降类回代全部排除。
 
-主生产路径约615.974秒后已经自然完成，所以没有构建第二版专用求解器，也不报告实测整编号加速。`work/mordell_5794643_curve_analysis.json` 记录 `$D=343$` 的451.926秒区间（日志差451926毫秒）、证书、回代排除和主证明哈希，SHA-256 为 `70f7cf8f599511e8be19126d3059c25b4892e05ab7e991b0164285cadc494d81`。该区间是潜在分支成本，不是另一个已完成的计时对照。
+主生产路径约615.974秒后已经自然完成，所以没有构建第二版专用求解器，也不报告实测整编号加速。`work/mordell_5794643_curve_analysis.json` 记录 `$`D=343`$` 的451.926秒区间（日志差451926毫秒）、证书、回代排除和主证明哈希，SHA-256 为 `70f7cf8f599511e8be19126d3059c25b4892e05ab7e991b0164285cadc494d81`。该区间是潜在分支成本，不是另一个已完成的计时对照。
 
 ### 8.396 候选扫描窗口扩大到10000及正式部署
 
@@ -9411,7 +9411,7 @@ print("TARGET_K ",K," ",ellrank(E));
 GP
 ```
 
-输出 `work/mordell_5839037_rank.txt` 为精确秩1并含生成元 `$ (124,1364)$`，日志为空。随后运行：
+输出 `work/mordell_5839037_rank.txt` 为精确秩1并含生成元 `$` (124,1364)`$`，日志为空。随后运行：
 
 ```bash
 ../.sageenv/bin/python -u experiments/integral_curve_certificate_pari_rank.py \
@@ -9420,7 +9420,7 @@ GP
   --rank 1 --point 124 1364
 ```
 
-原始输出含 `SATURATION 1`、两个整点 `$ (124,\pm1364)$` 和 `INTEGRAL_ENUMERATION_FINISHED`，整点枚举约0.712秒。证书 SHA-256 为 `a1dc0af660cc5cbd548b48bd3bdac524058839725b37f9e1ea3c98d206c04a52`，Sage原文 SHA-256 为 `dd9245bcf82f1ad5707f723340be610cd88d1a55c926c120a3433d3c5ddcc557`。`analyze()` 确认对应类的全部回代均被排除，而不是仅凭点数少就判无解。
+原始输出含 `SATURATION 1`、两个整点 `$` (124,\pm1364)`$` 和 `INTEGRAL_ENUMERATION_FINISHED`，整点枚举约0.712秒。证书 SHA-256 为 `a1dc0af660cc5cbd548b48bd3bdac524058839725b37f9e1ea3c98d206c04a52`，Sage原文 SHA-256 为 `dd9245bcf82f1ad5707f723340be610cd88d1a55c926c120a3433d3c5ddcc557`。`analyze()` 确认对应类的全部回代均被排除，而不是仅凭点数少就判无解。
 
 带证书的专用求解器为 `experiments/thue_crt_selective_5839037_verified_curves_cuberoot.gp`，SHA-256 为 `f0474454fb2d4244cddd3b002394901b93514740b630d39eae5a76274bc6e4b5`；清单为 `certificates/mordell_solver_5839037_selective.json`，SHA-256 为 `45881e33c7f526103c3571c0a3b561f8938067cf0601547d2b74da62a38ad8a6`。全部已知见证回归通过后，专用完整证明得到 `base=17,strong=10,ne=1074,after=0,inverted=0,time=133949`，耗时约 **139.765秒**，解集为空。证明 SHA-256 为 `454fd200e5e39bfe6d6e61b5ee5e4c0dad5c65564bea7ef6b45094931bf807f8`，并已正式采用。
 
@@ -9428,9 +9428,9 @@ GP
 
 ### 8.398 `5848415` 的两条曲线、生产基线移植与完整坏数证明
 
-该编号的立方右端下降留下 `$D=27,2197,2924207,78953589$` 等重型分支。`$K=11098500295806768$` 的独立秩证据为 `work/mordell_5848415_rank.txt`，精确秩1，生成元为 `$ (88895908/169,805560682100/2197)$`。Sage 验证饱和指数1，完整整点集为空，枚举约 **0.887秒**。证书为 `certificates/mordell_K11098500295806768_5848415_integral.json`，SHA-256 `6784a6cb81d767d4978418d6ed5ec558407d15a6cf94d9d99e560ae5b1aa6fb6`，Sage原文 SHA-256 `e95ca9d2ffe7e66076a9d2f4f7f22c2c78f8c7576461275fd0d601f57d4af3c8`。
+该编号的立方右端下降留下 `$D=27,2197,2924207,78953589$` 等重型分支。`$K=11098500295806768$`` 的独立秩证据为 `work/mordell_5848415_rank.txt`，精确秩1，生成元为 ``$ (88895908/169,805560682100/2197)$`。Sage 验证饱和指数1，完整整点集为空，枚举约 **0.887秒**。证书为 `certificates/mordell_K11098500295806768_5848415_integral.json`，SHA-256 `6784a6cb81d767d4978418d6ed5ec558407d15a6cf94d9d99e560ae5b1aa6fb6`，Sage原文 SHA-256 `e95ca9d2ffe7e66076a9d2f4f7f22c2c78f8c7576461275fd0d601f57d4af3c8`。
 
-另一条 `$K=8833968$` 的独立秩复核和完整整点枚举使用：
+另一条 `$`K=8833968`$` 的独立秩复核和完整整点枚举使用：
 
 ```bash
 TARGETK=8833968 TARGETEFFORT=0 TARGETPOINTS='[[273,3393]]' \
@@ -9447,11 +9447,11 @@ TARGETK=8833968 TARGETEFFORT=0 TARGETPOINTS='[[273,3393]]' \
   2> certificates/mordell_K8833968_5848415_integral_sage.log
 ```
 
-秩证据含唯一 `TARGET_K 8833968 [1, 1, 0, [[273, 3393]]]`，伴随日志为空。Sage 给出饱和指数1、完整整点集 `$ \{(273,-3393),(273,3393)\}$` 和唯一 `INTEGRAL_ENUMERATION_FINISHED`，枚举约 **0.384秒**。证书 SHA-256 为 `9a3ae64091c5c21fd23ccc5e772c25d794113af6146c2d961f981766b8eca8f6`，Sage原文 SHA-256 为 `717aceb1a172679e300b97263a3bacb9ad791818c7d1b8cf23e2d5ed8284d8f0`。`analyze()` 对 `$ \delta=143,429$` 逐点回代：两点的横、纵坐标均不满足相应 `$B$` 整除条件，故两个下降类都严格排除，而不是只检查一个曲线常数就跳过其他类。
+秩证据含唯一 `TARGET_K 8833968 [1, 1, 0, [[273, 3393]]]`，伴随日志为空。Sage 给出饱和指数1、完整整点集 `$` \{(273,-3393),(273,3393)\}`$` 和唯一 `INTEGRAL_ENUMERATION_FINISHED`，枚举约 **0.384秒**。证书 SHA-256 为 `9a3ae64091c5c21fd23ccc5e772c25d794113af6146c2d961f981766b8eca8f6`，Sage原文 SHA-256 为 `717aceb1a172679e300b97263a3bacb9ad791818c7d1b8cf23e2d5ed8284d8f0`。`analyze()` 对 `$ \delta=143,429$` 逐点回代：两点的横、纵坐标均不满足相应 `$B$` 整除条件，故两个下降类都严格排除，而不是只检查一个曲线常数就跳过其他类。
 
 剩余 `$K=591044394451248$` 虽有精确秩1，但 PARI 默认及 effort 100 均未返回生成点；Sage 1200秒搜索和 Heegner 300秒尝试也没有给出可用生成元。高素数幂模筛以及加入 `$qh$` 平方条件的联合模筛均未排除该类。这些失败记录都不是空整点集，不参与判坏；最终 `$D=27$` 由完整精确后备处理，并由生产版的一般整基本原筛删除非本原有理代表3，没有依赖未找到的生成元。
 
-专用旧基线曾缺少上述一般整基本原筛，造成不必要的 `$D=27$` Thue 工作。最终把两条已认证曲线表移植到当前生产基线，而不是继续改旧版：
+专用旧基线曾缺少上述一般整基本原筛，造成不必要的 `$`D=27`$` Thue 工作。最终把两条已认证曲线表移植到当前生产基线，而不是继续改旧版：
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 experiments/build_verified_mordell_solver.py \
@@ -9469,7 +9469,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_cuberoot_reproof.py 3 4 20 
   --report work/mordell_solver_5848415_two_curves_production_smoke.json
 ```
 
-派生求解器 SHA-256 为 `3a6a8931d539061939fa1d9bdb87bbc05a2b909f2095b1ec64f2f19558e570df`，清单 SHA-256 为 `549f7f806230005fb56fb4485d14f7915ef72cb0c59ef68847545eb315813d27`。`$n=3,4,20$` 的四组已知见证 `$ (3,3,6),(4,11,20),(20,3,40),(20,15,70)$` 全部保留。真实输出中，`$K=11098500295806768$` 空表命中一次，`$K=8833968$` 两点表命中两次；`$\delta=13,143,429$` 的 `unresolved` 均为空，且没有 `$D=2197,2924207,78953589$` 的 `THUE_BEGIN`。
+派生求解器 SHA-256 为 `3a6a8931d539061939fa1d9bdb87bbc05a2b909f2095b1ec64f2f19558e570df`，清单 SHA-256 为 `549f7f806230005fb56fb4485d14f7915ef72cb0c59ef68847545eb315813d27`。`$n=3,4,20$` 的四组已知见证 `$ (3,3,6),(4,11,20),(20,3,40),(20,15,70)$` 全部保留。真实输出中，`$K=11098500295806768$` 空表命中一次，`$K=8833968$` 两点表命中两次；`$\delta=13,143,429$`` 的 `unresolved` 均为空，且没有 ``$D=2197,2924207,78953589$` 的 `THUE_BEGIN`。
 
 整编号核心复现命令为：
 
@@ -9493,7 +9493,7 @@ CHUNK_FINISHED 5848415 5848415
 
 单编号驱动约 **181.207秒**，GP累计约 **177.598秒**；包括证据采用、合并及外围任务记录的墙钟约 **252.970秒**。解集为空，因此 **`5848415` 是坏数**。正式证明为 `work/forward_cuberoot/thue_retries/000584/5848415_fullCuberoot.txt`，SHA-256 `863cc5726066ee18098baa0293e4aaba6eb77259ba834e3805fadd15842fba9a`；日志 SHA-256 `fcf6e3eb1ed647c497403011daf0d852698038ec09274754ce90d4ab87b76370`。独立 `retry_actions()` 全部有效、解集复核为空，原子采用后合并新增1个认证且无拒绝，合并时连续前缀达到 **5854658**。冗余主进程随后定向停止，部分输出隔离，记录为 `work/mordell_5848415_redundant_main_cancellation.json`。
 
-旧可选反向输出 `work/inverse_alarm_v4_frontier_reproof/optional_inverted/000584/5848415_1795495514514544425_cuberoot.txt` 虽含 `SEARCH_OK ... after=3 ... time=1917593`，但也含 `CUBE_DESCENT_DEFER n=34203958012225 delta=-429 tested=2000001`，按严格规则没有用于分类。它的 `$D=2197,2924207,78953589$` 三段 Thue 分别约 **611.892、572.120、599.079秒**，新路径全部跳过。旧 GP 累计与新 GP 累计之比约 **10.797379**，但这不是两份已验收证书的对比，只表示实际完成的旧直接枚举工作量与新完整证明工作量之比。此前单曲线尝试在1200秒超时，未决输出同样没有作为基线或证据。完整对照为 `work/mordell_5848415_speed_comparison.json`，SHA-256 `4856e6b5d41cbcd03c3c3814402bdf786b669cf3c7b4bf533b46dc537c7fc88e`。好数清单没有因此改变，千万范围仍未完成。
+旧可选反向输出 `work/inverse_alarm_v4_frontier_reproof/optional_inverted/000584/5848415_1795495514514544425_cuberoot.txt` 虽含 `SEARCH_OK ... after=3 ... time=1917593`，但也含 `CUBE_DESCENT_DEFER n=34203958012225 delta=-429 tested=2000001`，按严格规则没有用于分类。它的 `$`D=2197,2924207,78953589`$` 三段 Thue 分别约 **611.892、572.120、599.079秒**，新路径全部跳过。旧 GP 累计与新 GP 累计之比约 **10.797379**，但这不是两份已验收证书的对比，只表示实际完成的旧直接枚举工作量与新完整证明工作量之比。此前单曲线尝试在1200秒超时，未决输出同样没有作为基线或证据。完整对照为 `work/mordell_5848415_speed_comparison.json`，SHA-256 `4856e6b5d41cbcd03c3c3814402bdf786b669cf3c7b4bf533b46dc537c7fc88e`。好数清单没有因此改变，千万范围仍未完成。
 
 ### 8.399 直接下降类联合局部筛及同配置对照
 
@@ -9503,7 +9503,7 @@ CHUNK_FINISHED 5848415 5848415
 
 前1000项使用标准 `run_gp` 重新运行，包含 `999`，得到全部11组小范围见证和完整终止标记。全部23个非立方好数随后以 `--allow-inverted` 重算，26组解逐项一致；报告为 `work/joint_descent_v2_good26_regression.json`，SHA-256 `531690c4495a5878ea2d72c4bddee05d747156a35210e0aa51a43ffeae29ba8e`。标准回归还独立重建 `5857217` 的一个真实类和 `5860545` 的两个真实类，逐对检查下降同余、原三次方程和平方剩余，三类均得到9个曲线对及0个联合幸存对。另有 `scripts/check_cube_descent.py` 对联合版的实际解检查：默认模式输出 `DESCENT_ACTUAL_SOLUTIONS_OK 31 integer_classes=29 c_gt1=6 noninteger_c=0`，`--even --max-delta 100` 输出 `DESCENT_ACTUAL_SOLUTIONS_OK 43 integer_classes=35 c_gt1=6 noninteger_c=1`，两组实际解均未误删。
 
-`5860545` 的两个 `$D=8$` 类对应 `(g,a,b,c)=(1,5,1172109,1)` 和 `(3,45,390703,3)`。类证书为 `certificates/joint_descent_5860545_classes.json`，SHA-256 `fba57bf2cd6b40fc3855d0e692caa6e21d71ae9b805ce69166c36a8b0e0f4aaf`。该编号在原主路径已独立认证，因此没有采用先前启动前的退出作为新证明，而是另开独立目录做同开关配对，不改变全局证据。
+`5860545` 的两个 `$`D=8`$` 类对应 `(g,a,b,c)=(1,5,1172109,1)` 和 `(3,45,390703,3)`。类证书为 `certificates/joint_descent_5860545_classes.json`，SHA-256 `fba57bf2cd6b40fc3855d0e692caa6e21d71ae9b805ce69166c36a8b0e0f4aaf`。该编号在原主路径已独立认证，因此没有采用先前启动前的退出作为新证明，而是另开独立目录做同开关配对，不改变全局证据。
 
 原生产基线和联合版均明确 `NOINVERT=1`，命令分别为：
 
@@ -9529,20 +9529,20 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_cuberoot_reproof.py 5860545
   --report work/joint_descent_v2_5860545_benchmark.json
 ```
 
-原路径驱动约 **90.736秒**，输出 `base=85,strong=59,ne=111,after=0,inverted=0,time=87975`；联合版驱动约 **76.748秒**，输出 `base=85,strong=59,ne=109,after=0,inverted=0,time=71901`。两者解集均为空。联合版出现两次 `DESCENT_JOINT_LOCAL_EXCLUDED modulus=13`，`$\delta=2$` 的16类全部 `unresolved=[]`，少两个范数候选。驱动时间比约 **1.182265**，GP时间比约 **1.223557**。两份证明均重新通过 `retry_actions()` 和原始见证复核，对照为 `work/joint_descent_v2_5860545_comparison.json`，SHA-256 `20e5e09edb87ee06c9875e541e47b3ebfe82256d3a63bba6d30aa86aefe571f4`。这是单编号、同一倒置开关下的实测结果，不能外推为统一倍率；全项目回归和生产交接仍需独立通过。
+原路径驱动约 **90.736秒**，输出 `base=85,strong=59,ne=111,after=0,inverted=0,time=87975`；联合版驱动约 **76.748秒**，输出 `base=85,strong=59,ne=109,after=0,inverted=0,time=71901`。两者解集均为空。联合版出现两次 `DESCENT_JOINT_LOCAL_EXCLUDED modulus=13`，`$`\delta=2`$` 的16类全部 `unresolved=[]`，少两个范数候选。驱动时间比约 **1.182265**，GP时间比约 **1.223557**。两份证明均重新通过 `retry_actions()` 和原始见证复核，对照为 `work/joint_descent_v2_5860545_comparison.json`，SHA-256 `20e5e09edb87ee06c9875e541e47b3ebfe82256d3a63bba6d30aa86aefe571f4`。这是单编号、同一倒置开关下的实测结果，不能外推为统一倍率；全项目回归和生产交接仍需独立通过。
 
 ### 8.400 四个联合筛命中编号的配对样本
 
 为避免根据单个成功案例推断整体收益，在最近140份完整证明的28个未决下降类中另找到3个命中编号，并与 `5860545` 一起逐对重算。四组共8份证明都明确 `NOINVERT=1`、重新计算、解集为空且通过 `retry_actions()`。新3编号的4个类另经独立逐剩余验证：`5863089` 两个模13类、`5861711` 一个模13类和 `5863729` 一个模37类，曲线对数分别为9、9、9、27，联合幸存集均为空。类证据为 `certificates/joint_descent_pair_batch_classes.json`，SHA-256 `ef5d508394643c08aafe1a570d766a4e604835ee46adc975e935bc1fb6729355`。
 
-| `$n$` | 原版驱动秒数 | 联合版驱动秒数 | 驱动时间比 | GP时间比 |
+| `$`n`$` | 原版驱动秒数 | 联合版驱动秒数 | 驱动时间比 | GP时间比 |
 |---|---:|---:|---:|---:|
 | 5860545 | 90.736 | 76.748 | 1.182265 | 1.223557 |
 | 5863089 | 322.124 | 153.067 | 2.104456 | 2.090829 |
 | 5861711 | 161.857 | 161.350 | 1.003142 | 0.983191 |
 | 5863729 | 101.091 | 100.322 | 1.007661 | 1.010726 |
 
-`5863089` 的两个 `$D=8$` 类均被联合筛排除，原版在相同分支继续进行数域和范数工作，因而出现较大差异。另两项接近持平，其中 `5861711` 的GP时间反而略慢，说明联合筛并非普遍显著加速。四项合计驱动时间比约 **1.375025**，合计GP时间比约 **1.371399**；这些是**预先按联合筛命中选择的样本**，合计值同样不能外推为全区间倍率。
+`5863089` 的两个 `$`D=8`$` 类均被联合筛排除，原版在相同分支继续进行数域和范数工作，因而出现较大差异。另两项接近持平，其中 `5861711` 的GP时间反而略慢，说明联合筛并非普遍显著加速。四项合计驱动时间比约 **1.375025**，合计GP时间比约 **1.371399**；这些是**预先按联合筛命中选择的样本**，合计值同样不能外推为全区间倍率。
 
 完整记录为 `work/joint_descent_v2_pair_batch_comparison.json`，SHA-256 `630ba3d9b119873a9cd028d098106f591ae5d43036b563c203947dcb33aa339a`。生产调度目标已准备指向联合版，但正式切换仍以最终全项目回归和受控交接为准；配对基准不增加认证计数。
 
@@ -9560,18 +9560,18 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_cuberoot_reproof.py 5860545
 
 ### 8.402 后续生产命中及两组同开关配对
 
-联合版首批117份新鲜生产证明中，`5869637` 和 `5870789` 出现3次联合排除。前者的 `$D=27$` 类 `(g,a,b,c)=(1,641,9157,1)` 在模37下有18个下降同余对，没有联合幸存对；后者的 `$D=343$` 类 `(1,29,202441,1)` 和 `(1,5870789,1,1)` 在模13下各有9个下降同余对，也都没有联合幸存对。独立逐对证书为 `certificates/joint_descent_production_pair_classes.json`，SHA-256 `7bf42082673cd8c76745fad1f303f62f225d3eda2a60bbe7f2c903811784a3d4`。
+联合版首批117份新鲜生产证明中，`5869637` 和 `5870789` 出现3次联合排除。前者的 `$`D=27`$` 类 `(g,a,b,c)=(1,641,9157,1)` 在模37下有18个下降同余对，没有联合幸存对；后者的 `$`D=343`$` 类 `(1,29,202441,1)` 和 `(1,5870789,1,1)` 在模13下各有9个下降同余对，也都没有联合幸存对。独立逐对证书为 `certificates/joint_descent_production_pair_classes.json`，SHA-256 `7bf42082673cd8c76745fad1f303f62f225d3eda2a60bbe7f2c903811784a3d4`。
 
 随后用同一 `NOINVERT=1` 配置重新计算原版和联合版，不采用生产报告中允许倒置的口径。四份新证明均为空解集并通过 `retry_actions()`：
 
-| `$n$` | 原版驱动/GP秒数 | 联合版驱动/GP秒数 | 驱动时间比 | GP时间比 |
+| `$`n`$` | 原版驱动/GP秒数 | 联合版驱动/GP秒数 | 驱动时间比 | GP时间比 |
 |---|---:|---:|---:|---:|
 | 5869637 | 65.706 / 63.452 | 48.375 / 45.347 | 1.358276 | 1.399255 |
 | 5870789 | 173.899 / 169.839 | 98.056 / 85.571 | 1.773470 | 1.984773 |
 
 `5869637` 的联合版少4个范数候选，`5870789` 少10个；`base` 和 `strong` 均一致。记录为 `work/joint_descent_production_pair_comparison.json`，SHA-256 `6225817c6b9099c575f6ed2818afb92790b4af690d275302735e85e4698375f2`。这些仍是按生产命中选择的案例，不能外推为全区间倍率，但证明联合筛在正式部署后仍能重复消除实际工作。
 
-随后的 `5872271` 是重要的反例。其 `$D=8$` 类 `(g,a,b,c)=(3,112209,157,3)` 在模13下有9个曲线对、0个联合幸存对，但原版已经能用已有的 `$K=665523$` 两点曲线表排除该类。两版最终都是 `base=1375,strong=398,ne=353,after=0,inverted=0`，没有减少范数工作。原版驱动约 **66.823秒**、GP约 **65.632秒**，联合版驱动约 **69.313秒**、GP约 **67.935秒**，驱动时间比 **0.964065**、GP时间比 **0.966100**，即联合版反而慢约3.6%。对照为 `work/joint_descent_production_5872271_comparison.json`，SHA-256 `f5442334009c32e862479d30730c759ac764f7f23dee1bd7b90a5129610f72b7`。
+随后的 `5872271` 是重要的反例。其 `$`D=8`$` 类 `(g,a,b,c)=(3,112209,157,3)` 在模13下有9个曲线对、0个联合幸存对，但原版已经能用已有的 `$`K=665523`$` 两点曲线表排除该类。两版最终都是 `base=1375,strong=398,ne=353,after=0,inverted=0`，没有减少范数工作。原版驱动约 **66.823秒**、GP约 **65.632秒**，联合版驱动约 **69.313秒**、GP约 **67.935秒**，驱动时间比 **0.964065**、GP时间比 **0.966100**，即联合版反而慢约3.6%。对照为 `work/joint_descent_production_5872271_comparison.json`，SHA-256 `f5442334009c32e862479d30730c759ac764f7f23dee1bd7b90a5129610f72b7`。
 
 因此，联合排除标记本身不等于性能收益。只有当它替代昂贵的秩计算、范数枚举或Thue调用时才可能明显提速；若已有局部筛或曲线表已经 cheaply 排除该类，联合筛只是替代性证明，耗时还受系统负载影响。这个负结果必须与上述加速案例一起保留。
 
@@ -9593,7 +9593,7 @@ v3只在直接分支的模数列表中增加19和31，文件为 `src/thue_crt_jo
 
 随后对两个代表编号执行v2/v3同 `NOINVERT=1` 配对：
 
-| `$n$` | v2驱动/GP秒数 | v3驱动/GP秒数 | 驱动时间比 | GP时间比 |
+| `$`n`$` | v2驱动/GP秒数 | v3驱动/GP秒数 | 驱动时间比 | GP时间比 |
 |---|---:|---:|---:|---:|
 | 5873359 | 114.297 / 112.858 | 87.313 / 83.484 | 1.309048 | 1.351852 |
 | 5874369 | 118.428 / 117.023 | 114.338 / 111.631 | 1.035765 | 1.048302 |
@@ -9614,11 +9614,11 @@ v3最终全项目回归以退出码0通过，`work/joint_descent_v3_full_regress
 
 ### 8.405 素因子局部检查及5879249的v3/v4配对
 
-对 `5879249`，原v3路径在 `$D=27000=30^3$` 的Thue分支耗时很长。对应下降类为 `(g,a,b,c)=(1,8087,727,1)`，其中 `$B=727$`。正确的下降常数是 `$C=3\delta^2/4=675$`。模727逐一检查全部 `$r,s$` 后，曲线对数为0，因此不存在联合幸存对；模13、19、31、37下则分别有3、3、33、18个幸存对。独立证书为 `certificates/joint_descent_5879249_mod727_class.json`，SHA-256 `e68014be1c0a542037e0d4d08a34ed77f8151bf151c70aad0ebdadd9cf86ca8f`。
+对 `5879249`，原v3路径在 `$`D=27000=30^3`$` 的Thue分支耗时很长。对应下降类为 `(g,a,b,c)=(1,8087,727,1)`，其中 `$B=727$`。正确的下降常数是 `$C=3\delta^2/4=675$`。模727逐一检查全部 `$r,s$` 后，曲线对数为0，因此不存在联合幸存对；模13、19、31、37下则分别有3、3、33、18个幸存对。独立证书为 `certificates/joint_descent_5879249_mod727_class.json`，SHA-256 `e68014be1c0a542037e0d4d08a34ed77f8151bf151c70aad0ebdadd9cf86ca8f`。
 
-审查过程中曾误用 `$C=2700$` 并得到模49等伪命中，已全部弃用。只有 `$C=675$` 的独立重算用于v4。一般条件是：若素数 `$\ell\mid B`$，必须存在 `$r`$ 使 `$ (Ar^3+\operatorname{off})^2+C\equiv0\pmod\ell`$。只需检查 `$r$`，不用枚举 `$r,s$` 的全部 `$l^2$` 对。v4把这一必要条件加入局部筛，限素因子不超过10000，其余后备不变。求解器为 `src/thue_crt_joint_descent_v4_cuberoot.gp`，SHA-256 `16381c67c2874aa0bf1f45a193840f00adeb9e4bc3600a9682c2f4f94e5fc9e9`。
+审查过程中曾误用 `$C=2700$` 并得到模49等伪命中，已全部弃用。只有 `$C=675$` 的独立重算用于v4。一般条件是：若素数 `$\ell\mid B`$`，必须存在 ``$r`$` 使 ``$ (Ar^3+\operatorname{off})^2+C\equiv0\pmod\ell`$`。只需检查 ``$r$`，不用枚举 `$r,s$` 的全部 `$l^2$` 对。v4把这一必要条件加入局部筛，限素因子不超过10000，其余后备不变。求解器为 `src/thue_crt_joint_descent_v4_cuberoot.gp`，SHA-256 `16381c67c2874aa0bf1f45a193840f00adeb9e4bc3600a9682c2f4f94e5fc9e9`。
 
-v4先通过前1000项、全部26组见证和31/43组实际解检查。真实输出中，`delta=30` 的4类全部 `unresolved=[]`，没有 `$D=27000$` 的 `THUE_BEGIN`。随后以同一 `NOINVERT=1` 配置分别运行：
+v4先通过前1000项、全部26组见证和31/43组实际解检查。真实输出中，`delta=30` 的4类全部 `unresolved=[]`，没有 `$`D=27000`$` 的 `THUE_BEGIN`。随后以同一 `NOINVERT=1` 配置分别运行：
 
 ```bash
 python3 -u experiments/run_cuberoot_reproof.py 5879249 \
@@ -9653,22 +9653,22 @@ v4最终全项目回归以退出码0通过，`work/joint_descent_v4_full_regress
 
 ### 8.407 直接素因子命中的平坦对照
 
-为避免只报告 `5879249` 的大幅收益，另选两个直接分支命中做同 `NOINVERT=1` 配对。`5890943` 的 `$D=64$` 类含素因子2767，`5890769` 的两个 `$D=8$` 类含素因子673。独立检查确认三个类在对应素数下均没有下降曲线对，证书为 `certificates/joint_descent_direct_prime_factor_classes.json`，SHA-256 `a1aad901d7cc57758b041f0251f2295342fdde3cc7c82e8e81149d422c162d07`。
+为避免只报告 `5879249` 的大幅收益，另选两个直接分支命中做同 `NOINVERT=1` 配对。`5890943` 的 `$`D=64`$` 类含素因子2767，`5890769` 的两个 `$`D=8`$` 类含素因子673。独立检查确认三个类在对应素数下均没有下降曲线对，证书为 `certificates/joint_descent_direct_prime_factor_classes.json`，SHA-256 `a1aad901d7cc57758b041f0251f2295342fdde3cc7c82e8e81149d422c162d07`。
 
-| `$n$` | v3驱动/GP秒数 | v4驱动/GP秒数 | 驱动时间比 | GP时间比 |
+| `$`n`$` | v3驱动/GP秒数 | v4驱动/GP秒数 | 驱动时间比 | GP时间比 |
 |---|---:|---:|---:|---:|
 | 5890943 | 107.071 / 105.906 | 108.279 / 106.256 | 0.988837 | 0.996706 |
 | 5890769 | 190.679 / 188.308 | 188.775 / 187.308 | 1.010083 | 1.005339 |
 
-两例的 `ne` 都完全不变：前者458，后者51576。v4在 `5890943` 上略慢约1.1%，在 `5890769` 上略快约1.0%，都属于接近持平。完整记录为 `work/joint_descent_direct_prime_pair_comparison.json`，SHA-256 `f7a75b85b87cc655cd53f041c9ff362248574adc101fa5312632a6c8feb5f6a4`。这说明素因子命中本身不保证减少总工作量；只有像 `$D=27000$` 那样替代实际昂贵的后续计算时，才会出现明显收益。
+两例的 `ne` 都完全不变：前者458，后者51576。v4在 `5890943` 上略慢约1.1%，在 `5890769` 上略快约1.0%，都属于接近持平。完整记录为 `work/joint_descent_direct_prime_pair_comparison.json`，SHA-256 `f7a75b85b87cc655cd53f041c9ff362248574adc101fa5312632a6c8feb5f6a4`。这说明素因子命中本身不保证减少总工作量；只有像 `$`D=27000`$` 那样替代实际昂贵的后续计算时，才会出现明显收益。
 
 ### 8.408 模9联合筛与5892739的完整对照
 
-`5892739` 的 `$D=343$` 原路径需要处理秩1曲线类 `(g,a,b,c)=(1,1,5892739,1)`。模9检查给出9个下降同余对，但 `$qh$` 均不是平方剩余，联合幸存集为空；模13、19、31、37下则分别有3、3、18、27个幸存对。独立证书为 `certificates/joint_descent_5892739_mod9_class.json`，SHA-256 `ed3798dbd7c3bae628a4af0e20bff8ee1847f49fe1731a0df264a672820ce095`。
+`5892739` 的 `$`D=343`$` 原路径需要处理秩1曲线类 `(g,a,b,c)=(1,1,5892739,1)`。模9检查给出9个下降同余对，但 `$`qh`$` 均不是平方剩余，联合幸存集为空；模13、19、31、37下则分别有3、3、18、27个幸存对。独立证书为 `certificates/joint_descent_5892739_mod9_class.json`，SHA-256 `ed3798dbd7c3bae628a4af0e20bff8ee1847f49fe1731a0df264a672820ce095`。
 
 v5把模9加入直接联合筛，求解器为 `src/thue_crt_joint_descent_v5_cuberoot.gp`，SHA-256 `25e0ee25a1453e0e5e8fc8c4eb9c83e9ca2ca743e07f116dc8d10f98ee52db74`。前1000项得到全部11组小范围见证，全部23个非立方好数在允许倒置时保留26组解，报告为 `work/joint_descent_v5_good26_regression.json`，SHA-256 `9f0a26c9b70c3bfed9967990c6e7511ba2dc883d89e7e38309a0d33ec9b8211a`。默认及 `--even` 实际解检查分别通过31和43组。
 
-真实整编号输出含两次 `DESCENT_JOINT_LOCAL_EXCLUDED modulus=9`，`delta=7` 的6类全部 `unresolved=[]`，没有 `$D=343$` 的 `THUE_BEGIN`。最终：
+真实整编号输出含两次 `DESCENT_JOINT_LOCAL_EXCLUDED modulus=9`，`delta=7` 的6类全部 `unresolved=[]`，没有 `$`D=343`$` 的 `THUE_BEGIN`。最终：
 
 ```text
 SEARCH_OK 5892739 base=226 strong=131 ne=749 after=0 inverted=0 time=164529
@@ -9693,7 +9693,7 @@ v5最终全项目回归以退出码0通过，`work/joint_descent_v5_full_regress
 
 ### 8.410 K199692完整曲线表、v6全项目通过与受控生产交接
 
-**曲线证据。** `5900417` 的两个困难下降类分别位于 `$delta=4,12`$，共享 $`Y^2=X^3-199692`$。独立 PARI 秩证据为 `work/mordell_5900417_rank.txt`，其中恰有一行 `TARGET_K 199692 [1, 1, 0, [[301, 5203]]]`，伴随日志为空。可用现有组件重新生成并检查饱和及完整整点表：
+**曲线证据。** `5900417` 的两个困难下降类分别位于 `$`delta=4,12``$，共享 $`Y^2=X^3-199692`$。独立 PARI 秩证据为 `work/mordell_5900417_rank.txt`，其中恰有一行 `TARGET_K 199692 [1, 1, 0, [[301, 5203]]]`，伴随日志为空。可用现有组件重新生成并检查饱和及完整整点表：
 
 ```bash
 ../.sageenv/bin/python experiments/integral_curve_certificate_pari_rank.py \
@@ -9707,7 +9707,7 @@ python3 experiments/mordell_fallback_common.py \
   --out work/mordell_5900417_analysis.json
 ```
 
-Sage输出包含饱和指数1、整点集 `$ (301,\pm5203)`$、约0.762秒的枚举计时及唯一 `INTEGRAL_ENUMERATION_FINISHED`。证书 SHA-256 为 `1672c25f4230bfd17bd169a587f59100272360091b574f862498110105f3d1e6`，Sage原件为 `6e34f8dce1240318113e7ad39c68c808ff4f3c31f3c8e6fd26f8ed5310cdc2ae`。第一类两点因坐标不被129整除而排除；第二类依次因偏移非正和 `$r$` 非整数而排除，不能用秩1或已有生成元替代这一步。
+Sage输出包含饱和指数1、整点集 `$` (301,\pm5203)``$、约0.762秒的枚举计时及唯一 `INTEGRAL_ENUMERATION_FINISHED`。证书 SHA-256 为 `1672c25f4230bfd17bd169a587f59100272360091b574f862498110105f3d1e6`，Sage原件为 `6e34f8dce1240318113e7ad39c68c808ff4f3c31f3c8e6fd26f8ed5310cdc2ae`。第一类两点因坐标不被129整除而排除；第二类依次因偏移非正和 `$`r`$` 非整数而排除，不能用秩1或已有生成元替代这一步。
 
 **双路径对照。** v5原证明为 `work/inverse_alarm_v4_frontier_reproof/000590/5900417_cuberoot.txt`，SHA-256 `2b2b38007b3863bd2b1a76c7caf8b68cb9f72065902a14918e8688f21428ea26`，驱动约555.443816秒。选择性求解器实际按以下接口重证；若要重新测量而不是复用现有完整输出，应另选输出目录：
 
@@ -9720,7 +9720,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_cuberoot_reproof.py 5900417
   --report work/mordell_solver_5900417_proof.json
 ```
 
-新证明 `work/mordell_solver_5900417_reproof/000590/5900417_cuberoot.txt` 的SHA-256为 `1bc951d23759de0e2fc6583c7b3d0d0bb772304a5cea765dc94ecb1b1ac8000d`，驱动约42.074464秒。两条路径都允许可选倒置，最终均为 `inverted=0` 且解集为空；`ne=604` 降为584，`after=1` 降为0，`$D=1728`$ 不再进入Thue。驱动时间比为 **13.201447183955088**。`retry_actions()`、见证复算、日志及求解器哈希均通过，详见 `work/mordell_5900417_speed_comparison.json`，SHA-256 `7b39e021ee3627b91dd0cf767119b99f9b8fb459c2c2d5a8c00f8498a81c7e69`。这不是全区间吞吐倍率。
+新证明 `work/mordell_solver_5900417_reproof/000590/5900417_cuberoot.txt` 的SHA-256为 `1bc951d23759de0e2fc6583c7b3d0d0bb772304a5cea765dc94ecb1b1ac8000d`，驱动约42.074464秒。两条路径都允许可选倒置，最终均为 `inverted=0` 且解集为空；`ne=604` 降为584，`after=1` 降为0，`$`D=1728``$ 不再进入Thue。驱动时间比为 **13.201447183955088**。`retry_actions()`、见证复算、日志及求解器哈希均通过，详见 `work/mordell_5900417_speed_comparison.json`，SHA-256 `7b39e021ee3627b91dd0cf767119b99f9b8fb459c2c2d5a8c00f8498a81c7e69`。这不是全区间吞吐倍率。
 
 **候选预检和全项目回归。** v6文件 `src/thue_crt_joint_descent_v6_cuberoot.gp` 与上述选择性文件字节一致，SHA-256为 `8693fed10e1869133c6f6eb90de1d1cfc7d8cd9f504ff36e77f0ce48583472ea`。前1000项得到全部11组小范围见证，23个非立方好数在允许倒置时保留26组解，报告为 `work/joint_descent_v6_good26_regression.json`，SHA-256 `f1464e56cdd77ff9f63fdadf1fe11a7c510a82739bdbb7775b8d861089339579`。默认31组和 `--even --max-delta 100` 的43组实际下降解检查均通过。可选倒置尝试含 `CUBE_DESCENT_DEFER` 时，严格重证驱动会保留它并另跑无倒置后备，不能把该尝试单独采纳。预检驱动早期关于组合输出、回退字段和整数类统计口径的断言错误保留在日志中，最终以逐份接口复核及全项目结果为准。
 
@@ -9762,9 +9762,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/harvest_frontier_mordell_tables
 
 前1000项得到全部11组小范围见证，全部23个非立方好数经新计算保留26组解。可选倒置回退按两级记录复核：带 `CUBE_DESCENT_DEFER` 的尝试仍不作为证书，最终完整输出才验收。默认31组和扩展43组实际解检查均通过。预检报告为 `work/joint_descent_v7_preflight.json`，SHA-256 `113c2ef256f2c503d6fb4845affc15a0f703e2364c2d9d7fd5c1731a2acff6b0`；见证报告为 `work/joint_descent_v7_good26_regression.json`，SHA-256 `2eb4fdfb6d4c475f1f2ac063d01b124c102476380935abc9e98a2d7cd3794383`。
 
-**同口径对照。** `5907061` 的 `$K=15073935692135472`$ 是秩2完整空集。原v5与v7均允许可选倒置，实际都 `inverted=0`，解集为空；驱动分别约41.681964和25.532359秒，时间比约 **1.632515**，`ne` 从325降为321。对照为 `work/joint_descent_v7_5907061_comparison.json`，SHA-256 `837db296b2146ffb2e76157eee9647ca8c1fb1ccabe19ac767193db967726d91`。
+**同口径对照。** `5907061` 的 `$`K=15073935692135472``$ 是秩2完整空集。原v5与v7均允许可选倒置，实际都 `inverted=0`，解集为空；驱动分别约41.681964和25.532359秒，时间比约 **1.632515**，`ne` 从325降为321。对照为 `work/joint_descent_v7_5907061_comparison.json`，SHA-256 `837db296b2146ffb2e76157eee9647ca8c1fb1ccabe19ac767193db967726d91`。
 
-`5902345` 的空曲线 `$K=1166795516208`$ 覆盖唯一困难类。为避免可选倒置路径混淆，双方明确禁用倒置并分别新算：
+`5902345` 的空曲线 `$`K=1166795516208``$ 覆盖唯一困难类。为避免可选倒置路径混淆，双方明确禁用倒置并分别新算：
 
 ```bash
 export NOINVERT=1 NOINVERTEDCUBEDESCENT=1 NOCUBEDESCENT=0
@@ -9852,7 +9852,7 @@ python3 -u experiments/run_cuberoot_reproof.py 5903983 \
 
 第二批曲线由 `experiments/harvest_frontier_mordell_tables.py` 从v6新完成证明中回收，再由 `experiments/audit_frontier_mordell_harvest.py` 独立复核。4条全部完成独立秩、饱和和整点枚举，其中2条空整点集、2条两点集，1条为秩2，全部覆盖类回代排除。报告为 `work/mordell_frontier_table_harvest_batch2.json`，SHA-256 `81c34117a474de9115d534aaac21c0cefbff22c7226a20bcbc515cf457d1f546`；独立审计为 `work/mordell_frontier_table_harvest_batch2_audit.json`，SHA-256 `af7a58807d89d05806ed7e35f870923b7bf3d9ba3052da002084912943c9bdc8`。审计器先在首批18条上交叉复现原有结果，再用于本批，不把曲线表误计为新整编号认证。
 
-`experiments/build_next_frontier_table_solver.py` 将这4表插入v7的缺省返回之前，生成 `src/thue_crt_joint_descent_v8_cuberoot.gp`，SHA-256 `c7466afb096d6e5db445ad39957e2531c52724a89d90b7a89578a958d6c2e474`，累计23张表（含基线 `$K=199692`$）。统一预检工具 `experiments/preflight_frontier_solver.py` 完成前1000项、全部26组见证和31/43组实际解检查，报告 `work/joint_descent_v8_preflight.json` 的SHA-256为 `9756a081cf62877f064010110a103a7b946170955852bc39b4419353c052c61d`，见证报告SHA-256为 `62caf2354335498a423ca8f590f8b891af380c467c6ba4a16caaf4130a4b6168`。
+`experiments/build_next_frontier_table_solver.py` 将这4表插入v7的缺省返回之前，生成 `src/thue_crt_joint_descent_v8_cuberoot.gp`，SHA-256 `c7466afb096d6e5db445ad39957e2531c52724a89d90b7a89578a958d6c2e474`，累计23张表（含基线 `$`K=199692``$）。统一预检工具 `experiments/preflight_frontier_solver.py` 完成前1000项、全部26组见证和31/43组实际解检查，报告 `work/joint_descent_v8_preflight.json` 的SHA-256为 `9756a081cf62877f064010110a103a7b946170955852bc39b4419353c052c61d`，见证报告SHA-256为 `62caf2354335498a423ca8f590f8b891af380c467c6ba4a16caaf4130a4b6168`。
 
 `5915201` 的双方 `NOINVERT=1` 对照均重新计算、解集为空且 `inverted=0`。v7驱动约 **87.122377秒**、v8约 **70.075265秒**，驱动比约 **1.243269**，GP比约 **1.243756**；`base=243,strong=78` 不变，`ne` 从285降为283。记录为 `work/joint_descent_v8_5915201_noinvert_comparison.json`，SHA-256 `e281ffc1815e221b0eab3a17b101b8127ab1b81d2da7cdfb3e088b7e799278cf`。这是单编号温和收益，不能外推为全区间倍率。
 
@@ -9866,7 +9866,7 @@ python3 -u experiments/run_cuberoot_reproof.py 5903983 \
 
 ### 8.415 第三批2表与选择性开关的v9候选及回归溯源
 
-第三批2条曲线均为秩1的非空有限整点集：`$K=7641648`$ 有4个整点，`$K=38944827`$ 有2个整点，所有相关类回代均排除。报告为 `work/mordell_frontier_table_harvest_batch3.json`，SHA-256 `0a3c64238c4f30fee17c04512b3043625ff5d302d518627c307b0f656ef4ccb1`；审计为 `work/mordell_frontier_table_harvest_batch3_audit.json`，SHA-256 `04f6c72341827f6f95d86c290b93763be94430a4f10ba3d7c3cfd34725bd2774`。
+第三批2条曲线均为秩1的非空有限整点集：`$`K=7641648``$ 有4个整点，`$`K=38944827``$ 有2个整点，所有相关类回代均排除。报告为 `work/mordell_frontier_table_harvest_batch3.json`，SHA-256 `0a3c64238c4f30fee17c04512b3043625ff5d302d518627c307b0f656ef4ccb1`；审计为 `work/mordell_frontier_table_harvest_batch3_audit.json`，SHA-256 `04f6c72341827f6f95d86c290b93763be94430a4f10ba3d7c3cfd34725bd2774`。
 
 v9先在v8后加入这2表，保留原字节为 `experiments/thue_crt_joint_descent_v9_tables_only.gp`，SHA-256 `dd871c41578da76012daf26cd10f9a34724a82c2218f2684172a9e0162b3fbb6`；再加入第8.413节验证过的选择性开关，最终 `src/thue_crt_joint_descent_v9_cuberoot.gp` 的SHA-256为 `86d331a473c0ad12fbe0744ce7b1d7ed84afd632a44ffd30920060cef13efa1d`，累计25张表。生产环境必须显式 `NOINVERTEDCUBEDESCENT=1`，缺省标志0时保持原路径。
 
@@ -9882,7 +9882,7 @@ v9先在v8后加入这2表，保留原字节为 `experiments/thue_crt_joint_desc
 
 `build_next_frontier_table_solver.py` 已继承选择性开关及环境要求，生成 `src/thue_crt_joint_descent_v10_cuberoot.gp`，SHA-256 `984b8f58d36123b997534325062520446fa0c3fab39cf35a17972ae9178b1935`，累计31张表。`NOINVERTEDCUBEDESCENT=1` 下，前1000项、全部26组见证和31/43组实际解检查通过；预检SHA-256为 `6ab13e1efe4857108d4caf3c0cbc3bdd3ae2e580e990f1f470dbf9d22339e0ce`，见证报告SHA-256为 `f0c785fd1a11b8964255d9e1626e50016063e05311bf04377251580bf977f9f3`。
 
-`5923329` 有两个下降类共享 `$K=123418188$`，完整整点集为空。双方禁用倒置新算后，v9驱动约 **223.632331秒**，v10约 **131.751355秒**，驱动比约 **1.697382**，GP比约 **1.698655**。双方 `base=267,strong=85,after=0,inverted=0`，解集为空，`ne` 从1612降为1608。记录为 `work/joint_descent_v10_5923329_noinvert_comparison.json`，SHA-256 `68bf84c06a550e80bc54c1b061bd29750ebae386aea4503c6657ad7534dfa20e`。最初对照记录误把共享曲线的两类写成一类，随后按源证明和证书改为2类，没有重算或改变证明结论。
+`5923329` 有两个下降类共享 `$`K=123418188`$`，完整整点集为空。双方禁用倒置新算后，v9驱动约 **223.632331秒**，v10约 **131.751355秒**，驱动比约 **1.697382**，GP比约 **1.698655**。双方 `base=267,strong=85,after=0,inverted=0`，解集为空，`ne` 从1612降为1608。记录为 `work/joint_descent_v10_5923329_noinvert_comparison.json`，SHA-256 `68bf84c06a550e80bc54c1b061bd29750ebae386aea4503c6657ad7534dfa20e`。最初对照记录误把共享曲线的两类写成一类，随后按源证明和证书改为2类，没有重算或改变证明结论。
 
 这些仍只是候选证据。v10尚未因此获得生产资格；后续仍需固定来源的全项目回归、受控交接和首批生产验收。各批曲线计数与单编号倍率都不能替代一千万全量判定。
 
@@ -9894,13 +9894,13 @@ v9先在v8后加入这2表，保留原字节为 `experiments/thue_crt_joint_desc
 
 **持续观察的首次实际运行。** `experiments/watch_frontier_mordell_tables.py` 以两路 worker 扫描新完成证明，只对新增或输入哈希变化的候选重试。一次 `--once` 运行发现3条候选并全部完成，约 **5.544秒**，deferred 为0：
 
-- `$n=5931683,K=4366521375408`$，秩1，完整空整点集；
-- `$n=5931727,K=5679099243`$，秩1，完整空整点集；
-- `$n=5931155,K=29786423882121648`$，秩2，完整空整点集。
+- `$`n=5931683,K=4366521375408``$，秩1，完整空整点集；
+- `$`n=5931727,K=5679099243``$，秩1，完整空整点集；
+- `$`n=5931155,K=29786423882121648``$，秩2，完整空整点集。
 
 报告为 `work/mordell_table_watch/batch_1795524939037556353.json`，SHA-256 `82d1fd505fdc7ca26645c18cacd44fb37b250b48918b2cec0028fc9802042368`；独立审计为 `work/mordell_table_watch/batch_1795524939037556353_audit.json`，SHA-256 `499334b433f5f88e3108b39d646aef9b6813ac4c78fdc1c5c528f843dc514bab`。持续任务 `bash-payqs8ft` 以300秒轮询运行，源证明、秩文件和曲线原件保持不变时不会反复重算失败项。
 
-**合并成6表候选。** 将上述3条与第五批 `$K=11163123,411091308,11587121712`$ 的三条空曲线合并。`experiments/combine_frontier_mordell_audits.py` 重新复核两个原批次的全部源证明、证书及回代，保留原始审计和报告哈希，不生成虚假的统一原始报告。合并审计为 `work/mordell_frontier_table_harvest_batch6_combined_audit.json`，SHA-256 `ea4fe4508d451def0ac405f442ef8f11c9ecbda5d45e81ff29d2dd4b97c22613`，共6条空整点集，其中1条秩2。
+**合并成6表候选。** 将上述3条与第五批 `$`K=11163123,411091308,11587121712``$ 的三条空曲线合并。`experiments/combine_frontier_mordell_audits.py` 重新复核两个原批次的全部源证明、证书及回代，保留原始审计和报告哈希，不生成虚假的统一原始报告。合并审计为 `work/mordell_frontier_table_harvest_batch6_combined_audit.json`，SHA-256 `ea4fe4508d451def0ac405f442ef8f11c9ecbda5d45e81ff29d2dd4b97c22613`，共6条空整点集，其中1条秩2。
 
 `build_next_frontier_table_solver.py` 以v10为基线加入这6表，生成 `src/thue_crt_joint_descent_v11_cuberoot.gp`，SHA-256 `5e373961eb9412850aa1ba8a24a468dd9c23d899e9cb42629169e5004996a420`，累计37张表，继承选择性开关和环境要求。`NOINVERTEDCUBEDESCENT=1` 下前1000项、全部26组见证及31/43组实际解检查均通过。随后选择 `5931155` 做双方禁用倒置的v10/v11对照，因为其秩2空曲线覆盖困难类，旧v8证明约152.219秒且 `inverted=0`。预检与对照不自动构成部署，后续全项目回归和生产验收仍分别记录。
 
@@ -9913,7 +9913,7 @@ SEARCH_OK 5931155 base=301 strong=116 ne=752 after=0 inverted=0 time=147281
 SEARCH_OK 5931155 base=301 strong=116 ne=748 after=0 inverted=0 time=86679
 ```
 
-v10驱动约 **150.847750秒**，v11约 **89.594219秒**，驱动比约 **1.683677**，GP比约 **1.699154**。秩2曲线 `$K=29786423882121648`$ 的完整整点集为空，原困难类严格排除。两条原始证明、日志、求解器、合并审计和回代均通过 `retry_actions()`、见证复核及SHA-256检查。对照为 `work/joint_descent_v11_5931155_noinvert_comparison.json`，SHA-256 `3bfd0169867740c94b3503da4d8dde791613963b22b4734add2dd3a9f545dd14`。预检为 `work/joint_descent_v11_preflight.json`，SHA-256 `a9f2cf41f662952f2502faba9787be3e389994faa77f81ee30d133d5b68ffebd`，环境明确 `NOINVERTEDCUBEDESCENT=1`，见证报告SHA-256为 `b4db337216ce5fdcbba5208831cc20d332b6e58a0e6a86732909d4e249e62de8`。
+v10驱动约 **150.847750秒**，v11约 **89.594219秒**，驱动比约 **1.683677**，GP比约 **1.699154**。秩2曲线 `$`K=29786423882121648``$ 的完整整点集为空，原困难类严格排除。两条原始证明、日志、求解器、合并审计和回代均通过 `retry_actions()`、见证复核及SHA-256检查。对照为 `work/joint_descent_v11_5931155_noinvert_comparison.json`，SHA-256 `3bfd0169867740c94b3503da4d8dde791613963b22b4734add2dd3a9f545dd14`。预检为 `work/joint_descent_v11_preflight.json`，SHA-256 `a9f2cf41f662952f2502faba9787be3e389994faa77f81ee30d133d5b68ffebd`，环境明确 `NOINVERTEDCUBEDESCENT=1`，见证报告SHA-256为 `b4db337216ce5fdcbba5208831cc20d332b6e58a0e6a86732909d4e249e62de8`。
 
 观察器第二批也已完成3条曲线，约 **4.599秒**，均为秩1，其中2条空整点集、1条非空有限整点集，全部回代排除。报告为 `work/mordell_table_watch/batch_1795525303761706942.json`，SHA-256 `e87574f58d10f7b0ca15fa3e9bda075d0fa522909ebcaeb07dac7f02113b3434`；独立审计为 `work/mordell_table_watch/batch_1795525303761706942_audit.json`。这3条不属于v11的37表基线，不能提前归并或重复计数。
 
@@ -9940,7 +9940,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/freeze_frontier_handoff.py \
 
 旧调度退出并确认锁释放后，新24路任务 `bash-t81c5h8b` 启动，Python进程610569。调度器SHA-256为 `c04efd4f2956dc7f7e5e679cef56210d3e1a01e4f689ecc8a604a7627d8e0520`，把 `NOINVERTEDCUBEDESCENT=1` 加入缺省生产环境。求解器为 `src/thue_crt_joint_descent_v9_cuberoot.gp`，SHA-256 `86d331a473c0ad12fbe0744ce7b1d7ed84afd632a44ffd30920060cef13efa1d`。
 
-首批 **17份** 新鲜证明全部通过统一验收，新增 **5个认证**、**12个去重**、零拒绝；验收时认证数 **6013047**、连续前缀 **5936068**，非立方好数仍为23个、见证26组。验收文件SHA-256为 `e5b0634b6badb207714e18a1d2355809c2890f049fb3b760701ec093a830d7ce`。额外逐份检查这17份真实生产输出，负 `$delta$` 的倒置立方下降调用为0，`INVERTED_DESCENT_OK` 为0，而直接Thue后备仍存在。选择性生产检查为 `work/joint_descent_v9_selective_production_check.json`，SHA-256 `79ab261f3cc1647c9c59d06cb90f2f03760306b19ec1cbb3d259ae7cebf59b73`。
+首批 **17份** 新鲜证明全部通过统一验收，新增 **5个认证**、**12个去重**、零拒绝；验收时认证数 **6013047**、连续前缀 **5936068**，非立方好数仍为23个、见证26组。验收文件SHA-256为 `e5b0634b6badb207714e18a1d2355809c2890f049fb3b760701ec093a830d7ce`。额外逐份检查这17份真实生产输出，负 `$`delta`$` 的倒置立方下降调用为0，`INVERTED_DESCENT_OK` 为0，而直接Thue后备仍存在。选择性生产检查为 `work/joint_descent_v9_selective_production_check.json`，SHA-256 `79ab261f3cc1647c9c59d06cb90f2f03760306b19ec1cbb3d259ae7cebf59b73`。
 
 因此v9已正式替代v8。交接记录为 `work/joint_descent_v9_production_handoff.json`，SHA-256 `714e74bdbe08d15df221185822cb6f36f58281a17283d9307b26730ac6fab958`；生产清单为 `certificates/joint_descent_v9_solver.json`，SHA-256 `b03d9f1c05de576e778a4d217d53d83538fef92832b1ef9d43fe494f3c951022`，明确 `production_changed=true`。一千万全量判定仍未完成。
 
@@ -9950,7 +9950,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/freeze_frontier_handoff.py \
 
 前1000项、全部26组见证和31/43组实际解检查通过。预检SHA-256为 `3cd5f1143e39a7defab273110a664db9943fc49a15794c3ba996f17e28872862`，见证报告SHA-256为 `34cb290511851bac2937529af85f72495f8d82280c9ced0a2e10beda55818e1f`。环境明确 `NOINVERTEDCUBEDESCENT=1`。
 
-`5930387` 的唯一困难类对应 `$K=219653597232`$，完整整点集为空。双方禁用倒置的新算输出为：
+`5930387` 的唯一困难类对应 `$`K=219653597232``$，完整整点集为空。双方禁用倒置的新算输出为：
 
 ```text
 SEARCH_OK 5930387 base=307 strong=146 ne=6789 after=0 inverted=0 time=833181
@@ -9959,7 +9959,7 @@ SEARCH_OK 5930387 base=307 strong=146 ne=6785 after=0 inverted=0 time=85421
 
 v11驱动约 **864.900069秒**，v12约 **87.498059秒**，驱动比约 **9.884792**，GP比约 **9.753819**。两条均新算、解集为空，`ne` 从6789降为6785。对照为 `work/joint_descent_v12_5930387_noinvert_comparison.json`，SHA-256 `6dca335a41e92667a7d62b910b58016e92b14eba293010deaaea36a228c9b0a2`。
 
-成本分析必须精确：旧、新路径都没有 `THUE_BEGIN D=27`，所以不能说收益来自跳过该分支的Thue调用。旧路径在 `$D=27$` 的理想代表及相关处理阶段，从时间戳75652到849306，约 **773.654秒**；新路径在下降阶段即由空曲线表排除，连 `IDEAL_CANONICAL_REPS D=27` 也不再出现。阶段证据为 `work/joint_descent_v12_5930387_D27_stage.json`，SHA-256 `395fa62842b2b0313acecf826718ac1d1bfc286af51b223ee759eb968376b6ff`。
+成本分析必须精确：旧、新路径都没有 `THUE_BEGIN D=27`，所以不能说收益来自跳过该分支的Thue调用。旧路径在 `$`D=27`$` 的理想代表及相关处理阶段，从时间戳75652到849306，约 **773.654秒**；新路径在下降阶段即由空曲线表排除，连 `IDEAL_CANONICAL_REPS D=27` 也不再出现。阶段证据为 `work/joint_descent_v12_5930387_D27_stage.json`，SHA-256 `395fa62842b2b0313acecf826718ac1d1bfc286af51b223ee759eb968376b6ff`。
 
 以上仍是单编号候选结果。v12尚未经过全项目回归、受控交接和首批生产证明验收，不能提前称为生产版本或外推全区间倍率。
 
@@ -9967,15 +9967,15 @@ v11驱动约 **864.900069秒**，v12约 **87.498059秒**，驱动比约 **9.8847
 
 **v10回归与生产验收。** 第四批6条曲线全部为秩1，其中5条空整点集、1条非空有限集，全部回代排除。v10累计31张表，求解器SHA-256为 `984b8f58d36123b997534325062520446fa0c3fab39cf35a17972ae9178b1935`。完整回归以退出码0通过，内部约 **1193.419秒**、墙钟约 **1195.640秒**，日志SHA-256 `4df4f7253a09b57fbb88d8700e74a72052682aa3a2fceee457635ef6a2101966`，开始来源记录SHA-256 `1a6d07c325287cdf34f33016d61a3e786db93ef7015f1f095773e91a7c963af9`。前1000项、全部26组见证、6张新表及累计31表检查通过，继承的选择性环境在基线中只出现一次，没有重复插入。
 
-`5923329` 的两个下降类共享 `$K=123418188$`，双方禁用倒置时，v9/v10驱动约 **223.632331秒对131.751355秒**，驱动比约 **1.697382**，GP比约 **1.698655**，`ne` 从1612降为1608。对照为 `work/joint_descent_v10_5923329_noinvert_comparison.json`，SHA-256 `68bf84c06a550e80bc54c1b061bd29750ebae386aea4503c6657ad7534dfa20e`。
+`5923329` 的两个下降类共享 `$`K=123418188`$`，双方禁用倒置时，v9/v10驱动约 **223.632331秒对131.751355秒**，驱动比约 **1.697382**，GP比约 **1.698655**，`ne` 从1612降为1608。对照为 `work/joint_descent_v10_5923329_noinvert_comparison.json`，SHA-256 `68bf84c06a550e80bc54c1b061bd29750ebae386aea4503c6657ad7534dfa20e`。
 
 v10交接使用 `--changed-sources-only`，内部约 **125.443546秒**。冻结时24个活动编号均未完成，全部定向停止并隔离，没有误采纳完整输出；原报告中的其他完整候选经合并新增 **8个认证**、零拒绝。交接时认证数为 **6016178**、连续前缀为 **5940166**。备份SHA-256为 `203073c923db5629bf14ce713da24492cc7c33f91fb22290b653085e4fdc524c`，冻结记录SHA-256为 `e1145647ed11112b63218484b68afa09fa59c8f31cb44894dafccfb5bf23c6a8`，抢救记录SHA-256为 `998a9ffa023bbcc83df71b14e124dc4a11e3df89962d5900dbec95dde6d4e668`。
 
 新24路任务 `bash-tflwmv50` 启动，Python进程698985。首批 **9份** 新鲜证明全部通过，新增 **9个认证**、没有去重或拒绝；验收时认证数为 **6017133**、连续前缀为 **5940166**，好数和见证数未变。验收文件SHA-256为 `4dd2e52f0bf8c32da9d055a52f1c8731cc9f9c51fb492c43b9c294edbffb0376`。交接记录为 `work/joint_descent_v10_production_handoff.json`，SHA-256 `7c9b159fa1ef2bae588f8ad3e5d42dcae2663ab7558170b321a304b3b7ea719e`；生产清单为 `certificates/joint_descent_v10_solver.json`，SHA-256 `48803b1bd618ac2a86f56c626ca5d5a0692580b002c2ae4feb78cf9787dfc28e`，明确 `production_changed=true`，所以v10已正式替代v9。
 
-**effort=100补齐秩2生成元。** 对 `$K=500701683`$ 使用 `experiments/rank_curve_effort_8g.gp` 和 `EFFORT=100`，得到两个独立生成元。初始栈上限不一致以及后续启动警告分别使前两次输出不能入证，最终采用启动时直接设置 `parisizemax=8000000000` 的运行，输出与前面一致且日志为空。证据为 `work/mordell_5903983_effort100_quiet_K500701683.txt`，SHA-256 `8d50b473993305a8fd5c7c1e59f3a657e30ded2909aa1a4beb8284d02fa4d7fa`。Sage确认饱和指数1并完整枚举为空，证书SHA-256为 `2b9f76859fcfb8f1eafad0a375b472e838abc73eac39f381bd6ec2ca994acad6`，独立审计为 `work/mordell_5903983_rank2_curve_audit.json`，SHA-256 `a2df26a066e3636fc85ca0315e548115ba6616c8cad42c7fdfd62e86ba42d2de`。
+**effort=100补齐秩2生成元。** 对 `$`K=500701683``$ 使用 `experiments/rank_curve_effort_8g.gp` 和 `EFFORT=100`，得到两个独立生成元。初始栈上限不一致以及后续启动警告分别使前两次输出不能入证，最终采用启动时直接设置 `parisizemax=8000000000` 的运行，输出与前面一致且日志为空。证据为 `work/mordell_5903983_effort100_quiet_K500701683.txt`，SHA-256 `8d50b473993305a8fd5c7c1e59f3a657e30ded2909aa1a4beb8284d02fa4d7fa`。Sage确认饱和指数1并完整枚举为空，证书SHA-256为 `2b9f76859fcfb8f1eafad0a375b472e838abc73eac39f381bd6ec2ca994acad6`，独立审计为 `work/mordell_5903983_rank2_curve_audit.json`，SHA-256 `a2df26a066e3636fc85ca0315e548115ba6616c8cad42c7fdfd62e86ba42d2de`。
 
-**三倍点恢复本原生成元。** `$K=704199123`$ 的初次Sage输出为 `SATURATION 3` 和 `UNRESOLVED_SATURATION`，已保留到未完成证据区，而不是误判为空曲线。PARI精确验证 `$Q=3G$`，`work/mordell_K704199123_saturation_repair_clean.txt` 含 `G_ON_CURVE 1`、`Q_ON_CURVE 1` 和 `Q_EQUALS_3G 1`，伴随日志为空，SHA-256 `cb074282fc42060c731490c67cf6b07ebcb0a519aefd49ad36bd5ddcf48db582`。使用 `$G=(15321/4,-1884483/8)$` 重新运行：
+**三倍点恢复本原生成元。** `$`K=704199123``$ 的初次Sage输出为 `SATURATION 3` 和 `UNRESOLVED_SATURATION`，已保留到未完成证据区，而不是误判为空曲线。PARI精确验证 `$`Q=3G`$`，`work/mordell_K704199123_saturation_repair_clean.txt` 含 `G_ON_CURVE 1`、`Q_ON_CURVE 1` 和 `Q_EQUALS_3G 1`，伴随日志为空，SHA-256 `cb074282fc42060c731490c67cf6b07ebcb0a519aefd49ad36bd5ddcf48db582`。使用 `$`G=(15321/4,-1884483/8)`$` 重新运行：
 
 ```bash
 ../.sageenv/bin/python experiments/integral_curve_certificate_pari_rank.py \
@@ -9986,13 +9986,13 @@ v10交接使用 `--changed-sources-only`，内部约 **125.443546秒**。冻结�
 
 新输出饱和指数1、完整整点集为空，约 **0.618秒** 完成。证书SHA-256为 `b97a7b2522915cc04283fc2607df8f19a29b7f5eb741bea7c5037a87fce5150a`，修复审计为 `work/mordell_K704199123_saturation_repair_audit.json`，SHA-256 `c2fce21f45d00b96e9c27cd44185216f77e6f8e43f6080d15aafe553a033c2a6`。原未饱和输出SHA-256为 `024e161d26a75520f04deb3eb31c8239a3509d4d1ba61da48b7f102bd03b9ec9`，已隔离。
 
-观察器增加有效证书自动解除 deferred 的逻辑并重启，后续只对新增或变化证据计算。`$K=72101042352$` 在effort=100下仍无生成元，独立Sage mwrank路径也未立即给出完整结果，因此保持原完整后备，不纳入上述两张表。两个新表本身不增加整编号认证数，后续仍需与完整路径、回归和生产证据共同验收。
+观察器增加有效证书自动解除 deferred 的逻辑并重启，后续只对新增或变化证据计算。`$`K=72101042352`$` 在effort=100下仍无生成元，独立Sage mwrank路径也未立即给出完整结果，因此保持原完整后备，不纳入上述两张表。两个新表本身不增加整编号认证数，后续仍需与完整路径、回归和生产证据共同验收。
 
 ### 8.422 v11正式部署及首批22份证明
 
 合并的6条曲线均为完整空整点集，其中1条秩2，全部覆盖类回代排除。v11累计37张表，求解器SHA-256为 `5e373961eb9412850aa1ba8a24a468dd9c23d899e9cb42629169e5004996a420`。全项目回归以退出码0通过，内部约 **1379.475秒**、墙钟约 **1381.842秒**，日志SHA-256 `820f7b46c78cae5f8c52a164d232f3cc7011ee963b8d6953023c96a1014c4ea6`，开始来源记录SHA-256 `cd6b37044da7927a18475958cb22394e0656065801f08f6d4bde1fe7152957e9`。前1000项、全部26组见证、合并6表、累计37表、配对曲线及继承的选择性环境均通过。
 
-`5931155` 的秩2空曲线 `$K=29786423882121648`$ 覆盖困难类，双方禁用倒置时，v10/v11驱动约 **150.847750秒对89.594219秒**，驱动比约 **1.683677**，GP比约 **1.699154**；`base=301,strong=116` 不变，`ne` 从752降为748，解集均为空。对照为 `work/joint_descent_v11_5931155_noinvert_comparison.json`，SHA-256 `3bfd0169867740c94b3503da4d8dde791613963b22b4734add2dd3a9f545dd14`。
+`5931155` 的秩2空曲线 `$`K=29786423882121648``$ 覆盖困难类，双方禁用倒置时，v10/v11驱动约 **150.847750秒对89.594219秒**，驱动比约 **1.683677**，GP比约 **1.699154**；`base=301,strong=116` 不变，`ne` 从752降为748，解集均为空。对照为 `work/joint_descent_v11_5931155_noinvert_comparison.json`，SHA-256 `3bfd0169867740c94b3503da4d8dde791613963b22b4734add2dd3a9f545dd14`。
 
 交接约 **111.350098秒**，采用1份完整输出并隔离22个未完成编号。合并新增 **5个认证**、零拒绝；随后并行汇总继续推进，因此最终检查代次与初次合并代次不同，但无冲突。备份SHA-256为 `c4af37a06d630bd6dc574fa22b38929a0ca1b2442e04568c485915f5719bc3f2`，冻结记录SHA-256为 `251c6c051ecea899ad4925aa3a53f7ce59bbb37e8b2a1f9287c5c58065c0b593`，抢救记录SHA-256为 `fddf9800521d408501957fceac4cf5f37a81a1da4eaeaefdd9c75a77b25431fe`。
 
@@ -10006,7 +10006,7 @@ v10交接使用 `--changed-sources-only`，内部约 **125.443546秒**。冻结�
 
 v13以v12为基线加入这3表，`src/thue_crt_joint_descent_v13_cuberoot.gp` 的SHA-256为 `ece92d0382a157f35ba2067d7167394cb3b642c74faacd4a286db55b343bf84c`，累计47张表，继承选择性开关及环境要求。前1000项、全部26组见证及31/43组实际解检查通过；预检SHA-256为 `b8d7c040e6820f0d4d74e62ba74ec2cf6dbd33cb19ef5271204b462dcb9bc6ab`，见证报告SHA-256为 `a94724625fc582af7ed806c79251baa8dee1fac8bd8853be2b3ca52e477d91fb`，环境明确 `NOINVERTEDCUBEDESCENT=1`。
 
-`5943631` 的唯一困难类对应 `$K=388444923$`，完整整点集为空。双方禁用倒置的新算输出为：
+`5943631` 的唯一困难类对应 `$`K=388444923`$`，完整整点集为空。双方禁用倒置的新算输出为：
 
 ```text
 SEARCH_OK 5943631 base=2715 strong=528 ne=2745 after=0 inverted=0 time=85450
@@ -10015,7 +10015,7 @@ SEARCH_OK 5943631 base=2715 strong=528 ne=2743 after=0 inverted=0 time=65992
 
 v12驱动约 **92.744048秒**，v13约 **71.449328秒**，驱动比约 **1.298039**，GP比约 **1.294854**。两条均 `allow_inverted=false`、解集为空，`ne` 从2745降为2743。对照为 `work/joint_descent_v13_5943631_noinvert_comparison.json`，SHA-256 `984d19ae7ad99f8e7b3cdaa9a75c72ae3ab88bb99b2b6aabab346e8d8864de99`。这只是该编号的温和收益，不能外推为全区间倍率。
 
-v13仍只是候选，尚未以该基线完成全项目回归和生产交接。秩2与三倍点补证的其他曲线虽已进入候选表，也不能据此单独推断整编号分类；`$K=72101042352$` 仍缺生成元，继续保留原完整后备。
+v13仍只是候选，尚未以该基线完成全项目回归和生产交接。秩2与三倍点补证的其他曲线虽已进入候选表，也不能据此单独推断整编号分类；`$`K=72101042352`$` 仍缺生成元，继续保留原完整后备。
 
 ### 8.424 三倍点修复的整编号配对验证
 
@@ -10030,7 +10030,7 @@ SEARCH_OK 5939441 base=318 strong=149 ne=561 after=0 inverted=0 time=41459
 
 v12驱动约 **53.434075秒**，v13约 **42.802746秒**，驱动比约 **1.248380**，GP比约 **1.228611**。两条均 `allow_inverted=false`、解集为空，`base` 和 `strong` 不变，`ne` 从563降为561。原始证明、日志、求解器及报告哈希均通过 `retry_actions()` 和见证复核。
 
-该编号原 `$K=704199123$` 的PARI点 `$Q$` 是 `$G=(15321/4,-1884483/8)$` 的3倍。`work/mordell_K704199123_saturation_repair_clean.txt` 证明 `$Q=3G$`，新证书确认 `$G$` 的饱和指数1且完整整点集为空。对照为 `work/joint_descent_v13_5939441_noinvert_comparison.json`，SHA-256 `4cc6f3949e9590e7f8bf90afa9960317f7b80532652664e40707949c609d20c6`，并与 `work/mordell_K704199123_saturation_repair_audit.json` 的原倍数关系和证书链接。
+该编号原 `$K=704199123$` 的PARI点 `$Q$` 是 `$G=(15321/4,-1884483/8)$`` 的3倍。`work/mordell_K704199123_saturation_repair_clean.txt` 证明 ``$Q=3G$`，新证书确认 `$G$` 的饱和指数1且完整整点集为空。对照为 `work/joint_descent_v13_5939441_noinvert_comparison.json`，SHA-256 `4cc6f3949e9590e7f8bf90afa9960317f7b80532652664e40707949c609d20c6`，并与 `work/mordell_K704199123_saturation_repair_audit.json` 的原倍数关系和证书链接。
 
 这不是只改变饱和参数的隔离实验，因为v13还包含其他新增表；它比较的是缺少与加入该修复空曲线的完整求解路径。原未饱和文件继续隔离，未用于排除。v13仍是候选版本，需等待其自身全项目回归和生产验收。
 
@@ -10038,7 +10038,7 @@ v12驱动约 **53.434075秒**，v13约 **42.802746秒**，驱动比约 **1.24838
 
 v12以v11为基线合并第二、三批观察结果共7条完整曲线，累计44张表，求解器SHA-256为 `6c2feae7f322cbf4211522714ff063e5ee3c6a07e43d90d66e4e6404f28cd718`。完整回归以退出码0通过，内部约 **1294.088秒**、墙钟约 **1297.114秒**，日志SHA-256 `ec156aa5e434678d2f2168b901ce13b797e7ea3addcc5dd4abefd2a5165390e3`。回归结果文件 `work/joint_descent_v12_regression_result.json` 的SHA-256为 `c8f989577c2045e32850ccf88dcc6dede9e246905d41e0c14e86553126bda5d0`，开始来源记录SHA-256为 `0ab9655d49a61648c0e7543497faef4f520b9f61c6fa087731b0b55a37d1efd7`。前1000项、全部26组见证、合并7表、累计44表及选择性环境均通过。
 
-`5930387` 的唯一困难类对应 `$K=219653597232`$，完整整点集为空。双方禁用倒置的v11/v12驱动约 **864.900069秒对87.498059秒**，驱动比约 **9.884792**，GP比约 **9.753819**；`ne` 从6789降为6785，解集均为空。对照为 `work/joint_descent_v12_5930387_noinvert_comparison.json`，SHA-256 `6dca335a41e92667a7d62b910b58016e92b14eba293010deaaea36a228c9b0a2`。两条路径都没有 `THUE_BEGIN D=27`，旧路径在 `$D=27$` 的理想代表及相关处理阶段约耗 **773.654秒**，新路径在下降阶段即排除该类。因此收益来自提前避免理想处理，而不是省略该分支的Thue调用，阶段证据为 `work/joint_descent_v12_5930387_D27_stage.json`，SHA-256 `395fa62842b2b0313acecf826718ac1d1bfc286af51b223ee759eb968376b6ff`。
+`5930387` 的唯一困难类对应 `$`K=219653597232``$，完整整点集为空。双方禁用倒置的v11/v12驱动约 **864.900069秒对87.498059秒**，驱动比约 **9.884792**，GP比约 **9.753819**；`ne` 从6789降为6785，解集均为空。对照为 `work/joint_descent_v12_5930387_noinvert_comparison.json`，SHA-256 `6dca335a41e92667a7d62b910b58016e92b14eba293010deaaea36a228c9b0a2`。两条路径都没有 `THUE_BEGIN D=27`，旧路径在 `$`D=27`$` 的理想代表及相关处理阶段约耗 **773.654秒**，新路径在下降阶段即排除该类。因此收益来自提前避免理想处理，而不是省略该分支的Thue调用，阶段证据为 `work/joint_descent_v12_5930387_D27_stage.json`，SHA-256 `395fa62842b2b0313acecf826718ac1d1bfc286af51b223ee759eb968376b6ff`。
 
 v12交接使用 `--changed-sources-only`，内部约 **101.735796秒**。采用5份完整在途输出并隔离17个未完成编号，合并新增 **10个认证**、零拒绝；当时认证数 **6025286**、连续前缀 **5949078**。备份SHA-256为 `55ca12a59ac26de915ba5b2485decd07b4afb835ddba3d41ab8ac3ebb57c8613`，冻结记录SHA-256为 `85e0f78a233d8799d98445fee2e300616f9a9a989b2fe5bc319f905c90b208dd`，抢救记录SHA-256为 `1b649c08f6ad4c6f7e75f63455e717aa807c93d3e83c1b0ccdc26db9a0e4bd48`。
 
@@ -10080,9 +10080,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/accept_frontier_first_production.p
 
 v14在v13之后加入 `$K=437851683$` 和 `$K=1202281083$` 两条空曲线，累计49张表。求解器 `src/thue_crt_joint_descent_v14_cuberoot.gp` 的SHA-256为 `35537dfe4136e676b5cb67ef149a84aee27012a8077799031b7e8cc556a9e6bc`。前1000项、全部26组见证及31/43组实际解检查通过；预检SHA-256为 `44faf952c00e2f575f41f4ca7aeac1c0a5b3f96a2048e4b40bf340d87ae8c63a`，见证报告SHA-256为 `7614d7e83fcf4d542dc77106402397de843705c4267f81e5ec05f81946608598`。两条曲线均为精确秩1、饱和指数1、完整整点集为空，所有历史覆盖类回代排除。合并审计为 `work/mordell_small_k_combined_audit.json`，SHA-256 `c7191b78043ce7954626c2b5da2680eba4ddc398fbc1c3dc8670083f5e7923aa`。
 
-**必须区分整编号证明与类来源。** `$K=437851683$` 的 `class_source` 为 `work/forward_cuberoot/thue_retries/000540/5400207_fulldescent.txt`，只有未决类 `$[3,149,4027,1]$`，本身绝不是整编号证书。它的独立完整补证为 `work/mordell_K437851683_5400207_reproof/000540/5400207_cuberoot.txt`，SHA-256 `d73210077cf50190fc5a4a3ab14c458c56fed826e0182ecde34f363b23b71ed0`，包含 `base=1361,strong=903,ne=6114,after=0,inverted=0` 的成功结束标记。`source_proof` 的严格复核与 `class_source` 的参数恢复分别进行，不能让一个未决文件同时承担两种角色。
+**必须区分整编号证明与类来源。** `$`K=437851683`$` 的 `class_source` 为 `work/forward_cuberoot/thue_retries/000540/5400207_fulldescent.txt`，只有未决类 `$`[3,149,4027,1]`$`，本身绝不是整编号证书。它的独立完整补证为 `work/mordell_K437851683_5400207_reproof/000540/5400207_cuberoot.txt`，SHA-256 `d73210077cf50190fc5a4a3ab14c458c56fed826e0182ecde34f363b23b71ed0`，包含 `base=1361,strong=903,ne=6114,after=0,inverted=0` 的成功结束标记。`source_proof` 的严格复核与 `class_source` 的参数恢复分别进行，不能让一个未决文件同时承担两种角色。
 
-对 `$5400207$`，使用双方 `NOINVERT=1 NOINVERTEDCUBEDESCENT=1 NOCUBEDESCENT=0` 的新算，v13/v14驱动约 **48.658260秒对47.803910秒**，两条输出均为：
+对 `$`5400207`$`，使用双方 `NOINVERT=1 NOINVERTEDCUBEDESCENT=1 NOCUBEDESCENT=0` 的新算，v13/v14驱动约 **48.658260秒对47.803910秒**，两条输出均为：
 
 ```text
 SEARCH_OK 5400207 base=1361 strong=903 ne=6117 after=0 inverted=0
@@ -10090,13 +10090,13 @@ SEARCH_OK 5400207 base=1361 strong=903 ne=6117 after=0 inverted=0
 
 实际输出显示双方先在模31的联合局部筛排除历史类，均没有 `MORDELL_INTEGRAL_TABLE K=437851683`。所以这条曲线证书有效，但新表在本次当前路径中没有触发，约 **1.017872** 的原始耗时比不能归因于曲线。对照为 `work/joint_descent_v14_5400207_noinvert_comparison.json`，SHA-256 `6f62727d98df29a931bb397f3a8f51dc65e3c62396c3e1bc96878679444e884c`。
 
-对 `$5345073$`，同样双方禁用可选倒置、分别新算，v13/v14驱动约 **40.692379秒对37.363798秒**，两条输出均为：
+对 `$`5345073`$`，同样双方禁用可选倒置、分别新算，v13/v14驱动约 **40.692379秒对37.363798秒**，两条输出均为：
 
 ```text
 SEARCH_OK 5345073 base=220 strong=91 ne=805 after=0 inverted=0
 ```
 
-双方先由 `$l=6673$` 的素因子局部条件排除历史类，均没有 `MORDELL_INTEGRAL_TABLE`。当前基线中可分析的曲线类为0，历史来源中的 `$[3,89,6673,1]$` 及空曲线回代则另行完整复核。原始耗时比约 **1.089086**，同样不能归因于新表。对照为 `work/joint_descent_v14_5345073_noinvert_comparison.json`，SHA-256 `cec31cc1f21cf7356609f8e1fa67a2158bbc0fc8f0df869669b25b06bb07dd90`。
+双方先由 `$`l=6673`$` 的素因子局部条件排除历史类，均没有 `MORDELL_INTEGRAL_TABLE`。当前基线中可分析的曲线类为0，历史来源中的 `$`[3,89,6673,1]`$` 及空曲线回代则另行完整复核。原始耗时比约 **1.089086**，同样不能归因于新表。对照为 `work/joint_descent_v14_5345073_noinvert_comparison.json`，SHA-256 `cec31cc1f21cf7356609f8e1fa67a2158bbc0fc8f0df869669b25b06bb07dd90`。
 
 标准回归已把两种配对分开：有触发的对照必须验证指定表标记在v14出现而在基线未出现；零触发对照必须显式记录 `curve_class_count=0`、非零 `historical_curve_class_count` 和 `no_curve_speedup_claim=true`，同时验证两份新输出均无表调用。这不放松任何曲线数学证书检查，而是防止空类集合造成虚假的性能结论。v14仍以 `production_changed=false` 保留为候选，待全项目回归、受控交接及首批新鲜生产证明全部通过后才能部署。
 
@@ -10125,9 +10125,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/freeze_frontier_handoff.py \
 
 v15在v14之后只插入这18张表，累计67张表。求解器 `src/thue_crt_joint_descent_v15_cuberoot.gp` 的SHA-256为 `b16f4edf78f15956689da29b3dddf711f3ca851cdc0371c774b997922f446881`。前1000项、26组见证及31/43组实际解预检通过；预检SHA-256为 `c75207c6c5182921e356d0dfd3cc46ea1e62184fb61530845fba1a8445d28e4f`，见证报告SHA-256为 `462c13977e674a2a0355e7b2111c2349a86a0ce02146a1cf3b7a42e0d191231b`。
 
-对 `$5956499$`，双方以相同禁用倒置环境新算，v14/v15驱动约 **246.997208秒对108.040390秒**，驱动比约 **2.286156**，GP比约 **2.284028**；`ne` 从1063降为1061，`MORDELL_INTEGRAL_TABLE K=7858177200` 只在v15出现。对照SHA-256为 `dd98a648c46e05877e606214aa42203910394bae0fa46fa18c71b4f7fa374d23`。
+对 `$`5956499`$`，双方以相同禁用倒置环境新算，v14/v15驱动约 **246.997208秒对108.040390秒**，驱动比约 **2.286156**，GP比约 **2.284028**；`ne` 从1063降为1061，`MORDELL_INTEGRAL_TABLE K=7858177200` 只在v15出现。对照SHA-256为 `dd98a648c46e05877e606214aa42203910394bae0fa46fa18c71b4f7fa374d23`。
 
-对 `$5959439$`，v14/v15驱动约 **119.278603秒对45.331314秒**，驱动比约 **2.631263**，GP比约 **2.584364**；`ne` 从2577降为2565，`$K=100885203$` 与 `$K=1614163248$` 的表标记都只在v15出现。对照SHA-256为 `fe7caf32162fb4a3fcec958911d2fd4066b5ad734a2dd4ca2eb2340391f5df96`。
+对 `$`5959439`$`，v14/v15驱动约 **119.278603秒对45.331314秒**，驱动比约 **2.631263**，GP比约 **2.584364**；`ne` 从2577降为2565，`$K=100885203$` 与 `$K=1614163248$` 的表标记都只在v15出现。对照SHA-256为 `fe7caf32162fb4a3fcec958911d2fd4066b5ad734a2dd4ca2eb2340391f5df96`。
 
 两组均重新执行 `retry_actions()`、原始立方和复核、日志及哈希检查，基线曲线类均经完整证书排除。回归还会检查指定表标记只在新路径出现，防止再次发生“表存在但当前路径未触发”的错误归因。v15仍为候选，需完成全项目回归、受控交接和首批生产验收。
 
@@ -10208,7 +10208,7 @@ v15全项目回归以退出码0通过，内部约 **1356.449秒**、墙钟约 **
 
 v16在v15之后只加入这17张表，累计84张表，不包含第8.432节被性能否决的局部查表实验。求解器SHA-256为 `46efb19e159319f7b843882fb2b005bce976a018ff4abb321aec44cf8b2e393d`。前1000项、全部26组见证及31/43组实际解预检通过；预检SHA-256为 `4ed4be1a9879dd5b64eb72941a1f4a65224a362c3b333af88218077fabda316f`，见证报告SHA-256为 `cbb2084e655f052f9b909bf663d2cb2085de7602219723fbbe517729ad01f650`。
 
-对 `$5963567$`，双方禁用倒置的新算输出为：
+对 `$`5963567`$`，双方禁用倒置的新算输出为：
 
 ```text
 SEARCH_OK 5963567 base=713 strong=212 ne=5033 after=0 inverted=0 time=386648
@@ -10217,14 +10217,14 @@ SEARCH_OK 5963567 base=713 strong=212 ne=5031 after=0 inverted=0 time=148586
 
 v15/v16驱动约 **402.299532秒对154.373483秒**，驱动比约 **2.606014**，GP比约 **2.602183**。`MORDELL_INTEGRAL_TABLE K=90519147` 只在v16出现。对照为 `work/joint_descent_v16_5963567_noinvert_comparison.json`，SHA-256 `470d636cc914f6b2e9af9b8f322201b9ee2ff203d874e4bed1c924ff7c57f68c`。
 
-对 `$5964769$`，双方输出为：
+对 `$`5964769`$`，双方输出为：
 
 ```text
 SEARCH_OK 5964769 base=1365 strong=366 ne=12132 after=0 inverted=0 time=211241
 SEARCH_OK 5964769 base=1365 strong=366 ne=12122 after=0 inverted=0 time=48130
 ```
 
-v15/v16驱动约 **213.541345秒对49.184543秒**，驱动比约 **4.341635**，GP比约 **4.388967**。秩1曲线 `$K=7277278512$` 的2个整点分别因非正偏移及非整数 $`r`$ 排除；秩2曲线 `$K=65495506608$` 的4个整点均因坐标不被 $`B`$ 整除而排除。两个表标记只在v16出现，所有幸存者列表为空。对照为 `work/joint_descent_v16_5964769_noinvert_comparison.json`，SHA-256 `41f4ced5c4e82d80511adddeab4f94aa5378e12f8a9b38bbea5a60002e46f84a`。
+v15/v16驱动约 **213.541345秒对49.184543秒**，驱动比约 **4.341635**，GP比约 **4.388967**。秩1曲线 `$`K=7277278512`$` 的2个整点分别因非正偏移及非整数 $`r`$ 排除；秩2曲线 `$`K=65495506608`$` 的4个整点均因坐标不被 $`B`$ 整除而排除。两个表标记只在v16出现，所有幸存者列表为空。对照为 `work/joint_descent_v16_5964769_noinvert_comparison.json`，SHA-256 `41f4ced5c4e82d80511adddeab4f94aa5378e12f8a9b38bbea5a60002e46f84a`。
 
 两份对照均重新执行 `retry_actions()`、见证复核、日志及求解器哈希检查，并验证基线曲线类由完整证书排除。全项目回归还需核对17张表的派生关系和指定表只在v16触发的条件。上述倍率仍是单编号实测，不能外推为全区间吞吐；v16尚未受控交接或部署。
 
@@ -10234,31 +10234,31 @@ v15/v16驱动约 **213.541345秒对49.184543秒**，驱动比约 **4.341635**，
 
 v17在v16之后只加入这12张表，累计96张表，求解器SHA-256为 `3661e0993f80ea8d30a0a74b63d1bb2d9c7a609e7fc7c05b2c7fe03c64984673`。前1000项、全部26组见证及31/43组实际解预检通过；预检SHA-256为 `457edf58ab6e6e02a4b40e8a817c931d39296c1c8d80c2d32879d84389c8b561`，见证报告SHA-256为 `a3ae8e789c6532aa1fb5fb12f0a4a5aa79d893270a3a35d0247aea5bca1770ff`。
 
-`5967053` 的6条完整曲线分别覆盖 `$K=58185648,425401392,1092597168,3828612528,3051313566768,515671992783792`$。其中秩3曲线 `$K=3828612528$` 有10个整点，逐点回代分别为6个坐标整除失败、2个非正偏移和2个非整数 $`r$`，无幸存者。其余有限点也逐一排除，详细分类见 `docs/theory.zh-CN.md` 第153节。
+`5967053` 的6条完整曲线分别覆盖 `$`K=58185648,425401392,1092597168,3828612528,3051313566768,515671992783792``$。其中秩3曲线 `$`K=3828612528`$` 有10个整点，逐点回代分别为6个坐标整除失败、2个非正偏移和2个非整数 $``r`$`，无幸存者。其余有限点也逐一排除，详细分类见 `docs/theory.zh-CN.md` 第153节。
 
-对 `$5967053$` 使用双方禁用倒置的v16/v17全新输出，目录为 `work/joint_descent_v17_5967053_noinvert_v16/` 和 `work/joint_descent_v17_5967053_noinvert_v17/`。对照将检查6个表标记是否只在新路径出现，以及每条曲线的完整回代，而不是仅比较墙钟。另对 `$5971629$` 的秩2空曲线 `$K=83873150052883632$` 做同口径配对，检查其两个覆盖类。两组计算仍在进行，尚无验收倍率；v17仍需全项目回归、受控交接和首批生产证明。
+对 `$`5967053`$` 使用双方禁用倒置的v16/v17全新输出，目录为 `work/joint_descent_v17_5967053_noinvert_v16/` 和 `work/joint_descent_v17_5967053_noinvert_v17/`。对照将检查6个表标记是否只在新路径出现，以及每条曲线的完整回代，而不是仅比较墙钟。另对 `$5971629$` 的秩2空曲线 `$K=83873150052883632$` 做同口径配对，检查其两个覆盖类。两组计算仍在进行，尚无验收倍率；v17仍需全项目回归、受控交接和首批生产证明。
 
 ### 8.436 v16回归通过与v17两组强对照
 
 v16全项目回归以退出码0通过，内部约 **1435.689秒**、墙钟约 **1438.008秒**。日志SHA-256为 `bc998730d724024f4b419c231754539f37ba587080c48a6e03c6dc69b135ec55`，来源记录SHA-256为 `b129b58a461c508a076f8535733aef4e4782bbe9b1135808f7102a2abc15c4bd`。17张新表、累计84张表、全部26组见证和实际触发表配对均通过，随后进入受控交接；交接和首批生产证明仍分别验收。
 
-v17对 `$5967053$` 的配对使用双方 `NOINVERT=1 NOINVERTEDCUBEDESCENT=1 NOCUBEDESCENT=0` 的全新输出：
+v17对 `$`5967053`$` 的配对使用双方 `NOINVERT=1 NOINVERTEDCUBEDESCENT=1 NOCUBEDESCENT=0` 的全新输出：
 
 ```text
 SEARCH_OK 5967053 base=471 strong=123 ne=2110 after=2 inverted=0 time=496236
 SEARCH_OK 5967053 base=471 strong=123 ne=2056 after=0 inverted=0 time=31235
 ```
 
-v16/v17驱动约 **506.968594秒对34.177991秒**，驱动比约 **14.833189**，GP比约 **15.887178**。6个新增表 `$K=58185648,425401392,1092597168,3828612528,3051313566768,515671992783792`$ 均只在v17出现。基线的6个曲线类全部经独立证书和回代排除，成功标记、结束标记、日志和空解集均通过。对照为 `work/joint_descent_v17_5967053_noinvert_comparison.json`，SHA-256 `e40e40b6405df3f3ba69ca9822b924db14c33d8696d5f07e62ab214fb80ef605`。
+v16/v17驱动约 **506.968594秒对34.177991秒**，驱动比约 **14.833189**，GP比约 **15.887178**。6个新增表 `$`K=58185648,425401392,1092597168,3828612528,3051313566768,515671992783792``$ 均只在v17出现。基线的6个曲线类全部经独立证书和回代排除，成功标记、结束标记、日志和空解集均通过。对照为 `work/joint_descent_v17_5967053_noinvert_comparison.json`，SHA-256 `e40e40b6405df3f3ba69ca9822b924db14c33d8696d5f07e62ab214fb80ef605`。
 
-对 `$5971629$`，双方输出为：
+对 `$`5971629`$`，双方输出为：
 
 ```text
 SEARCH_OK 5971629 base=145 strong=70 ne=503 after=0 inverted=0 time=241533
 SEARCH_OK 5971629 base=145 strong=70 ne=493 after=0 inverted=0 time=63546
 ```
 
-v16/v17驱动约 **243.685243秒对64.977732秒**，驱动比约 **3.750289**，GP比约 **3.800916**。秩2空曲线 `$K=83873150052883632$` 的两个覆盖类均实际触发，表标记只在v17出现。对照为 `work/joint_descent_v17_5971629_noinvert_comparison.json`，SHA-256 `8527dd1b3772e13a17d09d317236ab6bd0dfcd96403728dd3eab980b3b3f9d5c`。
+v16/v17驱动约 **243.685243秒对64.977732秒**，驱动比约 **3.750289**，GP比约 **3.800916**。秩2空曲线 `$`K=83873150052883632`$` 的两个覆盖类均实际触发，表标记只在v17出现。对照为 `work/joint_descent_v17_5971629_noinvert_comparison.json`，SHA-256 `8527dd1b3772e13a17d09d317236ab6bd0dfcd96403728dd3eab980b3b3f9d5c`。
 
 两组配对再次表明必须同时检查正确性和性能：6个类全部有独立证据，强倍率来自联合提前排除，不是删减证明。选定编号的结果不能外推为全区间吞吐。v17还需全项目回归、受控交接及首批生产证明，当前仍为候选版本。
 
@@ -10274,7 +10274,7 @@ v16全项目回归以退出码0通过，内部约 **1435.689秒**、墙钟约 **
 
 ### 8.438 v18三类配对及曲线、覆盖类的计数区别
 
-v18在v17之后加入5条完整曲线，累计101张表。`5973839` 的秩2空曲线 `$K=3201267$` 实际触发，双方禁用倒置时，v17/v18输出为：
+v18在v17之后加入5条完整曲线，累计101张表。`5973839` 的秩2空曲线 `$`K=3201267`$` 实际触发，双方禁用倒置时，v17/v18输出为：
 
 ```text
 SEARCH_OK 5973839 base=218 strong=104 ne=402 after=0 inverted=0 time=83183
@@ -10283,7 +10283,7 @@ SEARCH_OK 5973839 base=218 strong=104 ne=400 after=0 inverted=0 time=50648
 
 驱动约 **84.448391秒对51.706338秒**，驱动比约 **1.633231**，GP比约 **1.642375**。对照为 `work/joint_descent_v18_5973839_noinvert_comparison.json`，SHA-256 `3a7a0a2205cb28f7d64924fa81fa33fb8d4be1a293e9c5345ea4e7650fe84b9c`。
 
-`5973501` 的同一条秩1曲线 `$K=537073200$` 有2个整点，覆盖两个下降类，两个类都实际触发表并逐点排除。双方输出为：
+`5973501` 的同一条秩1曲线 `$`K=537073200`$` 有2个整点，覆盖两个下降类，两个类都实际触发表并逐点排除。双方输出为：
 
 ```text
 SEARCH_OK 5973501 base=459 strong=73 ne=644 after=0 inverted=0 time=70038
@@ -10294,7 +10294,7 @@ SEARCH_OK 5973501 base=459 strong=73 ne=642 after=0 inverted=0 time=70487
 
 `5971967` 的3条新空曲线均实际触发，驱动约 **221.437091秒对176.301858秒**，驱动比约 **1.256011**，GP比约 **1.250830**，`ne` 从58489降为58429，`after` 从3降为1。但基线还有 `$K=7387881492528$`、 `$K=1846970373132$` 等其他未解决曲线类，故 `all_classes_excluded=false`，这不是整编号仅靠曲线的证明。对照为 `work/joint_descent_v18_5971967_noinvert_comparison.json`，SHA-256 `df75ed7bf58141fd3b5a508bc4ab1c06bf199ef0dee63601e27429d2ad7dce70`。
 
-审计脚本曾因一条曲线覆盖两个类而误要求“类数等于曲线条数”，已改为按实际覆盖类计数后重新复核，未把首次失败当作通过证据。v18主回归对照采用 `$5973839$`，其余两个对照分别说明性能不保证和部分覆盖边界。v18仍需全项目回归、交接和首批生产验收。
+审计脚本曾因一条曲线覆盖两个类而误要求“类数等于曲线条数”，已改为按实际覆盖类计数后重新复核，未把首次失败当作通过证据。v18主回归对照采用 `$`5973839`$`，其余两个对照分别说明性能不保证和部分覆盖边界。v18仍需全项目回归、交接和首批生产验收。
 
 ### 8.439 v17回归通过与v19两组空曲线配对
 
@@ -10302,7 +10302,7 @@ v17全项目回归以退出码0通过，内部约 **1286.897秒**、墙钟约 **
 
 v19的5条新曲线均为空整点集，含1条秩2曲线，累计106张表。预检SHA-256为 `55339b5db59dd23246fdbf3624fb2c40426821c69731c4af75b282e8ca63f9ec`，见证报告SHA-256为 `1951d7af2e9b1b3ea7c848e5bab6d5b521443908d1ae48bb6c3ba825f6ff176f`。
 
-`5975499` 的秩1空曲线 `$K=42847905958801200$` 覆盖两个类，两个类均实际触发表。双方禁用倒置的新算输出为：
+`5975499` 的秩1空曲线 `$`K=42847905958801200`$` 覆盖两个类，两个类均实际触发表。双方禁用倒置的新算输出为：
 
 ```text
 SEARCH_OK 5975499 base=451 strong=43 ne=1796 after=0 inverted=0 time=88631
@@ -10311,7 +10311,7 @@ SEARCH_OK 5975499 base=451 strong=43 ne=1794 after=0 inverted=0 time=75742
 
 v18/v19驱动约 **89.711606秒对77.616894秒**，驱动比约 **1.155826**，GP比约 **1.170170**。对照为 `work/joint_descent_v19_5975499_noinvert_comparison.json`，SHA-256 `154a06c7acd6f366549b45928018ed7e51bb38928db092aab57946ae6eaf33b7`。
 
-`5975857` 的秩2空曲线 `$K=10589357232$` 实际触发。双方输出为：
+`5975857` 的秩2空曲线 `$`K=10589357232`$` 实际触发。双方输出为：
 
 ```text
 SEARCH_OK 5975857 base=398 strong=269 ne=2917 after=0 inverted=0 time=40286
@@ -10332,7 +10332,7 @@ v17全项目回归以退出码0通过，内部约 **1286.897秒**、墙钟约 **
 
 交接记录为 `work/joint_descent_v17_production_handoff.json`，SHA-256 `ed3bccbd6dd94f1b1579a003ef0de55a013237b4055347be9b4c683e381993ff`；生产清单为 `certificates/joint_descent_v17_solver.json`，SHA-256 `5ae8b5df87922a9a178c95d12c49406ec1d6d29be62c0236bb70682c2de29640`，已设置 `production_changed=true`，所以v17正式替代v16。
 
-另对 `$K=72101042352$` 执行：
+另对 `$`K=72101042352`$` 执行：
 
 ```bash
 K=72101042352 EFFORT=1000 timeout 3600 \
@@ -10359,7 +10359,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/build_next_frontier_table_solver.p
   --base-manifest certificates/joint_descent_v18_solver.json --version v22
 ```
 
-v22直接从v18加入16表，累计117张整点表，求解器SHA-256为 `5050572207681fdca7cff79e13cb7b9a63ffc7508cd0a339c05af06319280703`。它与中间v21并非字节相同，但241个 `$K$` 条件映射（含其他缓存）和非表项代码一致；不能把241误写成整点表数。结构报告为 `work/joint_descent_v22_consolidation_structure.json`，SHA-256 `ae9da3ad2481fb608ee88be75a5790d47af0fe10fb94bdc2ebbb59755d1ed508`。预检SHA-256为 `497c40dcb0bd50deef2bea3e5b556e3c5f6bac877e9a0ae626a0017cf2883066`，见证报告SHA-256为 `56fb2022ab8dec13deab8b169d8cf74039db8d491fa22c85bebcddccf84e0335`。
+v22直接从v18加入16表，累计117张整点表，求解器SHA-256为 `5050572207681fdca7cff79e13cb7b9a63ffc7508cd0a339c05af06319280703`。它与中间v21并非字节相同，但241个 `$`K`$` 条件映射（含其他缓存）和非表项代码一致；不能把241误写成整点表数。结构报告为 `work/joint_descent_v22_consolidation_structure.json`，SHA-256 `ae9da3ad2481fb608ee88be75a5790d47af0fe10fb94bdc2ebbb59755d1ed508`。预检SHA-256为 `497c40dcb0bd50deef2bea3e5b556e3c5f6bac877e9a0ae626a0017cf2883066`，见证报告SHA-256为 `56fb2022ab8dec13deab8b169d8cf74039db8d491fa22c85bebcddccf84e0335`。
 
 `5975747` 的基线是近期独立新算的v19完整证明，v22也全部新算，双方禁用倒置：
 
@@ -10423,15 +10423,15 @@ SEARCH_OK 5989465 base=1668 strong=659 ne=58143 after=0 inverted=0 time=331975
 SEARCH_OK 5989465 base=1668 strong=659 ne=58133 after=0 inverted=0 time=235611
 ```
 
-v23/v24驱动约 **336.839966秒对238.396841秒**，驱动比约 **1.412938**，GP比约 **1.408996**。`MORDELL_INTEGRAL_TABLE K=34303357872 points=8` 只在v24出现；`$K=849072$` 的旧表也仍被使用。对照为 `work/joint_descent_v24_5989465_noinvert_comparison.json`，SHA-256 `2a786cf2bf0e6bbb15f04ce65defb4b9138de5d4f979ce247cfe3d71299aee28`。
+v23/v24驱动约 **336.839966秒对238.396841秒**，驱动比约 **1.412938**，GP比约 **1.408996**。`MORDELL_INTEGRAL_TABLE K=34303357872 points=8` 只在v24出现；`$`K=849072`$` 的旧表也仍被使用。对照为 `work/joint_descent_v24_5989465_noinvert_comparison.json`，SHA-256 `2a786cf2bf0e6bbb15f04ce65defb4b9138de5d4f979ce247cfe3d71299aee28`。
 
-配对重新执行 `retry_actions()`、原始立方和复核、日志及求解器哈希检查，并验证两个基线曲线类均由完整证书排除。修复表8个整点全部回代失败，不是将非空表当成空表。`$\delta=9$` 的其他未决类仍由原后备处理，整编号成功仍要求所有必要分支完成，不能把该结果写成仅靠曲线判坏。
+配对重新执行 `retry_actions()`、原始立方和复核、日志及求解器哈希检查，并验证两个基线曲线类均由完整证书排除。修复表8个整点全部回代失败，不是将非空表当成空表。`$`\delta=9`$` 的其他未决类仍由原后备处理，整编号成功仍要求所有必要分支完成，不能把该结果写成仅靠曲线判坏。
 
-精确关系 `$Q=5G-2P$`、新饱和指数1、完整8点集及回代共同构成修复证据；性能结果与数学修复分开记录。v24仍需全项目回归、受控交接和首批生产证明，1.41倍不能外推为全区间吞吐。后续v25的7条曲线已审计通过，累计131张表，另做预检和配对。
+精确关系 `$`Q=5G-2P`$`、新饱和指数1、完整8点集及回代共同构成修复证据；性能结果与数学修复分开记录。v24仍需全项目回归、受控交接和首批生产证明，1.41倍不能外推为全区间吞吐。后续v25的7条曲线已审计通过，累计131张表，另做预检和配对。
 
 ### 8.445 v25空曲线与六点有限表配对
 
-`5993567` 的空曲线 `$K=105792998832$` 实际触发。双方禁用倒置的新算输出为：
+`5993567` 的空曲线 `$`K=105792998832`$` 实际触发。双方禁用倒置的新算输出为：
 
 ```text
 SEARCH_OK 5993567 base=85 strong=59 ne=935 after=0 inverted=0 time=300008
@@ -10440,7 +10440,7 @@ SEARCH_OK 5993567 base=85 strong=59 ne=931 after=0 inverted=0 time=63613
 
 v24/v25驱动约 **310.385527秒对63.817668秒**，驱动比约 **4.863630**，GP比约 **4.716143**。对照为 `work/joint_descent_v25_5993567_noinvert_comparison.json`，SHA-256 `085f3972bf270ad70b01ce827372719406d85d7c216da8c66d5d6d21ffabbd04`。
 
-`5991523` 的秩2曲线 `$K=2404028592$` 有6个整点，全部回代排除。双方输出为：
+`5991523` 的秩2曲线 `$`K=2404028592`$` 有6个整点，全部回代排除。双方输出为：
 
 ```text
 SEARCH_OK 5991523 base=911 strong=529 ne=493 after=0 inverted=0 time=85148
@@ -10463,7 +10463,7 @@ v23全项目回归以退出码0通过，内部约 **1339.803秒**、墙钟约 **
 
 交接记录为 `work/joint_descent_v23_production_handoff.json`，SHA-256 `0d23f4bcfbacaa69cb098162ca3ac42e946f01d6374f8d04333a654e23f3bcb5`；生产清单为 `certificates/joint_descent_v23_solver.json`，SHA-256 `93ab7547d254e5257172325d2a808d687d7b3bf57c4ad02ace56d6df7d61a3b7`，已设置 `production_changed=true`，所以v23正式替代综合v22。
 
-对 `$K=72101042352$` 的独立 `ellheegner` 求点设置600秒上限，退出码124，未返回点。`work/mordell_5903983_ellheegner_K72101042352.txt` 为空，伴随日志仅含栈调整警告。`work/mordell_5903983_ellheegner_gap.json` 绑定退出码、耗时和文件哈希，SHA-256 `4c1a13e41bb4dc1cb63c565a71a70cfecbdab1712bf860f7fe10dd28d0e0e027`。该结果没有新生成元、没有新秩证据、没有整点证书，绝不能据此推断空曲线，完整后备仍必需。
+对 `$`K=72101042352`$` 的独立 `ellheegner` 求点设置600秒上限，退出码124，未返回点。`work/mordell_5903983_ellheegner_K72101042352.txt` 为空，伴随日志仅含栈调整警告。`work/mordell_5903983_ellheegner_gap.json` 绑定退出码、耗时和文件哈希，SHA-256 `4c1a13e41bb4dc1cb63c565a71a70cfecbdab1712bf860f7fe10dd28d0e0e027`。该结果没有新生成元、没有新秩证据、没有整点证书，绝不能据此推断空曲线，完整后备仍必需。
 
 v24的全项目回归和v26的证据复核继续分开推进，一千万全量判定尚未完成。
 
@@ -10471,7 +10471,7 @@ v24的全项目回归和v26的证据复核继续分开推进，一千万全量�
 
 v24全项目回归以退出码0通过，内部约 **1167.446秒**、墙钟约 **1170.493秒**。日志SHA-256为 `02d104c431cc167e05e9d666a841c0cc69afb0df676e8450f3924a4dda2eea3f`，来源记录SHA-256为 `96db10e2403164436a038769ee5776b69c0322c315de33f3338c000649fb8317`。饱和修复的完整8点曲线、两个配对曲线类、前1000项和全部26组见证均通过，随后进入受控交接。
 
-v26的5条新曲线均为空整点集，累计136张表。`5995793` 的空曲线 `$K=16992654363$` 实际触发，双方禁用倒置时输出为：
+v26的5条新曲线均为空整点集，累计136张表。`5995793` 的空曲线 `$`K=16992654363`$` 实际触发，双方禁用倒置时输出为：
 
 ```text
 SEARCH_OK 5995793 base=513 strong=144 ne=901 after=0 inverted=0 time=141650
@@ -10480,7 +10480,7 @@ SEARCH_OK 5995793 base=513 strong=144 ne=899 after=0 inverted=0 time=92070
 
 v25/v26驱动约 **144.161949秒对93.157665秒**，驱动比约 **1.547505**，GP比约 **1.538503**。对照为 `work/joint_descent_v26_5995793_noinvert_comparison.json`，SHA-256 `5224d609b9e0eceadab5e025c391e2978557629dd828137e8325dacd66b60498`。
 
-`5995823` 的空曲线 `$K=2760272667$` 实际触发，双方输出为：
+`5995823` 的空曲线 `$`K=2760272667`$` 实际触发，双方输出为：
 
 ```text
 SEARCH_OK 5995823 base=122 strong=82 ne=269 after=0 inverted=0 time=139455
@@ -10513,7 +10513,7 @@ v25全项目回归以退出码0通过，内部约 **1226.291秒**、墙钟约 **
 
 中间v27的两组完整配对予以保留：`5998127` 的空曲线使v26/v27驱动约 **281.278198秒对130.881400秒**，驱动比约 **2.149108**，GP比约 **2.077939**，对照SHA-256 `941de7444de06bfcdaf9988c4c1ee2d57014c426d8c022f89dbf9e9619583bc4`；`6000251` 的两点曲线驱动约 **126.786492秒对93.450520秒**，驱动比约 **1.356723**，GP比约 **1.341903**，对照SHA-256 `deaa2af86750329a989346fbd21ee58b5553cb33d1274d7dac25dc8bc44fb606`。这些中间版本不逐个部署，只保留候选和性能证据。
 
-综合v29主对照 `$6000751$` 使用近期新鲜v27基线和新算v29，双方禁用倒置：
+综合v29主对照 `$`6000751`$` 使用近期新鲜v27基线和新算v29，双方禁用倒置：
 
 ```text
 SEARCH_OK 6000751 base=318 strong=174 ne=1392 after=0 inverted=0 time=41079
@@ -10522,7 +10522,7 @@ SEARCH_OK 6000751 base=318 strong=174 ne=1388 after=0 inverted=0 time=30374
 
 驱动约 **42.011629秒对30.509457秒**，驱动比约 **1.377003**，GP比约 **1.352440**。秩2空曲线只在v29触发并排除一个新曲线类，但 `$K=299243871723$` 和 `$K=108027037692003$` 仍未解决，所以 `all_classes_excluded=false`，属于部分覆盖而非整编号仅靠曲线证明。对照为 `work/joint_descent_v29_6000751_noinvert_comparison.json`，SHA-256 `0edb9ebcabd9aafa11748a3eea64b410840c48dbe80978eb90e611cc8b505816`。
 
-标准回归针对该标记只核验激活类的证书及无幸存点，保留其他未解决 `$K$` 和完整后备，不删除缺失证据。v29仍需自身的全项目回归、受控交接及首批生产证明，部分覆盖和强收益都不能替代这些步骤。
+标准回归针对该标记只核验激活类的证书及无幸存点，保留其他未解决 `$`K`$` 和完整后备，不删除缺失证据。v29仍需自身的全项目回归、受控交接及首批生产证明，部分覆盖和强收益都不能替代这些步骤。
 
 ### 8.450 v25正式部署与综合v29、v30候选
 
@@ -10534,11 +10534,11 @@ v25全项目回归以退出码0通过，内部约 **1226.291秒**、墙钟约 **
 
 交接记录为 `work/joint_descent_v25_production_handoff.json`，SHA-256 `d3961617180fbb13cd8df0de52436f00ecac1e9ece1a2be5555b5ed17ba93a63`；生产清单为 `certificates/joint_descent_v25_solver.json`，SHA-256 `5158217c4b342cee0e4be3dd31f76a9b7b767ba933a315f0710efec070690d1c`，已设置 `production_changed=true`，所以v25正式替代v24。
 
-综合v29直接从v25加入12表，正在全项目回归，部分覆盖检查保留未解决 `$K$` 和完整后备。后续6条空曲线形成v30候选，累计149张表，预检SHA-256为 `a609cd0f7d93756f49ad1ad726ab73bfffd67a9053db4d735743e2dd56ec76eb`，配对另算。中间v26/v27/v28不逐个部署，任何后续生产版本仍须依次完成综合回归、受控交接和首批新鲜证明。
+综合v29直接从v25加入12表，正在全项目回归，部分覆盖检查保留未解决 `$`K`$` 和完整后备。后续6条空曲线形成v30候选，累计149张表，预检SHA-256为 `a609cd0f7d93756f49ad1ad726ab73bfffd67a9053db4d735743e2dd56ec76eb`，配对另算。中间v26/v27/v28不逐个部署，任何后续生产版本仍须依次完成综合回归、受控交接和首批新鲜证明。
 
 ### 8.451 v30空曲线两类与秩2空曲线配对
 
-`6003249` 的空曲线 `$K=125509834800$` 覆盖两个下降类并均实际触发。双方禁用倒置的新算输出为：
+`6003249` 的空曲线 `$`K=125509834800`$` 覆盖两个下降类并均实际触发。双方禁用倒置的新算输出为：
 
 ```text
 SEARCH_OK 6003249 base=339 strong=111 ne=255 after=0 inverted=0 time=123831
@@ -10547,7 +10547,7 @@ SEARCH_OK 6003249 base=339 strong=111 ne=253 after=0 inverted=0 time=71669
 
 v29/v30驱动约 **128.191733秒对73.953784秒**，驱动比约 **1.733403**，GP比约 **1.727818**。对照为 `work/joint_descent_v30_6003249_noinvert_comparison.json`，SHA-256 `870363d207a75d187ae3bd7a0ed8c524270b90ab1cae2564ae9f36059f48d2ad`。
 
-`6002999` 的秩2空曲线 `$K=5386800$` 实际触发。双方输出为：
+`6002999` 的秩2空曲线 `$`K=5386800`$` 实际触发。双方输出为：
 
 ```text
 SEARCH_OK 6002999 base=285 strong=139 ne=259 after=0 inverted=0 time=41852
@@ -10560,7 +10560,7 @@ v29/v30驱动约 **44.610018秒对40.801631秒**，驱动比约 **1.093339**，G
 
 ### 8.452 综合v29正式部署与v31空曲线配对
 
-综合v29全项目回归以退出码0通过，内部约 **1279.390秒**、墙钟约 **1281.849秒**。日志SHA-256为 `227a5dbd341d2300e3980666f2c327c5560a8910ddd4d5da57f67d748aad5826`，来源记录SHA-256为 `07464f1fcf52176df371362e286920dc5576a9aa5797c629328acbfbd853848a`。12张新表直接从v25派生，累计143张整点表，部分覆盖检查明确 `joint_descent_paired_partial_curve_coverage=true`，只计1个新排除类，保留另外两个未解决 `$K$`。
+综合v29全项目回归以退出码0通过，内部约 **1279.390秒**、墙钟约 **1281.849秒**。日志SHA-256为 `227a5dbd341d2300e3980666f2c327c5560a8910ddd4d5da57f67d748aad5826`，来源记录SHA-256为 `07464f1fcf52176df371362e286920dc5576a9aa5797c629328acbfbd853848a`。12张新表直接从v25派生，累计143张整点表，部分覆盖检查明确 `joint_descent_paired_partial_curve_coverage=true`，只计1个新排除类，保留另外两个未解决 `$`K`$`。
 
 受控交接约 **132.871754秒**，24个在途编号均未完成并全部隔离，合并新增 **9个认证**、零拒绝；交接时认证数 **6089810**、连续前缀 **6009976**。冻结记录SHA-256为 `75459c374420bb57faaee7ebb9eb9547d3b4a4d007b023ae7522372891a3190c`，抢救报告为 `work/joint_descent_v29_salvage.json`，SHA-256为 `eb7f56d6d936a7c87d27c975a49271e948a3b44ded3e243a7cde31f89490635d`。旧v25调度器定向退出且锁释放后，新24路任务 `bash-468c7n2p` 启动，Python进程1941830。
 
@@ -10568,7 +10568,7 @@ v29/v30驱动约 **44.610018秒对40.801631秒**，驱动比约 **1.093339**，G
 
 交接记录为 `work/joint_descent_v29_production_handoff.json`，SHA-256 `811ac9c5be9e42d0e279c9c92216221c1e21fa3ff1a61e100ff6aa2c95b95f18`；生产清单为 `certificates/joint_descent_v29_solver.json`，SHA-256 `76bda57c7b272ac5e985a605b6e2000ee1b5456046741922f9d87d39292f0c72`，已设置 `production_changed=true`，所以综合v29正式替代v25，中间v26/v27/v28不逐个部署。
 
-v31对 `$6008879$`，双方禁用倒置时，v30/v31驱动约 **132.973664秒对104.546073秒**，驱动比约 **1.271914**，GP比约 **1.273373**，`ne` 从653降为651。对照为 `work/joint_descent_v31_6008879_noinvert_comparison.json`，SHA-256 `eccabd5c491534f7627765daeafe8b719cba241b22187ce28f542234097dc264`。对 `$6009391$`，驱动约 **67.977013秒对25.624798秒**，驱动比约 **2.652782**，GP比约 **2.713791**，`ne` 从694降为690。对照为 `work/joint_descent_v31_6009391_noinvert_comparison.json`，SHA-256 `327ecb23d35571b6bd520693cd0a35ab510dfc86e1e28daf063526f8a5a2fd31`。
+v31对 `$`6008879`$`，双方禁用倒置时，v30/v31驱动约 **132.973664秒对104.546073秒**，驱动比约 **1.271914**，GP比约 **1.273373**，`ne` 从653降为651。对照为 `work/joint_descent_v31_6008879_noinvert_comparison.json`，SHA-256 `eccabd5c491534f7627765daeafe8b719cba241b22187ce28f542234097dc264`。对 `$`6009391`$`，驱动约 **67.977013秒对25.624798秒**，驱动比约 **2.652782**，GP比约 **2.713791**，`ne` 从694降为690。对照为 `work/joint_descent_v31_6009391_noinvert_comparison.json`，SHA-256 `327ecb23d35571b6bd520693cd0a35ab510dfc86e1e28daf063526f8a5a2fd31`。
 
 两组均重新执行 `retry_actions()`、见证复核、日志和求解器哈希检查，指定表只在v31出现，曲线证书及回代通过。倍率只属于选定编号，不能外推为全区间吞吐。v30正在全项目回归，v31仍需自己的回归、交接和首批生产证明。
 
@@ -10659,7 +10659,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/build_next_frontier_table_solver.p
 
 审计SHA-256为 `7d05fdb86ad5d64131297b34ff1978cd941c7748b252177da75d5bec13641a9a`，v33求解器SHA-256为 `c9b1af7445c516e6cbc67566c9bb529717cfde88c7ba8b240083addf89941500`。前1000项、23个非立方好数的26组见证及实际解预检全部通过，预检SHA-256为 `c1ef51003ad68e80be65df0e153cf5cd1d6c3446c978aef2b91584bb79abeb8c`。
 
-新增通用配对工具 `experiments/compare_frontier_table_pair.py`，SHA-256 `c95202f9c7f34f1cc25f97636a911f9223ca429e4f2e3782ee92106bd5da7497`。它依次新算基线和候选，不允许复用旧输出，复核 `retry_actions()`、解、日志、证书和哈希，并要求每个指定 `$K$` 的表标记只在候选出现。运行方式：
+新增通用配对工具 `experiments/compare_frontier_table_pair.py`，SHA-256 `c95202f9c7f34f1cc25f97636a911f9223ca429e4f2e3782ee92106bd5da7497`。它依次新算基线和候选，不允许复用旧输出，复核 `retry_actions()`、解、日志、证书和哈希，并要求每个指定 `$`K`$` 的表标记只在候选出现。运行方式：
 
 ```bash
 export NOINVERT=1 NOINVERTEDCUBEDESCENT=1 NOCUBEDESCENT=0
@@ -10709,7 +10709,7 @@ for point in data[3]:
 
 v34求解器SHA-256为 `2c7934c2d799f98f4fcdadd5dcebce86b75491d36831722c4b350ffae6e1b288`，清单SHA-256为 `e4b4fc9bc8874e08c9b6aea20f028c8422d8bce90b3f465c3ad4b229b9946b6d`。预检SHA-256为 `80b6ea924bef2d0d8dfce134f93d6bcf08d6d2f326592e36b2e4c504f3efee99`。`6023767` 的无倒置配对驱动比 **1.805011**、GP比 **1.849143**，对照SHA-256为 `5f622b03be0c86ce13709551041777d38448978d017d8296be3e6f4abfa93ba9`。全项目回归任务为 `bash-9zktcv6u`，来源记录SHA-256为 `bffcc909bc54716bc90225ae6bb25c3ece5f2785b6d80c1141192dab4368c7c5`，本节写入时尚未完成。
 
-历史批次报告为 `work/iterative_saturation_retries/report.json`，SHA-256 `720657811b0186196a0141201046edf4f9b2712995fa9b20e5eaf3b23362a521`。7份输出全部在第二轮完成，去重为6条曲线、10个编号—类应用。完整后备 `source_proof` 与类来源 `class_source` 分开验哈希，重复 `$K=2510661123$` 使用通用证书，同时保留 `5429009` 的额外应用。提升过程持有全部相关曲线锁，旧失败文件先隔离再写入新证书；任一幸存者都会中止批次。审计为 `work/mordell_table_watch/iterative_saturation_historical_batch_audit.json`，SHA-256 `d883a4c56f8312bebbfeffbc54e818b807e17dc1379c652cc3c4c26324f797a7`。
+历史批次报告为 `work/iterative_saturation_retries/report.json`，SHA-256 `720657811b0186196a0141201046edf4f9b2712995fa9b20e5eaf3b23362a521`。7份输出全部在第二轮完成，去重为6条曲线、10个编号—类应用。完整后备 `source_proof` 与类来源 `class_source` 分开验哈希，重复 `$`K=2510661123`$` 使用通用证书，同时保留 `5429009` 的额外应用。提升过程持有全部相关曲线锁，旧失败文件先隔离再写入新证书；任一幸存者都会中止批次。审计为 `work/mordell_table_watch/iterative_saturation_historical_batch_audit.json`，SHA-256 `d883a4c56f8312bebbfeffbc54e818b807e17dc1379c652cc3c4c26324f797a7`。
 
 v35求解器SHA-256为 `52deea7716182e8360f06bbcdf6dbccfcbf32d974a35b08e48004060605a797b`，清单SHA-256为 `83474f4ddf485a56694c021f2a247479bf34d9f6a1393fe6d6b81396c1ff7a5c`。三组配对完整保留：强收益、温和收益和部分覆盖下的混合口径，不能选择性删除。v36求解器SHA-256为 `5ea250dccc1594c47d1604f71fb3e3338d6c265fc6dfe8a6e7af9ee165a1bcb4`，共164表，预检SHA-256为 `4b38ac7d03238c887ffea6d787f1dba509cc4660c90d2462f298aab7f5c76b35`。六组历史配对使用 `experiments/compare_frontier_table_pair.py` 逐编号执行，未将旧编号重新计为新增认证。
 
@@ -10764,7 +10764,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/freeze_frontier_handoff.py \
 
 第二批迭代恢复报告为 `work/iterative_saturation_retries/report_second.json`，SHA-256 `0fb3bb8f45d7c05985d0887b6566a374c82a405922851d4286020a9a5e5b08ad`。`K=704199123$` 被另一流程用本原生成元独立完成，而且旧求解器已有空表，故不得覆盖或重复插入。`K=3402847532187$` 才是新表，其两点回代分别因 `$N<0$` 和 `$r$` 非整数排除。提升后再次从正式证书重建审计，分别记录独立证书和迭代原件，完整审计SHA-256为 `684519d6ce14aefdaaadd0bc97c6be8d8539af04f898341aee9b79df0187565d`。
 
-为只插入新 `$K$`，将两条恢复应用拆成 `curves` 与 `already_covered_applications`，形成 `work/mordell_table_watch/iterative_saturation_second_batch_new_tables_audit.json`，SHA-256 `51aa4b988d9e15d823b3ccd02116ec7d349727cca8648be8eec262bbbb3ab364`。构建命令为：
+为只插入新 `$`K`$`，将两条恢复应用拆成 `curves` 与 `already_covered_applications`，形成 `work/mordell_table_watch/iterative_saturation_second_batch_new_tables_audit.json`，SHA-256 `51aa4b988d9e15d823b3ccd02116ec7d349727cca8648be8eec262bbbb3ab364`。构建命令为：
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 experiments/build_next_frontier_table_solver.py \
@@ -10773,7 +10773,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/build_next_frontier_table_solver.p
   --base-manifest certificates/joint_descent_v36_solver.json --version v37
 ```
 
-v37求解器SHA-256为 `c5427ea769777957da34d2efe98ea6c36f4f050c0ab6c313a9dd602b5efd0785`，累计165表，预检SHA-256为 `dc96f88011d7b859c1b1d865818cdbdf507d5c7c7e5980513a50a27ccd260581`。`6035153` 的配对驱动约 **117.753125秒对113.316708秒**，驱动比 **1.039151**、GP比 **1.054691**，`$ne$` 从185降为183。对照SHA-256为 `07abdddabd1d2b22b919a2c3d6dfb05e4aa5274e8c5d4b5d4f65f785569b2f15`，候选清单SHA-256为 `1db06707d5a3489227614bdc2e2a8caa5679ad4fe39a61cff35e52dd80afb808`，仍未部署。
+v37求解器SHA-256为 `c5427ea769777957da34d2efe98ea6c36f4f050c0ab6c313a9dd602b5efd0785`，累计165表，预检SHA-256为 `dc96f88011d7b859c1b1d865818cdbdf507d5c7c7e5980513a50a27ccd260581`。`6035153` 的配对驱动约 **117.753125秒对113.316708秒**，驱动比 **1.039151**、GP比 **1.054691**，`$`ne`$` 从185降为183。对照SHA-256为 `07abdddabd1d2b22b919a2c3d6dfb05e4aa5274e8c5d4b5d4f65f785569b2f15`，候选清单SHA-256为 `1db06707d5a3489227614bdc2e2a8caa5679ad4fe39a61cff35e52dd80afb808`，仍未部署。
 
 v35回归任务 `bash-xwy7xyiu` 正在运行，来源记录SHA-256为 `fa95cded4feb383fe230ed5569cbced2cac0a3b30f6601b94ff17105c074d4b1`，脚本SHA-256为 `1be54a7d3b1ee8aeb736f571ae0c4a7b86fbcf57597ad137a02753b83410a8a7`，调度器SHA-256为 `e276325d08f2f2a1aa8b85ef118b29ffa8482c7145ddd8d2f246f6fbcc039375`。回归扩展逐项验证 `additional_paired_benchmarks`，单独验证 `unactivated_paired_benchmarks` 的双方无表调用、历史类来源与回代，并逐个检查 `additional_applications` 而不重复生成表项。以上扩展必须由各版本实际通过，不能只看代码存在便视为验收。
 
@@ -10854,7 +10854,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/build_next_frontier_table_solver.p
 
 v40求解器SHA-256为 `7e0f1ae9bc269baadef945eb7306b1def2427368e8a721f9f209b26b97f4b527`，累计169表。预检SHA-256为 `3ae11c11cefe62116827ade2d463f802673b3a1006db543ff5b5304e36bac2e1`，前1000项、全部已知见证和实际解测试通过。
 
-使用通用配对工具在双方禁用倒置的情况下新算完整证明，v39/v40驱动约 **187.022437秒对86.097141秒**，驱动比 **2.172226**；GP为 **184008毫秒对82811毫秒**，GP比 **2.222024**，`$ne$` 从11236降为11232。对照为 `work/joint_descent_v40_6058529_noinvert_comparison.json`，SHA-256 `027905d12e9e8ba47345dec68ed85e850281b41afd8f1b49439f1fddd36bee1b`。候选清单SHA-256为 `6ffa0571f6420301ac18d996e51c0ecda07d30b2abde33d91e6ae0eaf1762382`，保持 `production_changed=false`。
+使用通用配对工具在双方禁用倒置的情况下新算完整证明，v39/v40驱动约 **187.022437秒对86.097141秒**，驱动比 **2.172226**；GP为 **184008毫秒对82811毫秒**，GP比 **2.222024**，`$`ne`$` 从11236降为11232。对照为 `work/joint_descent_v40_6058529_noinvert_comparison.json`，SHA-256 `027905d12e9e8ba47345dec68ed85e850281b41afd8f1b49439f1fddd36bee1b`。候选清单SHA-256为 `6ffa0571f6420301ac18d996e51c0ecda07d30b2abde33d91e6ae0eaf1762382`，保持 `production_changed=false`。
 
 这是选定编号的单点实测，不是全区间吞吐。v37重跑仍在进行，v38、v39、v40必须按顺序完成回归、交接和首批生产验收。最新全局快照为认证数 **6143618**、连续前缀 **6060808**。
 
@@ -10862,7 +10862,7 @@ v40求解器SHA-256为 `7e0f1ae9bc269baadef945eb7306b1def2427368e8a721f9f209b26b
 
 `6060419,K=49007722032$` 的精确秩为1、饱和指数为1，完整整点枚举为空。对应类为 `$\delta=3,(g,a,b,c)=(1,569,10651,1)$`，独立审计SHA-256为 `ddc7012a50938195c92e91cd53a1cad04eff84b033c0a57dda7f842716941e8a`。v41从v40直接派生，求解器SHA-256为 `09182019a1669535d5fcf30e85c7c3c2befc98c9de5dd8968f93d995645e722f`，累计170表，预检SHA-256为 `706e05c62c31741290a95f91307cfbcea0a33ed5f1fc676a253909ce4399e646`。
 
-双方禁用倒置的新算完整证明均成功，目标表只在v41出现，`unresolved` 从1类降为0类，`$ne$` 从61862降为61858。但驱动约 **181.351553秒对193.848943秒**，驱动比 **0.935530**；GP为 **176093毫秒对185240毫秒**，GP比 **0.950621**。因此 `observed_speedup=false`、`deployment_recommendation=HOLD_NO_MEASURED_SPEEDUP`，不能写成加速。
+双方禁用倒置的新算完整证明均成功，目标表只在v41出现，`unresolved` 从1类降为0类，`$`ne`$` 从61862降为61858。但驱动约 **181.351553秒对193.848943秒**，驱动比 **0.935530**；GP为 **176093毫秒对185240毫秒**，GP比 **0.950621**。因此 `observed_speedup=false`、`deployment_recommendation=HOLD_NO_MEASURED_SPEEDUP`，不能写成加速。
 
 对照为 `work/joint_descent_v41_6060419_noinvert_comparison.json`，SHA-256 `f951711c6db3304cbcc4e02307b217f354d44afb8100f24e18fb43cbcd7c00ac`。候选清单SHA-256为 `75d64bc5b115430f3194d49933d7684a11fa6f72c839e60bc3d9b51ab6f63005`，保持 `production_changed=false`。该阴性证据与v40的正收益同等保留，既不证明表总是变慢，也不允许宣称本例加速。
 
@@ -10878,7 +10878,7 @@ v37重跑全项目回归以退出码0通过，内部约 **1389.485秒**、墙钟
 
 v38回归任务为 `bash-odapw3hr`，来源记录SHA-256为 `03bd3b3da9b9967165e04f4aa7489f8fe728e02ba5a7c6e73283eee9b6885879`，脚本SHA-256为 `ff8ac9b6dbe016d17ebd44c2be745f97748d64ac0b3d1b5f6dc53bb68023ce66`，调度器SHA-256为 `e50914c2249182ad64c1adb0d6246f38abefe51fe0c15181fc2439b0b106cf5d`，候选清单SHA-256为 `77f9d8c1ca8064eea38fa7bc89b2c5a5c3d5fbc20a8f26f956d5d6ccae2a655c`。v39、v40、v41尚未按顺序部署。
 
-最新全局快照为认证数 **6148469**，连续前缀仍为 **6062078**，不能把分散认证的增长误写为连续前缀贯通。最终完成仍要求 `$1\le n\le10^7$` 全部具有完整分类、见证复核、无未决项且无冲突。
+最新全局快照为认证数 **6148469**，连续前缀仍为 **6062078**，不能把分散认证的增长误写为连续前缀贯通。最终完成仍要求 `$`1\le n\le10^7`$` 全部具有完整分类、见证复核、无未决项且无冲突。
 
 ### 8.464 v38生产封存与缺生成元失败记录
 
@@ -10886,7 +10886,7 @@ v38全项目回归以退出码0通过，内部约 **1194.917秒**、墙钟约 **
 
 从v37交接时使用PID2761164，交接约 **117.014325秒**，24个未完成编号全部隔离并新增12个认证。冻结记录SHA-256为 `8c752737a3828e9bb53cb8ef500d81c70c03fabf107e9bb9860cebd3b938d98b`，抢救报告SHA-256为 `b798e45e28a30cf4481c89e33093dc9fc92ff4c191aff73a9f47a5d32fa07c25`。新任务 `bash-2t70hybb` 的Python进程为2848330。首批10份新鲜证明全部通过，新增9个认证、去重1个、零拒绝、零冲突；验收时认证数 **6151488**、连续前缀 **6063552**。验收SHA-256为 `ac54191c0f95c27e40540b284c6ee187ddcb5f45e94960364b8e49d95f69fb4f`，交接记录SHA-256为 `42d21b50e03d7311de88ae55d17360ca289708fd77d97d20e4f77068759e4b62`，生产清单SHA-256为 `c956063e48bf419a6cb1fce964a818cfc629fbb4fa3eb677e2e386cc7c941390`。
 
-对 `$K=7055769946030272$`，`ellheegner` 返回 `e_STACK`，输出SHA-256为 `7c15c3ce000ee34fe08c234e5d00d8072eaf273147a53e8a3f7938791080c387`。Sage正确初始化后的求点在300秒超时，输出SHA-256为 `7e50cc79e445877d0be1c584e6b51a8350ad40b7b004f6f20ebeffdea0e0f710`，日志为空。PARI `effort=100` 也300秒超时，输出为空，伴随日志SHA-256为 `909f85ad26d0257eb9b71b0d400f1ddc2c478293b71e0c26d9d24c83f3cfeb05`。这些结果都没有生成元，不是空曲线证明。
+对 `$`K=7055769946030272`$`，`ellheegner` 返回 `e_STACK`，输出SHA-256为 `7c15c3ce000ee34fe08c234e5d00d8072eaf273147a53e8a3f7938791080c387`。Sage正确初始化后的求点在300秒超时，输出SHA-256为 `7e50cc79e445877d0be1c584e6b51a8350ad40b7b004f6f20ebeffdea0e0f710`，日志为空。PARI `effort=100` 也300秒超时，输出为空，伴随日志SHA-256为 `909f85ad26d0257eb9b71b0d400f1ddc2c478293b71e0c26d9d24c83f3cfeb05`。这些结果都没有生成元，不是空曲线证明。
 
 200以内全部素数模的联合局部探针也未得到排除，报告SHA-256为 `368ff4d7362f085a4073cea339cbade7d42f2c8d3d9c0bf406d086d025f2d0af`。综合失败记录为 `work/mordell_6062079_generator_attempts_gap.json`，SHA-256 `a649f4c3391a830f8171f89a32aebc762ec158977f2cdeeeb207b2ef401b4f12`，明确 `integral_point_certificate=false`、`complete_fallback_required=true`。v39回归任务为 `bash-7ent8rwx`，来源记录SHA-256为 `ed4f11d05ca66af15f83c5193527fc4d4bd889763b344ff5eb978eabe9ce0076`，尚未交接。最新全局快照为认证数 **6152473**、连续前缀 **6063552**。
 
@@ -10903,7 +10903,7 @@ CHUNK_FINISHED 6062079 6062079
 
 重新执行 `retry_actions()` 和原始立方和见证检查均通过，解集为空。证明SHA-256为 `700fab3971e4b1d27a30b7fa5179e95edfaabd770c7821e4bc9dacaab7930011`，日志SHA-256为 `32c48d4267646257abe0af91b57b2d17e45c946d276803ccbd228fa1a90ecc13`。
 
-综合记录为 `work/mordell_6062079_local_and_generator_gap_with_fallback.json`，SHA-256 `4874c1fa9105c3c9e2e7b115b85e202bb5e783f836febd5975d46fed5d0eb34e`，明确 `curve_table_activated=false` 而 `complete_fallback_completed=true`。连续前缀已越过该编号至 **6063552**，最新认证数为 **6154523**。这证明缺生成元不妨碍独立完整后备，但不证明该 `$K$` 的整点表已完成。v39回归仍在运行，后续版本仍按顺序验收。
+综合记录为 `work/mordell_6062079_local_and_generator_gap_with_fallback.json`，SHA-256 `4874c1fa9105c3c9e2e7b115b85e202bb5e783f836febd5975d46fed5d0eb34e`，明确 `curve_table_activated=false` 而 `complete_fallback_completed=true`。连续前缀已越过该编号至 **6063552**，最新认证数为 **6154523**。这证明缺生成元不妨碍独立完整后备，但不证明该 `$`K`$` 的整点表已完成。v39回归仍在运行，后续版本仍按顺序验收。
 
 ### 8.466 v39生产封存与首批去重证据
 
@@ -10955,9 +10955,9 @@ v43新任务 `bash-lwf166hj` 的Python调度进程为3209137。首批 **5份** �
 
 恢复脚本把点作为种子交给 `rank_curve_with_points.gp`，先检查 `ellisoncurve`，再生成唯一的 `TARGET_K` 精确秩记录。播种日志为空，旧缺点文件保留到 `work/incomplete_outputs`，不直接覆盖成成功结果。两条曲线分别由Sage验证非平凡扭点处理、饱和指数1和完整空整点集，恢复总耗时约 **2.053795秒**、**1.899349秒**。证书为 `certificates/mordell_K8795692827_6082513_integral.json`、`certificates/mordell_K3455152376283_6081359_integral.json`，SHA-256分别为 `a2a8eddc62e890ca76ee2d5a9d73df99895900d7f49810a09efe4155dab8f599`、`eb2af06a62f5f3283ced21698b023300f55c6f3eecd65e96f5a0d451e5b5628b`。
 
-逐类回代再次用原始完整证明和曲线证书独立执行，审计 `work/rank_point_curve_recovery_integral_audit.json` 的SHA-256为 `e1ce95c37aafaab10a328112563a022fe6e419aef7f3e9f4e663721ae1abc715`，两条曲线的所有对应类均无幸存点。可复用驱动为 `experiments/recover_rank_point_curve.py`，其输入只含 `$n:K$`、时间和worker参数；单个失败仍输出未决，绝不自动判坏。
+逐类回代再次用原始完整证明和曲线证书独立执行，审计 `work/rank_point_curve_recovery_integral_audit.json` 的SHA-256为 `e1ce95c37aafaab10a328112563a022fe6e419aef7f3e9f4e663721ae1abc715`，两条曲线的所有对应类均无幸存点。可复用驱动为 `experiments/recover_rank_point_curve.py`，其输入只含 `$`n:K`$`、时间和worker参数；单个失败仍输出未决，绝不自动判坏。
 
-v44单独两张空曲线预检通过，第一组 `6086193,K=2046919923$` 驱动比 **1.618614**、GP比 **1.643786**，对照SHA-256为 `b00b1ec3763fed57f299c2ea4a6e554d158bb1d759592aa3f05f8541efbbbe30`。第二组 `6087089,K=287394891507$` 驱动比 **0.987993**、GP比 **0.995601**，对照SHA-256为 `999484ff4da5f7951cf9220f80908f8147ecf06020fd9de022f35bd82ead3f22`，未显示加速，故不纳入当前生产候选。
+v44单独两张空曲线预检通过，第一组 `6086193,K=2046919923$`` 驱动比 **1.618614**、GP比 **1.643786**，对照SHA-256为 `b00b1ec3763fed57f299c2ea4a6e554d158bb1d759592aa3f05f8541efbbbe30`。第二组 `6087089,K=287394891507`$` 驱动比 **0.987993**、GP比 **0.995601**，对照SHA-256为 `999484ff4da5f7951cf9220f80908f8147ecf06020fd9de022f35bd82ead3f22`，未显示加速，故不纳入当前生产候选。
 
 v45曾作为三条新表的组合实验候选；v46进一步加入已经实测加速的 `6086193`，直接从v43派生，共177张表。`6087089` 仍保留完整实验证据但未加入v46。v46求解器SHA-256为 `e65c01c957aa44d1174f38568a87726ff7f9b14981e5204a51cf38d861bcbdfc`；v44、v45、v46均不因此自动成为生产版本，后续仍以各自预检、配对、全项目回归和首批新鲜证明验收为准。
 
@@ -10976,9 +10976,9 @@ v46预检SHA-256为 `a6be16fea78600ba9b63c92ce984deba3dfb5ecfd10f7d03df9f17b1be7
 
 重跑显式绑定v44源码SHA-256 `4fcb5c8c22dd2de7f54a4acabe51f88d07f33af525dfc141ce2592bfcd004e11`，不是接受任意历史源码。任务 `bash-x3vziihw` 正在运行，来源记录SHA-256为 `27f708f1805fae21277412e123ba662638c71dcd19c0ebac8047524d44eff069`，候选清单SHA-256为 `4886e4f5c8674b77a8e12d62a105b65477f1bb97eb949b6292a3cbdfe5177789`，调度器SHA-256为 `d0b61c0771ca3eedaa668c10078603a600e9cc273c60bb383ea6bc992bea6fbf`，回归脚本SHA-256为 `cf9edc3708558f3c6ae99589d3b009a4e74b40b59db152677389140c1abf216a`。v43继续正式生产，v46尚未部署。
 
-后续自动恢复首批5条精确秩1缺点曲线时，`6083409,K=111023595183843$` 成功取得饱和指数1的两个整点 `$ (2027803,\pm2887591472)$；其他4条仍缺点。第二批16条中，`6090551,K=19054647515952$`、`6090769,K=3570083704368$`、`6091457,K=3466636354107$` 三条取得饱和指数1的完整空整点表，其余13条未恢复。恢复总报告分别为 `work/rank_effort_frontier_recovery_batch1.json`、`work/rank_effort_frontier_recovery_batch2.json`，所有失败均保留为未决而非坏数。
+后续自动恢复首批5条精确秩1缺点曲线时，`6083409,K=111023595183843$` 成功取得饱和指数1的两个整点 `$ (2027803,\pm2887591472)$`；其他4条仍缺点。第二批16条中，`6090551,K=19054647515952`$`、`6090769,K=3570083704368$``、`6091457,K=3466636354107`$` 三条取得饱和指数1的完整空整点表，其余13条未恢复。恢复总报告分别为 `work/rank_effort_frontier_recovery_batch1.json`、`work/rank_effort_frontier_recovery_batch2.json`，所有失败均保留为未决而非坏数。
 
-上述4张新表逐点回代均排除对应类。两点曲线的两个点均因坐标不被目标 `$B$` 整除而排除，不把它错误写成空曲线。首批审计SHA-256为 `b676fda2bc2e7e090eedee6da4910bdbdcfd85a390a3d84746b0add2bc7d2f38`，第二批审计SHA-256为 `de6a61deb12627ec020a710f71255afaafa2f0029cb1ec4b955c7a78e855cb56`。
+上述4张新表逐点回代均排除对应类。两点曲线的两个点均因坐标不被目标 `$`B`$` 整除而排除，不把它错误写成空曲线。首批审计SHA-256为 `b676fda2bc2e7e090eedee6da4910bdbdcfd85a390a3d84746b0add2bc7d2f38`，第二批审计SHA-256为 `de6a61deb12627ec020a710f71255afaafa2f0029cb1ec4b955c7a78e855cb56`。
 
 v47从v46加入这4张表，累计181张表，求解器SHA-256为 `5a8f30b7306a54a0d60d6c2974e17ef923552bb9dda9a3c4fc15c19951ed6c3a`。预检已通过，见证报告SHA-256为 `a8fd4112c559af4b098afeedb447cc8b66c04b9d802eae326a06f14baade3e86`。四组配对仍在运行，v47不因此成为生产版本。
 
@@ -10994,7 +10994,7 @@ v48从v46加入上述三组及第三批恢复的 `6095281,K=188237223243$`，仍
 
 首轮五曲线完整审计SHA-256为 `83f17f1a01b3baca6aee3810a29b61c4140ec0c588e5362155a9e914baff5440`，随后补审计 `6091457`，持久状态共6条。当前观察器SHA-256为 `1b9582a4d16ec03293c096f56838dd3e8da78fa6962d83aa492efeb663f77444`。回归测试覆盖源证明路径、processed去重及临时根目录下的相对CLI路径；测试不接触真实生产锁。任何恢复失败、证书缺失或回代幸存点都不会变成坏数证明或自动生产变更。
 
-v49从v48加入 `6095569,K=25332970347$`、`6096449,K=355972347$`、`6096639,K=111507021288963$`、`6097279,K=1699605612$` 四条空曲线，累计185张表，预检约 **45.778981秒** 通过，报告SHA-256为 `724f7e72861c59f1f5670397f5e1d85473a319f3e2981a35d736046b334c9c08`。配对继续筛选：`6096449` 的驱动比 **0.927209**、GP比 **0.924936**，未显示加速；`6095569` 为 **1.137845**、**1.161786**。其余配对及后续选择尚未完成，不能把v49当前候选直接视为生产版本。
+v49从v48加入 `6095569,K=25332970347$``、`6096449,K=355972347`$`、`6096639,K=111507021288963$``、`6097279,K=1699605612`$` 四条空曲线，累计185张表，预检约 **45.778981秒** 通过，报告SHA-256为 `724f7e72861c59f1f5670397f5e1d85473a319f3e2981a35d736046b334c9c08`。配对继续筛选：`6096449` 的驱动比 **0.927209**、GP比 **0.924936**，未显示加速；`6095569` 为 **1.137845**、**1.161786**。其余配对及后续选择尚未完成，不能把v49当前候选直接视为生产版本。
 
 ### 8.472 v46生产封存与v50双曲线精简候选
 
@@ -11022,11 +11022,11 @@ v51首次配对的两条整编号输出都完整，但回代分析发现 `610194
 
 迁移后证书SHA-256为 `de65c5685c7d807e39bf4cab7cde872182a5a6e6b5733a68fb74ce2402fe2a3e`，旧曲线证书SHA-256为 `d929e6cad3dd29071856ffdcc8902dc7462618972181535c9de4d2cdf3deb207`，两份均通过 `load_curve_certificate()`，全库复核无剩余失配。迁移记录SHA-256为 `2ffabba3f4aa51a00dcee29b3b1a5c5a8d8faeedd92df4ab2dc5943f2e370d24`，迁移工具SHA-256为 `4617734947bff9e5889e48b2aca7a9927b03cd3ae187f0c3ef4642788ffed726`。旧审计文件保留，新绑定审计为 `work/joint_descent_v51_curve_rebound_audit.json`，SHA-256为 `5338feeeb7fee005018fbb6b92d927e635c6b7a8d0812c7a728696d174306753`。
 
-`complete_curve` 现接受可选 `rank_path`，默认旧路径行为不变；初始整点枚举和迭代饱和恢复都传递该路径。秩点恢复改用每 `$K$` 独立的 `work/mordell_n_Kk_rank.txt`（实际文件名包含具体 `$K$`），不再移动共享文件。`6109251,K=869171482800$` 的真实恢复验证共享哈希 `d1bbcdcf2588ce88b6d2b8bd302db4ae62fd2fde88884df21c345b0cdbc8b825` 不变，新证书SHA-256为 `dcfa05a0465711cc61630514f8b5c372dcfd81077d95a03be68551926c0067a3`。临时根目录的饱和恢复测试还验证：共享文件不存在时，独立路径仍能完成饱和指数1和完整整点枚举。
+`complete_curve` 现接受可选 `rank_path`，默认旧路径行为不变；初始整点枚举和迭代饱和恢复都传递该路径。秩点恢复改用每 `$`K`$` 独立的 `work/mordell_n_Kk_rank.txt`（实际文件名包含具体 `$`K`$`），不再移动共享文件。`6109251,K=869171482800$` 的真实恢复验证共享哈希 `d1bbcdcf2588ce88b6d2b8bd302db4ae62fd2fde88884df21c345b0cdbc8b825` 不变，新证书SHA-256为 `dcfa05a0465711cc61630514f8b5c372dcfd81077d95a03be68551926c0067a3`。临时根目录的饱和恢复测试还验证：共享文件不存在时，独立路径仍能完成饱和指数1和完整整点枚举。
 
 v50全项目回归任务 `bash-b7r238cn` 正在运行，来源记录SHA-256为 `f13e86223cbaf3d26d10d5a4abb06cdbe740533035389d6cb0eac94c3178766e`，修复后清单SHA-256为 `e8059ceb62cdf4e2a186dc75d29d475b14345743d2b7491efd929e9002d42f8c`，调度器SHA-256为 `dc50e7322dc38e8713758ae256fcc18f5ef0e3bffe2b5c2cf911684c86fed506`，回归脚本SHA-256为 `ee70ea7a4f7ecead9c32efe81c8c096b96442d4605770e679854d7f35d451b02`。v48继续正式生产。
 
-v51重绑定后，`6103729` 的驱动比 **1.417851**、GP比 **1.413659**，对照SHA-256为 `29a58e14e3b579b5404533059da565d08e2eac92db9c45152666a03c9751d32e`；`6101945` 为 **1.030670**、**1.026725**，对照SHA-256为 `b36b6ca0e02bc8e7d6d1b7b8ca034e8efb6b3f1ae5c004f6c8ba5f3a13c5beeb`。后者另一个 `$K=57230619519792$` 仍只有秩界0–2，故部分曲线覆盖明确为真，整编号仍由完整Thue后备完成。v51清单SHA-256为 `a11f6740bcded4315af10eb3902cbda5f53dc1ed9029c1276ed93f60eaa7257d`，尚未部署。
+v51重绑定后，`6103729` 的驱动比 **1.417851**、GP比 **1.413659**，对照SHA-256为 `29a58e14e3b579b5404533059da565d08e2eac92db9c45152666a03c9751d32e`；`6101945` 为 **1.030670**、**1.026725**，对照SHA-256为 `b36b6ca0e02bc8e7d6d1b7b8ca034e8efb6b3f1ae5c004f6c8ba5f3a13c5beeb`。后者另一个 `$`K=57230619519792`$` 仍只有秩界0–2，故部分曲线覆盖明确为真，整编号仍由完整Thue后备完成。v51清单SHA-256为 `a11f6740bcded4315af10eb3902cbda5f53dc1ed9029c1276ed93f60eaa7257d`，尚未部署。
 
 ### 8.474 v50生产封存与专属证书回代闭环
 
@@ -11036,7 +11036,7 @@ v50全项目回归以退出码0通过，内部约 **1352.481秒**、墙钟约 **
 
 专属秩文件接入后，回代收集器原先仍会先读取旧共享文件，若其中没有生成元就错误地放弃已有有效证书。现改为先调用 `load_curve_certificate()`：只有完整的秩界、饱和指数、原始Sage结束标记、整点方程和证据哈希均有效时，才允许绕过旧共享文件；没有有效证书时，秩数据缺失仍返回 `INDEPENDENT_RANK_INCOMPLETE_NOT_A_CERTIFICATE`。
 
-`6109251,K=869171482800$` 的 `$delta=5$` 两个类都通过此路径排除，收集器SHA-256为 `72175a01befb38c0dcfb1471bce4340adfd75c43d7cb04342e6906eaa5311f31`，审计SHA-256为 `cf2f28b776c98c54d7244055fb67349e6067027d79cf0a885388529533f544de`。临时目录测试进一步证明：不复制旧共享秩文件，只复制原始整编号证明、专属秩证据、证书和Sage输出，即使独立秩函数返回 `$None$，仍能完成回代；共享文件没有被新建。
+`6109251,K=869171482800$` 的 `$delta=5$`` 两个类都通过此路径排除，收集器SHA-256为 `72175a01befb38c0dcfb1471bce4340adfd75c43d7cb04342e6906eaa5311f31`，审计SHA-256为 `cf2f28b776c98c54d7244055fb67349e6067027d79cf0a885388529533f544de`。临时目录测试进一步证明：不复制旧共享秩文件，只复制原始整编号证明、专属秩证据、证书和Sage输出，即使独立秩函数返回 ``$None$，仍能完成回代；共享文件没有被新建。
 
 v52从v51加入这条空曲线，共186张表，求解器SHA-256为 `dc5137e52810dbb0d39d5ef10a841c0aea423f704a44dfe08b83b8b128570201`。预检约 **46.015626秒** 通过，报告SHA-256为 `dd445aec284ac236ec844f3dce3e7cfde07f892ba993d897f012da65ccdcc4cb`。配对驱动约 **143.459184秒对129.300968秒**，驱动比 **1.109498**；GP约 **140681毫秒对125001毫秒**，GP比 **1.125439**。对照SHA-256为 `edd21aeb5ed32a0326d499fe918b866d81556a7a7417d90340c444b282ec6434`，候选清单SHA-256为 `d864b9768de3dc7a31a2c871b770e371beec9be31be3a34936cd796541b46e66`，尚未部署。
 
@@ -11054,21 +11054,21 @@ GPU候选由 `experiments/build_gpu_joint_table_solver.py` 生成，仅替换 `m
 
 前1000个编号全部认证，125个批次均无未决且全部启用原GP对照，11组小解完全相同，验收SHA-256为 `3f780406ad18c98d3c1aa69549fc75b3859d7d11adbc0d241ccbf27cca92e822`，耗时约 **828.2秒**。全部23个非立方好数、26组见证逐个真实执行并复核，验收SHA-256为 `5d150078eb59d25920811591b10b2f40d73ffe62173a13d446c6df9afc60307b`。早先编号列表生成命令的括号错误没有产生任何证明，未被计为通过。
 
-六组同设备、先旧表后新表的配对全部显示加速： `6109251` 的驱动比 **1.763158**、GP比 **1.784907**；`6103729` 为 **1.009167**、**1.007530**；`6101945` 为 **1.477416**、**1.419701**；`6097279` 为 **1.343869**、**1.334300**；`6090551` 为 **6.190217**、**6.767067**；`6088391` 为 **10.846847**、**11.154783**。每份证明均重验结束标记、日志、原始解集合和源码哈希，且新表实际触发目标 `$K$`、旧表未触发。统一审计SHA-256为 `c509294f21c740cd2c91ff902d829413ca535233c754181163669cccc8d9e516`，当前GPU候选清单SHA-256为 `a8331b30ec4d550bbdf290b3831a5bccad87c5646b14baf6376d406382977dab`，`production_changed=false`。
+六组同设备、先旧表后新表的配对全部显示加速： `6109251` 的驱动比 **1.763158**、GP比 **1.784907**；`6103729` 为 **1.009167**、**1.007530**；`6101945` 为 **1.477416**、**1.419701**；`6097279` 为 **1.343869**、**1.334300**；`6090551` 为 **6.190217**、**6.767067**；`6088391` 为 **10.846847**、**11.154783**。每份证明均重验结束标记、日志、原始解集合和源码哈希，且新表实际触发目标 `$`K`$`、旧表未触发。统一审计SHA-256为 `c509294f21c740cd2c91ff902d829413ca535233c754181163669cccc8d9e516`，当前GPU候选清单SHA-256为 `a8331b30ec4d550bbdf290b3831a5bccad87c5646b14baf6376d406382977dab`，`production_changed=false`。
 
 这些是个案而非全区间倍率。连续64个编号的对照用于检查普通区间是否受额外查表开销影响，未完成前不切换GPU生产。已有 `recover_gpu_partials.py` 可在停止后仅发布完整的逐编号部分批次，但正式切换仍需先通过全部验收，再停止旧worker、恢复完整部分并复核证据。
 
 ### 8.476 v53四组配对与主CPU立方根解绑
 
-v53从v52加入四条完整空曲线，共190张表。`6103501,K=12280743082800$` 的驱动比 **1.169895**、GP比 **1.210330**，对照SHA-256为 `f5d02cf7475391fc611b19502ce87e5c4ff597c2ecd18e4635f0dc366192cb6f`；`6105347,K=7289684554032$` 为 **7.647739**、**7.747836**，对照SHA-256为 `5a6a40154430fdc4c1d20d41e100539a713a361540dd0238f81b9d58ce48971f`；`6106703,K=2158419987$` 为 **1.325592**、**1.257815**，对照SHA-256为 `2a76d7a58cc90ee8f0dc39a86f781f5d5b7e3fd33e5f1049fca0a5fff7dee46c`；`6113777,K=674730027$` 为 **1.631009**、**1.799312**，对照SHA-256为 `b1c936bc3d090d11973f1121b7973d9eb6a5c7f3923f1b3ab23d14c19516dd0d`。四组均实际触发并完整排除对应类，不能外推为全区间倍率。
+v53从v52加入四条完整空曲线，共190张表。`6103501,K=12280743082800$`` 的驱动比 **1.169895**、GP比 **1.210330**，对照SHA-256为 `f5d02cf7475391fc611b19502ce87e5c4ff597c2ecd18e4635f0dc366192cb6f`；`6105347,K=7289684554032`$` 为 **7.647739**、**7.747836**，对照SHA-256为 `5a6a40154430fdc4c1d20d41e100539a713a361540dd0238f81b9d58ce48971f`；`6106703,K=2158419987$`` 为 **1.325592**、**1.257815**，对照SHA-256为 `2a76d7a58cc90ee8f0dc39a86f781f5d5b7e3fd33e5f1049fca0a5fff7dee46c`；`6113777,K=674730027`$` 为 **1.631009**、**1.799312**，对照SHA-256为 `b1c936bc3d090d11973f1121b7973d9eb6a5c7f3923f1b3ab23d14c19516dd0d`。四组均实际触发并完整排除对应类，不能外推为全区间倍率。
 
 v53预检约 **42.932978秒** 通过，报告SHA-256为 `ee9ec0f2c72d002bc46f73875d3ffefded30cabc073a07289afc714131abd80f`。全项目回归任务 `bash-iuqbej2k` 正在运行，来源记录SHA-256为 `360cdd44d5664306374007260c0eae0ee146115e40c9074bee5dc48730d80d1f`，候选清单SHA-256为 `360cdd44d5664306374007260c0eae0ee146115e40c9074bee5dc48730d80d1f`，调度器SHA-256为 `fb1867763de7d60db47b2514da7fb600ccac21a4fa2addf91882fe56fa7c9610`，回归脚本SHA-256为 `1e938d41d48c18ffade7bd1e12e77f524bf6f401b15542bcd741921dd4419d6a`。v52继续正式生产。
 
 主CPU原路径只有18个不同 `$K$` 表项，v53表有314个不同 `$K$`，旧集合为严格子集。本段余下内容记录另一个旧脚本 `thue_crt_descent.gp` 的替代基线实验，不是实际生产脚本 `thue_crt_descent_cuberoot.gp` 的缺陷记录；真实生产基线的复验见第8.477节。
 
-该替代候选的首次预检中，前1000项和全部26组见证均通过，但实际下降测试发现 `(7,17,73,38)` 类出现伪幸存点。原因是这个旧实现令 `$r=N/A$` 后使用 `$q=c r s$`，而正确的立方根关系要求先求 `$r_0^3=r$，再使用 `$q=c r_0 s$`。伪幸存点使过滤器不敢排除该类，会进入完整后备，并不构成错误坏数证明；但新增非空表不能按这种方式部署。
+该替代候选的首次预检中，前1000项和全部26组见证均通过，但实际下降测试发现 `(7,17,73,38)` 类出现伪幸存点。原因是这个旧实现令 `$r=N/A$` 后使用 `$q=c r s$`，而正确的立方根关系要求先求 `$r_0^3=r$`，再使用 ``$q=c r_0 s$`。伪幸存点使过滤器不敢排除该类，会进入完整后备，并不构成错误坏数证明；但新增非空表不能按这种方式部署。
 
-替代候选将这一处修正为 `ispower(r,3,&r0)` 和 `$q=c r_0 s$`，不改变完整Thue后备或大系数处理。初次失败文件及清单隔离在 `work/incomplete_outputs/main_joint_v53_cube_root_unbinding`。修正后替代求解器SHA-256为 `08b131386df80a9d0870cba0e5942ac5042a6a60cc8ce59033ee094778a929e8`，其预检SHA-256为 `0a1814bc034e67ebc06b251592bd0c19a6cc1141ba1aa9029f2fb7c2dc87da1e`。实际生产候选则直接保留已经正确的立方根函数，只扩充整点表，不能把替代候选的修正归因于它。
+替代候选将这一处修正为 `ispower(r,3,&r0)` 和 `$`q=c r_0 s`$`，不改变完整Thue后备或大系数处理。初次失败文件及清单隔离在 `work/incomplete_outputs/main_joint_v53_cube_root_unbinding`。修正后替代求解器SHA-256为 `08b131386df80a9d0870cba0e5942ac5042a6a60cc8ce59033ee094778a929e8`，其预检SHA-256为 `0a1814bc034e67ebc06b251592bd0c19a6cc1141ba1aa9029f2fb7c2dc87da1e`。实际生产候选则直接保留已经正确的立方根函数，只扩充整点表，不能把替代候选的修正归因于它。
 
 配对工具当时也已显式支持主路径 `main` 基线标签和 `main_joint_v53_change.json` 清单。该节记录的是当时的替代实验状态，后续真实生产配对、候选文件名与验收结果以第8.477节为准。
 
@@ -11208,9 +11208,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 ### 8.484 原生 `prinfo` 与v6扩展候选
 
-`experiments/compact_prime_info.gp` 以 `$S$`-unit因子矩阵和公开 `nfmodpr`、`nfmodprlift` 重建 `get_prime_info` 的 `$A,U,PR$`。通过 `Vecsmall` 和 `[0,modpr[2],modpr[3]]~` 保持原类型，`d=2` 的完整对象比较为 `COMPACT_PRINFO_MATCH`，报告SHA-256为 `543841e2edd34058d3036d97263037993c9e8ce702865feae79994b85b001318`。
+`experiments/compact_prime_info.gp` 以 `$`S`$`-unit因子矩阵和公开 `nfmodpr`、`nfmodprlift` 重建 `get_prime_info` 的 `$`A,U,PR`$`。通过 `Vecsmall` 和 `[0,modpr[2],modpr[3]]~` 保持原类型，`d=2` 的完整对象比较为 `COMPACT_PRINFO_MATCH`，报告SHA-256为 `543841e2edd34058d3036d97263037993c9e8ce702865feae79994b85b001318`。
 
-类数3的 `$d=7$` 在 `bnfcertify` 成功后令 `$Ind=1`，紧凑 `prinfo` 与原对象完全一致，50个右端解集合也一致，报告SHA-256为 `2dd031dfcd914aae3875b82cacfb2746b9b938f90974ec9998d9a2a5af6711b3`。这验证了非类数1时保留模筛的能力，而不是简单置空 `prinfo`。
+类数3的 `$`d=7`$` 在 `bnfcertify` 成功后令 `$Ind=1`，紧凑 `prinfo` 与原对象完全一致，50个右端解集合也一致，报告SHA-256为 `2dd031dfcd914aae3875b82cacfb2746b9b938f90974ec9998d9a2a5af6711b3`。这验证了非类数1时保留模筛的能力，而不是简单置空 `prinfo`。
 
 v6由 `experiments/build_compact_class1_v6_solver.py` 生成，候选为 `experiments/thue_crt_joint_descent_v53_compact_class1_v6.gp`，SHA-256为 `fd53d69f894f47cafc4c406a509f7249ca1db0acf797593f2304990aaf36ca93`。非类数1且调节子大于2000时才使用扩展；认证成功后重建模素数信息，失败仍回退到原严格初始化。真实 `6179207`、`6185633` 配对任务为 `bash-k3cf6zhy`，前1000项任务为 `bash-k9hrf9cy`，全部26组见证任务为 `bash-yfp5o1gt`。完成前 `production_changed=false`。
 
@@ -11367,11 +11367,11 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 ### 8.493 三次域类群并行认证实验
 
-`experiments/pari_cubic_class_certify_parallel.c` 使用与 `bnftestprimes` 相同的 `recover_partFB`、自同构轨道和 `SPLIT`，按互不重叠的素数区间分进程。三次且只有一个复共轭对的字段使用与PARI相同的 Zimmert 常数 `$e^{-1.37420604}$`，代码明确拒绝非三次域，不能把该常数推广到其他次数。
+`experiments/pari_cubic_class_certify_parallel.c` 使用与 `bnftestprimes` 相同的 `recover_partFB`、自同构轨道和 `SPLIT`，按互不重叠的素数区间分进程。三次且只有一个复共轭对的字段使用与PARI相同的 Zimmert 常数 `$`e^{-1.37420604}`$`，代码明确拒绝非三次域，不能把该常数推广到其他次数。
 
 小字段测试 `experiments/test_cubic_class_certify_parallel_small.gp` 覆盖 `$d=2,7,15,23,43$` 的原类群认证、串行和4进程调用，计数均与 `$\\pi(B)$` 一致，验收SHA-256为 `f65f0468698e679fd53f60c29f6801cb0cc51b68bb8bebb93f811eb26b0ff0ad`。
 
-大实例比较命令为 `D=6179207 WORKERS=4 .../gp-sta -q experiments/compare_cubic_class_certify_parallel.gp`。原认证 **51896毫秒**、候选 **13625毫秒**，比值 **3.808881**，`CLASS_CERTIFY_PRIMES_CHECKED=547588`，与 `$\\pi(8124648)$` 一致。报告SHA-256为 `20cba563e08aee50682df3207019d7ae9e50e993ff07230b187ee1f0ec29edd6`，库SHA-256为 `858844584d0749ff94dfa5f80133e6dc6d84bef7e3d9a4c2973ff0ccfd1a0e4f`。该实验不改变v59清单或生产，后续需要与单位认证并行路径组合后重新做完整证明回归。
+大实例比较命令为 `D=6179207 WORKERS=4 .../gp-sta -q experiments/compare_cubic_class_certify_parallel.gp`。原认证 **51896毫秒**、候选 **13625毫秒**，比值 **3.808881**，`CLASS_CERTIFY_PRIMES_CHECKED=547588`，与 `$`\\pi(8124648)`$` 一致。报告SHA-256为 `20cba563e08aee50682df3207019d7ae9e50e993ff07230b187ee1f0ec29edd6`，库SHA-256为 `858844584d0749ff94dfa5f80133e6dc6d84bef7e3d9a4c2973ff0ccfd1a0e4f`。该实验不改变v59清单或生产，后续需要与单位认证并行路径组合后重新做完整证明回归。
 
 ### 8.494 v59全回归通过与正式生产交接
 
@@ -11411,7 +11411,7 @@ python3 -u experiments/accept_frontier_first_production.py \
   --unit-parallel --class-parallel
 ```
 
-两组证明全部通过，验收SHA-256为 `5e55680d3751490e481462e175965f1f1e5d01f96ebcbf867242fc74b60f3023`。`verify_class_parallel_markers.py` 独立计算类群 `$\\pi(B)$`；删除类群标记会在合并前拒绝，未改变全局证据。v59仍为生产版本，其后续53份验收SHA-256为 `ee002fd2c984e72786a8a1b776abd496c3667d835c9cdf682186e252f9754e0d`。
+两组证明全部通过，验收SHA-256为 `5e55680d3751490e481462e175965f1f1e5d01f96ebcbf867242fc74b60f3023`。`verify_class_parallel_markers.py` 独立计算类群 `$`\\pi(B)`$`；删除类群标记会在合并前拒绝，未改变全局证据。v59仍为生产版本，其后续53份验收SHA-256为 `ee002fd2c984e72786a8a1b776abd496c3667d835c9cdf682186e252f9754e0d`。
 
 ### 8.496 v60全回归、冻结竞态重试与正式生产验收
 
@@ -12584,9 +12584,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 ### 8.534 跨前缀重复清理与30秒原始证明汇总
 
-旧 `search_candidates()` 在进入 `match_process()` 前跳过 `$n>\mathrm{contiguous\_prefix}$`，旧 `audit_groups()` 也只保留前缀内的活动编号。新版删除这两个调度限制，但保留 `match_process()` 或 `audit_groups()` 内的认证区间检查、独立 `complete_proof()`、解集验证、精确输出路径、进程树及信号前二次复核。也就是说，首缺口之后的已认证编号可以清理，未认证或缺证明编号仍然不能清理。
+旧 `search_candidates()` 在进入 `match_process()` 前跳过 `$`n\gt \mathrm{contiguous\_prefix}`$`，旧 `audit_groups()` 也只保留前缀内的活动编号。新版删除这两个调度限制，但保留 `match_process()` 或 `audit_groups()` 内的认证区间检查、独立 `complete_proof()`、解集验证、精确输出路径、进程树及信号前二次复核。也就是说，首缺口之后的已认证编号可以清理，未认证或缺证明编号仍然不能清理。
 
-新增隔离测试令 `$n$` 位于 `[1,n-2]` 与 `[n,n]` 两个认证区间中，连续前缀为 `$n-2$`，分别验证前沿进程组和主搜索GP可以安全停止；未认证、缺证明、进程变化及共享组误伤测试继续保留。隔离报告为 `work/disjoint_duplicate_watch_targeted.json`，SHA-256为 `a6ed50c91cec23335adfc3e76cf69d47e7299d0c5320b1ae9d8fd7ad4c31109f`，其中 `production_processes_signaled=false`。
+新增隔离测试令 `$`n`$` 位于 `[1,n-2]` 与 `[n,n]` 两个认证区间中，连续前缀为 `$`n-2`$`，分别验证前沿进程组和主搜索GP可以安全停止；未认证、缺证明、进程变化及共享组误伤测试继续保留。隔离报告为 `work/disjoint_duplicate_watch_targeted.json`，SHA-256为 `a6ed50c91cec23335adfc3e76cf69d47e7299d0c5320b1ae9d8fd7ad4c31109f`，其中 `production_processes_signaled=false`。
 
 首次直接运行 `scripts/regression.py` 时漏传版本清单，脚本按默认v53清单检查当前v64求解器并正确拒绝。该失败不是新观察器或数学证明错误，也没有删改断言；日志为 `work/disjoint_duplicate_watch_regression.log`，SHA-256为 `c296f08bc18bf80c01ee6dec18d3e17fe9ef59705785b2a62310ee4ab9d1aa62`。正式重跑使用项目标准入口：
 
@@ -12701,7 +12701,7 @@ v65现已登记 `production_active=true`、`production_changed=true`，生产清
 
 正式生产报告随后出现7122289的 `COMPLETE_CUBEROOT_PROOF`，求解器和SHA-256分别为v65及 `74d333f341be18b823f25e43260004c2b7cd8f742d2d44b73194138f325c9d3d`，`reused_existing=false`。整编号输出为 `base=83,strong=45,ne=134,after=0,inverted=0,time=116765`，驱动约 **178.375秒**，解集为空，因此7122289是坏数。主证明为 `work/forward_cuberoot/thue_retries/000712/7122289_fullCuberoot.txt`，SHA-256为 `6d02d7623aff9bc44564d7900cb384ef89c1b401d2104b2fcb3538ac0385fc5c`；独立 `retry_actions()` 得到一个有效动作和空解集。
 
-该编号的曲线 `$K=1369629016187067$` 不在v65现有3620条表中，所以不能把完成归因于新增空表。PARI精确秩为1，但有界搜索没有生成点；Sage/mwrank规范化搜索运行 **600.290秒** 后超时，只留下开始标记，没有点输出，曲线锁已释放。前两次尝试分别因聚合导入和初始化顺序失败，也没有形成曲线证书。上述尝试均没有用于这份整编号证明；它来自v65保留的完整严格后备路径。联合搜索的连续前缀随后达到 **7132288**，检查时有 **7276606个认证编号**，26组解不变、冲突为零，`complete=false`。
+该编号的曲线 `$`K=1369629016187067`$` 不在v65现有3620条表中，所以不能把完成归因于新增空表。PARI精确秩为1，但有界搜索没有生成点；Sage/mwrank规范化搜索运行 **600.290秒** 后超时，只留下开始标记，没有点输出，曲线锁已释放。前两次尝试分别因聚合导入和初始化顺序失败，也没有形成曲线证书。上述尝试均没有用于这份整编号证明；它来自v65保留的完整严格后备路径。联合搜索的连续前缀随后达到 **7132288**，检查时有 **7276606个认证编号**，26组解不变、冲突为零，`complete=false`。
 
 ### 8.539 100000编号窗口的常驻原始证明汇总
 
@@ -13705,7 +13705,7 @@ if(K==62208,return([[52,-280],[52,280]]));
 
 文件为 `src/thue_crt_joint_descent_v72_K62208.gp`，SHA-256为 `611e42e13da1d5f7d21f2f968143fd28acd509a85474bb3b924666334d63243d`。再用 `run_cuberoot_reproof.py 7276608`、该派生求解器和生产一致的认证环境复算，输出目录 `work/direct_7276608_K62208`，报告 `work/direct_7276608_K62208_report.json`。
 
-派生输出已确认36个 `$`\delta=12$` 类全部排除，但整编号大型Thue枚举尚未结束，报告生成前不得将 `7276608` 记为认证数。此单键文件不是生产批量表更新，后续仍需走标准候选、全键查表和回归流程。
+派生输出已确认36个 `$``\delta=12`$` 类全部排除，但整编号大型Thue枚举尚未结束，报告生成前不得将 `7276608` 记为认证数。此单键文件不是生产批量表更新，后续仍需走标准候选、全键查表和回归流程。
 
 ### 8.581 v74生产环境恢复和首批验收
 

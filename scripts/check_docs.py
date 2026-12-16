@@ -45,8 +45,8 @@ for path in doc_paths:
             if line.count('$`') != line.count('`$'):
                 errors.append(f'{rel}:{number}: unbalanced inline math delimiters')
             for span in re.findall(r'\$`([^`\n]*)`\$', line):
-                if '<' in span or '>' in span:
-                    errors.append(f'{rel}:{number}: literal < or > inside inline math gets double-escaped by GitHub; use \\lt or \\gt')
+                if '<' in span or '>' in span or '&' in span:
+                    errors.append(f'{rel}:{number}: literal <, >, or HTML entity inside inline math gets double-escaped by GitHub; use \\lt or \\gt')
             if line.strip() == '}':
                 errors.append(f'{rel}:{number}: stray closing brace')
     if strict_math and display_delimiters % 2:

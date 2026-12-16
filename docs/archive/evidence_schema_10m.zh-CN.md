@@ -23,8 +23,8 @@
 - `certificates/descent_v2_parity_audit.json`：奇数 $`n`$ 排除偶数 $`g`$ 前后的完整性能对照及 42 组真实解验证；
 - `certificates/descent_v2_even_pilot.json`：4 个偶数实例均完成但 v2 均慢于平衡路径的对照，以及 `adopt_even_fallback=false`；
 - `certificates/descent_time_distribution.json`：生产下降后备的成功耗时分布、奇偶分类和保留 180 秒上限的依据；
-- `certificates/descent_v2_large_delta_pilot.json`：大 $\delta$ 的混合性能结果、原始终端和只作为可选最后后备的说明；
-- `certificates/descent_v2_last_1132057.json`：大 $\delta$ 最后后备完成整编号证明的原始输出、调度计数、收集结果和源码哈希；
+- `certificates/descent_v2_large_delta_pilot.json`：大 $`\delta`$ 的混合性能结果、原始终端和只作为可选最后后备的说明；
+- `certificates/descent_v2_last_1132057.json`：大 $`\delta`$ 最后后备完成整编号证明的原始输出、调度计数、收集结果和源码哈希；
 - `certificates/incremental_collect_benchmark.json`：全量与检查点增量收集的耗时、解集一致性、冲突撤销和跨检查点新文件处理；
 - `certificates/sharded_layout_audit.json`：分片目录下真实求解、收集、续跑、分组后备、归档语义和源码哈希审查；
 - `certificates/descent_v2_limits.json`：候选对数和有效情形数超限时只回退、不认证的检查；
@@ -451,7 +451,7 @@
 
 - `certificates/3088259_incomplete_timeout_source.json`：`fulldescent` 旧输出有 `SEARCH_OK` 但缺 `CHUNK_FINISHED`，不是证明。独立重算以约 190.557 秒获得完整终止标记，计数一致、没有解。`work/incomplete_outputs/` 保留旧字节，`work/thue_retries/000308/3088259_fulldescent600.txt` 是替代证明；先重证后隔离，`validate_incomplete_timeout_source()` 已注册。
 - `certificates/incremental_conflict_quarantine_fix.json`：增量索引原先会保留已隔离且不在认证索引中的旧冲突。修复后仅清除不存在的冲突来源，真实失败仍复核，已认证来源消失仍全量重读；`quarantined_conflict_source_removed` 回归与 `validate_incremental_quarantine_fix()` 覆盖该边界。
-- `certificates/K1939248_3102569_experiment.json`、`descent_3102569_family.json`、`family_3102569_class_check.json`、`K1939248_3102569_class_source.json`：$`\delta=3$ 的正确类由完整空曲线排除，约 33.267 秒完成，主搜索也已认证，`newly_certified=false`。混合来源同时核验完整后备。`family_3102569_class_check_wrong_delta201.json` 保留为误诊反例，不用于分类；`check_proof_classes()` 已拒绝错误分支。
+- `certificates/K1939248_3102569_experiment.json`、`descent_3102569_family.json`、`family_3102569_class_check.json`、`K1939248_3102569_class_source.json`：$``\delta=3`$ 的正确类由完整空曲线排除，约 33.267 秒完成，主搜索也已认证，`newly_certified=false`。混合来源同时核验完整后备。`family_3102569_class_check_wrong_delta201.json` 保留为误诊反例，不用于分类；`check_proof_classes()` 已拒绝错误分支。
 
 - `certificates/prefix_3106922_audit.json`、`prefix_3106922_n.txt`：完整认证 **3,124,109**、连续前缀 **3,106,922**，当时首缺口 3106923，`conflicts=[]`。前缀 SHA-256 为 `a029858156b903a7282e22a22e185cc8a21a8c5d2a729b737b1db256ff40b8c5`，收集 SHA-256 为 `5515eb2751c9764ade9efe5dedbe913f6390aedd96a0ead6e8857065205b4db2`，对应 `work/checkpoint_after_3062206_repair3088259_v2.json`，该轮收集约 657 秒。固化前已完成独立重证、隔离及增量冲突清理，完整回归通过。
 
@@ -651,7 +651,7 @@
 - `certificates/mordell_K20766483_integral.json`、`mordell_K332263728_integral.json`：3624641 新使用的两条完整 Mordell 整点表。前者为精确秩 1、饱和指数 1 的空整点集；后者只有两个整点 $`(3508,\pm206972)`$，均不能合法回代。原始 Sage 输出和 SHA-256 由 `curve_pair_3624641.json` 绑定。
 - `certificates/curve_pair_3624641_regression.json`、`../experiments/regress_curve_pair_3624641.py`：前 1000 个编号的 11 组解及 23 个非立方好数的 26 组解回归，包含原始输出和日志哈希，不改变生产固定表。
 - `certificates/family_3624641_class_check.json`、`descent_3624641_family.json`、`K20766483_3624641_experiment.json`：三个困难类的逐点排除、整编号新路径和旧主搜索基线。旧路径 1048.350 秒、`after=3`，新路径 86.594 秒、`after=0`，单例 GP 时间比 **12.10649698593436**，`newly_certified=false`。
-- `certificates/curve_pair_3624641_class_provenance.json`、`../experiments/bind_curve_pair_3624641.py`：绑定三个 $\delta$ 的完整诊断。除三个整点表排除外，还核验 $`K=2307387,3,432,27`$ 四类的精确秩零和挠点回代，原始部分文件不冒充整编号证明。
+- `certificates/curve_pair_3624641_class_provenance.json`、`../experiments/bind_curve_pair_3624641.py`：绑定三个 $`\delta`$ 的完整诊断。除三个整点表排除外，还核验 $`K=2307387,3,432,27`$ 四类的精确秩零和挠点回代，原始部分文件不冒充整编号证明。
 - `certificates/curve_pair_3624641_correction.json`、`../work/audit_corrections/`：记录 `after` 语义审查及元数据更正。非零 `after` 不等于未决，完整性仍须匹配结束标记、干净日志和无精确求解错误。错误的 `newly_certified=true` 元数据被隔离并保留哈希，原始证明不变。
 - `scripts/review_project.py` 的 `validate_curve_pair_3624641()`、`../experiments/review_progress.py`：统一复核两条曲线、类来源、双路径、全部已知解回归及校正记录；`certify_targeted_n.py --extra-curve` 和 `build_joint_target.py --extra-curve` 会先把路径转为经过哈希验证的曲线记录，不把路径对象误当作记录字典。
 - `certificates/prefix_3631918_audit.json`、`prefix_3631918_n.txt`：完整认证 **3,662,397**、连续前缀 **3,631,918**，当时首缺口 3631919，冲突为零。前缀 SHA-256 为 `6c51d53f88d0e9c1c64f35a256cf101f192d60511f76fe8301c5dad33975d4bf`，收集 SHA-256 为 `e81d95c7da9e26a5113d6b3a970e60b3c68367ed840e8f19fb49154f9938578c`，对应 `../work/checkpoint_after_curve_pair_3624641_3631918.json`。此次混合收集约 **214.121** 秒，非立方好数及解仍为 23 和 26。
@@ -698,7 +698,7 @@
 - `certificates/mordell_K89832677808_integral.json`、`K89832677808_family.json`：精确秩 1、平凡挠群、饱和指数 1、完整空整点集，严格排除 3677185 的 $`\delta=8`$ 类。`targeted_family_3677185_rank_evidence.txt` 是不可变秩和类来源快照。另一个 $`\delta=3`$ 类不由该表覆盖，整编号证明仍必须另行完成。
 - `work/big_rank_queue_bl_16.json`：bl 原始 14 个新归档、1 个已有证明、1 个 900 秒超时，不能把超时项写成坏数；后续独立曲线和整编号证明须单独归档。
 
-- `certificates/mordell_K89832677808_integral.json`、`mordell_K808494100272_integral.json`：两条精确秩一曲线，平凡挠群、饱和指数 1、完整空整点集。前者排除 $\delta=8$ 类，后者同时排除 $\delta=3,24$ 类。第二条曲线的生成元来自 `work/K808494100272_effort.txt` 的高强度 PARI 输出，Sage 饱和与整点枚举独立完成。
+- `certificates/mordell_K89832677808_integral.json`、`mordell_K808494100272_integral.json`：两条精确秩一曲线，平凡挠群、饱和指数 1、完整空整点集。前者排除 $`\delta=8`$ 类，后者同时排除 $`\delta=3,24`$ 类。第二条曲线的生成元来自 `work/K808494100272_effort.txt` 的高强度 PARI 输出，Sage 饱和与整点枚举独立完成。
 - `certificates/K89832677808_K808494100272_family.json`、`K89832677808_K808494100272_regression.json`：双曲线实验求解器、源码和回归。前 1000 个编号的 11 组解与全部 26 组非立方解一致，生产固定表保持 18 条，实验曲线合计 108 条、126 条表项。
 - `certificates/descent_3677185_family.json`、`K89832677808_3677185_experiment.json`、`family_3677185_class_check.json`：3677185 的完整坏数证明，`base=903,strong=295,ne=8124,after=0`，GP 时间 **46.271** 秒，没有解，`newly_certified=true`，没有完整基线加速比。
 - `work/targeted_family_3677185_rank_evidence.txt`、`targeted_K89832677808_3677185_rank_evidence.txt`：原通用超时及第一次单曲线超时各自的不可变秩和类来源快照，避免后续写入改变证据哈希。
@@ -715,7 +715,7 @@
 - `work/big_rank_queue_bm_16.json`：bm 的 13 个新归档、2 个已有证明和 1 个 900 秒超时，不能把队列结束解释为 16 项全部判坏。
 - `work/targeted_family_3690961_rank_evidence.txt`：3690961 的不可变类来源与秩证据。`rank_curve_effort.gp` 对三条曲线执行高强度精确秩计算；高精度饱和、整点枚举和 Heegner 尝试仍需分别完成，不能用部分结果替代整编号证明。
 
-- `certificates/mordell_K994602082101861168_integral.json`：PARI 精确秩 2 和两个独立点，8192 位 Sage 饱和指数 1，完整空整点集，严格排除 3690961 的 $\delta=13$ 类 $`(3,3,3690961,3)`$。`work/incomplete_outputs/K994602082101861168_precision38.log` 保存首次精度失败，不参与证明。
+- `certificates/mordell_K994602082101861168_integral.json`：PARI 精确秩 2 和两个独立点，8192 位 Sage 饱和指数 1，完整空整点集，严格排除 3690961 的 $`\delta=13`$ 类 $`(3,3,3690961,3)`$。`work/incomplete_outputs/K994602082101861168_precision38.log` 保存首次精度失败，不参与证明。
 - `work/rank_K40869579310563_effort100.txt`：强度 100 后仍为秩界 0–2，不能排除类。`rank_K110511342455762352_effort100.log` 仅为 600 秒超时，`K110511342455762352_heegner.log` 为栈溢出，均没有生成元或空集证明。
 - `work/balanced_candidate_scan_3690961.json`：完整 107 分支覆盖扫描，`base=236,strong=107,ne=1670,after=3`，不是分类证明。`run_balanced_branch_queue.py --group-size 8` 的当前 8 个完整组保留原始 `PARTIAL_OK`，全部组未完成前不合成整编号证明。
 
