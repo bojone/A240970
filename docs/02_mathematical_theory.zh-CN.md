@@ -33,13 +33,7 @@ $$
 设 $`n\ge2`$ 不是完全立方数，将其唯一分解为 $`n=dm^3`$，其中 $`d\gt 1`$ 无立方因子，$`m\ge1`$。则 $`(k,y)\in\mathbb{Z}_{\gt 0}^2`$ 满足 (2.1) 当且仅当存在：
 1. $`A`$ 的正除数 $`D\mid A`$，记 $`h=A/D\in\mathbb{Z}_{\gt 0}`$；
 2. 整数 $`p,q,g\gt 0`$，满足 $`\gcd(p,q)=1`$、$`qh=g^2`$；
-3. $`(p,z)=(p,mq)`$ 是三次 Thue 方程
-
-   $$
-   p^3-dz^3=D \tag{2.2}
-   $$
-
-   的整数解，且 $`m\mid z`$；
+3. $`(p,z)=(p,mq)`$ 是三次 Thue 方程 $`p^3-dz^3=D`$（式 (2.2)）的整数解，且 $`m\mid z`$；
 4. 回代量 $`X=qg`$、$`y=pg/2`$ 满足 $`pg`$ 为偶数、$`qg\gt n`$ 且 $`qg\equiv n-1\pmod 2`$；
 
 使得 $`k=(qg-n+1)/2`$ 且 $`S(n,k)=y^3`$。
@@ -160,18 +154,19 @@ $$
 
 1. **$`r=1`$ 连分数分支的辐角误差界过估**：原生 `init_get_B` 令 $`\mathrm{inverrdelta}=|\varepsilon(\omega)|\cdot2^{\mathrm{prec}-1}\approx e^{-R/2}2^{\mathrm{prec}}`$，假定 $`\varepsilon(\omega)`$ 只有 $`2^{-\mathrm{prec}}`$ 的**绝对**精度。这导致 `CF_1stPass` 直接判定精度不足并跳转 `START`，丢弃对数空间 `tnf` 并盲目翻倍精度直至 `truncr` 崩溃。由于我们的对数空间构建使 $`\delta=\arg(\varepsilon(\omega)^2)/(2\pi)`$ 的绝对误差 $`\le2^{-\mathrm{workprec}+5}`$，改用与 $`r\gt 1`$ 分支一致的界
 
-   $$
-   \mathrm{inverrdelta}=\frac{\mathrm{Deps5}}{2(1+|\delta|)}\approx\frac{R}{4(1+|\delta|)}2^{\mathrm{prec}},
-   $$
+$$
+\mathrm{inverrdelta}=\frac{\mathrm{Deps5}}{2(1+|\delta|)}\approx\frac{R}{4(1+|\delta|)}2^{\mathrm{prec}},
+$$
 
-   仍比真实误差倒数保守 100 比特以上，完全满足连分数约化不等式 $`0.1\,\mathrm{denbound}^2\lt \mathrm{inverrdelta}`$ 的严格性。
+仍比真实误差倒数保守 100 比特以上，完全满足连分数约化不等式 $`0.1\,\mathrm{denbound}^2\lt \mathrm{inverrdelta}`$ 的严格性。
+
 2. **有理对数系数的精确整数舍入防御**：当 $`D=d\delta_0^3`$ 时，范数代表为 $`\beta=\delta_0\theta`$，此时对数线性型第二个系数为
 
-   $$
-   \lambda=\frac{\arg\big[(\theta-\theta\omega)\cdot\delta_0\theta\omega^2\big]^2}{2\pi}=\frac{\arg\big[\delta_0\theta^2(\omega^2-1)\big]^2}{2\pi}=\frac{1}{6}.
-   $$
+$$
+\lambda=\frac{\arg\big[(\theta-\theta\omega)\cdot\delta_0\theta\omega^2\big]^2}{2\pi}=\frac{\arg\big[\delta_0\theta^2(\omega^2-1)\big]^2}{2\pi}=\frac{1}{6}.
+$$
 
-   一旦连分数分母 $`6\mid q`$，$`q\lambda`$ 在数学上严格为整数，`roundr(q\lambda)` 在浮点值落在整数网格点上时存在抛出 `e_PREC` 的风险，从而阻断 PARI 自带的半有理（Semirational / `GuessQi`）约化分支。将 `errnum` 与 `GuessQi` 中的 `roundr` 替换为 `roundr_safe` 后，$`\|q\lambda\|`$ 的浮点值至多为 1 ulp（$`\sim2^{-300}`$），远小于约化余项 $`qd\cdot B_0+0.1/\kappa\gtrsim10^{-11}`$，故 $`l_0\lt 0`$ 严格成立，求解器可安全跳过该 $`q`$，必要时在 `GuessQi` 中找到精确整关系 $`6\lambda-1=0`$。
+一旦连分数分母 $`6\mid q`$，$`q\lambda`$ 在数学上严格为整数，`roundr(q\lambda)` 在浮点值落在整数网格点上时存在抛出 `e_PREC` 的风险，从而阻断 PARI 自带的半有理（Semirational / `GuessQi`）约化分支。将 `errnum` 与 `GuessQi` 中的 `roundr` 替换为 `roundr_safe` 后，$`\|q\lambda\|`$ 的浮点值至多为 1 ulp（$`\sim2^{-300}`$），远小于约化余项 $`qd\cdot B_0+0.1/\kappa\gtrsim10^{-11}`$，故 $`l_0\lt 0`$ 严格成立，求解器可安全跳过该 $`q`$，必要时在 `GuessQi` 中找到精确整关系 $`6\lambda-1=0`$。
 3. **受控重试**：`START` 重试点不再调用原生 `inithue`（避免重新引入直接代入求值的灾难性相消），而是抛出 `e_PREC` 由 GP 驱动在对数空间以更高精度重建 `tnf`（小调节子域 $`R\le2000`$ 则回退原生 `thue`）。
 
 其中第 1、3 项补丁直接消除了大调节子域的精度翻倍重算与 `truncr` 崩溃，第 2 项补丁消除了有理 $`\lambda=1/6`$ 分支的潜在舍入中断。该模块与原生 `thue` 在 560 组方程（含 66 个非零解）上逐解比对完全一致；`11476977` 的端到端证明时间从“不可完成”降至 **0.936 秒**。面向 PARI 上游的英文技术分析与最小复现见 [09_pari_thue_rank1_patch.en.md](09_pari_thue_rank1_patch.en.md)。

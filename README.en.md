@@ -23,9 +23,9 @@ An integer $`n`$ is called **good** if $`S(n,k)=y^3`$ for some $`k,y\in\mathbb{Z
 - **New range record**: complete unconditional classification of A240970 up to **12,000,000**;
 - **New discovery**: a new primitive non-cubic good integer **$`n=11859210=330\cdot33^3`$** (5.27× larger than the previous largest known non-cubic good integer $`2249390`$):
 
-  $$
-  S(11859210,\,21709458)=\sum_{i=21709458}^{33568667}i^3=6398174475^3=261919743466713654131433421875;
-  $$
+$$
+S(11859210,\,21709458)=\sum_{i=21709458}^{33568667}i^3=6398174475^3=261919743466713654131433421875;
+$$
 
 - **Reusable algorithms**: custom unconditional class/unit certification for large-regulator pure cubic fields ($`R\sim10^6—10^7`$; `purecubic_v6`, `unit_v5`); a diagnosis and patch for two genuine precision-degeneration pathologies in PARI/GP's rank-one `thue` reduction, plus native compact (`famat`) norm-representative evaluation and a cube-residue-bitmask `SmallSols` for pure cubic binomials (`experiments/pari_thue_purecubic_safe.c`, `experiments/pari_thue_purecubic_fastsolve.c`; see `docs/09`);
 - **Fully auditable, with no unverified pruning**: a zero-dependency Python script replays all 12M evidence-chain records in **~11 s**, and a one-command build re-proves key good and hard bad integers from scratch in **~3 s**. Even the two fast-pruned branches ($`h=1`$ and non-square $`D=1`$) were independently re-solved by unconditional Thue over **all $`1\le n\le12,000,000`$** with pruning disabled (~23.8M integers, zero solutions, zero unresolved; certificate `certificates/final/branch_pruning_full_audit_1_to_12000000.json`).

@@ -23,9 +23,9 @@ Among the first 12,000,000 positive integers:
   `3, 4, 20, 25, 49, 99, 153, 288, 1849, 6591, 10200, 13923, 14161, 19220, 21456, 25201, 33124, 49776, 63001, 176824, 351231, 1997568, 2249390, 11859210`.
 - Three non-cubic good integers in this range were newly certified during these campaigns: $`1997568`$ and $`2249390`$ ($`10^6\lt n\le10^7`$), and the new primitive family **$`n=11859210=330\cdot33^3`$** ($`10^7\lt n\le1.2\times10^7`$), with
 
-  $$
-  S(11859210,21709458)=6398174475^3=261919743466713654131433421875.
-  $$
+$$
+S(11859210,21709458)=6398174475^3=261919743466713654131433421875.
+$$
 
 - Multiple solutions occur at $`n=20`$ ($`k=3,15`$), $`n=99`$ ($`k=11,556`$), and $`n=153`$ ($`k=213,646`$), giving **27** non-cubic witness triples and **178** distinct witness triples overall.
 
@@ -48,11 +48,7 @@ Let $`n\ge2`$ be non-cubic and write $`n=dm^3`$ with $`d\gt 1`$ cube-free. Put $
 Every positive solution $`(k,y)`$ corresponds uniquely to a divisor $`D\mid A`$ (write $`h=A/D`$) and integers $`p,q,g\gt 0`$ such that:
 1. $`g=\gcd(X,2y)`$, $`X=qg`$, $`2y=pg`$, and $`\gcd(p,q)=1`$;
 2. $`qh=g^2`$ (so $`qh`$ is a perfect square);
-3. $`(p,mq)`$ solves the irreducible cubic Thue equation
-
-   $$
-   p^3-dz^3=D,\qquad z=mq;
-   $$
+3. $`(p,mq)`$ solves the irreducible cubic Thue equation $`p^3-dz^3=D`$ with $`z=mq`$;
 
 4. $`pg`$ is even, $`qg\gt n`$, and $`qg\equiv n-1\pmod2`$, with $`k=(qg-n+1)/2`$ and $`y=pg/2`$.
 

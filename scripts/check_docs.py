@@ -39,6 +39,8 @@ for path in doc_paths:
                 errors.append(f'{rel}:{number}: unpaired display delimiter')
             if line.strip().startswith('$$') and line.strip().endswith('$$') and line.strip() != '$$':
                 errors.append(f'{rel}:{number}: single-line $$...$$ renders as inline math on GitHub; use a multi-line $$ block')
+            if line.strip() == '$$' and line != '$$':
+                errors.append(f'{rel}:{number}: display $$ blocks nested inside lists/quotes are not rendered by GitHub; keep $$ flush-left at top level')
             display_delimiters += line.count('$$')
             if line.count('$`') != line.count('`$'):
                 errors.append(f'{rel}:{number}: unbalanced inline math delimiters')

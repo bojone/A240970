@@ -8520,9 +8520,9 @@ $$
 
 1. 当 $`p\equiv2\pmod3`$ 时，$`-3`$（从而 $`-1/3=-3/9`$）是二次非剩余，因此不存在 $`t`$，对任意与 $`p`$ 互素的偶数 $`\delta`$ 都没有这种通用根。
 2. 当 $`p\equiv1\pmod3`$ 时，取某个 $`a`$ 使 $`\zeta=a^{(p-1)/3}\ne1`$，则 $`\zeta^3=1`$ 且 $`(2\zeta+1)^2=4\zeta^2+4\zeta+1=-3`$，故 $`((2\zeta+1)/3)^2=-1/3`$。两个根为
-   $$
+$$
    t_\pm=\frac{-1\pm(2\zeta+1)/3}{2}.
-   $$
+$$
    由 $`t=3r^3/\delta`$ 得 $`r^3=\delta t_\pm/3`$。因此通用根存在，当且仅当 $`\delta t_+/3`$ 与 $`\delta t_-/3`$ 中至少一个满足 $`x^{(p-1)/3}\equiv1\pmod p`$。
 
 `experiments/pm0_root_criterion.h` 实现该判据，并在运行时核对判别式、三次单位根、二次方程根和立方特征。`experiments/pm0_root_criterion_regression.cpp` 对 $`5\le p\lt 10^6`$ 的全部78496个素数、$`\delta=2,4`$ 共156992个判定，与逐根穷举 $`r=1,\ldots,p-1`$ 比较，156992项全部一致；$`\delta=2,4`$ 各自恰有56700个无根素数，与旧报告的113400个素数—$`\delta`$ 类完全吻合。见 `work/pm0_root_criterion_all_primes_v1.json`。该回归包含旧穷举循环，墙钟约104.783秒。
@@ -9077,9 +9077,9 @@ if (q == 1 && (!P2 || P2 > a) && 3/M_LN2 * Y >= uprimepi(P))
 在推进 `12m_d` 段的过程中，`v80` CPU 分块主筛于编号 **$`n=11859210`$** 捕获真解（证书 `work/extension_12m_gpu_retry/thue_retries/001185/11859210_fullCuberoot.txt`，SHA-256 `aaca54a748ea917b6b01f6cfd145c9e071c5851e9f02a6b1429a01656f08d34c`）：
 - **见证**：首项 $`k=21709458`$，末项 $`k+n-1=33568667`$，立方根 $`y=6398174475`$，即
 
-  $$
+$$
   S(11859210,\,21709458)=\sum_{i=21709458}^{33568667}i^3=6398174475^3=261919743466713654131433421875.
-  $$
+$$
 
 - **三重独立算术验证**：Python 直接逐项立方求和、三角数平方差恒等式 $`\big[\frac{b(b+1)}{2}\big]^2-\big[\frac{a(a+1)}{2}\big]^2=y^3`$（$`a=k-1,b=k+n-1`$）、以及代数恒等式 $`nX(X^2+n^2-1)=8y^3`$（$`X=2k+n-1=55278125`$）**三者完全吻合**。
 - **代数结构与本原性**：$`n=11859210=2\cdot3^4\cdot5\cdot11^4=330\cdot33^3`$，立方自由部分 $`d=330`$、立方因子 $`m=33`$。对应 Thue 分支 $`D=365666209908714`$，$`p=202554`$、$`z=qm=28875`$，满足 $`p^3-330z^3=D`$；约去 $`\gcd(p,z)=33`$ 后得本原范数关系 $`6138^3-330\cdot875^3=10175201322`$。$`n=11859210`$ 与此前已知的任何好数均无立方倍缩放关系（$`330、8910、439230`$ 均非好数），是一个**全新的本原非立方好数家族**，其大小是此前最大非立方好数 `2249390` 的 **5.27倍**。
@@ -9107,16 +9107,16 @@ if (q == 1 && (!P2 || P2 > a) && 3/M_LN2 * Y >= uprimepi(P))
 
 - **单位秩 $`r=1`$ 分支的辐角误差界误判（`init_get_B`）**：PARI 原生 `inithue` 通过在 `prec + gexpo(fu)` 精度下直接对基本单位多项式做 `poleval` 来求复嵌入 $`\varepsilon(\omega)`$。由于系数大小约 $`e^R`$ 而 $`|\varepsilon(\omega)|=e^{-R/2}`$，直接代入会发生约 $`\frac{3R}{2\ln2}`$ 比特的灾难性相消，因此 PARI 在 $`r=1`$ 且 `Ind=1`（连分数约化 `CF_1stPass`）时保守地令
 
-  $$
+$$
   \mathrm{inverrdelta}=|\varepsilon(\omega)|\cdot 2^{\mathrm{prec}-1}.
-  $$
+$$
 
   对 $`R\approx2.52\times10^6`$，该值约为 $`2^{-1818291}`$，导致 `CF_1stPass` 一进入就因 $`0.1\,\mathrm{denbound}^2\gt \mathrm{inverrdelta}`$ 返回精度不足；随后 `LargeSols` 跳转 `START`，丢弃我们基于对数空间构造的高精度 `compact_thueinit` 结构，改用原生 `inithue` 将精度一路翻倍（求根精度被迫升至 727 万比特以上），最终在连分数截断 `truncr` 中崩溃。事实上，这一隐患对所有 $`R\gt 2000`$ 的域都存在：中等调节子域只是靠静默翻倍到数千比特“硬扛”过去，白白消耗了大量重算时间。而我们的 `compact_thueinit` 是在**对数空间**将紧致单位因子的对数线性组合求和得到 $`\log\varepsilon(\omega)`$，再取指数恢复 $`\varepsilon(\omega)`$，其辐角 $`\delta=\arg(\varepsilon(\omega)^2)/(2\pi)`$ 本身即具有完整的 $`2^{-\mathrm{workprec}}`$ 绝对精度，完全不存在上述相消。
 - **有理对数系数撞上精确整数舍入检查（`errnum`）**：当 $`D=d\delta_0^3`$ 时，范数代表元为 $`\beta=\delta_0\theta`$（$`\theta=\sqrt[3]{d}`$）。代入 $`r=1`$ 的对数线性型第二个系数得
 
-  $$
+$$
   \lambda=\frac{\arg\big[(\theta-\theta\omega)\cdot\delta_0\theta\omega^2\big]^2}{2\pi}=\frac{\arg\big[\delta_0\theta^2(\omega^2-1)\big]^2}{2\pi}=\frac{1}{6},
-  $$
+$$
 
   严格为有理数。连分数约化中一旦分母 $`q`$ 为 6 的倍数，$`q\lambda=q/6`$ 在数学上严格为整数，浮点表示极易恰好落在整数网格点上；PARI 的 `errnum` 调用 `roundr(q\lambda)`，而 `roundr` 对小数部分为 0 的浮点数一律抛出 `e_PREC`（防止舍入歧义），导致求解器在进入其专门处理有理关系的“半有理情形（Semirational case，`GuessQi`）”分支之前就异常退出。这也解释了为何单纯提高二进制精度（512、2048、8192 位）无法根治该问题。
 
@@ -9124,9 +9124,9 @@ if (q == 1 && (!P2 || P2 > a) && 3/M_LN2 * Y >= uprimepi(P))
 我们将 PARI 2.19 `thue.c` 固化为独立编译模块（全部 7 个导出符号加 `pari_purecubic_local_` 前缀，避免动态符号干扰主库，仅导出 `pari_thue_safeprec`），施加三处有严格误差裕度保证的修改：
 1. 在 $`r=1`$ 且传入 `Deps5` 时，改用与 $`r\gt 1`$ 分支一致的逆误差界
 
-   $$
+$$
    \mathrm{inverrdelta}=\frac{\mathrm{Deps5}}{2(1+|\delta|)}.
-   $$
+$$
 
    由于 $`\mathrm{Deps5}\approx\frac{R}{2}2^{\mathrm{prec}}`$，而 `compact_thueinit` 在 $`\mathrm{workprec}=\mathrm{prec}+128`$ 下计算对数，真实辐角误差不超过 $`2^{-\mathrm{workprec}+5}`$，该下界比实际误差倒数保守了 100 比特以上，对 `CF_1stPass` 的约化不等式完全严格；
 2. 将 `errnum` 与 `GuessQi` 中的 `roundr` 替换为不抛异常的 `roundr_safe`。当 $`6\mid q`$ 时，所得 $`\|q\lambda\|`$ 至多为 1 ulp（$`\sim2^{-300}`$），远小于约化余项 $`qd\cdot B_0+0.1/\kappa\gtrsim10^{-11}`$，故 $`l_0\lt 0`$ 以数百比特裕度成立，`CF_1stPass` 正常跳过该 $`q`$，必要时进入 `GuessQi` 精确找到整关系 $`6\lambda-1=0`$；
