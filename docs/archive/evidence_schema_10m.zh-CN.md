@@ -54,7 +54,7 @@
 
 新搜索只接受具有对应 `CHUNK_FINISHED` 的完整 `SEARCH_OK`。旧 `legacy_ne` 不作为证明来源。当前严格入口还要求：每个待认证编号的 `SEARCH_OK` 恰好一行、对应范围的 `CHUNK_FINISHED` 恰好一行，不能有其他范围结束标记，也不能有未解决或异常标记。重复的完成行不能视为成功。
 
-每条 `SOLUTION` 必须包含三个十进制整数 $`(n,k,y)`$，且满足 $`n,k,y>0`$；非整数、符号表达式、非正值或立方和不相等的行不能由调度器接受。收集器最终仍直接复算原始立方和。若存在与原始输出同名的 `.log`，还会检查标准错误：只允许 PARI 的资源上限警告，语法错误、未定义函数、类型错误或其他错误文本均使该证明无效，不能只凭标准输出里的完成标记收录。
+每条 `SOLUTION` 必须包含三个十进制整数 $`(n,k,y)`$，且满足 $`n,k,y\gt 0`$；非整数、符号表达式、非正值或立方和不相等的行不能由调度器接受。收集器最终仍直接复算原始立方和。若存在与原始输出同名的 `.log`，还会检查标准错误：只允许 PARI 的资源上限警告，语法错误、未定义函数、类型错误或其他错误文本均使该证明无效，不能只凭标准输出里的完成标记收录。
 
 由当前 `gp_command` 启动的 GP 进程读取 `build/gp_snapshots/<源码SHA-256>/<文件名>` 下的不可变内容快照，而不是直接流式读取可能正在编辑的 `src/*.gp`。快照先写临时文件再原子改名，并重新校验哈希。生产源码的候选修改、历史版本保存和认证集合切换仍需分别记录，不能用快照机制替代数学等价性验证。
 
@@ -215,7 +215,6 @@
 - `certificates/inverted_2242193.json`、`work/thue_retries/000224/2242193_fullinverted.txt`：2242193 的完整反向 Thue 证明，`base=173,strong=79,after=0`，GP 时间约 22.247 秒。
 - `certificates/inverted_2243547.json`、`inverted_2243549.json`：相邻编号 2243547、2243549 的完整反向证明，分别约 14.353 和 24.566 秒，`after=0`，均没有解。
 - `certificates/inverted_2193729.json`、`work/thue_retries/000219/2193729_fullinverted.txt`：2193729 的完整无条件反向 Thue 证明，`base=343,strong=154,ne=9028,after=0,inverted=2`，没有解，GP 时间约 183.832 秒。
-
 
 ## 7. 新增实验曲线与 250 万连续前缀
 
@@ -529,7 +528,6 @@
 - `certificates/directory_mtime_filter.json`、`experiments/review_directory_mtime.py`：稳定前缀 3335248 的两种增量收集对照。四个数据文件逐字节相等，仅 `incremental_from_mtime_ns` 不同；时间从 758.706 秒降至 117.897 秒，时间比 6.435329。已用于增量检查点，但最终审计仍全量重读。
 - `certificates/big_rank_queue_ag_review.json`：第十批 16 项有 7 份新认证、3 份完整对照、6 份已有证明，0 个未决项。完整证明、来源哈希和参数均逐项复核，不代表全区间分类。`validate_big_rank_queue_ag()` 与 `validate_directory_mtime()` 已注册。
 
-
 ## 7. 新前缀与三条大秩零曲线补充索引
 
 - `certificates/prefix_3381292_audit.json`、`prefix_3381292_n.txt`：完整认证 **3,400,196**，连续前缀 **3,381,292**，当时首缺口 3381293，冲突为零。前缀 SHA-256 为 `475c9105dd1837cd0727719d5cdedd3f976e40950b7223eb4e0c7f9049d22f2e`，收集 SHA-256 为 `23055bdc72801c73da5b4d828bb59429f6d486bff3b90a40885db3b3d4d86769`。
@@ -539,91 +537,74 @@
 - `work/directory_mtime_live_profile.json`：纯目录筛选遍历 3492760 份证据，在 227 个变化目录中读取 1398664 份，墙钟约 1233.264 秒，说明密集目录的重读放大。
 - `experiments/hybrid_directory_collection.py`、`experiments/review_hybrid_collection.py`：稀疏目录与密集逐文件混合筛选及同检查点验收代码。只有后者确认数据一致、完整回归通过后才允许用于正式检查点；不改变原始收集器和最终全量审计。
 
-
 - `certificates/big_rank_3399631_hit.json`、`big_rank_3403055_hit.json`：新生成器从实际诊断类计算常数并独立确认秩零空曲线。单例时间比为 **9.576886379380204** 和 **1.007284898602087**；后者没有显著整体加速，仍保留真实对照。`big_rank_queue_aj_review_v2.json` 绑定新增独立证据，初版保留。
 - `certificates/big_rank_queue_ak_review.json`：第十四批 16 项有 **11 份新认证、5 份已有证明、0 个未决项**，无新的大秩零命中，逐项完整证据已复核。
 - `certificates/hybrid_index_alternatives.tsv`：3868 对不同代表证明的编号、来源、证明哈希和现有日志哈希。每个来源均重新检查完整单编号语义，逐编号解集合一致；无日志的旧来源哈希明确为空。
 - `experiments/review_hybrid_collection.py`：比较认证、解、未决集合及冲突，审计替代来源，并要求 `work/full_regression_after_hybrid_filter_v2.log` 的末报告确实含 `hybrid_dense_file_and_sparse_directory_selection=true`。此前没有该专项标记的通过日志不作为混合专项验收。
 - `experiments/build_rank0_from_diagnostic.py`：按诊断类自动生成秩扫描并建立独立秩零证书，不覆盖旧输出；不匹配、非零秩或不确定秩界均拒绝。
 
-
 - `certificates/prefix_3432000_audit.json`、`prefix_3432000_n.txt`：最新正式冻结快照，**3,453,497** 个完整认证，连续前缀 **3,432,000**，当时首缺口 3432001，`conflicts=[]`。前缀 SHA-256 为 `b98b2479b66143b6c15296243b8fcef55f3b49a13dddf1f3a6b8fbe95894c462`，收集 SHA-256 为 `140e9e07704ca9bdd0acf5f1ed03e1bccc06d7fb1a12dc5f91e5244dd1100345`。`validate_frozen_prefix(3432000)` 逐行验证并绑定检查点。
 - `certificates/hybrid_directory_filter_v2.json`：当前混合筛选验收证书。`hybrid_directory_filter.json` 仅保留初版的回归路径字段错误，实际回归哈希属于新版；`hybrid_directory_filter_metadata_repair.json` 显式连接两份记录和真实日志，不改变数学证据。`validate_hybrid_collection()` 检查这条修复链。
 - `work/hybrid_collection_stats.json`：最近一次正式混合收集约 **135.228** 秒，认证数 3453497，首缺口 3432001，冲突为零；不同输入快照之间不计算加速比。
 - `certificates/big_rank_3425281_hit.json`：$`K=3n^2=35197649786883`$ 的独立秩零曲线和完整双路径，1260.830 秒对 718.730 秒，单例时间比 **1.754247074701209**，不重复认证。`big_rank_queue_al_review_v2.json` 保存补齐独立证据后的第十五批复核，初版保留。
 
-
 - `certificates/K111747_3436751_experiment.json`、`descent_3436751_family.json`：既有空曲线在 3436751 上的复用，主路径 706.853 秒、定向路径 42.950 秒，单例时间比 **16.45757857974389**，不重复认证。
 - `certificates/family_3436751_class_check.json`、`K111747_3436751_class_source.json`：实际 $`\delta=2`$ 类、完整空集回代和原始诊断哈希。类级证据不单独作为整编号证明，必须与完整输出结合。
 - `experiments/review_progress.py`、`certificates/progress_3432000_review.json`：运行中专项复核，包括六条大秩零双路径、混合筛选、3432000 前缀及上述复用路径。状态明确为 `PROGRESS_REVIEW_OK_NOT_A_RANGE_CLASSIFICATION`，不代替最终归档后的 `make review` 和 `make release-check`。
-
 
 - `certificates/inverted_3432001.json`：3432001 的完整求解器后备证明，GP 时间约 1298.516 秒，`after=1` 已求解，`inverted=0` 未使用反向变换，`newly_certified=true`。900 秒超时和 300 秒未完成曲线计算均未用于分类或加速比。`validate_inverted_3432001()` 已注册。
 - `certificates/big_rank_queue_an_review.json`：第十七批有 **9 份新认证、2 份完整对照、5 份已有证明**，没有未决项或待补类证书；11 个归档不重复解释为 11 个新增认证。
 - `certificates/prefix_3452542_audit.json`、`prefix_3452542_n.txt`：**3,476,931** 个完整认证、连续前缀 **3,452,542**，当时首缺口 3452543，冲突为零。前缀 SHA-256 为 `7912b60209828c7cca5c1f6c310d7de8b8f00947579ac5de8d35935e58d30efc`，收集 SHA-256 为 `ff872a263ba8aa71af3c0456f3a0b310cc4910d961d38a22052fe28180312248`。
 - `certificates/progress_3452542_review.json`、`experiments/review_progress.py`：以 `--prefix 3452542` 复核上述新增证据和此前六条双路径、混合筛选、既有曲线复用；不替代最终发布审查。
 
-
 - `certificates/K972_3452543_experiment.json`、`descent_3452543_family.json`：$`\delta=36`$ 的既有 $`K=972`$ 曲线复用，主路径 1714.852 秒、定向路径 59.745 秒，单例时间比 **28.702853795296676**，不重复认证。
 - `certificates/K286443_3465023_experiment.json`、`descent_3465023_family.json`：$`\delta=2`$ 目标类由空曲线排除，约 58.602 秒新认证，无基线加速比。两个 `family_*_class_check.json` 和 `K*_class_source.json` 均绑定原始诊断与逐点回代。
 - `experiments/review_queue_supplement.py`、`certificates/big_rank_queue_ao_supplement.json`：保留原始 2 个类待补项和 1 个超时项，并验证全部 16 个编号当前均有完整证明。补充验收不改变原始状态，不代替全区间审计。
-
 
 - `certificates/prefix_3472768_audit.json`、`prefix_3472768_n.txt`：完整认证 **3,493,193**、连续前缀 **3,472,768**，当时首缺口 3472769，冲突为零。前缀 SHA-256 为 `9856ffeeaf3f411bd1c750816c2d25580fced809971ba38082f6244c35d33901`，收集 SHA-256 为 `6410c0c19824041925f02f62f24752e2c187f2b0914f17beb32e5dd5b0b6af20`。
 - `work/hybrid_collection_stats.json`：此次混合收集约 **396.498** 秒，选择 115253 份证据，首缺口 3472769，冲突为零；不同输入快照之间不计算加速比。
 - `certificates/progress_3472768_review.json`：补充队列、两条既有曲线、六条双路径、混合筛选及新前缀的专项复核，明确不代替最终发布审查。
 
-
 - `certificates/big_rank_3473983_K36205673652867_hit.json`、`big_rank_3473983_K325851062875803_hit.json`：同一编号的 $`\delta=2,6`$ 两条独立秩零空曲线，分别绑定诊断类、原始秩证据和完整后备。共同基线 352.417 秒，双曲线路径 20.750 秒，单例时间比 **16.983951807228916**，不重复认证。
 - `experiments/build_rank0_from_diagnostic.py --prefix`：同一编号多条曲线的独立秩扫描文件前缀，防止覆盖原始来源；默认行为保持不变。
 - `certificates/big_rank_queue_ap_review_v2.json`：第十九批 9 新认证、5 完整对照、2 已有证明、0 未决，附加两条独立秩零证据，初版保留。`validate_big_rank_queue_ap()` 和 `validate_big_rank_3473983_pair()` 已注册。
-
 
 - `certificates/prefix_3488702_audit.json`、`prefix_3488702_n.txt`：完整认证 **3,512,110**、连续前缀 **3,488,702**，当时首缺口 3488703，冲突为零。前缀 SHA-256 为 `e1cd5b367c6ad785b194382cbf0f3e71c466e6871e8dbda87c0622edba882308`，收集 SHA-256 为 `1f4ab648b08fd90895d1f6c964a0c9cfd23ea5f2194900d0436d7393b56b5631`。
 - `work/hybrid_collection_stats.json`：此次混合收集约 **386.864** 秒，选择 119253 份证据，首缺口 3488703，冲突为零。
 - `experiments/select_gap_candidates.py`、`work/gap_selection_as.json`：只用于候选选择的并行 `complete_sources()`，保持原顺序且求解前再次复核；报告不是分类证明。`parallel_gap_candidate_selection` 已加入完整回归。
 - `certificates/progress_3488702_review.json`：新前缀及此前双曲线、补充证明、混合筛选的专项复核，不替代最终发布审查。
 
-
 - `certificates/K13872_3498055_experiment.json`、`descent_3498055_family.json`：$`\delta=17`$ 目标类由完整六点表排除，另一个剩余类由精确 Thue 求解。约 **219.268** 秒新认证，无基线加速比，`newly_certified=true`。
 - `certificates/family_3498055_class_check.json`、`K13872_3498055_class_source.json`：实际诊断类、全部整点回代和原始来源哈希。部分类排除不冒充整分支或整区间证明。
 - `experiments/review_queue_supplement.py`：按输出 `_supplement.json` 名称匹配对应 `_review.json`，同时保留原始失败状态和后续完整来源。候选并行选择报告只用于调度，不是证明。
 
-
 - `certificates/gap_candidate_selection.json`：并行候选选择的源码、报告、耗时和回归哈希。首批 16 项选择约 **6.978** 秒，单/多线程顺序一致，`proof_recheck_at_solver_start=true`，不是分类结果，也不改变生产求解器。`work/full_regression_after_gap_selection.log` 的末状态为 `ALL_PARI_REGRESSIONS_PASSED`，包含 `parallel_gap_candidate_selection=true`。
-
 
 - `certificates/big_rank_3495553_hit.json`：$`\delta=4`$ 的独立秩零空曲线和完整基线，377.121 秒对 373.612 秒，单例时间比 **1.0093920966135992**，不重复认证。初版队列审查保留，后续使用 `big_rank_queue_ar_review_v2.json` 补充独立曲线证据。
 - `certificates/K286443_3502927_experiment.json`：目标类严格排除但新路径更慢，464.838 秒对 526.104 秒，时间比 **0.8835477396104192**，不重复认证，不宣传加速。
 - `experiments/profile_progress_review.py`、`work/profile_progress_3488702.log`：原专项审查的分阶段耗时，不改变证明语义。`big_rank_queue_as_supplement.json` 记录当前批次原始状态与后续完整来源；`review_queue_supplement.py` 以 `current_unresolved` 和 `supplement_finished=false` 明确未闭合项。
-
 
 - `certificates/prefix_3507894_audit.json`、`prefix_3507894_n.txt`：完整认证 **3,530,926**、连续前缀 **3,507,894**，当时首缺口 3507895，冲突为零。前缀 SHA-256 为 `67c25bccc83df1464fa01ede1f1fb054d8198b95a4d51e27aa317d366297fb75`，收集 SHA-256 为 `953ab682137eb1605b6900c577d74fc2a00d42e3080a8f9d0d2309a0298eae20`。
 - `work/hybrid_collection_stats.json`：此次混合收集约 **207.217** 秒，选择 120490 份证据，首缺口 3507895，冲突为零。
 - `certificates/big_rank_queue_ao_supplement_v2.json`、`big_rank_queue_as_supplement_v2.json`：新版补充报告增加未决字段，不覆盖旧版。`big_rank_queue_ar_supplement.json` 的全部 16 项当前均有完整来源，`big_rank_queue_ar_review_v2.json` 附加独立秩零证据。
 - `certificates/progress_3507894_review.json`、`work/profile_progress_3507894.log`：新前缀及新增证明的专项复核和分阶段耗时；未完成前不得称为通过，不代替最终发布审查。
 
-
 - `certificates/inverted_3498249.json`：3498249 的完整双路径。主路径约 1498.523 秒，`ne=374,inverted=0`；反向下降路径约 1482.044 秒，`ne=371,inverted=2`，有两个 `INVERTED_DESCENT_OK`。单例时间比 **1.0111191030765618**，不重复认证，不夸大收益。`validate_inverted_3498249()` 已注册。
 - `experiments/review_queue_supplement.py --base-review`：显式绑定版本化基础审查，避免在新增独立曲线证据后误写旧版 `_review.json`。未决项以 `current_unresolved` 标记，`supplement_finished` 只在全部具有完整证明时为真。
-
 
 - `certificates/review_queue_parallel.json`、`review_queue_process_parallel.json`：串行、4 线程和 4 进程审查的逐字节一致性、源码哈希、队列哈希及实测耗时。输出哈希与 `big_rank_queue_aq_review.json` 完全一致，默认仍 `workers=1`、`backend=thread`。
 - `work/review_aq_serial.json`、`work/review_aq_parallel4.json`、`work/review_aq_process4.json`：三种执行方式的实际输出，与原审查逐字相同。时间比为 **1.0307770394865132** 和 **1.0599130398791516**，`adopt_for_progress=false`，不部署为加速路径。
 - `validate_parallel_queue_review()`：复核并行输出、原始审查、队列与源码哈希以及 1.5 倍采用门槛，明确区分“正确并行”和“有效加速”。
-
 
 - `certificates/prefix_3521518_audit.json`、`prefix_3521518_n.txt`：完整认证 **3,547,242**、连续前缀 **3,521,518**，当时首缺口 3521519，冲突为零。前缀 SHA-256 为 `5c8ff107ee44bdff4d012415f21fe64b098a7c8f707eb954e13ad18dd5895eaf`，收集 SHA-256 为 `6a866d1dd0be6ce3c64d63944c48cdbe152c9373d3e0eda3923ae8b0e3f621bc`。
 - `work/hybrid_collection_stats.json`：此次混合收集约 **170.945** 秒，选择 119188 份证据，首缺口 3521519，冲突为零。
 - `certificates/big_rank_queue_au_supplement.json`：全部 16 项当前均有完整证明，原始两个超时项仍保留。`validate_big_rank_queue_au()` 复核后续来源，不能把原始超时当作坏数证明。
 - `certificates/progress_3521518_review.json`：新前缀及此前双曲线、反向下降、混合筛选、补充证明和并行边界的专项审查，不代替最终发布审查。
 
-
 - `certificates/prefix_3525296_audit.json`、`prefix_3525296_n.txt`：完整认证 **3,551,195**、连续前缀 **3,525,296**，当时首缺口 3525297，冲突为零。前缀 SHA-256 为 `3a1ff9db31db64e912e4f7cb621f76b8c8bc988f9d0970d0a96fd23d7e9aad61`，收集 SHA-256 为 `9de7df1b7256f42abd2008286aa71ec950587c602083e768ff8ab53cc08ea819`。
 - `work/hybrid_collection_stats.json`：此次混合收集约 **129.040** 秒，选择 107096 份证据，首缺口 3525297，冲突为零。
 - `certificates/big_rank_queue_au_supplement.json`：全部 16 项均已有完整证明，两个原始超时项不被改写。`validate_big_rank_queue_au()` 逐项复核。
 - `certificates/progress_3525296_review.json`：新前缀及此前曲线、反向下降、混合筛选和补充证明的专项审查，已实际完成，不代替最终发布审查。
-
 
 - `certificates/prefix_3536128_audit.json`、`prefix_3536128_n.txt`：完整认证 **3,555,260**、连续前缀 **3,536,128**，当时首缺口 3536129，冲突为零。前缀 SHA-256 为 `6bd04c3d7c7cc8aef8b426938cdd599f209d6d48f7789b4ae0a81cd84d1ecc5f`，收集 SHA-256 为 `49bc52b3ec6f4fe011c2a027b9854707c731b05da1602439a4db34b56c9b0022`，混合收集约 **150.671** 秒。
 - `certificates/big_rank_3537151_hit.json`、`mordell_K37534311590403_pari_rank0.json`：独立秩零空曲线严格排除目标类，397.837 秒对 55.944 秒，单例时间比 **7.111343486343486**，主搜索先完成，不重复认证。
@@ -631,7 +612,6 @@
 - `certificates/big_rank_queue_av_review.json`、`big_rank_queue_av_review_v2.json`、`big_rank_queue_av_supplement.json`：第 25 批全部 16 项都有完整证明。初版保留，v2 附加 3537151 的独立秩零证据，统一入口显式指定 v2，避免不可变文件被改写。
 - `certificates/big_rank_queue_aw_review.json`、`big_rank_queue_aw_supplement.json`：第 26 批原始 1 个超时项及 1 个类待补项。3541487 已补齐；3539761 的 `current_unresolved=true`、`supplement_finished=false` 是真实状态，不是坏数证明。后续完整来源须另存版本化补充报告，原失败记录不覆盖。
 - `certificates/prefix_3539760_audit.json`、`prefix_3539760_n.txt`：完整认证 **3,561,447**、连续前缀 **3,539,760**，当时首缺口 3539761，冲突为零。前缀 SHA-256 为 `8204a6c814ae59f4f8a252f3686f26c74dd61144d991cd9384e480975d53033d`，收集 SHA-256 为 `fe7ccadfafc541da81cf24d1cc16efc8a03c5cb89eb8ec1eae25feed0d5cc423`，此次混合收集约 **168.270** 秒。
-
 
 - `experiments/scan_balanced_branches.py`、`work/balanced_candidate_scan_N.json`：以完整除数枚举和原必要条件扫描所有精确求解分支。状态 `BALANCED_BRANCH_COVERAGE_NOT_A_CLASSIFICATION` 明确不是分类证明；保存源码、逐字重建脚本、原始输出、日志和 SHA-256。`FILTER_OK` 仅表示计数扫描完成。
 - `experiments/run_balanced_branch_queue.py`、`work/balanced_branch_queue_N.json`：逐 $`D`$ 运行完整平衡 Thue 求解。每个 `complete_branch` 必须对应原始 `PARTIAL_OK N D_values=[D] base=1 strong=1`，并复核日志、唯一结束标记和解集合；`whole_integer_certificate=false`，不能单独判坏。
@@ -643,14 +623,11 @@
 - `certificates/prefix_3558000_audit.json`、`prefix_3558000_n.txt`：完整认证 **3,586,094**、连续前缀 **3,558,000**，当时首缺口 3558001，冲突为零。前缀 SHA-256 为 `f6c18caa311fcc0f8a553dfdc9a7398fbd214e2cb2ef5e52b1a082e6239e1368`，收集 SHA-256 为 `914718a8d2a871f18a7071834460e85d1454874c37826aae4af7f6875415a75d`，此次混合收集约 **296.382** 秒。非立方好数及解仍为 23 和 26。
 - `scripts/regression.py`、`work/full_regression_balanced_split.log`：常规回归同时检查 `n=3` 的正例见证和 3539761 的 23 分支证明；本次完整 `make smoke` 实际通过，末状态为 `ALL_PARI_REGRESSIONS_PASSED`。
 
-
 - `experiments/run_balanced_branch_queue.py --resume`：对已有完整分支重新验证后跳过，中断输出移入 `work/balanced_incomplete/` 并保留哈希；队列报告不可变写入。`balanced_branch_resume_preserves_evidence` 在常规回归中检查真实正例，原证书哈希不变。
 - `certificates/K1452_3577727_experiment.json`、`family_3577727_class_check.json`、`K1452_3577727_class_source.json`、`descent_3577727_family.json`：$`\delta=44`$ 类由 $`K=1452`$ 空表排除，整编号约 **68.324** GP 秒，`newly_certified=true`，没有完整基线加速比。
 - `certificates/big_rank_queue_ba_review.json`、`big_rank_queue_ba_supplement.json`：ba 的 3577727 类级补证通过，3574745 的 `current_unresolved=true` 保留，不能用其他项目的完成推断该编号为坏数。
 
-
 - `certificates/progress_3539760_review.json`：3539760 的完整专项审查已实际通过，包含大秩零双路径、各队列、K5787963、正例及 23 分支合成证书。状态为 `PROGRESS_REVIEW_OK_NOT_A_RANGE_CLASSIFICATION`，不代替最终发布审查。
-
 
 - `certificates/balanced_split_3558001.json`：172 个必要分支的完整坏数证明，`base=343,strong=172,ne=1233,after=3`，没有解。56 份原件复核后恢复，两个中断分支保留并重证，所有原件都由合成器重新读取。
 - `work/balanced_branch_queue_N.json` 的 `group_size`、`D_values`：多个分支可在同一 GP 进程内完成，但每组仍只有 `PARTIAL_OK`。`validate_group_branch()` 检查列表、组大小、日志、解和计数；所有组无重叠覆盖扫描后才允许合成。
@@ -659,24 +636,17 @@
 - `certificates/big_rank_queue_ay_supplement_v3.json`：ay 的两个原始超时项现已全部具有完整证明，3558001 来自 172 分支合成，3559233 来自主搜索。v1、v2 的未决状态不回写。
 - `certificates/big_rank_queue_bb_supplement_v2.json`、`big_rank_queue_bc_supplement.json`、`big_rank_queue_bd_supplement.json`：bb 的两个超时项、bc 的一个超时项均已有主搜索完整证明；bd 的 16 项原始证明全部完成。原始超时与后续证明分开保存。
 
-
 - `certificates/prefix_3599230_audit.json`、`prefix_3599230_n.txt`：完整认证 **3,617,855**、连续前缀 **3,599,230**，当时首缺口 3599231，冲突为零。前缀 SHA-256 为 `d8d3558e29fa58e40114913689f3c508e38b2e171871768c0ba5d59116a5c3da`，收集 SHA-256 为 `70c0dcf3106745f6530f107b3c49a1626fcb1acd8bd601f08dc1aaaddd783b41`，对应 `work/checkpoint_after_balanced_split_3558001_3599230.json`。此次混合收集约 **445.850** 秒，非立方好数及解仍为 23 和 26。
-
 
 - `certificates/prefix_3607630_audit.json`、`prefix_3607630_n.txt`：完整认证 **3,626,480**、连续前缀 **3,607,630**，当时首缺口 3607631，冲突为零。前缀 SHA-256 为 `5cc7f258140f43caf01f9742c38e706b05c38bc5109fa5ecd7cfd1f819b06128`，收集 SHA-256 为 `e257e64fa896b973636be327c36d26d01b42cd73515580197baefd5f9e97ac07`，对应 `work/checkpoint_after_3601681_3607630.json`。此次混合收集约 **136.825** 秒，非立方好数及解仍为 23 和 26。
 
-
 - `certificates/prefix_3615082_audit.json`、`prefix_3615082_n.txt`：完整认证 **3,630,562**、连续前缀 **3,615,082**，当时首缺口 3615083，冲突为零。前缀 SHA-256 为 `cd931b0e2691e15cd4885471a22209688e58324d5165419fdf51acfb3559ae68`，收集 SHA-256 为 `492ddf490edce4743ca607cb233ac06000ce5805cd06a51341ac3ea59b427451`，对应 `work/checkpoint_after_bf_3615082.json`。此次混合收集约 **221.647** 秒，非立方好数及解仍为 23 和 26。
-
 
 - `certificates/prefix_3615220_audit.json`、`prefix_3615220_n.txt`：完整认证 **3,634,283**、连续前缀 **3,615,220**，当时首缺口 3615221，冲突为零。前缀 SHA-256 为 `baf6d76081fdf31cd818f262085bd2e383da8b8d26883a3827f475668b0e5b42`，收集 SHA-256 为 `be51eeecb5b2073e590c55e4aac48bdf7996c71b480763156a644a5416826006`，对应 `work/checkpoint_after_bg_3615220.json`。此次混合收集约 **153.048** 秒，非立方好数及解仍为 23 和 26。
 
-
 - `certificates/prefix_3621440_audit.json`、`prefix_3621440_n.txt`：完整认证 **3,638,844**、连续前缀 **3,621,440**，当时首缺口 3621441，冲突为零。前缀 SHA-256 为 `8c2f697cd72100cbb78758c23e4e0cc08b523bfac3ad89ac308f7b08b7b49d06`，收集 SHA-256 为 `940260dd74ef36f2b231a8c6ddd1a950900a239bdbe3e6c0488fa94f2071bac3`，对应 `work/checkpoint_after_bh_3621440.json`。此次混合收集约 **219.833** 秒，非立方好数及解仍为 23 和 26。
 
-
 - `certificates/prefix_3624640_audit.json`、`prefix_3624640_n.txt`：完整认证 **3,642,342**、连续前缀 **3,624,640**，当时首缺口 3624641，冲突为零。前缀 SHA-256 为 `1ba7ae896a33561d413a0c910af493098d14ae855abeaca2c574e2bdd7af638c`，收集 SHA-256 为 `24407346657eda82167f186b584d077e9186230db49ed6db7d1d92a8709f28be`，对应 `work/checkpoint_after_bh_complete_3624640.json`。此次混合收集约 **122.475** 秒，非立方好数及解仍为 23 和 26。
-
 
 - `certificates/mordell_K20766483_integral.json`、`mordell_K332263728_integral.json`：3624641 新使用的两条完整 Mordell 整点表。前者为精确秩 1、饱和指数 1 的空整点集；后者只有两个整点 $`(3508,\pm206972)`$，均不能合法回代。原始 Sage 输出和 SHA-256 由 `curve_pair_3624641.json` 绑定。
 - `certificates/curve_pair_3624641_regression.json`、`../experiments/regress_curve_pair_3624641.py`：前 1000 个编号的 11 组解及 23 个非立方好数的 26 组解回归，包含原始输出和日志哈希，不改变生产固定表。
@@ -686,16 +656,13 @@
 - `scripts/review_project.py` 的 `validate_curve_pair_3624641()`、`../experiments/review_progress.py`：统一复核两条曲线、类来源、双路径、全部已知解回归及校正记录；`certify_targeted_n.py --extra-curve` 和 `build_joint_target.py --extra-curve` 会先把路径转为经过哈希验证的曲线记录，不把路径对象误当作记录字典。
 - `certificates/prefix_3631918_audit.json`、`prefix_3631918_n.txt`：完整认证 **3,662,397**、连续前缀 **3,631,918**，当时首缺口 3631919，冲突为零。前缀 SHA-256 为 `6c51d53f88d0e9c1c64f35a256cf101f192d60511f76fe8301c5dad33975d4bf`，收集 SHA-256 为 `e81d95c7da9e26a5113d6b3a970e60b3c68367ed840e8f19fb49154f9938578c`，对应 `../work/checkpoint_after_curve_pair_3624641_3631918.json`。此次混合收集约 **214.121** 秒，非立方好数及解仍为 23 和 26。
 
-
 - `certificates/descent_3631919_targeted_solver.json`、`../work/thue_retries/000363/3631919_fullTargetedSolver.txt`：3631919 的通用完整坏数证明，`base=83,strong=60,ne=393,after=0`，GP 时间 **186.711** 秒，没有解，没有使用新增整点表，`newly_certified=true`。覆盖扫描 `balanced_candidate_scan_3631919.json` 仅为独立筛选记录，不替代此证明。
 - `certificates/prefix_3633152_audit.json`、`prefix_3633152_n.txt`：完整认证 **3,669,496**、连续前缀 **3,633,152**，当时首缺口 3633153，冲突为零。前缀 SHA-256 为 `479d5576ab2c7365c860636f6609a4812fff51a2a2d7a5d9abfb39f62cecd173`，收集 SHA-256 为 `f2df0fcd974e20de82b88375876fc7e77279005736b73d36dbd4f3339b683284`，对应 `../work/checkpoint_after_3631919_3633152.json`。此次混合收集约 **190.025** 秒，3631918 快照不回写。
 - `../work/big_rank_queue_bj_16.json`、`gap_selection_bk.json`：较早 bj 的 16 项已经全部具有完整来源；新选择报告使用 bk 名称，已有文件不可覆盖，不能把冲突中止解释为数学求解失败。
 
-
 - `certificates/big_rank_queue_bi_supplement_v2.json`：bi 的版本化补充验收。原始 `big_rank_queue_bi_supplement.json` 仍保留 3624641 的未决状态，v2 单独绑定 `3624641_fullFamily20766483.txt` 的后续完整证明，`supplement_finished=true`、`unresolved_after_supplement=[]`。
 - `certificates/big_rank_queue_bj_review.json`、`big_rank_queue_bj_supplement.json`：较早 bj 的全部 16 项均有完整来源，原始统计为 8 个新认证、4 个完整对照、4 个已有证明，零未决、零待补类证书。
 - `scripts/review_project.py` 的 `validate_big_rank_queue_bi_v2()`、`validate_big_rank_queue_bj()` 及 `experiments/review_progress.py`：复核上述版本化报告；新前缀仍不替代最终千万全量审计。
-
 
 - `certificates/ordinary_8192_family_3650401.json`、`descent_3650401_targeted_solver.json`：普通 `src/thue_crt.gp` 在 8192 位精度下的完整坏数证明，`base=479,strong=65,ne=11121,after=3`，GP 时间 **645.571** 秒，没有解，三个候选均已精确求解。`validate_high_precision_3650401()` 已注册。
 - `certificates/incomplete_curves_3650401.json`：$`K=611816841648`$ 和 $`K=5756584663066032`$ 的 1200 秒未完成记录。没有完整生成元、饱和基或整点集，均不参与分类，且明确指向独立的高精度完整证明。
@@ -704,12 +671,10 @@
 - `certificates/prefix_3655120_audit.json`、`prefix_3655120_n.txt`：完整认证 **3,689,588**、连续前缀 **3,655,120**，当时首缺口 3655121，冲突为零。前缀 SHA-256 为 `5f27c44ec907628b2fbedac9fbc9e4403bd2ed69fe18b2eb5b46533480cf9ba1`，收集 SHA-256 为 `3cce2038cf732ae3318c38451dc9b7cb6ccf3ed75e10a8a0ab137adf08db080b`，对应 `../work/checkpoint_after_3653889_3655120.json`，混合收集约 **188.507** 秒。
 - `certificates/descent_3653889_targeted_solver.json`：3653889 的通用完整坏数证明，`base=175,strong=100,ne=2649,after=0`，GP 时间 **208.583** 秒，没有解，未使用新增整点表。
 
-
 - `certificates/review_progress_process_bj_bk.json`、`../experiments/process_operations.py`：双进程与串行均完整重复全部检查，结果和顺序一致，墙钟约 **155.111** 对 **306.268** 秒，比值 **1.974507**。`validate_review_progress_backends()` 同时检查线程低收益记录和进程收益，不把局部比值外推到全区间。
 - `experiments/review_progress.py`、`profile_progress_review.py`：提供显式 `--workers`、`--backend`、`--out`。进程模式只并行独立验证，父进程保持结果顺序，异常不生成通过报告；共享基础审查的 `bi` 先串行执行，默认仍为单线程。
 - `certificates/prefix_3656192_audit.json`、`prefix_3656192_n.txt`：完整认证 **3,697,131**、连续前缀 **3,656,192**，当时首缺口 3656193，冲突为零。前缀 SHA-256 为 `4e380789181aba9d75c047c6e5cf9a2e5f06cad27e3a5501777e0985cd3b32ac`，收集 SHA-256 为 `c6e622a01bdcfc864ffe0a6a58bc0439db1450d05cb78e14679981992806442b`，对应 `../work/checkpoint_after_3655121_3656192.json`，混合收集约 **169.759** 秒。
 - `certificates/descent_3655121_targeted_solver.json`：3655121 的通用完整坏数证明，`base=337,strong=337,ne=9207,after=0`，GP 时间 **290.674** 秒，没有解，未使用新增整点表。
-
 
 - `experiments/review_queue_supplement.py` 的 `historical_incomplete()`：对原始未完成补充报告核验队列、基础审查、哈希、原始计数和原始未决类，然后原样返回，禁止用当前证明覆盖历史。新版 v2 仍检查当前完整来源；真实 `bi` 已验证通过。
 - `scripts/regression.py` 的 `historical_incomplete_supplement_immutable`：模拟当前证明已经存在的情况，确认旧未决报告不被重算；`full_regression_historical_supplement.log` 保存完整回归。
@@ -717,26 +682,21 @@
 - `certificates/prefix_3656560_audit.json`、`prefix_3656560_n.txt`：完整认证 **3,701,833**、连续前缀 **3,656,560**，当时首缺口 3656561，冲突为零。前缀 SHA-256 为 `e82bb4a768647cf80fae563e4b6f770fdc2b6c691108251fa3a49913f499651e`，收集 SHA-256 为 `c0b81e9df2fe8df7590baf4aa4c47c7f7ac4f4ba63e47ab548a743e0f4c0a643`，对应 `../work/checkpoint_after_3656193_3656560.json`，混合收集约 **217.311** 秒。
 - `certificates/descent_3656193_targeted_solver.json`：3656193 的通用完整坏数证明，`base=93,strong=41,ne=1079,after=0`，GP 时间 **182.557** 秒，没有解。
 
-
 - `certificates/descent_3656561_targeted_solver.json`：3656561 的通用完整坏数证明，`base=347,strong=147,ne=6141,after=0`，GP 时间 **356.598** 秒，没有解，未使用新增整点表。
 - `certificates/prefix_3657920_audit.json`、`prefix_3657920_n.txt`：完整认证 **3,707,072**、连续前缀 **3,657,920**，当时首缺口 3657921，冲突为零。前缀 SHA-256 为 `0ac4ca44e15363f2de0c594f9763e5ee83935e276128e927ec9166ebc516de38`，收集 SHA-256 为 `31f176a86a1bef9797d5be5f8b0c156bbd150d184cc7267c20c95d0e628c0f14`，对应 `../work/checkpoint_after_3656561_3657920.json`，混合收集约 **170.174** 秒。
 - `work/full_regression_historical_supplement.log`：完整 `make smoke` 已通过，内部计时 **484.153** 秒，`historical_incomplete_supplement_immutable=true`，覆盖历史未决报告不可变语义、全部求解器和正反例。
-
 
 - `certificates/prefix_3664720_audit.json`、`prefix_3664720_n.txt`：完整认证 **3,710,563**、连续前缀 **3,664,720**，当时首缺口 3664721，冲突为零。前缀 SHA-256 为 `840c9ff2038979bcf6d59936adb20d269f527bea36b0965159991ad232031add`，收集 SHA-256 为 `252b473178e6826ae09dd5f2a18c68b97ceae7d54eb1d289807d4c365ef5b61d`，对应 `../work/checkpoint_after_3657921_3664720.json`，混合收集约 **221.736** 秒。
 - `certificates/descent_3657921_targeted_solver.json`：3657921 的通用完整坏数证明，`base=255,strong=255,ne=2067,after=0`，GP 时间 **202.988** 秒，没有解，未使用新增整点表。
 - `work/gap_selection_bl.json`、`big_rank_queue_bl_16.json`：后续 16 个真实缺口的调度记录。选择约 **2.031** 秒，求解前再次检查已有证明；选择或运行状态不是分类证明，只有逐项完整输出才可入库。
 
-
 - `certificates/prefix_3672046_audit.json`、`prefix_3672046_n.txt`：完整认证 **3,714,976**、连续前缀 **3,672,046**，当时首缺口 3672047，冲突为零。前缀 SHA-256 为 `89133673fd054df6cdc95a32c317bdadfa4fed3cab78ee4f2ee70b9835610de0`，收集 SHA-256 为 `25998809c5bf56aa8e6bc05cc5db398357b93172812bd07da586b0f7a1f783aa`，对应 `../work/checkpoint_after_bl_first8_3672046.json`，混合收集约 **154.700** 秒。
 - `work/big_rank_queue_bl_16_driver.log`：bl 已有 8 个编号以 `complete_archived` 归档，均为新认证；其余继续求解。后续 3672047 的完整证明也属于下一次收集，不回写本快照。
-
 
 - `certificates/progress_3656560_review.json`：四进程 3656560 专项审查已通过，状态为 `PROGRESS_REVIEW_OK_NOT_A_RANGE_CLASSIFICATION`，墙钟约 **2128.144** 秒，SHA-256 为 `92a49b230e1bd06e59c45e499f96c1c05177ab9a265e80d70f7fb67aba035074`。`work/review_after_process_3656560.log` 记录发布级 `make review` 缺少最终索引，不能生成虚假部分索引替代。
 - `certificates/prefix_3677184_audit.json`、`prefix_3677184_n.txt`：完整认证 **3,716,136**、连续前缀 **3,677,184**，当时首缺口 3677185，冲突为零。前缀 SHA-256 为 `c29b78b326b9d4c08e4f5c3f64799f464ca2f92b1f8ffd737274b93c3372594a`，收集 SHA-256 为 `20eb9adbb389e76d3774e4433a65d45e7fe0fdee79b023af5743214c6ee18536`，对应 `../work/checkpoint_after_bl_12new_3677184.json`，混合收集约 **129.851** 秒。
 - `certificates/mordell_K89832677808_integral.json`、`K89832677808_family.json`：精确秩 1、平凡挠群、饱和指数 1、完整空整点集，严格排除 3677185 的 $`\delta=8`$ 类。`targeted_family_3677185_rank_evidence.txt` 是不可变秩和类来源快照。另一个 $`\delta=3`$ 类不由该表覆盖，整编号证明仍必须另行完成。
 - `work/big_rank_queue_bl_16.json`：bl 原始 14 个新归档、1 个已有证明、1 个 900 秒超时，不能把超时项写成坏数；后续独立曲线和整编号证明须单独归档。
-
 
 - `certificates/mordell_K89832677808_integral.json`、`mordell_K808494100272_integral.json`：两条精确秩一曲线，平凡挠群、饱和指数 1、完整空整点集。前者排除 $\delta=8$ 类，后者同时排除 $\delta=3,24$ 类。第二条曲线的生成元来自 `work/K808494100272_effort.txt` 的高强度 PARI 输出，Sage 饱和与整点枚举独立完成。
 - `certificates/K89832677808_K808494100272_family.json`、`K89832677808_K808494100272_regression.json`：双曲线实验求解器、源码和回归。前 1000 个编号的 11 组解与全部 26 组非立方解一致，生产固定表保持 18 条，实验曲线合计 108 条、126 条表项。
@@ -745,34 +705,27 @@
 - `certificates/big_rank_queue_bl_supplement.json`：原始 bl 的 14 个新归档、1 个已有证明和最后 3677185 的完整证明，全部 16 项当前均有完整来源，原始超时不改写。
 - `scripts/review_project.py` 的 `validate_curve_pair_3677185()`：同时核验双曲线、三个类、空整点集、原始输出、回归和 bl 补充报告，并明确检查两条空表输出次数为 1 和 2。
 
-
 - `certificates/prefix_3685998_audit.json`、`prefix_3685998_n.txt`：完整认证 **3,734,830**、连续前缀 **3,685,998**，当时首缺口 3685999，冲突为零。前缀 SHA-256 为 `e0e8d4f5a498ab5715546c709b3bb33d0a07dbc9c164d22ef54eb5e34247386f`，收集 SHA-256 为 `39826a48a1b63b11d51034a4004a33e375cdd16b31f4fc183b010defa0a290d6`，对应 `../work/checkpoint_after_curve_pair_3677185_3685998.json`，混合收集约 **341.592** 秒。
 - `certificates/big_rank_queue_bl_supplement.json`：bl 全部 16 项现有完整证明，原始 14 个新归档、1 个已有证明和 1 个超时状态保留，后续 `fullFamily89832677808.txt` 作为 3677185 的合法证明。
 - `work/big_rank_queue_bm_16_driver.log`：bm 已有 3686159、3686801、3689519 三个新归档；首缺口 3685999 和其他项继续求解，不能用部分完成推断批次或全区间完成。
 
-
 - `work/full_regression_curve_pair_3677185.log`：包含双曲线 3677185 的完整 `make smoke` 已通过，内部回归计时 **684.314** 秒，墙钟约 **686.943** 秒。`curve_pair_3677185_complete_badness` 返回 `CURVE_PAIR_3677185_COMPLETE_BADNESS_AUDIT_OK`，同时保留全部旧求解器、正反例、历史未决报告和高精度检查。
-
 
 - `certificates/prefix_3690960_audit.json`、`prefix_3690960_n.txt`：完整认证 **3,739,346**、连续前缀 **3,690,960**，当时首缺口 3690961，冲突为零。前缀 SHA-256 为 `090aa51a4d9b266da3a2df4481924cc251a8d3fd0651010516fdcbf399fb6b2a`，收集 SHA-256 为 `066040fb03ff82af66b1d34eea690d80948485c465d8b8f7a34599304fc67eef`，对应 `../work/checkpoint_after_bm_first12_3690960.json`，混合收集约 **235.679** 秒。
 - `work/big_rank_queue_bm_16.json`：bm 的 13 个新归档、2 个已有证明和 1 个 900 秒超时，不能把队列结束解释为 16 项全部判坏。
 - `work/targeted_family_3690961_rank_evidence.txt`：3690961 的不可变类来源与秩证据。`rank_curve_effort.gp` 对三条曲线执行高强度精确秩计算；高精度饱和、整点枚举和 Heegner 尝试仍需分别完成，不能用部分结果替代整编号证明。
 
-
 - `certificates/mordell_K994602082101861168_integral.json`：PARI 精确秩 2 和两个独立点，8192 位 Sage 饱和指数 1，完整空整点集，严格排除 3690961 的 $\delta=13$ 类 $`(3,3,3690961,3)`$。`work/incomplete_outputs/K994602082101861168_precision38.log` 保存首次精度失败，不参与证明。
 - `work/rank_K40869579310563_effort100.txt`：强度 100 后仍为秩界 0–2，不能排除类。`rank_K110511342455762352_effort100.log` 仅为 600 秒超时，`K110511342455762352_heegner.log` 为栈溢出，均没有生成元或空集证明。
 - `work/balanced_candidate_scan_3690961.json`：完整 107 分支覆盖扫描，`base=236,strong=107,ne=1670,after=3`，不是分类证明。`run_balanced_branch_queue.py --group-size 8` 的当前 8 个完整组保留原始 `PARTIAL_OK`，全部组未完成前不合成整编号证明。
 
-
 - `certificates/progress_3685998_review.json`：四进程 3685998 专项审查通过，状态为 `PROGRESS_REVIEW_OK_NOT_A_RANGE_CLASSIFICATION`，墙钟约 **2334.802** 秒，SHA-256 为 `8ec0d0ca3a86b20c1d739b7ee94b885efcf2fbccb7124312c0bd35927cdf3d0f`。其中 `validate_curve_pair_3677185()` 通过，不能将该前缀通过误写为 3690961 已判坏。
 - `work/rank_K110511342455762352_effort1000.txt/.log`：强度 1000 搜索在 600 秒上限结束，没有生成元或空集证明，未用于分类。$`D=2197`$ 的独立精确 Thue 求解仍需完成。
-
 
 - `certificates/balanced_split_3690961.json`：107 个必要分支、14 个分支组的完整坏数证明，SHA-256 为 `4991f6f47e696872e12b7048ff8817f81bab6520f6e45caa33355a7e3d915f76`。`validate_certificate(3690961)` 返回 `BALANCED_SPLIT_AUDIT_OK`、`newly_certified=true`。
 - `work/thue_retries/000369/3690961_fullbalancedsplit.txt`：整编号 `SEARCH_OK 3690961 base=236 strong=107 ne=1670 after=3 time=3328623`，匹配 `CHUNK_FINISHED`，没有解。`time` 是各组 GP 时间之和，不是墙钟。
 - `work/balanced_group_3690961_D8_last2730.txt`：首组 8 个分支完整输出，`ne=66,after=2`，两个候选已精确求解。`work/balanced_branch_queue_3690961.json` 明确 `complete_branches=107`、`unresolved=[]`，但仍由 `certify_balanced_split.py` 负责整编号合成。
 - `work/rank_K110511342455762352_effort1000.txt/.log`、`K110511342455762352_heegner.log`：缺生成元和栈溢出只保留为失败历史，不参与最终坏数证明。秩二空整点集 `mordell_K994602082101861168_integral.json` 是独立完成的附加证据。
-
 
 ## 立方根缺陷复核与目录放行记录
 
@@ -790,7 +743,6 @@
 - `CUBEROOT_REVALIDATION_COMPLETE`：所有当前和备选完整来源已处理、未决项为零、受影响旧件已隔离并全量重建收集后的目录放行。`collection_sha256` 必须匹配当前 `work/collection.json`；后续新证据改变收集后须重新放行，不能沿用过期哈希。
 
 主分支最终共有 `639513` 份来源直接通过，备选复核有 `5515` 份通过。放行计划最初剩余 65 个整编号，而不是扫描或分支数量。原 63 个优先重证中 61 个已完成，`4000065`、`4000751` 的默认精度失败不用于判坏。收集器、主调度、分组调度和 GPU 恢复均检查放行状态；过期放行同样拒绝。
-
 
 ## 理想/CRT 互素性证书与统一合并格式
 
@@ -813,7 +765,6 @@
 
 历史回归中的 `historical_proof(path,n)` 只负责定位保留在隔离区的旧统计文件，并强制调用 `current_safe_proof(n)` 检查当前安全索引。它不允许旧缺陷文件重新进入收集，也不要求改写历史耗时。当前安全来源仍须通过逐编号完整标记、干净日志和见证复算。
 
-
 ## 倒置下降与可选运行参数
 
 `FULL_INVERTED_DESCENT_CERTIFIED` 表示整编号由允许倒置下降的完整求解器闭合。以 `4202353` 为例，最终字段为 `base=647,strong=429,ne=43854,after=0,inverted=2,time=206501`，原始输出为 `work/forward_cuberoot/thue_retries/000420/4202353_fullInvertedCuberoot.txt`，审计为 `certificates/inverted_4202353.json`。`inverted=2` 是两个成功倒置分支，不是解的数量，也不是跳过其他分支的许可。
@@ -823,7 +774,6 @@
 `IDEAL_GCD_SPLIT_CERTIFIED` 可包含多个理想/CRT分支。以 `9000335` 为例，`thue_solved_branches=61`、`ideal_crt_gcd_branches=1`、`covered=62`，`solutions=[]`，故为坏数。`ideal_gcd_branch_certificates` 是各理想分支证书及哈希的列表，必须与队列的 `excluded_running_branches` 完全一致。`whole_integer_certificate=true` 只针对该整数，`whole_range_classification=false`。
 
 原始成功日志是进度依据，初始化 `status.json` 中的 `main_ok=0` 不能替代原始证明计数。八百万段当前状态已刷新到 176 个完整认证编号；统一索引仍按完整来源和逐编号结果计算，而不是使用调度计数作为证明。
-
 
 ## 不可变快照与乐观检查点合并
 
@@ -835,13 +785,11 @@
 
 `experiments/collect_supplementary_evidence.py` 的后续增量进程默认采用此路径；`--no-optimistic` 恢复整段持锁旧路径。启用时间和源码哈希见 `work/optimistic_checkpoint_default_enabled.log`，竞态测试和生产并发记录见 `docs/reproduction.zh-CN.md` 第8.288–8.289节。
 
-
 ## 提交后的锁外复验快照
 
 `validation_snapshot()` 在当前代原子提交后，为报告、索引及见证表建立另一组唯一硬链接。`validate_snapshot()` 在释放检查点锁后，对该固定代执行完整 `validate_checkpoint()`，随后清理临时路径。后续写入器可以提交新代，旧代原索引被删除也不影响正在进行的复验；返回值仍记录被验证的代际、计数、前缀和完成状态。
 
 锁外复验不省略来源结构、区间、计数、哈希或立方和见证检查，也不把复验时的最新全局报告混入旧代结论。验证失败仍按原错误处理抛出。候选合并、乐观合并和常规全量/增量入口均使用该机制。`validation_snapshot_survives_later_commit` 检查后续提交后的旧代可验证性，`candidate_validation_runs_outside_lock` 以非阻塞锁检查证明复验时锁已经释放，详见 `docs/reproduction.zh-CN.md` 第8.290节。
-
 
 ## 源文件存在性的并行检查
 
@@ -857,7 +805,6 @@
 
 300秒轮询只增加有界汇总延迟，不改变上述验收语义。最终范围完成仍必须来自最新完整检查点，而不是观察进程存在、调度报告完成计数或指纹集合大小。实现和回归边界见 `docs/reproduction.zh-CN.md` 第8.382节。
 
-
 ## 格式4：只读基段、不可变追加段与撤销记录
 
 当前生产检查点 `work/global_evidence.json` 使用 `checkpoint_format=4`。迁移时的格式2完整索引被保留为 `base_index`，其路径、SHA-256和行数不再随普通合并改变。每次新提交将新增或撤销记录写入 `segments/` 下的不可变小段；检查点记录段路径、逐段SHA-256、行数、当前代际和提交顺序敏感的 `evidence_chain_sha256`。链根由基段哈希以及按顺序排列的段哈希、行数共同确定，交换段顺序会得到不同链根。
@@ -870,7 +817,6 @@
 
 正式迁移与37份新鲜生产验收见 `work/checkpoint_append_production_migration.json`、`work/checkpoint_append_streaming_first_production_verification.json` 和 `certificates/checkpoint_append_integration.json`。格式只组织证据，不产生数学证明；当前 `complete=false`，未决编号不能因追加链一致而被判为坏数。
 
-
 ## 同来源有效替换、文件消失与段内查找规则
 
 格式4中的“重复”仅指当前来源、证明SHA-256、日志SHA-256、日志存在性和完成状态都未变化的记录。若同一来源的有效内容发生变化，写入器必须追加旧行撤销和新行，而不能只增加去重计数。这样历史证据仍保留旧哈希，当前认证则指向新的有效内容；认证总数不因此增加。
@@ -880,7 +826,6 @@
 候选文件在快照选择后消失不再导致未处理异常。读取失败会关联到文件名所表示的编号：若消失路径就是当前认证来源，则追加撤销并移除相应解；若只是其他备用路径，则仅记录失败候选，保留当前认证。重新出现有效文件后，可以再次追加认证或替代记录。未变化文件即使被强制重验，也只能产生一行接受和一行去重，不得生成替换段。
 
 这些规则由 `work/checkpoint_append_integration_report_v19.json`、`work/checkpoint_append_race_fix_real_replays.json` 和最终全项目回归共同验证。真实备用文件消失时，当前来源与链根保持不变；快照后删除当前来源则正确撤销。相关生产恢复和新鲜验收记录集中在 `certificates/checkpoint_append_integration.json`。
-
 
 ## 最终发布源文件审计与部分试跑的区别
 
@@ -896,12 +841,9 @@
 
 导出报告中的 `witness_rows` 是 `data/good_witnesses.tsv` 按编号代表见证的实际行数，`all_witness_rows` 是立方解、非立方解及 $`(1,1,1)`$ 合并后的全部解数；后者不要求全部写入代表见证表。当前两者分别为166和169。字段口径修正版的单条回归报告为 `work/global_evidence_source_audit_pilot_1_export_fields.json`，SHA-256为 `b75236f3c02e4ff02ce75d6a75ca01134056cb2e805f41e1d30abbca2044e7a6`，对应脚本SHA-256 `c4f52d15953efd75dacaec7a08a3c65f6a3de4583bc034258d143bc78c720fe1`；它仍是部分审计，不代表最终导出已经执行。
 
-
 后续末尾试跑 `work/global_evidence_source_audit_tail_4096_v3.json` 的SHA-256为 `eef709b6c34ccfc7358a9542ac3751866377886c0b10c7a4f99e0eadc9949520`。其固定快照认证9873443、连续前缀9853240、代际 `f5b345c9356d4d389651d2207c16651c`，追加段12336个，`selection_offset=9869347`、`source_records_rechecked=4096`。三个 `all_selected_*` 字段均为真，表示恰好这4096条采用记录通过重新解析、干净日志、状态和证明/日志哈希复核。实时代际在链验证与结束时均继续前进，两个 `checkpoint_unchanged_*` 字段均为 `false`；因此它仍严格属于部分审计，不改变最终模式对完整覆盖及检查点不变的要求。
 
-
 后续末尾试跑 `work/global_evidence_source_audit_tail_4096_v4.json` 的SHA-256为 `39c331d04c5c0ccb8af79a00ed7d63924d1e9fdf24ae57c2f5a5808e6211c46b`。固定快照认证9901303、连续前缀9895730、代际 `896964231d0a47c69278a470821cc4a4`，追加段12471个，`selection_offset=9897207`、`source_records_rechecked=4096`。三个 `all_selected_*` 字段均为真，表示恰好这4096条采用记录通过重新解析、干净日志、状态和证明/日志哈希复核。两个 `checkpoint_unchanged_*` 字段均为真，但 `complete=false`、`whole_range_classification=false`，所以它仍是部分审计，不能替代最终模式要求的完整覆盖及源文件全量复核。
-
 
 ## 原始链记录与归一化查询记录的接口区别
 
@@ -911,31 +853,25 @@
 
 这一测试没有修改审计器、原始证明、日志或见证表，也没有放宽字段比较。详细输入与结果见 `docs/reproduction.zh-CN.md` 第9.307节。
 
-
 ## 源审计v8的固定快照
 
 `work/global_evidence_source_audit_tail_4096_v8.json` 的SHA-256为 `2b7f04f14e4469cae1c3c5dd61ff49de77f2028d3a82218da2a3f3f34629f7cb`。固定快照认证9952519、连续前缀9947448、代际 `58efe84c9ead48fda9e49289abecf9a0`，追加段12679个，链根 `9507049da91c16050f7ba2a9c8306d2c8fead07564d0802613bebf90905bd5de`，`selection_offset=9948423`，实际复核4096条。三个 `all_selected_*` 字段均为真，无新增非立方见证。两个 `checkpoint_unchanged_*` 字段均为假，表示并行生产在审计期间继续追加；该报告仍是部分审计，不能作为最终全区间证书。
-
 
 ## 源审计v9的固定快照
 
 `work/global_evidence_source_audit_tail_4096_v9.json` 的SHA-256为 `469dc552cde25c05bcacf7d00bdfeec6e02434c25ef2791d602378e60766b354`。固定快照认证9962864、连续前缀9957880、代际 `dfa512b7346846aba51b59ce178919d4`，追加段12724个，链根 `d4b9f6d8f35bb1e36b1aa91172d26afafdadb2027d48d65f4d52750b9753fce6`，`selection_offset=9958768`，实际复核4096条。三个 `all_selected_*` 字段均为真，无新增非立方见证。两个 `checkpoint_unchanged_*` 字段均为真，但选中记录仍不足一千万条，故该报告仍是部分审计，不能作为最终全区间证书。
 
-
 ## 源审计v10的固定快照
 
 `work/global_evidence_source_audit_tail_4096_v10.json` 的SHA-256为 `028bd1e4ab0ad3b43f97c32aa48b3f7b2e8012c90a38868ee55868acd3c7cb43`。固定快照认证9968001、连续前缀9964672、代际 `181387bc662c4ad19591341e2722ce1b`，追加段12740个，链根 `abd63098fdbeeb28615838ceb5f0ae44b95c93375b8a371b7b05a7f1d3d400f9`，`selection_offset=9963905`，实际复核4096条。三个 `all_selected_*` 字段均为真，无新增非立方见证。两个 `checkpoint_unchanged_*` 字段均为假，表示并行生产在审计期间继续追加；该报告仍是部分审计，不能作为最终全区间证书。
-
 
 ## 源审计v11的固定快照
 
 `work/global_evidence_source_audit_tail_4096_v11.json` 的SHA-256为 `46883dcd60229486fa3ab8cd42584e6e699790d7d1461ab19282e93b5f540f4b`。固定快照认证9975164、连续前缀9970462、代际 `801265a9c17846f8881d5518d7ccaca1`，追加段12772个，链根 `2216bcf4d73369eb30ec340ee4aea87d373d270c2f971701d041bbb0accd1acd`，`selection_offset=9971068`，实际复核4096条。三个 `all_selected_*` 字段均为真，无新增非立方见证。`checkpoint_unchanged_at_chain_validation=true`，而 `checkpoint_unchanged_at_completion=false`，表示检查点在链验证后才被并行生产追加；该报告仍是部分审计，不能作为最终全区间证书。
 
-
 ## 源审计v12的固定快照
 
 `work/global_evidence_source_audit_tail_4096_v12.json` 的SHA-256为 `51c0a0c67f0fdd9ca96550a5ca784c4bfd08cf76a0e75a520cf0b6322ca70cb3`。固定快照认证9982779、连续前缀9979646、代际 `2562193feca64139b20c39a132640074`，追加段12808个，链根 `1f74f737d9daa23a2fbf702e74fafdd2eea7b45b156f906aee7ad213fed28b0f`，`selection_offset=9978683`，实际复核4096条。三个 `all_selected_*` 字段均为真，无新增非立方见证。两个 `checkpoint_unchanged_*` 字段均为假，表示并行生产在审计期间继续追加；该报告仍是部分审计，不能作为最终全区间证书。
-
 
 ## 全量源审计发现的来源覆盖问题与修复规则
 
@@ -952,7 +888,6 @@
 
 真实样例 `7245641` 的旧采用记录有完整成功状态，但当前同名文件只剩一行初始化输出，故不使用该当前文件。独立重证得到 `work/global_source_repairs/thue_retries/000724/7245641_repaired.txt`，其 `base=225,strong=156,ne=258,after=0,inverted=0`，GP时间3740毫秒，证明SHA-256为 `a8fb0a50406d8f45d37a3824902223d6e6af083e93bc7ac2307eeabeefae2cd6`，日志SHA-256为 `909f85ad26d0257eb9b71b0d400f1ddc2c478293b71e0c26d9d24c83f3cfeb05`。这证明新路径能产生合法单编号证书，不代表批量修复或全区间审计已经完成。
 
-
 ## 全局采用链的流式归档格式
 
 `scripts/archive_global_evidence.py` 从格式4的采用链生成 `global_evidence_v4_streaming_v1` 归档。正式模式必须绑定 `GLOBAL_EVIDENCE_COMPLETE_SOURCE_AUDIT`，核对检查点、代际、全部源记录数及链哈希。每条采用记录重新由 `inspect_source()` 接受后才写入，tar成员包含采用证明及实际存在的对应日志；`search_index.tsv.gz` 的类型为 `global_full`，来源统一以 `original/` 加项目相对路径表示。`source_hashes.tsv.gz` 中每个成员恰好出现一次。
@@ -962,7 +897,6 @@
 小样本模式必须同时给出 `--allow-incomplete` 和 `--max-records`，状态明确为部分归档，不产生全区间结论。`work/global_archive_smoke_v2` 实际包含64条真实采用证明和128份证明/日志成员，其流式复核通过。初次试跑发现证明哈希被索引重复写入，审计按预期拒绝；修正后得到上述v2结果。另在临时目录中篡改一条哈希，验证器也正确拒绝。这些测试只验证归档工具，不替代全量证明审计。
 
 `scripts/audit_archive.py` 根据 `archive_format` 自动分流到上述流式审计，旧归档入口保持原行为。`scripts/review_project.py` 对全局格式额外检查完整源审计、链代际和流式归档报告，不把旧格式的双路径补证要求错误套用到新格式。
-
 
 ## 多次撤回重加入时的顺序语义修正
 

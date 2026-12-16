@@ -10,7 +10,7 @@ $$
 S(n,k)=k^3+(k+1)^3+\cdots+(k+n-1)^3=\frac{n(2k+n-1)\big[(2k+n-1)^2+n^2-1\big]}{8}.
 $$
 
-An integer $`n`$ is called **good** if $`S(n,k)=y^3`$ for some $`k,y\in\mathbb{Z}_{>0}`$, and **bad** otherwise (for example, $`n=2`$ is bad, whereas $`n=3`$ is good since $`3^3+4^3+5^3=216=6^3`$). This is OEIS sequence [A240970](https://oeis.org/A240970).
+An integer $`n`$ is called **good** if $`S(n,k)=y^3`$ for some $`k,y\in\mathbb{Z}_{\gt 0}`$, and **bad** otherwise (for example, $`n=2`$ is bad, whereas $`n=3`$ is good since $`3^3+4^3+5^3=216=6^3`$). This is OEIS sequence [A240970](https://oeis.org/A240970).
 
 > **Main Theorem (unconditional computational proof; no GRH or unproven hypotheses)**
 > Among $`1\le n\le 12,000,000`$, there are exactly **175 good integers**; the remaining **11,999,825** positive integers are bad.
@@ -22,7 +22,11 @@ An integer $`n`$ is called **good** if $`S(n,k)=y^3`$ for some $`k,y\in\mathbb{Z
 
 - **New range record**: complete unconditional classification of A240970 up to **12,000,000**;
 - **New discovery**: a new primitive non-cubic good integer **$`n=11859210=330\cdot33^3`$** (5.27× larger than the previous largest known non-cubic good integer $`2249390`$):
-  $$S(11859210,\,21709458)=\sum_{i=21709458}^{33568667}i^3=6398174475^3=261919743466713654131433421875;$$
+
+  $$
+  S(11859210,\,21709458)=\sum_{i=21709458}^{33568667}i^3=6398174475^3=261919743466713654131433421875;
+  $$
+
 - **Reusable algorithms**: custom unconditional class/unit certification for large-regulator pure cubic fields ($`R\sim10^6—10^7`$; `purecubic_v6`, `unit_v5`); a diagnosis and patch for two genuine precision-degeneration pathologies in PARI/GP's rank-one `thue` reduction, plus native compact (`famat`) norm-representative evaluation and a cube-residue-bitmask `SmallSols` for pure cubic binomials (`experiments/pari_thue_purecubic_safe.c`, `experiments/pari_thue_purecubic_fastsolve.c`; see `docs/09`);
 - **Fully auditable, with no unverified pruning**: a zero-dependency Python script replays all 12M evidence-chain records in **~11 s**, and a one-command build re-proves key good and hard bad integers from scratch in **~3 s**. Even the two fast-pruned branches ($`h=1`$ and non-square $`D=1`$) were independently re-solved by unconditional Thue over **all $`1\le n\le12,000,000`$** with pruning disabled (~23.8M integers, zero solutions, zero unresolved; certificate `certificates/final/branch_pruning_full_audit_1_to_12000000.json`).
 
@@ -85,7 +89,7 @@ make reprove-showcase
 3. **Unconditional Thue completeness**: every non-cubic $`n`$ reduces rigorously to finitely many Thue equations $`p^3-dz^3=D`$ ($`D\mid n(n^2-1)`$). Modular/valuation sieves, certified Mordell-curve descents, unconditional pure-cubic class/unit certification, and unit-exponent CRT filters feed a complete Thue solver. Only runs ending in `SEARCH_OK n ...` count; timeouts and errors never count as badness proofs.
 4. **Cryptographic append-only chains (`checkpoint-v4`)**:
    - $`1\le n\le 10^7`$: 7,155,533 base rows + **12,878 segments** (10,083,524 records), root `3c798bf6d8991839c9e2afaf732b442fb26d385cde265114ee76b692b3acae7c`;
-   - $`10^7<n\le 1.2\times10^7`$: 19,081 base rows + **1,017 segments** (2,000,066 records), root `6d330383f23797683858f0b4d32a01592c1d21cced80b2b1a90b7dfe6d2730dd`.
+   - $`10^7\lt n\le 1.2\times10^7`$: 19,081 base rows + **1,017 segments** (2,000,066 records), root `6d330383f23797683858f0b4d32a01592c1d21cced80b2b1a90b7dfe6d2730dd`.
 5. **Full-range source audits and raw archives**: all 10M adopted sources re-hashed (`certificates/final/source_audit_1_to_10000000.json`) plus a streaming audit of **19,999,993 archived members** (`certificates/archive_audit.json`); all **2,000,000 extension certificates and logs** re-hashed in **954.04 s** (`certificates/final/final_acceptance_10000001_to_12000000.json`); 48 rounds of GPU batch acceptance (19,187 proofs).
 
 ---

@@ -37,7 +37,7 @@ if (Deps5) BS->inverrdelta = shiftr(gabs(t,prec), prec-1);
 3. `LargeSols` then jumps to `START` and calls `inithue(P, bnf, 0, prec)` with doubled `prec`, discarding any caller-supplied high-accuracy `MatFU`. Even when a caller supplies a **cancellation-free log-space `tnf`** (where $`\log\varepsilon(\omega)`$ is summed from PARI's compact unit representation at `prec + 128` bits), `CF_1stPass` still rejects it because `inverrdelta` ignores the true accuracy of `delta`, and `START` destroys that `tnf`. During these restarts, `bestappr(BS->delta, denbound)` exhausts meaningful bits and `truncr` throws `e_PREC`.
 
 ### Patch 1 (for callers whose `MatFU` has log-space accuracy)
-When $`\log\varepsilon(\omega)`$ is computed to `workprec = prec + 128` bits before exponentiation, the angle $`\delta = \arg(\varepsilon(\omega)^2)/(2\pi)`$ has absolute error $`\le 2^{-\mathrm{workprec}+5}`$. Using the same conservative bound as the $`r > 1`$ branch,
+When $`\log\varepsilon(\omega)`$ is computed to `workprec = prec + 128` bits before exponentiation, the angle $`\delta = \arg(\varepsilon(\omega)^2)/(2\pi)`$ has absolute error $`\le 2^{-\mathrm{workprec}+5}`$. Using the same conservative bound as the $`r \gt 1`$ branch,
 
 ```c
 if (Deps5) BS->inverrdelta = divrr(Deps5, mulur(2, addsr(1, gabs(delta, DEFAULTPREC))));
@@ -64,7 +64,7 @@ Here $`t = \delta_0\theta^2(\omega^2 - 1)`$, and since $`\omega^2 - 1 = \sqrt{3}
 In `CF_1stPass`, whenever the continued-fraction denominator $`q`$ returned by `bestappr(delta, denbound)` is a multiple of 6, $`q\lambda`$ is an exact integer. `errnum` computes $`\|q\lambda\|`$ via `roundr(q * lambda)`; if the floating-point product lands on an exact integer (or loses fractional bits), `roundr` throws `e_PREC` **before** `CF_1stPass` can return 0 and reach the Semirational (`GuessQi`) branch designed precisely for rational $`\lambda`$.
 
 ### Patch 2
-Replacing `roundr` with `roundr_safe` in `errnum` and `GuessQi` yields $`\|q\lambda\| \le 1`$ ulp ($`\sim 2^{-300}`$), which is orders of magnitude smaller than $`qd\cdot B_0 + 0.1/\kappa \gtrsim 10^{-11}`$. Thus $`l_0 < 0`$ holds with hundreds of bits of margin, `CF_1stPass` safely returns 0, and `GuessQi` finds the exact integer relation $`6\lambda - 1 = 0`$.
+Replacing `roundr` with `roundr_safe` in `errnum` and `GuessQi` yields $`\|q\lambda\| \le 1`$ ulp ($`\sim 2^{-300}`$), which is orders of magnitude smaller than $`qd\cdot B_0 + 0.1/\kappa \gtrsim 10^{-11}`$. Thus $`l_0 \lt 0`$ holds with hundreds of bits of margin, `CF_1stPass` safely returns 0, and `GuessQi` finds the exact integer relation $`6\lambda - 1 = 0`$.
 
 ---
 
@@ -110,7 +110,7 @@ Replacing `roundr` with `roundr_safe` in `errnum` and `GuessQi` yields $`\|q\lam
 
 ## 6. Additional observation: binomial `SmallSols` on pure cubic fields with large $`D`$
 
-When solving $`x^3 - dy^3 = D`$ with a small regulator and very large $`D`$ (for example $`d=3`$, $`D = 3000000\cdot(3000000^2-1) \approx 2.7\times10^{19}`$), Baker + continued fractions reduce the unit-exponent bound to $`B_0 \approx 25.8`$ in milliseconds, so `TrySol` finishes almost immediately. However, in the $`\mathrm{Ind}=1`$ branch `LargeSols` leaves $`x_3 \approx (4c_{14})^{1/3} \approx 1.25\times10^7`$ unchanged (`MiddleSols` is inactive because $`x_3 < 2c_1`$), and `SmallSols` then calls `nfrootsQ` (modular factorization + Hensel lifting + recombination) for **every** $`1 \le y \le 12{,}499{,}700`$, taking **138.4 s** for a single representative.
+When solving $`x^3 - dy^3 = D`$ with a small regulator and very large $`D`$ (for example $`d=3`$, $`D = 3000000\cdot(3000000^2-1) \approx 2.7\times10^{19}`$), Baker + continued fractions reduce the unit-exponent bound to $`B_0 \approx 25.8`$ in milliseconds, so `TrySol` finishes almost immediately. However, in the $`\mathrm{Ind}=1`$ branch `LargeSols` leaves $`x_3 \approx (4c_{14})^{1/3} \approx 1.25\times10^7`$ unchanged (`MiddleSols` is inactive because $`x_3 \lt 2c_1`$), and `SmallSols` then calls `nfrootsQ` (modular factorization + Hensel lifting + recombination) for **every** $`1 \le y \le 12{,}499{,}700`$, taking **138.4 s** for a single representative.
 
 For a monic cubic binomial $`P(x)=x^3-d`$, testing whether $`P(x)-D`$ has an integer root for a given $`y`$ is exactly testing whether $`dy^3+D`$ (or $`-dy^3+D`$ for $`-y`$) is a perfect cube. `experiments/pari_thue_purecubic_fastsolve.c` specializes `SmallSols` for this case without any change to the underlying theory:
 

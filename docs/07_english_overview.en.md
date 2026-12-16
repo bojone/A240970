@@ -13,7 +13,7 @@ S(n,k)=\sum_{i=k}^{k+n-1}i^3=\left[\frac{(k+n-1)(k+n)}{2}\right]^2-\left[\frac{(
 =\frac{nX(X^2+n^2-1)}{8},\qquad X=2k+n-1.
 $$
 
-We call $`n`$ **good** if $`S(n,k)=y^3`$ for some $`k,y\in\mathbb{Z}_{>0}`$, and **bad** otherwise. This is OEIS sequence A240970.
+We call $`n`$ **good** if $`S(n,k)=y^3`$ for some $`k,y\in\mathbb{Z}_{\gt 0}`$, and **bad** otherwise. This is OEIS sequence A240970.
 
 **Main Theorem (unconditional computational proof).**
 Among the first 12,000,000 positive integers:
@@ -21,8 +21,12 @@ Among the first 12,000,000 positive integers:
 - The remaining **11,999,825** integers are bad.
 - The 24 non-cubic good integers are:
   `3, 4, 20, 25, 49, 99, 153, 288, 1849, 6591, 10200, 13923, 14161, 19220, 21456, 25201, 33124, 49776, 63001, 176824, 351231, 1997568, 2249390, 11859210`.
-- Three non-cubic good integers in this range were newly certified during these campaigns: $`1997568`$ and $`2249390`$ ($`10^6<n\le10^7`$), and the new primitive family **$`n=11859210=330\cdot33^3`$** ($`10^7<n\le1.2\times10^7`$), with
-  $$S(11859210,21709458)=6398174475^3=261919743466713654131433421875.$$
+- Three non-cubic good integers in this range were newly certified during these campaigns: $`1997568`$ and $`2249390`$ ($`10^6\lt n\le10^7`$), and the new primitive family **$`n=11859210=330\cdot33^3`$** ($`10^7\lt n\le1.2\times10^7`$), with
+
+  $$
+  S(11859210,21709458)=6398174475^3=261919743466713654131433421875.
+  $$
+
 - Multiple solutions occur at $`n=20`$ ($`k=3,15`$), $`n=99`$ ($`k=11,556`$), and $`n=153`$ ($`k=213,646`$), giving **27** non-cubic witness triples and **178** distinct witness triples overall.
 
 Distribution by range:
@@ -30,23 +34,27 @@ Distribution by range:
 | Range | Integers | Good | Cubic good | Non-cubic good |
 | :--- | ---: | ---: | ---: | ---: |
 | $`1 \le n \le 10^6`$ | 1,000,000 | 87 | 66 | 21 |
-| $`10^6 < n \le 10^7`$ | 9,000,000 | 79 | 77 | 2 |
-| $`10^7 < n \le 1.2\times10^7`$ | 2,000,000 | 9 | 8 | 1 |
+| $`10^6 \lt n \le 10^7`$ | 9,000,000 | 79 | 77 | 2 |
+| $`10^7 \lt n \le 1.2\times10^7`$ | 2,000,000 | 9 | 8 | 1 |
 | **Total** | **12,000,000** | **175** | **151** | **24** |
 
 ---
 
 ## 2. Mathematical reduction to finitely many Thue equations
 
-Let $`n\ge2`$ be non-cubic and write $`n=dm^3`$ with $`d>1`$ cube-free. Put $`A=n(n^2-1)`$ and $`X=2k+n-1>n`$. Then $`S(n,k)=y^3`$ is equivalent to $`nX^3+AX=(2y)^3`$ with $`X\equiv n-1\pmod2`$.
+Let $`n\ge2`$ be non-cubic and write $`n=dm^3`$ with $`d\gt 1`$ cube-free. Put $`A=n(n^2-1)`$ and $`X=2k+n-1\gt n`$. Then $`S(n,k)=y^3`$ is equivalent to $`nX^3+AX=(2y)^3`$ with $`X\equiv n-1\pmod2`$.
 
 **Lemma (complete finite branching).**
-Every positive solution $`(k,y)`$ corresponds uniquely to a divisor $`D\mid A`$ (write $`h=A/D`$) and integers $`p,q,g>0`$ such that:
+Every positive solution $`(k,y)`$ corresponds uniquely to a divisor $`D\mid A`$ (write $`h=A/D`$) and integers $`p,q,g\gt 0`$ such that:
 1. $`g=\gcd(X,2y)`$, $`X=qg`$, $`2y=pg`$, and $`\gcd(p,q)=1`$;
 2. $`qh=g^2`$ (so $`qh`$ is a perfect square);
 3. $`(p,mq)`$ solves the irreducible cubic Thue equation
-   $$p^3-dz^3=D,\qquad z=mq;$$
-4. $`pg`$ is even, $`qg>n`$, and $`qg\equiv n-1\pmod2`$, with $`k=(qg-n+1)/2`$ and $`y=pg/2`$.
+
+   $$
+   p^3-dz^3=D,\qquad z=mq;
+   $$
+
+4. $`pg`$ is even, $`qg\gt n`$, and $`qg\equiv n-1\pmod2`$, with $`k=(qg-n+1)/2`$ and $`y=pg/2`$.
 
 *Proof.* Substituting $`X=qg`$ and $`2y=pg`$ into $`nX^3+AX=(2y)^3`$ gives $`Aq=g^2(p^3-nq^3)`$. Setting $`D=p^3-nq^3`$, coprimality $`\gcd(p,q)=1`$ implies $`\gcd(D,q)=1`$, hence $`D\mid A`$ and $`g^2=qh`$ with $`h=A/D`$. Conversely, $`nX^3+AX=qg[nq^2(qh)+Dh]=qgh(nq^3+D)=(pg)^3`$. $`\square`$
 
@@ -55,7 +63,7 @@ Additional exact filters prune branches before any number-field work:
 - **Modular residue sieve**: for $`M\in\{4,8,16,32,64,27,5,\dots,53\}`$ (plus $`49,343,729`$ when $`\tau(A)\ge512`$), require $`qh\bmod M`$ to be a quadratic residue and $`nq^3+D\bmod M`$ to be a cubic residue;
 - **Prime-power valuation sieve**: check local solvability at each prime dividing $`A`$.
 
-The production solver also skips two branches up front: $`h=1`$ (i.e. $`D=A`$, where $`q=g^2`$ and $`X=g^3`$, with the trivial boundary point $`(p,q)=(n,1)`$ at $`X=1\le n`$) and $`D=1`$ on non-square $`n`$. Neither branch has a local modular obstruction (both are locally solvable at every prime), so the classification does **not** assume their emptiness heuristically: with both skip rules disabled, an independent unconditional Thue audit (`experiments/audit_h1_d1_branches.py` for $`2\le n\le100,000`$ and `experiments/run_h1_d1_fullrange_audit.py` for $`100,001\le n\le12,000,000`$, cross-checked against raw GP logs by `scripts/finalize_branch_audit.py`) verifies directly that neither branch yields any solution with $`X>n`$ over $`1\le n\le12,000,000`$ (11,899,818 non-cubic integers for $`h=1`$ and 11,896,679 non-square non-cubic integers for $`D=1`$ in $`[100001,12000000]`$, all matched against raw GP `BRANCH_OK` logs with zero missing or unresolved cases; see `certificates/final/branch_pruning_full_audit_1_to_12000000.json`).
+The production solver also skips two branches up front: $`h=1`$ (i.e. $`D=A`$, where $`q=g^2`$ and $`X=g^3`$, with the trivial boundary point $`(p,q)=(n,1)`$ at $`X=1\le n`$) and $`D=1`$ on non-square $`n`$. Neither branch has a local modular obstruction (both are locally solvable at every prime), so the classification does **not** assume their emptiness heuristically: with both skip rules disabled, an independent unconditional Thue audit (`experiments/audit_h1_d1_branches.py` for $`2\le n\le100,000`$ and `experiments/run_h1_d1_fullrange_audit.py` for $`100,001\le n\le12,000,000`$, cross-checked against raw GP logs by `scripts/finalize_branch_audit.py`) verifies directly that neither branch yields any solution with $`X\gt n`$ over $`1\le n\le12,000,000`$ (11,899,818 non-cubic integers for $`h=1`$ and 11,896,679 non-square non-cubic integers for $`D=1`$ in $`[100001,12000000]`$, all matched against raw GP `BRANCH_OK` logs with zero missing or unresolved cases; see `certificates/final/branch_pruning_full_audit_1_to_12000000.json`).
 
 **Cubic right-hand side descent ($`D=\delta^3`$).**
 Coprime factorization of $`p^3-\delta^3=(p-\delta)(p^2+p\delta+\delta^2)`$ splits these branches into finitely many factor kernels reducing to Mordell equations $`U^2+C=Bs^3`$, i.e. $`Y_E^2=X_E^3-B^2C`$. Over one hundred high-frequency curves were certified via PARI rank bounds and Sage saturation / complete integral-point enumeration; empty or fully tabulated integral-point sets eliminate entire classes. Any unresolved curve falls back to unconditional Thue.
@@ -70,7 +78,7 @@ For $`n=m^3`$, writing $`y=mz/2`$ reduces the equation to $`X(X^2+m^6-1)=z^3`$. 
 ### 3.1 Pure-cubic class and unit certification without GRH
 For $`K=\mathbb{Q}(\sqrt[3]{d})`$, generic `bnfcertify` dominated runtime once regulators reached $`10^5—10^7`$. We replaced it with two custom PARI C extensions:
 - **`pari_cubic_class_certify_purecubic_v5/v6`**: explicit Minkowski factor base, exact 128-bit integer ternary cubic norm forms (handling index denominators $`1,3,9`$), 64-bit smoothness trial division, and 3D exact LLL relation reduction; `v6` adds Hensel $`q,q^2,q^4`$ valuations.
-- **`pari_unit_certify_compact_v5`**: proves $`[\mathcal{O}_K^\times:\langle-1,\eta\rangle]=1`$ by excluding every prime index $`q`$ up to the analytic bound using a compact 125 KB prime bitset, deterministic 9-base 64-bit Miller–Rabin ($`<3.415\times10^{14}`$), and $`q`$-th power residue tests at split primes $`\ell\equiv1\pmod q`$.
+- **`pari_unit_certify_compact_v5`**: proves $`[\mathcal{O}_K^\times:\langle-1,\eta\rangle]=1`$ by excluding every prime index $`q`$ up to the analytic bound using a compact 125 KB prime bitset, deterministic 9-base 64-bit Miller–Rabin ($`\lt 3.415\times10^{14}`$), and $`q`$-th power residue tests at split primes $`\ell\equiv1\pmod q`$.
 
 ### 3.2 Unit-exponent CRT filtering
 For each norm representative $`\beta_0`$ of $`\mathrm{N}(\beta_0)=D`$, all associates are $`\beta_0\varepsilon^b`$ ($`b\in\mathbb{Z}`$). At completely split primes $`\ell\nmid 3dmD`$, the condition that $`q_\ell h/m`$ be a square in $`\mathbb{F}_\ell`$ restricts $`b\bmod L`$ ($`L\mid\ell-1`$). Intersecting these residue conditions via CRT eliminates 95–100% of unit orbits before calling Thue (e.g., 524 representatives $`\to`$ 1 for `11859210`; 261,493 $`\to`$ 0 for `11970685`).
@@ -78,8 +86,8 @@ For each norm representative $`\beta_0`$ of $`\mathrm{N}(\beta_0)=D`$, all assoc
 ### 3.3 Log-space compact `tnf` and the rank-one Thue patch
 Fundamental units of large-regulator fields have coefficients of size $`e^R`$ while $`|\varepsilon(\omega)|=e^{-R/2}`$. Direct polynomial evaluation at $`\omega\sqrt[3]{d}`$ loses $`\sim 3R/(2\ln2)`$ bits. Our `compact_thueinit` instead sums $`\log X_k(\sigma(\theta))`$ from the compact unit representation at $`\mathrm{workprec}=\mathrm{prec}+128`$ bits before exponentiating.
 
-Audit of PARI 2.19 `thue.c` on the final three holdouts (`11476977`, `11970685`, `11995719`, all with $`R>2.5\times10^6`$) revealed two genuine pathologies fixed in `experiments/pari_thue_purecubic_safe.c`:
-1. **Overestimated angle error for $`r=1`$**: upstream `init_get_B` uses $`\mathrm{inverrdelta}=|\varepsilon(\omega)|2^{\mathrm{prec}-1}`$, triggering spurious restarts (`goto START`) that discard the log-space `tnf` and double precision until `truncr` aborts. Using the log-space-justified bound $`\mathrm{inverrdelta}=\mathrm{Deps5}/(2(1+|\delta|))`$ retains $`>100`$ bits of safety margin while succeeding immediately.
+Audit of PARI 2.19 `thue.c` on the final three holdouts (`11476977`, `11970685`, `11995719`, all with $`R\gt 2.5\times10^6`$) revealed two genuine pathologies fixed in `experiments/pari_thue_purecubic_safe.c`:
+1. **Overestimated angle error for $`r=1`$**: upstream `init_get_B` uses $`\mathrm{inverrdelta}=|\varepsilon(\omega)|2^{\mathrm{prec}-1}`$, triggering spurious restarts (`goto START`) that discard the log-space `tnf` and double precision until `truncr` aborts. Using the log-space-justified bound $`\mathrm{inverrdelta}=\mathrm{Deps5}/(2(1+|\delta|))`$ retains $`\gt 100`$ bits of safety margin while succeeding immediately.
 2. **Exact rational $`\lambda=1/6`$ on $`D=d\delta_0^3`$**: when $`\beta=\delta_0\theta`$, the second Baker coefficient is $`\lambda=\arg[(\theta-\theta\omega)\delta_0\theta\omega^2]^2/(2\pi)=1/6`$. Whenever $`6\mid q`$, `roundr(q\lambda)` throws `e_PREC` on an exact integer float before reaching PARI's Semirational (`GuessQi`) branch. Replacing `roundr` with `roundr_safe` in `errnum`/`GuessQi` lets `CF_1stPass` proceed safely and reduces $`B_0`$ from $`10^{19}`$ to $`1.33`$ in one step.
 3. **Controlled log-space rebuild**: `START` raises `e_PREC` back to the GP driver, which rebuilds `compact_thueinit` at higher precision instead of calling poleval-based `inithue`.
 
@@ -150,8 +158,8 @@ Beyond the core pipeline, the following techniques were essential to finishing t
 
 - **128-decimal-digit stage-1 precision**: running the fast first stage at default 19 digits caused `truncr` errors in `thue`, pushing integers into a fallback that re-ran the *same* class/unit certifications at 512 digits. Switching stage 1 to `-D realprecision=128` eliminated this double certification, letting ~99% of integers finish in stage 1 (20–37 s on previously deferred samples).
 - **Chunked GP processes & write-once archiving**: parsing precomputed tables and loading shared libraries cost 0.30–4.15 s per GP process; processing 8 integers per process amortized this overhead. Atomic hard-link write-once archiving (with hash-suffixed filenames for distinct valid duplicate proofs) eliminated concurrent overwrite races.
-- **Rational-representative primitivity lemma**: if $`r\in\mathbb{Z}_{>0}`$ and $`r\beta=p-z\theta\in\mathbb{Z}[\theta]`$ with $`\beta\in\mathcal{O}_K`$, then $`r\mid p`$ and $`r\mid z`$; combined with $`\gcd(p,q)=1`$ and $`z=mq`$, any rational norm representative $`r>1`$ with $`r\nmid m`$ is impossible. Expanding PARI's `t_MAT` representatives before filtering removed hidden rational representatives (e.g. $`146`$ on $`D=146^3`$ for `11670511`, $`2,8`$ on $`D=8,512`$ for `10062849`), closing these >3600 s / >10800 s timeouts in **221.3 s** and **118.9 s**.
-- **Lazy unit certification ($`\mathrm{Ind}=1`$) on class-number-1 fields**: for $`h=1`$ and $`R>2000`$, skipping unit certification left $`\mathrm{Ind}=\lfloor5R\rfloor\ne1`$, forcing PARI down the `get_Bx_LLL`+`SmallSols` path whose bound explodes for large $`D`$. Certifying the unit group lazily right before the first surviving `thue` call restored the fast `get_B0`+`TrySol` path, closing `10837044` ($`D\approx4.7\times10^{19}`$, stuck >45 min) in **15.75 s**.
+- **Rational-representative primitivity lemma**: if $`r\in\mathbb{Z}_{\gt 0}`$ and $`r\beta=p-z\theta\in\mathbb{Z}[\theta]`$ with $`\beta\in\mathcal{O}_K`$, then $`r\mid p`$ and $`r\mid z`$; combined with $`\gcd(p,q)=1`$ and $`z=mq`$, any rational norm representative $`r\gt 1`$ with $`r\nmid m`$ is impossible. Expanding PARI's `t_MAT` representatives before filtering removed hidden rational representatives (e.g. $`146`$ on $`D=146^3`$ for `11670511`, $`2,8`$ on $`D=8,512`$ for `10062849`), closing these >3600 s / >10800 s timeouts in **221.3 s** and **118.9 s**.
+- **Lazy unit certification ($`\mathrm{Ind}=1`$) on class-number-1 fields**: for $`h=1`$ and $`R\gt 2000`$, skipping unit certification left $`\mathrm{Ind}=\lfloor5R\rfloor\ne1`$, forcing PARI down the `get_Bx_LLL`+`SmallSols` path whose bound explodes for large $`D`$. Certifying the unit group lazily right before the first surviving `thue` call restored the fast `get_B0`+`TrySol` path, closing `10837044` ($`D\approx4.7\times10^{19}`$, stuck >45 min) in **15.75 s**.
 - **Hensel prime-square classification & algebraic root criterion**: for $`\delta=2,4`$ descent congruences modulo $`p^2`$, explicit Hensel lifting cut prime-classification runs from 1075–3462 s to **0.09–0.10 s**; reducing the non-unit-$`s`$ root condition to $`t^2+t+1/3\equiv0\pmod p`$ (discriminant $`-1/3`$) cut a bounded prime-witness presieve from 212.3 s to **1.33 s** (verified against exhaustive enumeration on 156,992 prime-$`\delta`$ pairs).
 - **Inverted Thue and 512-bit unit balancing fallbacks**: `11648825` ($`D=d,27d`$ degenerating in `LargeSols`) was rescued by inverting to $`v_1^3-Cv_2^3=-E`$ with tiny $`E=1,27`$ (228.7 s); `11563182` ($`D\approx5.7\times10^{19}`$, where inversion does not apply since $`s\nmid n`$) was closed by 512-bit unit balancing in **5.58 s**.
 - **Difficult Mordell curves & integrity safeguards**: when Heegner-point search timed out on $`K=8795692827`$ and $`3455152376283`$, `ellrank effort=10` found rank-1 generators in 0.27–1.07 s and Sage saturation proved the integral-point sets empty in ~2 s. Conversely, an invalid shortcut on `7276608` that once emitted `SEARCH_OK` in 839 ms was caught by regression tests, explicitly annulled via `RETRACTED 7276608` in the evidence chain, and later re-proved rigorously in 3.48 s.

@@ -37,9 +37,14 @@ for path in doc_paths:
         if strict_math:
             if line.count('$$') % 2 and line.strip() != '$$':
                 errors.append(f'{rel}:{number}: unpaired display delimiter')
+            if line.strip().startswith('$$') and line.strip().endswith('$$') and line.strip() != '$$':
+                errors.append(f'{rel}:{number}: single-line $$...$$ renders as inline math on GitHub; use a multi-line $$ block')
             display_delimiters += line.count('$$')
             if line.count('$`') != line.count('`$'):
                 errors.append(f'{rel}:{number}: unbalanced inline math delimiters')
+            for span in re.findall(r'\$`([^`\n]*)`\$', line):
+                if '<' in span or '>' in span:
+                    errors.append(f'{rel}:{number}: literal < or > inside inline math gets double-escaped by GitHub; use \\lt or \\gt')
             if line.strip() == '}':
                 errors.append(f'{rel}:{number}: stray closing brace')
     if strict_math and display_delimiters % 2:

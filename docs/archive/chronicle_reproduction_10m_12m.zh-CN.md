@@ -22,7 +22,7 @@ export GP=/path/to/gp
 
 ## 2. 立方数证明的先行验证
 
-因为 $`216^3=10,077,696>10^7`$，本范围只需处理 $`2\le m\le215`$。构建独立枚举器并生成初始数据：
+因为 $`216^3=10,077,696\gt 10^7`$，本范围只需处理 $`2\le m\le215`$。构建独立枚举器并生成初始数据：
 
 ```bash
 python3 scripts/build_initial_data.py
@@ -279,11 +279,11 @@ make group-search LIMIT=1000 WORKERS=16 OUT=work/group_pilot1000
 
 `group-manifest` 直接按 $`d`$ 和连续 $`m`$ 区间生成清单，并由独立 Python 展开器逐编号验证恰好覆盖一次。$`10^7`$ 规模、每组至多 8 个编号的清单共有 8,333,323 组，其中 1,050,665 个组包含多个编号，涉及 2,717,342 个编号。组数比编号数少 1,666,677，即理论上最多减少约 16.7% 的 GP 启动和数域初始化次数；这不是对整体墙钟加速比的保证。`group-search` 使用独立输出目录运行分组调度试点，支持原始日志续跑、逐编号后备求解和完整覆盖收集，不替代当前主任务。为避免一亿规模下元数据膨胀，调度器以分组原文为唯一证明来源，收集器直接读取其中的逐编号段，不再另存整套逐编号副本；原始报告合并为 `thue_groups/reports.jsonl`。历史 `fullgroup.txt` 仍受兼容审计支持，新增类别为 `retry_group`。
 
-前 1000 项分组调度已完整覆盖；前 10000 项也已完成完整认证，得到 13 组非立方解和 10 个非立方好数，解和分支统计与原调度器逐项一致。仅含分组原文的续跑恢复出全部 10000 个认证，待处理组数为 0，原始分组审计涉及 16,667 个文件。相同 64 路并行下，分组调度求解阶段为 144.3 秒，原调度器为 190.5 秒，约快 1.32 倍；两个时间都不包含前置独立立方数验证，实际收益会随编号范围和负载变化。另将分组时限强制设为 1 秒，原分组未被误认证，随后 32 条件后备路径完整认证该编号，验证了失败接管逻辑。清单生成、独立校验和调度均支持流式读取，认证状态使用字节数组，避免整份清单和整数集合占用内存。新的流式调度已完成 1000 项认证，并在删除缓存后从分组原文恢复全部 1000 个认证。`work/group_manifest_100m.tsv` 已生成并通过独立流式校验：83,333,166 个组恰好覆盖 100,000,000 个编号，生成与验证共耗时 111.149 秒；统计文件为 `work/group_manifest_100m_stats.json` 和 `work/group_manifest_100m_verify.json`。清单按 $`d`$ 排序，调度器在 $`d>\text{limit}`$ 后立即停止继续读取，避免小范围任务扫过整个大清单。
+前 1000 项分组调度已完整覆盖；前 10000 项也已完成完整认证，得到 13 组非立方解和 10 个非立方好数，解和分支统计与原调度器逐项一致。仅含分组原文的续跑恢复出全部 10000 个认证，待处理组数为 0，原始分组审计涉及 16,667 个文件。相同 64 路并行下，分组调度求解阶段为 144.3 秒，原调度器为 190.5 秒，约快 1.32 倍；两个时间都不包含前置独立立方数验证，实际收益会随编号范围和负载变化。另将分组时限强制设为 1 秒，原分组未被误认证，随后 32 条件后备路径完整认证该编号，验证了失败接管逻辑。清单生成、独立校验和调度均支持流式读取，认证状态使用字节数组，避免整份清单和整数集合占用内存。新的流式调度已完成 1000 项认证，并在删除缓存后从分组原文恢复全部 1000 个认证。`work/group_manifest_100m.tsv` 已生成并通过独立流式校验：83,333,166 个组恰好覆盖 100,000,000 个编号，生成与验证共耗时 111.149 秒；统计文件为 `work/group_manifest_100m_stats.json` 和 `work/group_manifest_100m_verify.json`。清单按 $`d`$ 排序，调度器在 $`d\gt \text{limit}`$ 后立即停止继续读取，避免小范围任务扫过整个大清单。
 
 使用一亿清单和 `--cube-limit 100000000` 对 $`n=7918448`$ 的调度验收已完成：普通分组超时后，512 位普通高精度后备路径产生 `SEARCH_OK` 和逐编号完成标记，最终 `certified_n=1`、`unresolved_n=[]`、`conflicts=[]`，原始分组审计通过。此次高精度求解耗时 1,307,132 毫秒，说明大编号后备计算可能很重；超时本身仍不是坏数证明，成功必须检查所有合法来源，包括后备目录。
 
-`certify_group.py` 保存原始分组输出、分组日志、源码哈希、`group_report.json` 和逐编号 `fullgroup.txt`。每个编号必须分别通过完整成功语义；部分输出、异常和超时列入 `unresolved_n`，不能因同组其他编号成功而被判坏。$`d>1`$ 时无需独立立方数枚举，$`d=1`$ 时仍强制验证立方数证明。
+`certify_group.py` 保存原始分组输出、分组日志、源码哈希、`group_report.json` 和逐编号 `fullgroup.txt`。每个编号必须分别通过完整成功语义；部分输出、异常和超时列入 `unresolved_n`，不能因同组其他编号成功而被判坏。$`d\gt 1`$ 时无需独立立方数枚举，$`d=1`$ 时仍强制验证立方数证明。
 
 当前下降版另有 `src/thue_group_descent.gp`，与原下降源码仅把完成标记改为逐编号输出，所有数学分支和后备条件保持一致。`certify_group.py --descent` 选择该路径，`run_group_search.py --group-script thue_group_descent.gp` 用于完整组调度；`--resume-index-only` 必须与 `--resume` 同用并只接受同范围无冲突索引，`--collect-workers` 控制最终原文收集并行度。示例：
 ```bash
@@ -658,7 +658,7 @@ python3 scripts/check_cube_descent.py --solver thue_crt_descent.gp --even --max-
 python3 scripts/check_cube_descent.py --solver thue_crt_descent_v2.gp --even --max-delta 100 --out work/cfix_actual_v2
 ```
 
-两版均通过 42 组真实解、34 个整数类、6 个 $`c>1`$ 类和 1 个有理 $`c`$ 反例。旧版本则被同一回归明确拒绝：$`(37,1,10,3)`$ 应有 $`c=3`$，旧输出却为 27。修正后 896001、1146993、1132057、1195751 分别重新取得完整证明；其中前两者 GP 时间分别为 36.257 秒和 32.095 秒，后两者为 104.753 秒和 16.577 秒。运行负载不同，这些时间只作记录。
+两版均通过 42 组真实解、34 个整数类、6 个 $`c\gt 1`$ 类和 1 个有理 $`c`$ 反例。旧版本则被同一回归明确拒绝：$`(37,1,10,3)`$ 应有 $`c=3`$，旧输出却为 27。修正后 896001、1146993、1132057、1195751 分别重新取得完整证明；其中前两者 GP 时间分别为 36.257 秒和 32.095 秒，后两者为 104.753 秒和 16.577 秒。运行负载不同，这些时间只作记录。
 
 历史来源的隔离和独立重证按以下步骤执行：
 
@@ -1013,7 +1013,6 @@ PY
 
 随后 `2224559` 也由 `src/thue_crt_inverted_descent.gp` 完成，`base=685,strong=195,ne=10173,after=0,inverted=0`，GP 时间约 207.671 秒；证据为 `work/thue_retries/000222/2224559_fullinverted.txt`，索引为 `certificates/inverted_2224559.json`。`2226737` 和 `2229499` 则已由主搜索的长时普通路径取得唯一成功标记、唯一结束标记及干净日志，无需重复补证。
 
-
 ### 8.26 第 18 条生产曲线及 GPU 对照
 
 $`K=5292`$ 在两个不同编号上完成后，已加入普通、反向、分组及 GPU 求解器。17 条历史版本保存在 `src/*_pre_K5292.gp` 和 `experiments/thue_descent_gpu_batch_pre_K5292.gp`，当前源码只新增 `if(K==5292,return([[21,-63],[21,63]]));`。完整版本链为 `certificates/K5292_change.json`，长期运行的搜索仍使用旧不可变快照。
@@ -1056,7 +1055,6 @@ PY
 
 应分别返回 `K5292_PRODUCTION_CHAIN_OK` 和 `K5292_EXPERIMENT_AUDIT_OK`。生产链会逐项核对五条源码的精确补丁、两个整编号、18 条曲线、全部见证、完整回归和 GPU 报告；旧版本链也能继续通过。生产升级时的固化检查点为 `certificates/prefix_2239102_audit.json`：2,298,033 个完整认证、连续前缀 2,239,102、`conflicts=[]`，不是全量完成结论。
 
-
 ### 8.27 实验曲线 $`K=124848`$ 与 `2279633`
 
 独立复算曲线和逐点回代：
@@ -1090,7 +1088,6 @@ CHUNK_FINISHED 2279633 2279633
 
 前 1000 项和全部 23 个非立方好数、26 组解的回归见 `certificates/K124848_regression.json`。可运行 `validate_k124848_experiment()` 复核完整证据链，应返回 `K124848_EXPERIMENT_AUDIT_OK`；该曲线未加入生产表。对应的早期前缀为 `certificates/prefix_2279632_audit.json`：2,311,684 个完整认证、连续前缀 2,279,632、`conflicts=[]`，不是全量完成结论。
 
-
 ### 8.28 实验曲线 $`K=243`$ 与 `2297807`
 
 复算曲线和回代：
@@ -1122,7 +1119,6 @@ CHUNK_FINISHED 2297807 2297807
 
 本阶段固化检查点为 `certificates/prefix_2284672_audit.json`：2,327,841 个完整认证、连续前缀 2,284,672，当时首个未决编号为 2284673，`conflicts=[]`。该编号及后续 `2297807` 的后续证明不回写旧快照计数，千万全量判定尚未完成。
 
-
 ### 8.29 超时对照、后续证明与新检查点
 
 `2297807` 的标准反向对照使用 `src/thue_crt_inverted_descent.gp`，在 1800 秒处超时，没有唯一成功标记，不能判坏。原件和对照索引分别为 `certificates/K243_standard_timeout.txt` 与 `certificates/K243_standard_comparison.json`；完整分类只采用第 8.28 节的 $`K=243`$ 证明。`validate_k243_experiment()` 会同时核对完整实验和这一超时边界。
@@ -1138,7 +1134,6 @@ DESCENTTRACE=0 NOINVERT=0 /path/to/gp -q src/thue_crt_inverted_descent.gp
 应输出 `SEARCH_OK 2308879 base=2047 strong=599 ne=269711 after=0 inverted=4 time=483913` 和唯一结束标记，没有原问题解。证据为 `work/thue_retries/000230/2308879_fullinverted.txt`，索引为 `certificates/inverted_2308879.json`。
 
 当前固化检查点为 `certificates/prefix_2297806_audit.json`：2,341,016 个完整认证、连续前缀 2,297,806，当时首个未决编号为 2297807，`conflicts=[]`。该编号此后已由 $`K=243`$ 证明，后续 `2308879` 也已完成，但这些后续结果不回写旧快照计数，也不表示千万全量判定完成。
-
 
 ### 8.30 错误缩放事件的复核与标准重证
 
@@ -1163,7 +1158,6 @@ CHUNK_FINISHED 2345809 2345809
 ```
 
 `after=1` 的候选已精确求解，没有原问题解。正式证据为 `work/thue_retries/000234/2345809_fullinverted.txt`，索引为 `certificates/inverted_2345809.json`。最新固化检查点为 `certificates/prefix_2335870_audit.json`：2,366,864 个完整认证、连续前缀 2,335,870、`conflicts=[]`，不是全量完成结论。
-
 
 ### 8.31 空整点曲线 $`K=121203`$ 与未完成大曲线
 
@@ -1193,7 +1187,6 @@ CHUNK_FINISHED 2378031 2378031
 大系数曲线 $`K=524846869083`$ 在 900 秒内没有饱和基或完整整点集，不能用同样的方法排除。未完成记录为 `certificates/K524846869083_incomplete.json`，`used_for_classification=false`；`2370191` 的有效标准证明为 `certificates/inverted_2370191.json`。
 
 当前固化检查点为 `certificates/prefix_2370190_audit.json`：2,391,870 个完整认证、连续前缀 2,370,190、`conflicts=[]`，不是全量完成结论。
-
 
 ### 8.32 共享曲线 $`K=1005723`$ 与 K243 第二次复用
 
@@ -1273,7 +1266,6 @@ CHUNK_FINISHED 2500591 2500591
 
 `prefix_2412590_audit.json`、`prefix_2491552_audit.json` 等中间检查点也原样保留；不能将新数据回写到这些历史快照。当前 23 个非立方好数、26 组解，连同 142 个立方数好数分支及 $`n=1`$，已知好数暂为 166。这里仍不是一千万全量结论；最终好数表须在全范围完成后从原始证据重建，且最终验收必须重新全量读取所有证明。
 
-
 ### 8.34 未完成曲线的排除边界
 
 `2501745` 的共用曲线实验可复现如下，但它不是证明命令，且可能在规定时间内没有结果：
@@ -1294,7 +1286,6 @@ GP
 
 `2501745` 的有效证明是 `work/thue_retries/000250/2501745_fullcrthp.txt`：唯一 `SEARCH_OK`、唯一 `CHUNK_FINISHED`，GP 时间约 510.619 秒，最后候选精确求解后没有原问题解。曲线实验是否完成不影响这个独立完整证明，也不允许把部分曲线计算用于其他编号的排除。
 
-
 ### 8.35 连续前缀 2519088 的后续核查
 
 `work/checkpoint_after_2502911.json` 是新的冻结检查点：`certified_n=2539098`、`continuous_prefix=2519088`、`first_unresolved=2519089`、`conflicts=[]`、`complete=false`。`certificates/prefix_2519088_n.txt` 逐行恰为 $`1,\ldots,2519088`$，SHA-256 为 `59b89d075f19babe0c40faf3d5223c0dcd9315b74bbb4a1e8994682e78b7745a`；`prefix_2519088_audit.json` 绑定检查点、汇总、前缀集合和运行源码哈希。`certified_n` 比前缀多 20,010，仍是后续分块先行完成的结果，不是连续覆盖。
@@ -1302,7 +1293,6 @@ GP
 后续先读取主搜索已生成的证据，而不是一律重算。2519089、2519935、2524049 分别由 `fullcrtlong32` 完整完成，GP 时间约 437.449、87.915、221.664 秒；2526833 由 `fullcrthp` 完整完成，约 379.829 秒。均有唯一成功与结束标记，没有原问题解。对这些编号重复启动的部分补算不得覆盖原始证明，也不作为新进度重复计数。
 
 第 8.33 节的 2502910 检查点和本节的 2519088 检查点都保留为历史快照；后续 2529392 检查点见第 8.37 节，仍不是一千万全量结论。前缀文件和检查点生成后，下一增量收集会继续寻找新的真实缺口。
-
 
 ### 8.36 空整点曲线 $`K=59862267`$ 与 `2526833`
 
@@ -1356,7 +1346,6 @@ PY
 
 应返回 `K59862267_EXPERIMENT_AUDIT_OK`。该曲线未加入生产固定表，长期运行快照不变。
 
-
 ### 8.37 新空整点曲线 $`K=5483457027`$ 与 `2550929`
 
 曲线认证和逐类检查：
@@ -1396,7 +1385,6 @@ CHUNK_FINISHED 2550929 2550929
 
 `2530991` 则由未修改的第 18 条反向路径独立补证，输出 `base=685,strong=451,ne=15067,after=0`，GP 时间约 295.694 秒；索引为 `certificates/inverted_2530991.json`。此前的栈错误和类型错误均不是证明。该阶段固化检查点为 `certificates/prefix_2529392_audit.json`：2,555,174 个完整认证、连续前缀 2,529,392、`conflicts=[]`；其边界编号 2529393 此后已由约 1168.903 秒的长时路径证明，不回写旧快照。
 
-
 ### 8.38 K243 第三次复用：`2544209`
 
 无需重新计算曲线，先独立检查新编号的剩余类：
@@ -1428,7 +1416,6 @@ PY
 ```
 
 应返回 `K243_2544209_EXPERIMENT_AUDIT_OK`。该函数会重新验证原 K243 完整回归，因此不必为第三次复用再次运行整套 GP 回归；新编号自己的证明、类参数和哈希仍全部检查。生产表保持 18 条。
-
 
 ### 8.39 $`K=3984495408`$ 与 `2548043`
 
@@ -1485,7 +1472,6 @@ CHUNK_FINISHED 2551889 2551889
 ```
 
 类检查必须从含其他表记录的日志中选取 $`n=2551889,\delta=2`$ 的目标行。正式证据为 `work/thue_retries/000255/2551889_fullK293907.txt`，索引为 `certificates/descent_2551889_K293907.json` 和 `certificates/K293907_experiment.json`。前 1000 项和全部 23 个非立方好数、26 组解均保留；`validate_k293907_experiment()` 应返回 `K293907_EXPERIMENT_AUDIT_OK`。两条路径均未加入生产固定表。
-
 
 ### 8.41 $`K=41381388`$ 与 `2573183`
 
@@ -1555,7 +1541,6 @@ CHUNK_FINISHED 2573297 2573297
 
 第二条曲线 $`K=80937144027`$ 的 `ellrank(E,5)` 返回 `[1,1,0,[]]`，没有生成元，不能用于排除；第二类由精确 Thue 处理，所以 `after=1` 是已解决。正式证据为 `work/thue_retries/000257/2573297_fullK8993016003.txt`，索引为 `certificates/descent_2573297_K8993016003.json` 和 `certificates/K8993016003_experiment.json`。`validate_k8993016003_experiment()` 应返回 `K8993016003_EXPERIMENT_AUDIT_OK`。目标和回归合计约 266.380 秒，不能误写为目标单独墙钟。
 
-
 ### 8.44 连续前缀 2578478 与 `2578479`
 
 冻结检查点 `work/checkpoint_after_2569713.json` 包含 `certified_n=2611717`、`continuous_prefix=2578478`、`first_unresolved=2578479`、`conflicts=[]`、`good_n=23`、`solution_rows=26`、`complete=false`。`certificates/prefix_2578478_n.txt` 逐行恰为 $`1,\ldots,2578478`$，SHA-256 为 `5557c78496a86bf90f18c031dc67585ee10a214a199f4429c2e4bfb8ec6628fe`；`prefix_2578478_audit.json` 同时绑定汇总、检查点、当前源码和长期运行旧快照哈希。
@@ -1579,7 +1564,6 @@ CHUNK_FINISHED 2578479 2578479
 正式证据为 `work/thue_retries/000257/2578479_fullinverted.txt`，索引为 `certificates/inverted_2578479.json`。没有原问题解，故该编号为坏数。此前普通高精度和长时路径的栈错误、类型错误都不是证明，不参与分类。该证明属于上述快照之后，不回写 `certified_n` 或连续前缀原值。
 
 第 8.37 节的 2529392 和本节的 2578478 都是历史检查点，后续 2619832 检查点见第 8.47 节。后续编号须重新收集和逐项验收，不能据此推断一千万范围已经完成。
-
 
 ### 8.45 11 条实验整点表的合并回归
 
@@ -1621,7 +1605,6 @@ PY
 
 应返回 `EXPERIMENTAL_UNION_AUDIT_OK`。合并表共有 29 条，但生产固定表仍为 18 条，长期运行快照未被替换；此回归本身不证明任何新编号。`2595377` 的标准反向证明见 `certificates/inverted_2595377.json`，约 188.689 秒，`after=0`，没有解。
 
-
 ### 8.46 `2599871` 的独立反向证明
 
 ```bash
@@ -1640,7 +1623,6 @@ CHUNK_FINISHED 2599871 2599871
 
 正式证据为 `work/thue_retries/000259/2599871_fullinverted.txt`，索引为 `certificates/inverted_2599871.json`。该编号为坏数，没有原问题解。`2602433` 和 `2605201` 已由主搜索完整完成，不需要重复运行同类补证；下一未决编号仍须由原始成功标记和完整日志确定。
 
-
 ### 8.47 连续前缀 2619832 与后续证明
 
 冻结检查点 `work/checkpoint_after_2599871.json` 包含 `certified_n=2638641`、`continuous_prefix=2619832`、`first_unresolved=2619833`、`conflicts=[]`、`good_n=23`、`solution_rows=26`、`complete=false`。`certificates/prefix_2619832_n.txt` 逐行恰为 $`1,\ldots,2619832`$，SHA-256 为 `d4d58cf0d5b3b5452a485e5c4e60d239187201cbe47404dc46e8522390fd0281`；`prefix_2619832_audit.json` 同时绑定汇总、检查点、当前源码和长期运行旧快照哈希。
@@ -1655,7 +1637,6 @@ CHUNK_FINISHED 2619833 2619833
 正式证据为 `work/thue_retries/000261/2619833_fullinverted.txt`，索引为 `certificates/inverted_2619833.json`。另一个后续编号 `2604993` 的正式证据为 `work/thue_retries/000260/2604993_fullinverted.txt`，约 188.520 秒，`after=0,inverted=2`。两者均没有原问题解，不回写快照计数。
 
 `2622353` 的普通高精度和长时路径曾在 $`D=8`$ 出错，必须等待独立完整证明，不能根据这些错误判坏。最新连续覆盖须由后续增量收集确认，一千万全量结论仍未完成。
-
 
 ### 8.48 `2622353` 的独立反向证明
 
@@ -1674,7 +1655,6 @@ CHUNK_FINISHED 2622353 2622353
 ```
 
 正式证据为 `work/thue_retries/000262/2622353_fullinverted.txt`，索引为 `certificates/inverted_2622353.json`。没有原问题解，故该编号为坏数。普通路径在 $`D=8`$ 的错误不参与分类；下一未决编号仍须独立验收。
-
 
 ### 8.49 `2622577` 的长时默认路径与未完成曲线边界
 
@@ -1696,7 +1676,6 @@ CHUNK_FINISHED 2622577 2622577
 
 曲线实验 $`K=185703573265083`$ 只有秩 1，没有生成元、饱和基或完整整点集；默认与 effort 5 均为空候选列表，Heegner 为 `e_STACK`，详见 `certificates/K185703573265083_incomplete.json`。它不参与分类。512 位重复路径在默认证明验收后停止，部分输出没有收录。
 
-
 ### 8.50 `2630207` 的独立反向证明
 
 ```bash
@@ -1715,7 +1694,6 @@ CHUNK_FINISHED 2630207 2630207
 
 正式证据为 `work/thue_retries/000263/2630207_fullinverted.txt`，索引为 `certificates/inverted_2630207.json`。该编号为坏数，没有原问题解。普通路径在 $`D=8`$ 的错误不参与分类。
 
-
 ### 8.51 `2633217` 的独立反向证明
 
 ```bash
@@ -1733,7 +1711,6 @@ CHUNK_FINISHED 2633217 2633217
 ```
 
 正式证据为 `work/thue_retries/000263/2633217_fullinverted.txt`，索引为 `certificates/inverted_2633217.json`。该编号为坏数，没有原问题解。
-
 
 ### 8.52 前缀 2622576 与 `2638271`
 
@@ -1759,7 +1736,6 @@ CHUNK_FINISHED 2638271 2638271
 
 正式证据为 `work/thue_retries/000263/2638271_fullinverted.txt`，索引为 `certificates/inverted_2638271.json`。该编号为坏数，没有原问题解。普通路径在 $`D=8`$ 的错误不参与分类。
 
-
 ### 8.53 `2634241` 的长时独立反向证明
 
 ```bash
@@ -1777,7 +1753,6 @@ CHUNK_FINISHED 2634241 2634241
 ```
 
 正式证据为 `work/thue_retries/000263/2634241_fullinverted.txt`，索引为 `certificates/inverted_2634241.json`。`after=1` 的最后候选已精确求解，没有原问题解，所以该编号为坏数。中途的 $`D=343`$ 阶段未结束时不能据此判坏。
-
 
 ### 8.54 `2655439` 的证明与秩不定曲线边界
 
@@ -1801,7 +1776,6 @@ GP
 
 本次只得到 `[1,3,0,[[885589,833339249]]]`，Sage 的秩界也是 `(1,3)`，所以 `certificates/K84700930707468_incomplete.json` 不是排除证明。不能用这一个整点推断整点集为空，也不能直接跳过剩余 Thue。
 
-
 ### 8.55 前缀 2634240 与后续证明
 
 冻结检查点 `work/checkpoint_after_2622577.json` 包含 `certified_n=2673653`、`continuous_prefix=2634240`、`first_unresolved=2634241`、`conflicts=[]`、`good_n=23`、`solution_rows=26`、`complete=false`。`certificates/prefix_2634240_n.txt` 逐行恰为 $`1,\ldots,2634240`$，SHA-256 为 `d42f76f95bbfac751234d4d263408507a3177697a52c898b18bb6ad0bcb7e2a5`，审计同时绑定汇总、检查点、当前源码和长期运行旧快照哈希。第 8.52 节的 2622576 保留为历史检查点。
@@ -1809,7 +1783,6 @@ GP
 `2634241` 此后已由独立反向路径以约 734.683 秒完成，`after=1` 为已解决，正式索引为 `certificates/inverted_2634241.json`。`2655439` 也以约 408.689 秒完成，`after=1`，正式证据为 `work/thue_retries/000265/2655439_fullinverted.txt`，索引为 `certificates/inverted_2655439.json`。
 
 `2656767` 的共享曲线虽有整点，但秩界仍为 1 到 3，不能用于排除，见 `certificates/K84700930707468_incomplete.json`。`2646353` 的默认与 512 位路径仍须等待完整成功标记，当前不把大右端分支的中间输出当成坏数结论。后续覆盖由下一轮收集确认，一千万全量结论仍未完成。
-
 
 ### 8.56 `2656767` 的完整反向证明
 
@@ -1829,7 +1802,6 @@ CHUNK_FINISHED 2656767 2656767
 
 正式证据为 `work/thue_retries/000265/2656767_fullinverted.txt`，索引为 `certificates/inverted_2656767.json`。`after=1` 的最后候选已精确求解，没有原问题解，所以该编号为坏数。共享曲线 $`K=84700930707468`$ 的秩界为 1 到 3，未用于分类，见 `certificates/K84700930707468_incomplete.json`。
 
-
 ### 8.57 `2658251` 的独立反向证明
 
 ```bash
@@ -1848,7 +1820,6 @@ CHUNK_FINISHED 2658251 2658251
 
 正式证据为 `work/thue_retries/000265/2658251_fullinverted.txt`，索引为 `certificates/inverted_2658251.json`。该编号为坏数，没有原问题解。
 
-
 ### 8.58 `2646353` 的主搜索长时证明
 
 主搜索原始证据为 `work/thue_retries/000264/2646353_fullcrtlong32.txt`，对应 `src/thue_crt.gp` 和 32 路分裂条件。最终输出：
@@ -1862,7 +1833,6 @@ CHUNK_FINISHED 2646353 2646353
 
 默认反向路径在 1800 秒处超时，不能作为坏数证明；512 位反向及单位均衡路径在已有完整证明后停止，其部分输出不参与分类。也不能把其他编号的 `after=1` 直接套用到本编号，必须逐项核对原始输出。
 
-
 ### 8.59 前缀 2658250 与 `2658251`
 
 冻结检查点 `work/checkpoint_after_2634241.json` 包含 `certified_n=2685711`、`continuous_prefix=2658250`、`first_unresolved=2658251`、`conflicts=[]`、`good_n=23`、`solution_rows=26`、`complete=false`。`certificates/prefix_2658250_n.txt` 逐行恰为 $`1,\ldots,2658250`$，SHA-256 为 `362d94f314e2184300308b49c2ffbd972a1c222ced4e768b150e82ab9b89725a`，审计同时绑定汇总、检查点、当前源码和长期运行旧快照哈希。第 8.55 节的 2634240 保留为历史检查点。
@@ -1875,7 +1845,6 @@ CHUNK_FINISHED 2658251 2658251
 ```
 
 正式证据为 `work/thue_retries/000265/2658251_fullinverted.txt`，索引为 `certificates/inverted_2658251.json`。没有原问题解，因此该编号为坏数，但不回写上述快照计数。`2646353` 的有效证明来自主搜索 `fullcrtlong32`，而不是超时的默认反向路径，详见第 8.58 节。后续连续覆盖仍由下一轮收集确认。
-
 
 ### 8.60 `2663039`、`2683201` 及 `2675009` 的双曲线证明
 
@@ -1923,7 +1892,6 @@ from review_project import validate_k17328_k1083_experiment as check; print(chec
 
 单曲线尝试在 900 秒上限内未完成，不是坏数证明；双曲线的整编号成功、全部已知解回归及 `validate_k17328_k1083_experiment()` 才是本次验收依据。生产固定表仍为 18 条。
 
-
 ### 8.61 13 条实验表的合并备用路径
 
 `experiments/thue_crt_inverted_descent_experimental_union2.gp` 在上一节的旧 11 表合并版之后增加两条：
@@ -1941,7 +1909,6 @@ from review_project import validate_experimental_union2 as check; print(check())
 ```
 
 应输出 `EXPERIMENTAL_UNION2_AUDIT_OK`，其中 `experimental_curve_count=13`。这里的 13 是在 18 条生产表之后增加的实验表数，不是生产表大小；实验文件共有 31 条表项。`certificates/experimental_union2_regression.json` 绑定源码及全部新增曲线证书哈希，长期 CPU/GPU 快照没有被替换。
-
 
 ### 8.62 通用偶数 delta 曲线族、前缀固化与并行增量收集
 
@@ -2012,7 +1979,6 @@ python3 scripts/freeze_prefix.py \
 
 早期扫描误覆盖的 6 份原始输出已从独立工作副本恢复原始字节，`python3 scripts/audit_mordell_integral.py` 再次通过，记录为 `certificates/even_delta_overwrite_repair.json`。不得通过修改历史哈希来跳过这项检查。
 
-
 ### 8.63 曲线族目标筛选与两组双路径对照
 
 从稳定的旧未决清单选择目标，不要把筛选记录本身当作证明：
@@ -2070,7 +2036,6 @@ python3 scripts/freeze_prefix.py \
 
 得到 `certificates/prefix_2712766_audit.json`：完整认证 2,747,081，连续前缀 2,712,766，SHA-256 为 `86681fcf76e4cd9abf586dbabd1e5c01edc2835fdb19b59b6a2d22f6db76b39f`。该次 64 路收集约 781 秒。`retry_files()` 现在只生成一次完整排序文件清单，也可并行枚举分片目录；`scripts/regression.py` 比较串行和并行枚举的文件集合，并另行检查并行/串行增量语义及真正删除来源后的全量回退。完整 PARI 回归命令仍为 `python3 scripts/regression.py --gp /path/to/gp`。
 
-
 ### 8.64 后续边界与 os.scandir 路径复用
 
 `2715329` 和 `2720999` 的完整输出分别为：
@@ -2098,7 +2063,6 @@ PY
 ```
 
 本次实测为 2,824,126 个文件约 19.669 秒。该时间不含日志读取、冲突合并、见证验证及索引写出。完整回归包含文件集合一致性、并行/串行增量语义和真实缺失来源回退，最近一次约 418.295 秒通过。旧式枚举的低效尝试已停止并保留稳定汇总，没有用不完整收集替换任何证明。
-
 
 ### 8.65 恢复快照与并行时间戳过滤
 
@@ -2129,7 +2093,6 @@ python3 scripts/freeze_prefix.py \
 
 这些优化只减少枚举和 stat 等待，不放宽 `single_success`、日志、见证或冲突检查。完整回归及后续收集的实际耗时分别以 `certificates/pari_regression.json` 和新检查点为准。
 
-
 ### 8.66 `2737937` 与并行过滤回归
 
 使用第 8.62 节相同 GP 环境和曲线族求解器，把 `NMIN,NMAX` 改为 2737937，最终输出为：
@@ -2151,7 +2114,6 @@ CHUNK_FINISHED 2739281 2739281
 ```
 
 没有解，正式证据为 `work/thue_retries/000273/2739281_fullFamily.txt`，索引为 `certificates/inverted_2739281_family.json`。
-
 
 ### 8.67 扩展曲线族与 2755760 前缀
 
@@ -2209,7 +2171,6 @@ python3 scripts/freeze_prefix.py \
 
 得到 `certificates/prefix_2755760_audit.json`：完整认证 2,799,348，连续前缀 2,755,760，SHA-256 为 `2c5241b57cf47c749281d11435604bd69f791cdd0d263ce03b066c438f3fd798`，该次收集约 453 秒。它仍不是一千万完成证明。
 
-
 ### 8.68 `2755761` 的完整后备证明
 
 使用第 8.67 节的扩展求解器，令 `NMIN=NMAX=2755761`，最终输出为：
@@ -2221,7 +2182,6 @@ CHUNK_FINISHED 2755761 2755761
 
 该编号没有解，正式证据为 `work/thue_retries/000275/2755761_fullExtendedFamily.txt`，索引为 `certificates/inverted_2755761_extended_family.json`。新增 16 条表没有直接排除本例的剩余类，记录中明确 `new_16_tables_used_for_class_exclusion=false`；结论仍来自完整后备求解，而不是把使用扩展脚本误写成新曲线加速。
 
-
 ### 8.69 `2766287` 的完整证明
 
 使用同一扩展求解器，令 `NMIN=NMAX=2766287`，最终输出为：
@@ -2232,7 +2192,6 @@ CHUNK_FINISHED 2766287 2766287
 ```
 
 没有解，正式证据为 `work/thue_retries/000276/2766287_fullExtendedFamily.txt`，索引为 `certificates/inverted_2766287_extended_family.json`。该编号也没有解，不回写前一检查点的计数。
-
 
 ### 8.70 `2767871` 与 2766286 前缀
 
@@ -2246,7 +2205,6 @@ CHUNK_FINISHED 2767871 2767871
 该编号没有解，正式证据为 `work/thue_retries/000276/2767871_fullExtendedFamily.txt`，索引为 `certificates/inverted_2767871_extended_family.json`。
 
 `certificates/prefix_2766286_audit.json` 对应 `work/checkpoint_after_2755760_parallel_mtime.json`，包含 2,810,638 个完整认证，连续前缀为 2,766,286，SHA-256 为 `c064a569850c4dda0a249d7219f20eb50d7eeabf24e59c74a4cd2de0a098ffdd`。该次收集约 455 秒。`2766287` 此后已完整证明为坏数，不回写快照计数；一千万全量判定仍未完成。
-
 
 ### 8.71 前缀 2770768 与两个后续证明
 
@@ -2270,7 +2228,6 @@ python3 experiments/analyze_descent_constants.py \
 ```
 
 缺失的高频曲线只有在 `experiments/certify_targeted_curves.py` 完成精确秩、饱和基及完整整点集认证后才可使用。`K31827` 在默认和 256 位精度下秩界均为 0–2，未用于排除。
-
 
 ### 8.72 高频定向曲线、逐点回代与双路径复核
 
@@ -2348,7 +2305,6 @@ python3 scripts/freeze_prefix.py \
 
 检查点摘要由 `work/collection.json` 的实际计数生成；`checkpoint_after_2787022_parallel_mtime.json` 绑定当时集合的 SHA-256。该次收集任务墙钟约 483 秒，得到 2,840,609 个完整认证、连续前缀 2,793,070，前缀 SHA-256 为 `6e0d59218ff09502ca23045ed008e1f8d835c3e5cf2143b8d8ffc0262442f55f`。后续四份证明不回写这个快照；一千万全量判定仍未完成。
 
-
 ### 8.73 有界缺口队列与前缀 2805040
 
 `experiments/run_targeted_queue.py` 将上述单编号步骤组成有界队列，默认最多四个独立 GP 进程。以下命令从当前 `collection.json` 取前 16 个未决编号；它不会把该文件当作完成证明，每个编号仍重新检查正式原始证据：
@@ -2375,7 +2331,6 @@ python3 scripts/freeze_prefix.py \
 
 `certificates/prefix_2805040_audit.json` 包含 **2,849,878** 个完整认证，连续前缀 **2,805,040**，冲突为零，前缀 SHA-256 为 `eecd14ac20a9a51f05f12c6f2e0ce710a008bc5a67b6dcc1802ade684d345371`。当时首先缺的是 `2805041`，但其完整备用证明随后已归档，且 `2809409` 也已完成；这些后续结果不回写快照。
 
-
 ### 8.74 同一曲线的多个剩余类与独立基线比较
 
 `2843727` 的两个剩余类都使用 $`K=286443`$，目标选择文件为 `work/targeted_family_targets_after_2805040.json`。证书工具按 $`(K,\delta,g,a,b,c)`$ 逐类匹配，不再假定同一编号只命中一个类；日志中两次 `MORDELL_INTEGRAL_TABLE K=286443 points=0` 与两个类一一对应。已有输出可按以下命令复核：
@@ -2390,7 +2345,6 @@ python3 experiments/compare_targeted_baseline.py --n 2843727 --K 286443 \
 第一条命令生成逐类和完整编号索引。由于归档前主搜索已经存在完整证明，它给出 `newly_certified=false`、`baseline=null`、`gp_time_ratio=null`，并把原证明列入 `preexisting_complete_certificates`。第二条命令独立绑定这份原证明，得到约 **1007.022 对 44.431 秒**、时间比约 **22.6648511**。`baseline_used_for_speedup=false` 表示基线只作对照，不参与定向求解；两条路径的 `base=64,strong=38` 及空解集合一致。
 
 若主搜索与定向计算并发完成，`certify_targeted_n.py` 和 `archive_targeted_complete.py` 都会检查正式旧证据，不能把“没有显式传入 baseline”误写成首次认证。`validate_targeted_n()` 会检查该列表，并在存在 `K<K>_<n>_comparison.json` 时调用 `validate_comparison()` 复核双路径计数、解集合、日志、哈希和时间比。
-
 
 ### 8.75 前缀 2843050 与重复归档
 
@@ -2415,7 +2369,6 @@ python3 experiments/compare_targeted_baseline.py --n 2843727 --K 286443 \
 ```
 
 前两个编号在初次归档期间已由主搜索独立完成，因此应继续保持 `newly_certified=false`，而不是在第二次运行时改变状态。比较记录约 22.6648511 倍仅是 `2843727` 的单例完整 GP 时间比。
-
 
 ### 8.76 第二批 9 条曲线的秩、整点认证和真实回归
 
@@ -2481,7 +2434,6 @@ python3 scripts/freeze_prefix.py \
 
 得到 `certificates/prefix_2872144_audit.json`：完整认证 2,885,749，连续前缀 2,872,144，前缀 SHA-256 为 `316a2b5132f29796df13021a98393cdd763104d1a09ff991b68846e8b68cfefa`。当时首缺口 `2872145` 随后已完整归档，不回写快照；`2864623` 的 900 秒超时不构成坏数证明。
 
-
 ### 8.78 K49923 的有限例外与双类双路径
 
 先认证曲线：
@@ -2534,7 +2486,6 @@ python3 experiments/certify_targeted_n.py --n 2888783 --K 49923 \
 
 后续队列可用 `--family certificates/targeted_family_v3.json`。队列会继承所有实验曲线常数；任何实验表命中都返回 `class_certificate_required`，不能绕过逐点证书。通用归档器则按所选版本的新增曲线判断，避免把旧版曲线误记为本版新增，保证旧命令与旧记录可复现。
 
-
 ### 8.79 前缀 2882110
 
 最新一轮 64 路收集任务墙钟约 471 秒。按实际 `collection.json` 写出检查点后执行：
@@ -2546,7 +2497,6 @@ python3 scripts/freeze_prefix.py \
 ```
 
 `certificates/prefix_2882110_audit.json` 包含 2,903,585 个完整认证，连续前缀 2,882,110，冲突为零，前缀 SHA-256 为 `160849e8809a25d2802bef5818585c97ed2bc67367f630ad5440d11bd61ef871`。当时首缺口为 2882111，后续结果不回写快照；一千万全量判定仍未完成。
-
 
 ### 8.80 两个双类空曲线对照
 
@@ -2575,7 +2525,6 @@ python3 experiments/certify_targeted_n.py --n 2901039 --K 1202067 \
 
 第二例的 GP 命令与第一例相同，仅将 `NMIN`、`NMAX` 改为 2901039。分别得到约 **4.0198089** 和 **1.1964997** 的完整 GP 时间比；后者加速有限，也应如实保留。两条 `validate_targeted_n()` 调用已经注册到 `scripts/review_project.py`。
 
-
 ### 8.81 前缀 2892862
 
 最新一轮收集任务墙钟约 574 秒。按实际 `collection.json` 生成检查点后执行：
@@ -2587,7 +2536,6 @@ python3 scripts/freeze_prefix.py \
 ```
 
 `certificates/prefix_2892862_audit.json` 包含 2,914,976 个完整认证，连续前缀 2,892,862，前缀 SHA-256 为 `c8f2dc36d386eef5dac84b08073b47b55051f3e772577f7cf3d86a1dbb1d1dc8`。当时首缺口 `2892863` 的第三版计算已在 900 秒超时，改试 `scripts/certify_one.py --balanced-only` 的独立高精度普通路径；在出现唯一成功标记、干净日志并原子归档前，不将其计为完成。
-
 
 ### 8.82 第四批曲线与 K2028 新认证
 
@@ -2622,7 +2570,6 @@ python3 experiments/certify_targeted_n.py --n 2921087 --K 2028 \
 ```
 
 得到约 45.371 秒的完整证明，`after=0`，`newly_certified=true`。`2918159` 以 `--K 665523` 的同类命令复核，但已有主搜索证明，故不重复计数。
-
 
 ### 8.83 互补秩证明与 2892863 联合认证
 
@@ -2704,7 +2651,6 @@ python3 experiments/regress_targeted_family_v2.py --family certificates/targeted
 
 两者均为完整空整点集，原秩界 0–2 和 1–3 的原始输出继续保留。第七版共有 92 曲线、110 表项，证书库为 76 条不同常数；`validate_targeted_family_v7()` 复核互补来源、原始日志、精确补丁和回归。
 
-
 ### 8.85 第七版三个实际目标
 
 三个目标均由第七备用表计算，再用 `certify_targeted_n.py` 逐点复核：
@@ -2744,7 +2690,6 @@ python3 scripts/freeze_prefix.py \
 ```
 
 得到 `certificates/prefix_2925102_audit.json`：完整认证 2,953,992，连续前缀 2,925,102，前缀 SHA-256 为 `1230a6435d2000b7e116dd95f0787ac60b11af57c5660ac9966f801b49e9cab7`。该轮收集约 506 秒，当时首缺口 2925103 的超时不构成坏数证明。
-
 
 ### 8.87 大系数空曲线与 2925103 双路径
 
@@ -2812,7 +2757,6 @@ python3 scripts/freeze_prefix.py \
 
 得到 `certificates/prefix_2950736_audit.json`：完整认证 2,975,396，连续前缀 2,950,736，前缀 SHA-256 为 `8f6a2888f0c7e295026a09ec07e9eefb00023242dd88746d2cc7c1e4e8b4dab7`。该轮收集约 590 秒，当时首缺口为 2950737；一千万全量判定仍未完成。
 
-
 ### 8.89 大系数曲线的秩零证明与未完成秩一搜索
 
 `2966767` 的 $`D=8`$ 曲线 $`K=26405119296867`$ 和 `2965951` 的 $`\delta=26`$ 第一类曲线 $`K=4460010724541307`$ 可按同一 PARI 秩零流程复核：
@@ -2851,7 +2795,6 @@ python3 scripts/freeze_prefix.py \
 
 得到 `certificates/prefix_2968462_audit.json`：完整认证 2,987,297，连续前缀 2,968,462，前缀 SHA-256 为 `0e81b6cb34ed17a33ddf099b3d14851c29a8cbd01f11dedcf1d9b53ce972b8b6`。该轮收集约 555 秒，当时首缺口 `2968463` 此后已以约 209.636 秒完成，不回写快照。
 
-
 ### 8.91 未完成曲线记录与前缀 2975278
 
 `K40140096520871763` 的高力度搜索在 600 秒超时，Heegner 方法在 300 秒也未找到生成元，因此没有饱和基或完整整点集；`K237515364028827` 的秩界仍为 0–2，高力度搜索在 600 秒超时。对应的 `certificates/K40140096520871763_incomplete.json` 和 `K237515364028827_incomplete.json` 明确记录 `used_for_classification=false`。它们与已完成的秩零空集证书严格区分，不加入排除表。`validate_incomplete_curve_attempts()` 同时验证这些未完成记录与主搜索对 `2965951` 的独立完整证明。
@@ -2864,7 +2807,6 @@ python3 scripts/freeze_prefix.py \
 
 得到 `certificates/prefix_2975278_audit.json`：完整认证 2,992,691，连续前缀 2,975,278，前缀 SHA-256 为 `2f892e962d61cb770c4d0849c8f10820a8887e0093aed2c074bdda64f9bda131`。该轮收集约 563 秒，当时首缺口 `2975279` 此后已以约 249.621 秒完成，不回写快照。
 
-
 ### 8.92 前缀 2979838 与未完成曲线审计
 
 ```bash
@@ -2876,7 +2818,6 @@ python3 scripts/freeze_prefix.py \
 得到 `certificates/prefix_2979838_audit.json`：完整认证 2,998,314，连续前缀 2,979,838，前缀 SHA-256 为 `c25b33519bdf70124e4bafec81f4fdeed4336c56d606e18f6bf7f50bc3aa0cb8`。该轮收集约 526 秒，当时首缺口为 2979839，随后已完成，不回写快照。
 
 `validate_incomplete_curve_attempts()` 检查 `K40140096520871763_incomplete.json` 与 `K237515364028827_incomplete.json`，确认它们没有生成元、饱和基或完整整点集，未用于分类；同时复核 `2965951` 的主搜索完整证明。已完成的两条秩零空曲线证书单独有效，不把这些未完成尝试混同于已完成的空集证明。
-
 
 ### 8.93 前缀 2979982 与第三批队列验收
 
@@ -2903,7 +2844,6 @@ PY
 ```
 
 七份均通过；它们未调用备用新增曲线，不记作曲线加速。2979983 的超时保留在 `work/targeted_family_2979983.txt` 及 `work/targeted_incomplete/` 的历史输出中，不是坏数证明；后来形成的主搜索证据才是完整证明。新的队列必须在启动时重新读取真实未决集合，并再次检查已有完整来源。
-
 
 ### 8.94 前缀 2993982 与曲线消去类的溯源
 
@@ -2934,7 +2874,6 @@ python3 experiments/certify_targeted_n.py --n 2999999 --K 1875 \
 
 诊断脚本由原 `src/thue_crt_inverted_descent.gp` 的定义前缀逐字生成，只把 `cube_descent_mordell` 替换为返回 0，单独调用 $`\delta=50`$ 的类枚举；原始因子枚举、立方条件和局部筛不变。得到唯一幸存类 $`(1,2999999,1,1)`$，对应 $`A=2999999,B=1,C=1875,K=1875`$。完整空整点集严格排除该类，完整 GP 证明约 58.990 秒、`after=0`、没有解，`newly_certified=true`。`K1875_2999999_class_source.json` 绑定原求解器、诊断脚本、类输出及完整类证书的哈希；`validate_class_source_diagnostic()` 重算脚本字节并比对全部幸存类，`validate_targeted_n(1875,2999999)` 会自动调用它。诊断本身不是整编号证明，只有与实际完整 GP 输出及曲线证书联合才构成证明。
 
-
 ### 8.95 通用下降类诊断工具及回归
 
 上述诊断已泛化为 `experiments/diagnose_descent_classes.py`。它从指定求解器的 `nlist` 入口前截取定义，不执行整编号主循环，只禁用曲线排除并运行指定 $`\delta`$ 的原始类枚举。默认 60 秒、200000 个因子对及 20000 个类的界限与原求解器相同；出现超时、`CUBE_DESCENT_DEFER`、错误日志或异常输出时只记录 `INCOMPLETE`，不得绑定证明。原始输出已存在时拒绝覆盖。
@@ -2964,7 +2903,6 @@ python3 experiments/diagnose_descent_classes.py \
 
 另对 2993983 的补充曲线 $`K=26902853819594667`$ 做过秩尝试，PARI 在约 1.6 秒抛出 `e_STACK`，原始错误见 `work/targeted_2993983_D8_rank_error.txt`。这是资源错误，不是秩结论或空集证明，未用于分类。该编号随后由主搜索 `fullcrtlong32` 独立完成，GP 时间约 1060.549 秒，`after=1` 的候选已精确求解，无需继续这条补充曲线计算。
 
-
 ### 8.96 连续前缀越过三百万
 
 ```bash
@@ -2979,7 +2917,6 @@ python3 scripts/freeze_prefix.py \
 
 其 $`\delta=2`$ 困难类为 $`(g,a,b,c)=(1,17,177217,1)`$，故 $`A=17,B=177217,C=3`$，曲线常数必须重算为
 $`K=B^2C=94217595267`$。显式栈的 PARI 计算给出秩界 2，并返回一个独立点 $`(177217/36,34202881/216)`$，但返回生成元数量小于秩，原始结果为 `TARGET_K_UNCERTAIN`。这表示“秩界精确、完整生成元尚未齐备”，不是秩不定，更不是空整点集；在补全饱和基和整点枚举之前，不能排除该类。通用类诊断已在 `work/descent_class_3012689_delta2.json` 保存原始局部筛输出，仍标记 `used_for_classification=false`。后续加强求秩及无条件 Thue 后备分别保留，不能相互冒充完整证明。
-
 
 ### 8.97 通用工具首次用于新认证 3024001
 
@@ -3005,7 +2942,6 @@ python3 experiments/diagnose_descent_classes.py \
 
 绑定器允许同一 $`\delta`$ 的不同类使用不同曲线常数，但要求所选常数至少出现一次且每个类都有完整排除证据，未放宽证明条件。`certificates/descent_class_diagnostic_tool.json` 同时记录原回归和这次真实新案例，重复绑定字节一致。复现后调用 `validate_descent_class_diagnostic_tool()` 即可同时验收两者。
 
-
 ### 8.98 3012689 的未完成曲线边界
 
 `experiments/rank_curve_with_points.gp` 先通过 $`K=1875`$ 的秩 1 和已知生成元回归，再以 `TARGETEFFORT=5` 及已知点运行 3012689 的曲线。PARI 仍返回秩界 2 和同一个点，没有补齐生成元。随后运行：
@@ -3019,13 +2955,11 @@ timeout 600 ../.sageenv/bin/python experiments/integral_curve_certificate.py \
 
 Sage/MWRank 在 600 秒超时，输出止于 `RANK_BOUNDS (2, 2)`、`TORSION 1` 和曲线信息，没有 `INPUT_POINTS`、饱和基、整点集或 `INTEGRAL_ENUMERATION_FINISHED`，未生成 `mordell_K94217595267_integral.json`。`certificates/K94217595267_incomplete.json` 绑定两次 PARI 输出、Sage 超时、唯一已知点的曲线方程复核及 `prefix_3012688_audit.json`，明确 `used_for_classification=false`、`production_changed=false`。`validate_incomplete_curve_attempts()` 已扩展检查此记录，并确认该常数未加入备用排除表。在此记录时尚无完整证明，3012689 不得称为坏数；后续独立主搜索结果见第 8.100 节，不回写这份未完成曲线记录。
 
-
 ### 8.99 第六批队列验收
 
 `work/targeted_queue_v9_next_f_16.json` 最终包含 6 份普通完整归档、1 份曲线命中、5 份已有证明和 4 份 900 秒超时。普通归档为 3022081、3022601、3024407、3025203、3027121、3028241，全部通过 `validate_targeted_solver_complete()`；其中 3024407、3025203 不重复计为新增。曲线命中 3024001 已按第 8.97 节单独完成 $`K=2700`$ 的逐点证明和来源绑定，不计入普通归档数。
 
 超时为 3012689、3023887、3023999、3027533，全部 `returncode=124`、`status=unresolved_not_a_certificate`，不能用于分类。对每份 `complete_archived` 调用 `validate_targeted_solver_complete(n)`，对曲线命中调用 `validate_targeted_n(2700,3024001)`，七份完整备用证明均通过。后续收集只从原始成功标记和干净日志重建认证集合，不以队列报告中的“完成”替代证据审查。四个超时编号随后均由主搜索独立完成，见下节。
-
 
 ### 8.100 前缀 3023886 与超时编号的主搜索补证
 
@@ -3040,7 +2974,6 @@ python3 scripts/freeze_prefix.py \
 第六批四个超时编号此后都有独立完整主搜索证明，且日志干净、没有解：3012689 的 `fullcrtlong32` 约 972.223 秒、`after=1`；3023887 约 1365.129 秒、`after=3`；3023999 的 `fullcrthp` 约 1112.160 秒、`after=7`；3027533 约 105.520 秒、`after=0`。这些最后候选均已精确求解。3012689 的坏数结论来自这条完整主搜索，而非前述超时曲线。快照首缺口 3023887 也已完成，不回写快照。
 
 对 3023887 的额外曲线研究重算得到 $`K=246885099896763`$ 和 $`K=193557918319062192`$。前者秩 1 但未返回生成元，后者秩 2 仅返回一个点，`work/targeted_3023887_two_rank.txt` 均保留 `TARGET_K_UNCERTAIN`，没有整点集证明，未用于分类。既然主搜索已闭合该编号，不再追加昂贵的生成元搜索，也不把这些探索误记为新增曲线或新认证。
-
 
 ### 8.101 第十备用版与 3032639 双路径
 
@@ -3071,7 +3004,6 @@ $`K=20719152`$ 的秩为 2，饱和指数为 1，整点只有 $`(292,\pm2044)`$�
 
 第七批 `work/targeted_queue_v9_next_g_16.json` 另有 8 份普通完整归档、5 份已有证明、2 份 900 秒超时和 1 份精度异常。八份归档全部通过 `validate_targeted_solver_complete()`。3030847、3032639 的备用超时未用于分类；3041749 出现 `THUE_ERROR ... e_PREC` 和 `SEARCH_UNRESOLVED`，即使进程返回 0 也不是证明，须由高精度或其他完整后备完成。
 
-
 ### 8.102 前缀 3041748 与第十版后续队列
 
 ```bash
@@ -3085,7 +3017,6 @@ python3 scripts/freeze_prefix.py \
 第十版后续 `work/targeted_queue_v10_next_h_16.json` 共有 10 份普通完整归档、4 份已有证明和 2 份未决输出。完整归档为 3047423、3050367、3051749、3052913、3053051、3054759、3058817、3059561、3060097、3060749，全部通过 `validate_targeted_solver_complete()`；3052913 不重复计为新增。3049999 在 900 秒超时，3041749 为 `e_PREC`，均不用于分类。
 
 对 3041749 的高精度调用必须使用分离参数 `-D realprecision=1024`，与 `gp_command()` 一致；连写标志和值只会得到 GP 用法说明。即使采用正确的 1024 位调用，仍在 $`D=1520875`$ 抛出 `e_PREC` 和 `SEARCH_UNRESOLVED`，不是坏数证明。随后的 8192 位输出 `work/targeted_family_v10_hp8192_3041749.txt` 也在同一分支失败，未用于分类。有效替代路径见下节，不能把提高精度本身视为完成。
-
 
 ### 8.103 K634800 空曲线与 3041749 新认证
 
@@ -3114,7 +3045,6 @@ python3 experiments/certify_targeted_n.py --n 3041749 --K 634800 \
 
 `certificates/targeted_family_v11_precision_source_repair.json` 绑定原版本、历史失败输出、恢复选择器和类证书；原路径当前的成功输出哈希只作恢复时记录。`run_targeted_queue.py` 现在通过 `previous_outputs` 直接保存每次重试前旧文件的路径和哈希。`validate_targeted_family_v11()` 重算空曲线、类常数、失败来源和版本链，`validate_targeted_n(634800,3041749)` 复核新认证，`newly_certified=true`。总计 98 曲线、116 表项、82 条不同常数，前 1000 项及全部 26 组已知解回归通过，生产固定表保持 18 条。
 
-
 ### 8.104 前缀 3062206
 
 ```bash
@@ -3126,7 +3056,6 @@ python3 scripts/freeze_prefix.py \
 得到 `certificates/prefix_3062206_audit.json`：完整认证 **3,090,686**，连续前缀 **3,062,206**，当时首缺口为 3062207，前缀 SHA-256 为 `2912885c806995c7b68cdfac87edc21ba2c3968f6cb0cd8f00a83b9ef816f0e8`，收集 SHA-256 为 `72681c63dd90b8c8afc61b765f5a3749604f38ce8914930cfe7e8b1889019015`。64 进程增量收集约 **496 秒**，冲突为零，非立方好数及解行数仍为 23 和 26。
 
 3041749 的新证明已经进入此次收集，不再有精度异常占位。第十一版继续处理后续真实缺口，队列报告额外记录 `previous_outputs`，其键为原文件扩展名，值为不可变历史路径和 SHA-256。自定义证明路径归档接口 `archive_targeted_complete.py --proof ...` 已对 3050367 完成重复归档回归；没有改变原证明或认证计数。历史版本审查允许表库在后续版本增加常数，同时仍逐一核验该版本自己的曲线、数量和源码插入，避免父版本因总库增大而误判失效。
-
 
 ### 8.105 第十二版共用曲线及混合来源回归
 
@@ -3164,7 +3093,6 @@ python3 experiments/diagnose_descent_classes.py \
 
 部分覆盖时，绑定器与 `validate_class_source_diagnostic()` 均要求对应的 `descent_3079361_family.json` 指向唯一完整成功记录、干净日志及匹配的类证书哈希。诊断本身仍标记 `whole_integer_certificate=false`。`certificates/descent_class_diagnostic_tool.json` 现同时覆盖全表案例、生产固定表与实验表混合案例；`validate_descent_class_diagnostic_tool()` 已复核，`validate_targeted_n(4516587,3079361)` 中的 `newly_certified=false` 不重复计数。
 
-
 ### 8.106 3088259 截断输出的完整重证与隔离
 
 收集发现 `3088259_fulldescent.txt` 有 `SEARCH_OK` 但没有 `CHUNK_FINISHED`，因此没有固化该次前缀。旧文件没有解见证，也没有完整证明效力。使用以下独立重算：
@@ -3183,7 +3111,6 @@ DESCENTTRACE=0 NOINVERT=0 timeout 600 \
 `certificates/3088259_incomplete_timeout_source.json` 记录旧文件 SHA-256、隔离位置、替代证明及 `used_for_classification=false`。`validate_incomplete_timeout_source()` 验证旧输出缺终止标记、替代证明完整、计数一致和日志干净，已注册到 `scripts/review_project.py`。随后重新运行增量收集，确认冲突消失后才允许继续固化前缀。
 
 首次重收还暴露了增量索引的一个独立缺陷：被隔离的旧冲突文件如果不在已认证索引中，其消失不会触发全量重读，旧冲突会一直保留。`scripts/collect_results.py` 现在在处理新文件前仅保留仍存在于当前证据目录的冲突来源；真实失败文件仍会被复核，已认证来源消失仍强制全量重读。`scripts/regression.py` 增加 `quarantined_conflict_source_removed`，与既有 `deleted_source_forces_full_collection` 分别覆盖这两种情况。`certificates/incremental_conflict_quarantine_fix.json` 绑定修复后源码和最小回归，`validate_incremental_quarantine_fix()` 同时检查替代证明与清理条件。只有这次修复后的收集返回 `conflicts=[]`，才恢复前缀固化。完整项目回归已通过，耗时约 480 秒，上述两个检查均为真。
-
 
 ### 8.107 3102569 的分支核验与混合来源
 
@@ -3207,7 +3134,6 @@ python3 experiments/diagnose_descent_classes.py \
 
 先前尝试 $`\delta=201`$ 虽然也能形式上得到相同常数，但实际完整输出没有该分支，`check_proof_classes()` 正确拒绝。相应选择器和类检查另存为 `_wrong_delta201` 诊断文件，未用于分类；正确的 `validate_targeted_n(1939248,3102569)` 已注册到总审查。
 
-
 ### 8.108 冲突清理后的前缀 3106922
 
 ```bash
@@ -3221,7 +3147,6 @@ python3 scripts/freeze_prefix.py \
 本次固化只在 3088259 独立完整重证、旧输出隔离及增量索引修复后进行。`validate_incomplete_timeout_source()` 检查旧文件缺终止标记、替代证明完整及字段一致；`validate_incremental_quarantine_fix()` 检查消失的冲突来源被移除。完整项目回归通过，耗时约 480 秒，`quarantined_conflict_source_removed=true` 与 `deleted_source_forces_full_collection=true` 同时成立。旧快照不变，没有用手工编辑冲突列表代替重证。
 
 第十二版合计 99 曲线、117 表项、83 条不同常数。3067791 的联合曲线证明已经进入认证集合，3102569 的 $`K=1939248`$ 空曲线与主搜索双路径一致且不重复计数。错误 `delta`、不完整输出、精度异常和未完成秩搜索都没有用于推进此前缀。
-
 
 ### 8.109 3112831 的 K972 整点回代与批次的完整收尾
 
@@ -3245,7 +3170,6 @@ python3 experiments/diagnose_descent_classes.py \
 
 第十二版这一批 `work/targeted_queue_v12_next_k_16.json` 最终为 10 份普通完整归档、4 份已有证明和 2 份曲线命中，无超时或未决项。普通归档全部通过 `validate_targeted_solver_complete()`；3102569 和 3112831 的曲线证明另行验收，不与普通归档混计。两个 `class_certificate_required` 状态均已补齐，不把队列报告本身当成类证明。
 
-
 ### 8.110 前缀 3114046
 
 ```bash
@@ -3257,7 +3181,6 @@ python3 scripts/freeze_prefix.py \
 得到 `certificates/prefix_3114046_audit.json`：完整认证 **3,134,378**，连续前缀 **3,114,046**，当时首缺口为 3114047，前缀 SHA-256 为 `4e038540e5c3b9aa7be73838623d8a64a1c1156864125c12fdeea84330950732`，收集 SHA-256 为 `1c54b59c2bfd6a22d597976a0a32b9c2a3c20f72ed88bc994b77bb42b40d5af7`。64 进程增量收集约 **499 秒**，`conflicts=[]`，非立方好数及解行数仍为 23 和 26。
 
 3112831 的 $`K=972`$ 整点回代证明已进入本次连续前缀，上一批两个曲线命中没有未决项。3088259 的截断修复、隔离与增量冲突清理仍然有效，没有再次出现证据冲突。第十二版继续处理下一批真实缺口，长期 CPU/GPU 快照保持不变。
-
 
 ### 8.111 第十三版与两组双路径
 
@@ -3286,7 +3209,6 @@ python3 experiments/certify_targeted_n.py --n 3117203 --K 470448 \
 
 3117203 的新路径约 **54.316** 秒，基线约 **721.022** 秒，单例比约 **13.2745784**；3122255 的新路径约 **49.196** 秒，基线约 **390.373** 秒，单例比约 **7.9350557**。两例 `base,strong` 分别一致，`after` 均由 1 降为 0，空解集合一致，`newly_certified=false`。`certificates/targeted_family_v13.json` 合计 101 曲线、119 表项、85 条不同常数，前 1000 项及全部 26 组已知解回归通过，生产固定表保持 18 条。`validate_targeted_family_v13()` 和两个 `validate_targeted_n()` 均已注册。
 
-
 ### 8.112 前缀 3125248
 
 ```bash
@@ -3298,7 +3220,6 @@ python3 scripts/freeze_prefix.py \
 得到 `certificates/prefix_3125248_audit.json`：完整认证 **3,148,058**，连续前缀 **3,125,248**，当时首缺口为 3125249，前缀 SHA-256 为 `6c9c4d41cf0026a7733e4588083504e35f33e4474f6b736f130e0c80b67d0f86`，收集 SHA-256 为 `6238c75b029d74bb085f23a951ade7eced8e6c741c3620bd6edad52748972558`。该轮 64 进程增量收集约 **1497 秒**，`conflicts=[]`，非立方好数及解行数仍为 23 和 26。收集耗时包含并发证明增长与当前 I/O 负载影响，不作为固定吞吐承诺。
 
 上一批 `work/targeted_queue_v12_next_l_16.json` 有 11 份普通完整归档、4 份已有证明和 1 份超时，11 份均通过 `validate_targeted_solver_complete()`。3117203 和 3122255 的第十三版双路径仅作对照，不重复计入认证。3125249 是当时首缺口，后续曲线尝试只在其秩、饱和基和整点集全部完成后才允许用于判定。
-
 
 ### 8.113 四条空曲线联合封闭 3125249
 
@@ -3325,7 +3246,6 @@ python3 experiments/certify_targeted_n.py --n 3125249 --K 16091568 \
 
 整编号约 **266.736** 秒，`base=512,strong=184,ne=9797,after=1`，最后一个候选精确求解，没有解，`newly_certified=true`。`certificates/targeted_family_v15.json` 合计 105 曲线、123 表项、89 条不同常数，全部已知解回归通过，生产固定表保持 18 条。错误候选在 `unrelated_curve_experiments_not_used_for_n` 中明确标为未使用；它们没有进入求解器或坏数证明。`validate_targeted_family_v15()` 和 `validate_targeted_n(16091568,3125249)` 均已注册。
 
-
 ### 8.114 补收后的前缀 3142720
 
 ```bash
@@ -3338,13 +3258,11 @@ python3 scripts/freeze_prefix.py \
 
 前一轮收集开始时，3125249 的类级归档尚未完成，因此该编号暂时停留在首缺口。随后通过 `fullFamily16091568` 完整证明的补收纳入连续覆盖；没有为了推进前缀而修改旧快照。第十五版的全部曲线常数、空集、逐类证据及历史来源均通过复核，错误候选没有进入证明。
 
-
 ### 8.115 第十五版后续批次全部闭合
 
 `work/targeted_queue_v15_next_n_16.json` 的 16 个真实缺口中，15 个由完整备用求解器新认证，另 1 个已有独立完整证明，没有超时或 `class_certificate_required`。完整编号为 3142721、3142751、3143057、3149903、3154241、3156971、3158609、3159029、3159209、3160193、3160945、3161857、3162161、3162587、3162641，以及已有证明的 3153665。
 
 对每份 `complete_archived` 调用 `validate_targeted_solver_complete(n)`，逐项核对唯一 `SEARCH_OK`、同范围 `CHUNK_FINISHED`、干净日志、解集合、字段和 SHA-256。3159209 不重复计为新增，其余完成项不额外调用新曲线，不虚构曲线加速。该批结束只表示这些编号已分别完成，后续前缀仍由实际收集确定，不能用队列顺序替代连续覆盖。
-
 
 ### 8.116 既有 K3675 表的混合路径归档与批次验收
 
@@ -3373,7 +3291,6 @@ PY
 
 3163089 的超时输出及秩试验均不用于判坏。主搜索的 `work/thue_retries/000316/3163089_fullcrtlong32.txt` 随后独立给出完整成功标记，约 940.237 秒，`base=221,strong=151,ne=1003,after=1`，最后候选精确求解后没有解，日志干净。这再次说明不能把备用超时当作不存在解的证据。
 
-
 ### 8.117 固化前缀 3178046
 
 队列结束后只启动一个增量收集写入器，完成后再读取真实 `work/collection.json`：
@@ -3389,7 +3306,6 @@ python3 scripts/freeze_prefix.py \
 检查点 `work/checkpoint_after_3163088_parallel_mtime.json` 保存完整认证 **3,194,626**、连续前缀 **3,178,046**、当时首缺口 3178047、`conflicts=[]`、23 个非立方好数及 26 组解，以及收集 SHA-256 `51fee8b97a23edb59f3a47026f4219c1fafc520a977560a093208b59820a0acb`。冻结得到 `certificates/prefix_3178046_audit.json` 和 `prefix_3178046_n.txt`，前缀 SHA-256 为 `11c266319173cc5e7cd051042c1c3c5b39cdad9a5fa61b475f09dba5cdba5b60`。连同 142 个立方数好数分支和 $`n=1`$，暂定好数共 166 个；全量清单仍未生成。
 
 后续队列已经独立完成当时首缺口 3178047，但这不回写上述历史快照。必须等待下一次实际收集后才能更新连续覆盖。最终仍需 `certified_n=10000000`、`unresolved_n=[]`、`conflicts=[]`、`complete=true` 及完整归档审计。
-
 
 ### 8.118 K206719803 空曲线与第十六备用版
 
@@ -3427,7 +3343,6 @@ python3 -u experiments/diagnose_descent_classes.py \
 
 此前一批 `targeted_queue_v15_next_p_16.json` 有 11 份直接完整归档，3185999 再经联合类证书完成，共 8 份新认证。3185999 的两个诊断来源分别绑定 $`K=798768`$ 和 49923，其他候选经精确 Thue 求解，约 **579.114** 秒，`after=4` 全部解决。`targeted_queue_v15_next_q_16.json` 有 11 份完整归档、5 份已有证明、无超时，其中 8 份为新认证：3187631、3191621、3191999、3192881、3194813、3196229、3198463、3198719。所有 `complete_archived` 均逐项调用 `validate_targeted_solver_complete(n)`。
 
-
 ### 8.119 连续前缀 3184816 与 3199882
 
 两次收集完成后分别执行：
@@ -3444,7 +3359,6 @@ python3 scripts/freeze_prefix.py \
 第一份快照 `certificates/prefix_3184816_audit.json` 有 **3,208,219** 个完整认证，连续前缀 **3,184,816**，当时首缺口为 3184817；前缀 SHA-256 为 `df440e5bf2ea77e4febd540a047d6ef73c05c7193b4d39f28fd31b336a06884e`，收集 SHA-256 为 `2a6f0e00f674daba159585f40e66c5be55c261260585437493b0d66490e3af09`。随后主搜索独立完成首缺口，新空曲线仅作双路径加速对照。
 
 第二份快照 `certificates/prefix_3199882_audit.json` 有 **3,218,411** 个完整认证，连续前缀 **3,199,882**，当时首缺口为 3199883，`conflicts=[]`，非立方好数及解行数仍为 23 和 26。前缀 SHA-256 为 `7c0832472957cee0d12808f5961e83b674ffda75347d13df98dfcc3155fc5fec`，收集 SHA-256 为 `7e5a4473cdedb0a01d5589ee2439fe7897164bb7b6cf1c5d3c96c3ced1d98409`。它包含 3184817 的主搜索证明和 3185999 的联合类证明，不回写任何旧快照。暂定好数仍为 166 个，但千万范围尚未完成，不能把当前前缀当作最终分类。
-
 
 ### 8.120 第十七备用版：秩零排除有效，但几乎无加速
 
@@ -3483,7 +3397,6 @@ python3 -u experiments/diagnose_descent_classes.py \
 
 两条完整路径约 **622.546** 对 **621.716** 秒，单例时间比 **1.0013350147**，`base=98,strong=64,ne=563,after=1` 与空解集合均一致，`newly_certified=false`。$`D=8`$ 的两个范数代表经 CRT 后仍保留一个最终候选，故这类排除没有减少最终求解量。证据有效，但不宣称有意义的加速；生产固定表和长期运行快照不变。
 
-
 ### 8.121 前缀 3212748、3220614 与连续批次
 
 依次执行：
@@ -3500,7 +3413,6 @@ python3 scripts/freeze_prefix.py \
 `prefix_3212748_audit.json` 有 **3,228,972** 个完整认证和 **3,212,748** 的连续前缀，前缀 SHA-256 为 `24157c0a07c6856d97efd32eff08b4a23802c5c7067fc765dc0440d038c48f2c`，收集 SHA-256 为 `d8d82dfc59ecba7a2b592e948d3c606b3f8930f51ae3a39fc3ac1672ccecc490`。`prefix_3220614_audit.json` 有 **3,236,801** 个完整认证和 **3,220,614** 的连续前缀，当时首缺口为 3220615；前缀 SHA-256 为 `3480ac050e6c0630c6d534069b8910d40c61ac3d53007e4b94cbe8435b0028ed`，收集 SHA-256 为 `b2a9b3314509379a22bcf04567d5fa6a648466bd2ed018fc1c0b6bfbdb4d339c`。两份快照均有 `conflicts=[]`，23 个非立方好数和 26 组解不变。
 
 对应三个后续队列分别有以下结果：`next_r` 有 10 份新认证和 6 份主搜索已有证明；`next_s` 有 9 份新认证、3217089 的完整对照及 6 份已有证明；`next_t` 有 8 份新认证、3223501 的完整对照及 7 份已有证明。每份 `complete_archived` 均调用 `validate_targeted_solver_complete(n)`，没有把完整对照重复计为新增。3220615 随后也已由备用路径新认证，但旧快照不回写，最终千万结论仍未完成。
-
 
 ### 8.122 直接 D=8 Thue 的边界与最新前缀
 
@@ -3524,7 +3436,6 @@ python3 scripts/freeze_prefix.py \
 ```
 
 `certificates/prefix_3227518_audit.json` 有 **3,243,469** 个完整认证，连续前缀 **3,227,518**，当时首缺口为 3227519，`conflicts=[]`，非立方好数及解行数仍为 23 和 26。前缀 SHA-256 为 `b20ee61f8b51a6c155e8a4b9ab9c7a409ec219cee3b611102e0396a3cfa678e4`，收集 SHA-256 为 `3c6d30daded455af5aa199593f4953527e5206fa8d02a59383c657a4612ce913`。首缺口随后已由备用路径完成，但不回写快照；千万全量结论和最终好数清单仍待完整搜索与审计。
-
 
 ### 8.123 两条大秩零曲线与通用短时限秩筛
 
@@ -3563,7 +3474,6 @@ python3 -u experiments/run_targeted_queue.py --workers 4 --big-rank-seconds 2 \
 
 实际编号由当前未解决集合和 `complete_sources()` 过滤，不能用占位符直接运行。队列报告记录 `big_rank_seconds=2`；启用时保留秩数据日志。`validate_big_rank_family()` 和 `validate_targeted_n(4514430792808368,3232657)` 已加入总审查，长期 CPU/GPU 快照不变。
 
-
 ### 8.124 前缀 3236828、3246670 与 3257520
 
 分别执行：
@@ -3583,7 +3493,6 @@ python3 scripts/freeze_prefix.py \
 `prefix_3236828_audit.json` 有 **3,254,410** 个完整认证、连续前缀 **3,236,828**，前缀 SHA-256 为 `4cf0a7c8692b7562a00a8cf2fd83626a853714b7609cc8be728f2e8eeed788df`，收集 SHA-256 为 `4ceb65047deeb9af57093dc7aae069def65cd6a7b388a0faa2d5ec209a3a6694`。`prefix_3246670_audit.json` 有 **3,265,373** 个完整认证、连续前缀 **3,246,670**，前缀 SHA-256 为 `a26ac87f1039046100b5eeb4328a33c955196308772fc77ee74daafb8ab3a581`，收集 SHA-256 为 `f6df61dcf26eaa0f00b045029c1c55a700e5266194c6d36e5d22ac5a394fd4d9`。
 
 `prefix_3257520_audit.json` 有 **3,274,890** 个完整认证、连续前缀 **3,257,520**，当时首缺口 3257521，`conflicts=[]`，非立方好数及解行数仍为 23 和 26。前缀 SHA-256 为 `ffacb1391480390a6039b6fe30d23a46a7ad501708a5eca528dfb137c628e13e`，收集 SHA-256 为 `7c14c8e8e5eb9b0a2ec1f86567980463966be815d53de6a885505ec471f8359a`。首缺口随后已由主搜索独立完成，但不回写快照。当前暂定好数仍为 166 个，最终清单必须在千万全量完成后从原始证据重建。
-
 
 ### 8.125 第二个大曲线命中、整批复核与前缀 3267150
 
@@ -3626,7 +3535,6 @@ python3 scripts/freeze_prefix.py \
 
 `certificates/prefix_3267150_audit.json` 有 **3,284,311** 个完整认证、连续前缀 **3,267,150**，当时首缺口为 3267151，`conflicts=[]`，非立方好数及解行数仍为 23 和 26。前缀 SHA-256 为 `a32a2ab752accd72cce158b27f17c33a1651b01e2d53f798bf848b806e75d71c`，收集 SHA-256 为 `1fa3a2e02583451e3c466230a6f04986d40cd60cb0cc3fdc870b3cee55951918`。首缺口随后由通用秩筛以约 75.895 秒完成，但不回写该快照；千万全量判定仍未完成。
 
-
 ### 8.126 第二批秩筛、第三个空集与前缀 3276320
 
 对 3267151 的 $`\delta=2`$ 类，先诊断再独立重算 $`K=3n^2=32022826970403`$ 的秩和空整点集：
@@ -3658,7 +3566,6 @@ python3 scripts/freeze_prefix.py \
 ```
 
 `certificates/prefix_3276320_audit.json` 有 **3,293,766** 个完整认证、连续前缀 **3,276,320**，当时首缺口为 3276321，`conflicts=[]`。前缀 SHA-256 为 `b8f6aec14669e41154849c2cf19b9a2ec49d3b7008bc790ad3bd11dc86f4f007`，收集 SHA-256 为 `1fe8e0ce0d9583fd864a6ace88d901f2daba3707c608a42c9d26ff22f44d3bf5`。首缺口随后已由主搜索独立完成，不回写旧快照；最终全量清单仍待千万覆盖完成。
-
 
 ### 8.127 联合秩证据、实际三曲线与 24.54 倍单例加速
 
@@ -3703,7 +3610,6 @@ python3 scripts/freeze_prefix.py \
 
 `certificates/prefix_3314368_audit.json` 有 **3,330,610** 个完整认证、连续前缀 **3,314,368**，当时首缺口为 3314369，`conflicts=[]`，非立方好数及解行数仍为 23 和 26。前缀 SHA-256 为 `1ff13ec70123d7db67031d5cf5e9a0ef56afdc693a259672ef6da44a1b8154af`，收集 SHA-256 为 `f2ba5720c25c0ac93b7e21c0af5c2b8ae1f2d0dcbce0e1434193063afb944d00`。千万范围仍未完成，最终好数清单必须等全量覆盖后生成。
 
-
 ### 8.128 原子检查点与前缀 3349120
 
 `write_results()` 现使用 `write_text_atomic()` 将每个检查点文件先写到同目录的 `.tmp`，再用 `os.replace()` 替换。写入顺序为 `certified_n.txt`、`solutions.tsv`、`unresolved_n.txt`、`search_index.tsv`，最后为 `collection.json`。这样原子性覆盖单个文件，且报告只在索引就绪后提交，避免复制快照时读到半写入 JSON 或错误的零计数状态。默认收集路径不变。
@@ -3719,7 +3625,6 @@ python3 scripts/freeze_prefix.py \
 ```
 
 `certificates/prefix_3349120_audit.json` 有 **3,367,795** 个完整认证、连续前缀 **3,349,120**，当时首缺口为 3349121，`conflicts=[]`，非立方好数及解行数仍为 23 和 26。前缀 SHA-256 为 `9698b9fdb650dab0ab153fd8c5982eda379c0f4a9304249bca8346089ebbdaef`，收集 SHA-256 为 `e04eee010db0bc3b26a3f909505f9a63669743b01be82089080b4aa7abd2dacb`。首缺口仍须取得独立完整证明后才能推进，千万全量结论和最终好数清单尚未生成。
-
 
 ### 8.129 目录筛选的真实等价性验收与第十批秩筛
 
@@ -3764,7 +3669,6 @@ python3 -u scripts/collect_results.py --out work --start 1 --limit 10000000 \
 ```
 
 `certificates/directory_mtime_filter.json` 固定两份输出、收集器、完整回归日志和原始计时记录的 SHA-256。`review_directory_mtime.py` 会解析回归日志中连续写出的多个 JSON，检查最后的 `ALL_PARI_REGRESSIONS_PASSED`，而不是把整份日志误当作单个 JSON。`validate_directory_mtime()` 和 `validate_big_rank_queue_ag()` 已加入总审查。第十批有 **7 份新认证、3 份完整对照、6 份已有证明、0 个未决项**，未出现新的独立大秩零曲线命中；不能据此虚构全局加速比。生产固定表和长期 CPU/GPU 快照不变，最终全量审计仍须重读所有原始证据。
-
 
 ### 8.130 三条大秩零双路径与前缀 3381292
 
@@ -3820,7 +3724,6 @@ python3 scripts/freeze_prefix.py \
 
 `certificates/prefix_3381292_audit.json` 有 **3,400,196** 个完整认证，连续前缀 **3,381,292**，冲突为零。前缀 SHA-256 为 `475c9105dd1837cd0727719d5cdedd3f976e40950b7223eb4e0c7f9049d22f2e`，收集 SHA-256 为 `23055bdc72801c73da5b4d828bb59429f6d486bff3b90a40885db3b3d4d86769`。千万全量结论和最终好数清单仍未生成。
 
-
 ### 8.131 另外两条秩零双路径与替代证明审计
 
 新工具从已完成的类诊断自动生成秩扫描，避免手工选择 $`\delta`$ 或奇偶公式。已有输出不会被覆盖；若实际秩界不确定，流程停止且不生成有效曲线证书。
@@ -3860,7 +3763,6 @@ python3 -u experiments/review_hybrid_collection.py
 
 早先 `full_regression_after_hybrid_filter.log` 的总回归虽通过，却没有混合专项标记，因此不作为混合专项验收。`review_hybrid_collection.py` 现固定检查 `full_regression_after_hybrid_filter_v2.log` 的末报告为 `ALL_PARI_REGRESSIONS_PASSED`，且 `checks.hybrid_dense_file_and_sparse_directory_selection=true`。这两个条件必须同时满足，不能把源码中写了测试等同于实际执行通过。
 
-
 ### 8.132 混合正式检查点、元数据修复与第六条双路径
 
 混合入口在完成语义审查后运行，不修改旧 `scripts/collect_results.py`：
@@ -3883,7 +3785,6 @@ python3 scripts/freeze_prefix.py --checkpoint work/checkpoint_after_hybrid_al.js
 审查器默认输出 `certificates/hybrid_directory_filter_v2.json`，其 `regression_log` 由实际读取路径生成，不再硬编码为旧文件名。`hybrid_directory_filter_metadata_repair.json` 保存初版证书及其 SHA-256、修正版及其 SHA-256，以及实际回归日志和哈希。`validate_hybrid_collection()` 同时检查这条修复链；`validate_frozen_prefix(3432000)` 逐行检查前缀并绑定检查点哈希。
 
 最新正式快照共有 **3,453,497** 个完整认证，连续前缀 **3,432,000**，首缺口 3432001，`conflicts=[]`，非立方好数及解仍为 23 和 26。最近一次混合收集约 **135.228** 秒。3425281 的两条完整路径约为 **1260.830** 和 **718.730** 秒，单例时间比 **1.754247074701209**，不重复认证。生产固定表和长期运行快照不变，千万全量结论尚未完成。
-
 
 ### 8.133 既有曲线复用与运行中专项审查
 
@@ -3908,7 +3809,6 @@ python3 -u experiments/review_progress.py
 
 两条完整路径约 **706.853** 秒和 **42.950** 秒，单例时间比 **16.45757857974389**，不重复认证。`progress_3432000_review.json` 状态为 `PROGRESS_REVIEW_OK_NOT_A_RANGE_CLASSIFICATION`，不是全区间结论。总发布审查需要最终归档索引；运行中直接执行 `review_project.py` 会因这些索引尚未生成而停止，不能用删除检查或伪造空归档绕过。待千万覆盖完成后，仍按既定流程生成归档并运行完整审查。
 
-
 ### 8.134 3432001 的完整后备与前缀 3452542
 
 3432001 的原始超时和未完成曲线尝试均不用于判坏。完整求解器后备得到 `3432001_fullinverted1800.txt`，其 `after=1` 的候选已精确求解，GP 时间约 **1298.516** 秒，没有原问题解；`inverted=0` 表明未使用反向变换。`certificates/inverted_3432001.json` 记录完整证明、日志、驱动返回码、未完成输入和非加速基线属性。
@@ -3928,7 +3828,6 @@ python3 -u experiments/review_progress.py --prefix 3452542
 ```
 
 `prefix_3452542_audit.json` 有 **3,476,931** 个完整认证，连续前缀 **3,452,542**，首缺口 3452543，`conflicts=[]`。前缀 SHA-256 为 `7912b60209828c7cca5c1f6c310d7de8b8f00947579ac5de8d35935e58d30efc`，收集 SHA-256 为 `ff872a263ba8aa71af3c0456f3a0b310cc4910d961d38a22052fe28180312248`。第十七批有 **9 份新认证、2 份完整对照、5 份已有证明**，无未决项。`progress_3452542_review.json` 是运行中专项报告，不是最终发布审查；最终归档、原始证据全量复核及好数清单仍待千万覆盖完成。
-
 
 ### 8.135 既有曲线补证与原始失败项的补充验收
 
@@ -3958,7 +3857,6 @@ python3 scripts/freeze_prefix.py --checkpoint work/checkpoint_after_hybrid_ao.js
 
 3452543 的两条完整路径约 **1714.852** 和 **59.745** 秒，单例时间比 **28.702853795296676**，不重复认证。3465023 的新证明约 **58.602** 秒，`newly_certified=true`，不虚构时间比。原始队列的 2 个类待补项和 1 个超时项均保留，补充验收要求每个编号当前都有完整来源，不能以改写原始状态代替证明。
 
-
 ### 8.136 前缀 3472768 的生成与专项复核
 
 原始队列补充验收完成后，使用同一混合入口收集并冻结真实首缺口：
@@ -3976,7 +3874,6 @@ python3 -u experiments/review_progress.py --prefix 3472768
 `prefix_3472768_audit.json` 有 **3,493,193** 个完整认证，连续前缀 **3,472,768**，当时首缺口 3472769，冲突为零。前缀 SHA-256 为 `9856ffeeaf3f411bd1c750816c2d25580fced809971ba38082f6244c35d33901`，收集 SHA-256 为 `6410c0c19824041925f02f62f24752e2c187f2b0914f17beb32e5dd5b0b6af20`，此次收集约 **396.498** 秒。首缺口随后完成，不回写快照。
 
 `progress_3472768_review.json` 包含补充队列、两条既有曲线、六条大秩零双路径、混合筛选及前缀检查，明确 `whole_project_release_review_executed=false`。最终发布审查仍需完成全部千万编号并生成归档，不能以运行中专项报告替代。
-
 
 ### 8.137 同一编号的双秩零曲线与独立文件前缀
 
@@ -4008,7 +3905,6 @@ python3 -u experiments/review_big_rank_queue.py --queue work/big_rank_queue_ap_1
 
 两条路径共享同一个约 **352.417** 秒的完整基线；双曲线路径约 **20.750** 秒，单例时间比 **16.983951807228916**。主搜索先完成，不重复认证，不把两条曲线解释为两次加速。第十九批其余证据也由 `big_rank_queue_ap_review_v2.json` 逐项复核，初版保留。
 
-
 ### 8.138 并行候选筛选与前缀 3488702
 
 先验证选择器不改变编号顺序，再以分批并行方式选择真实缺口。`--report` 只保存候选列表及选择耗时，`--queue-out` 才启动原来的完整求解队列；候选选择本身不是分类结果。
@@ -4027,7 +3923,6 @@ python3 scripts/freeze_prefix.py --checkpoint work/checkpoint_after_hybrid_aq.js
 `prefix_3488702_audit.json` 有 **3,512,110** 个完整认证，连续前缀 **3,488,702**，首缺口 3488703，冲突为零。前缀 SHA-256 为 `e1cd5b367c6ad785b194382cbf0f3e71c466e6871e8dbda87c0622edba882308`，收集 SHA-256 为 `1f4ab648b08fd90895d1f6c964a0c9cfd23ea5f2194900d0436d7393b56b5631`，此次混合收集约 **386.864** 秒。
 
 `select_gap_candidates.py` 只对原有 `complete_sources()` 并行化，保留编号顺序和求解前复核。`status.json` 的计数不用于跳过证明。`parallel_gap_candidate_selection` 已加入 `scripts/regression.py`，最终仍需全量覆盖和归档审计。
-
 
 ### 8.139 K=13872 的部分类排除与通用补充验收
 
@@ -4049,7 +3944,6 @@ python3 -u experiments/diagnose_descent_classes.py \
 
 `validate_targeted_n(13872,3498055)` 与 `validate_class_source_diagnostic(13872,3498055)` 均通过。`review_queue_supplement.py` 要求输出名以 `_supplement.json` 结尾，再匹配对应的 `_review.json`；例如 `big_rank_queue_ao_supplement.json` 仍匹配 `big_rank_queue_ao_review.json`，而后续 `big_rank_queue_ar_supplement.json` 匹配 `big_rank_queue_ar_review.json`，不会混用历史报告。
 
-
 ### 8.140 不显著曲线对照与分阶段审查
 
 3495553 的实际分支为 $`\delta=4`$，目标类为 $`(1,1,n,1)`$。使用以下命令独立认证并与主搜索基线比较：
@@ -4070,7 +3964,6 @@ python3 -u experiments/profile_progress_review.py --prefix 3488702
 
 `profile_progress_review.py` 仅包装原审查函数并输出每个阶段的开始、结束和耗时，不绕过任何证明检查。前一次 900 秒超时没有形成验收报告；本次分析会保存各阶段时间，不能用简单延长时限代替原因定位。
 
-
 ### 8.141 版本化补充验收与前缀 3507894
 
 `review_queue_supplement.py` 增加 `current_unresolved`、`unresolved_after_supplement` 和 `supplement_finished`。缺证明的编号不会被写成完成。新增字段通过 `_v2` 文件保存，不覆盖初版报告；默认基础审查按队列名匹配，新增独立曲线证据时可显式指定版本化基础审查。
@@ -4088,7 +3981,6 @@ python3 scripts/freeze_prefix.py --checkpoint work/checkpoint_after_hybrid_ar.js
 `big_rank_queue_ao_supplement_v2.json` 和 `big_rank_queue_as_supplement_v2.json` 保留新格式；`big_rank_queue_ar_review_v2.json` 在初版基础上附加 3495553 的独立秩零曲线，不覆盖初版。3495553 的单例时间比仅为 **1.009392**，3502927 为 **0.883548**，均不宣传加速。
 
 `prefix_3507894_audit.json` 有 **3,530,926** 个完整认证，连续前缀 **3,507,894**，当时首缺口 3507895，冲突为零。前缀 SHA-256 为 `67c25bccc83df1464fa01ede1f1fb054d8198b95a4d51e27aa317d366297fb75`，收集 SHA-256 为 `953ab682137eb1605b6900c577d74fc2a00d42e3080a8f9d0d2309a0298eae20`。此次收集约 **207.217** 秒。最终归档和完整发布审查仍待千万覆盖完成。
-
 
 ### 8.142 3498249 的双路径与补充审查版本入口
 
@@ -4116,7 +4008,6 @@ python3 -u experiments/review_queue_supplement.py \
 
 不带 `--base-review` 时默认匹配普通 `_review.json`，不能覆盖已存在的初版来伪装新增曲线证据。`big_rank_queue_ao_supplement_v2.json` 和 `big_rank_queue_as_supplement_v2.json` 保存新字段，原始失败和后续证明分别记录，最终仍需全量归档审计。
 
-
 ### 8.143 线程与进程审查的等价性和否定性性能结论
 
 `review_big_rank_queue.py` 支持可选 `workers` 和 `backend`，默认 `workers=1`、`backend=thread`。`_review_row()` 位于模块顶层，以便进程池序列化任务；报告由父进程统一生成。以下对照要求完整 JSON 与原审查逐字一致：
@@ -4140,7 +4031,6 @@ PY
 
 实测串行 **159.851** 秒、4 线程 **155.078** 秒、4 进程 **150.815** 秒，时间比分别为 **1.0307770394865132** 和 **1.0599130398791516**。因此 `adopt_for_progress=false`，默认仍用串行审查。`certificates/review_queue_parallel.json` 和 `review_queue_process_parallel.json` 保存两种一致性证据及时间，不能把多线程或多进程可运行误写成显著加速。`validate_parallel_queue_review()` 复核字节、源码、队列和收益门槛。
 
-
 ### 8.144 超时项的后续独立证明与前缀 3521518
 
 本批 16 项的原始报告有两个超时项。`review_queue_supplement.py` 重新检查当前全部 `complete_sources()`，而不是把原始状态改写为成功。版本化基础审查可与 `--base-review` 显式绑定，防止旧版报告被覆盖。
@@ -4159,7 +4049,6 @@ python3 -u experiments/review_progress.py --prefix 3521518
 
 并行审查的线程、进程一致性实验已保留：时间比仅为 **1.030777** 和 **1.059913**，`adopt_for_progress=false`，默认仍串行。最终发布审查和全量好数清单仍待千万覆盖完成。
 
-
 ### 8.145 前缀 3525296 的生成与专项复核
 
 本批全部 16 项都具有完整证明后，继续使用已验收的混合收集入口。两个原始超时项由主搜索闭合，不能用超时本身推断坏数。
@@ -4177,7 +4066,6 @@ python3 -u experiments/review_progress.py --prefix 3525296
 `prefix_3525296_audit.json` 有 **3,551,195** 个完整认证，连续前缀 **3,525,296**，当时首缺口 3525297，冲突为零。前缀 SHA-256 为 `3a1ff9db31db64e912e4f7cb621f76b8c8bc988f9d0970d0a96fd23d7e9aad61`，收集 SHA-256 为 `9de7df1b7256f42abd2008286aa71ec950587c602083e768ff8ab53cc08ea819`，此次混合收集约 **129.040** 秒。
 
 `progress_3525296_review.json` 已记录全部补充证明和此前证据的专项审查。线程与进程审查只有约 1.03 和 1.06 倍收益，未达到采用门槛；默认仍串行。最终好数清单、原始归档和发布审查仍待千万覆盖完成。
-
 
 ### 8.146 3537151 的独立秩零证明、3541487 的类来源与前缀 3539760
 
@@ -4221,7 +4109,6 @@ python3 -u experiments/profile_progress_review.py --prefix 3539760
 ```
 
 检查点应与当前收集计数一致；示例文件 `checkpoint_after_hybrid_aw.json` 对应 **3,561,447** 个认证和首缺口 3539761。前缀 SHA-256 为 `8204a6c814ae59f4f8a252f3686f26c74dd61144d991cd9384e480975d53033d`，收集 SHA-256 为 `fe7ccadfafc541da81cf24d1cc16efc8a03c5cb89eb8ec1eae25feed0d5cc423`，收集约 **168.270** 秒。若输入已变化，应以新的真实缺口命名检查点，不能强行复用本例数字。生产固定表保持 18 条，长期 CPU/GPU 快照不变；最终千万发布审查尚未完成。
-
 
 ### 8.147 完整平衡分支扫描、并行求解与合成
 
@@ -4270,7 +4157,6 @@ python3 -u experiments/run_balanced_branch_queue.py \
 
 `--resume` 对每份已有 `PARTIAL_OK` 重新检查分支编号、日志、结束标记、解和计数后才跳过；不完整输出移到 `work/balanced_incomplete/` 并保留哈希，未完成的才重新求解。已有队列报告采用不可变写入，禁止用不同参数覆盖。主搜索若已先完成，则直接使用主搜索证明，不再合成重复证书。常规回归中的 `balanced_branch_resume_preserves_evidence` 使用 `n=3` 的真实原件检查续跑路径，原证书哈希保持不变。
 
-
 ### 8.148 K=1452 与 3577727 的来源绑定
 
 以下命令恢复 $`\delta=44`$ 的原始类清单并绑定既有曲线。必须显式传入 `big_rank_regression.json`，不能按文件名猜测不存在的 `big_rank_family_regression.json`。
@@ -4302,7 +4188,6 @@ PY
 
 该类由完整空整点集排除，整编号 GP 时间约 **68.324** 秒，没有完整基线加速比。`big_rank_queue_ba_supplement.json` 同时保留 3574745 的原始超时和 3577727 的类级补证，不把原始失败改写为成功。
 
-
 ### 8.149 3539760 的完整专项审查
 
 ```bash
@@ -4310,7 +4195,6 @@ python3 -u experiments/profile_progress_review.py --prefix 3539760
 ```
 
 `progress_3539760_review.json` 已实际生成，状态为 `PROGRESS_REVIEW_OK_NOT_A_RANGE_CLASSIFICATION`。aw 使用 `big_rank_queue_aw_supplement_v2.json`，将原始超时与后续 23 分支完整证明分别记录；审查还覆盖正例和其他历史曲线、队列。一次旧进程试图改写旧补充报告时被不可变断言拒绝，保留日志后使用固定 v2 入口重跑，没有放宽检查或改写历史。最终发布审查仍须等待千万范围全覆盖。
-
 
 ### 8.150 同进程分支组与 172 分支续跑证明
 
@@ -4336,7 +4220,6 @@ python3 -u experiments/audit_balanced_branch_group.py --n 3574745 \
 
 `after=0` 组的 GP 时间比为 **7.9118942731277535**，混合组为 **1.4435920437423304**；对应的墙钟比分别为 **7.8093908968220065** 和 **1.5509446285193542**。混合组墙钟是外层总时间扣除被拒绝首次运行的约 34.281 秒后的第二次运行时间。所有组均只以原始 `PARTIAL_OK` 和扫描覆盖为准，不能由这些时间比推断全区间性能。`make smoke` 还检查 `n=4` 的见证、`n=24` 的分组格式、172 分支证明及两组对照。
 
-
 ### 8.151 前缀 3599230 的证据收集
 
 172 分支证明归档后，继续使用混合收集，并按实际首缺口生成检查点：
@@ -4350,7 +4233,6 @@ python3 scripts/freeze_prefix.py \
 
 本次共有 **3,617,855** 个完整认证，连续前缀 **3,599,230**，首缺口 3599231，冲突为零。前缀 SHA-256 为 `d8d3558e29fa58e40114913689f3c508e38b2e171871768c0ba5d59116a5c3da`，收集 SHA-256 为 `70c0dcf3106745f6530f107b3c49a1626fcb1acd8bd601f08dc1aaaddd783b41`，混合收集约 **445.850** 秒。非立方好数及解仍为 23 和 26，暂定好数总数仍为 166。最终千万发布审查尚未完成。
 
-
 ### 8.152 前缀 3607630 的更新
 
 ```bash
@@ -4361,7 +4243,6 @@ python3 scripts/freeze_prefix.py \
 ```
 
 3601681 由主搜索独立闭合后，不再合成其分支证书。最新快照共有 **3,626,480** 个完整认证，连续前缀 **3,607,630**，首缺口 3607631，冲突为零。前缀 SHA-256 为 `5cc7f258140f43caf01f9742c38e706b05c38bc5109fa5ecd7cfd1f819b06128`，收集 SHA-256 为 `e257e64fa896b973636be327c36d26d01b42cd73515580197baefd5f9e97ac07`，混合收集约 **136.825** 秒。非立方好数及解仍为 23 和 26，暂定好数总数为 166。
-
 
 ### 8.153 前缀 3615082 的更新
 
@@ -4374,7 +4255,6 @@ python3 scripts/freeze_prefix.py \
 
 bf 的 16 项证明全部复核通过，没有未决项。最新快照共有 **3,630,562** 个完整认证，连续前缀 **3,615,082**，首缺口 3615083，冲突为零。前缀 SHA-256 为 `cd931b0e2691e15cd4885471a22209688e58324d5165419fdf51acfb3559ae68`，收集 SHA-256 为 `492ddf490edce4743ca607cb233ac06000ce5805cd06a51341ac3ea59b427451`，混合收集约 **221.647** 秒。非立方好数及解仍为 23 和 26，暂定好数总数为 166。
 
-
 ### 8.154 前缀 3615220 的更新
 
 ```bash
@@ -4385,7 +4265,6 @@ python3 scripts/freeze_prefix.py \
 ```
 
 最新快照共有 **3,634,283** 个完整认证，连续前缀 **3,615,220**，首缺口 3615221，冲突为零。前缀 SHA-256 为 `baf6d76081fdf31cd818f262085bd2e383da8b8d26883a3827f475668b0e5b42`，收集 SHA-256 为 `be51eeecb5b2073e590c55e4aac48bdf7996c71b480763156a644a5416826006`，混合收集约 **153.048** 秒。非立方好数及解仍为 23 和 26，暂定好数总数为 166。3615083 的原始超时由主搜索完整证明闭合，原始记录不覆盖。
-
 
 ### 8.155 前缀 3621440 的更新
 
@@ -4398,7 +4277,6 @@ python3 scripts/freeze_prefix.py \
 
 最新快照共有 **3,638,844** 个完整认证，连续前缀 **3,621,440**，当时首缺口 3621441，冲突为零。前缀 SHA-256 为 `8c2f697cd72100cbb78758c23e4e0cc08b523bfac3ad89ac308f7b08b7b49d06`，收集 SHA-256 为 `940260dd74ef36f2b231a8c6ddd1a950900a239bdbe3e6c0488fa94f2071bac3`，混合收集约 **219.833** 秒。非立方好数及解仍为 23 和 26，暂定好数总数为 166。3621441 随后由定向求解器以约 **579.212** 秒完成，不回写此前冻结快照。
 
-
 ### 8.156 前缀 3624640 的更新
 
 ```bash
@@ -4409,7 +4287,6 @@ python3 scripts/freeze_prefix.py \
 ```
 
 最新快照共有 **3,642,342** 个完整认证，连续前缀 **3,624,640**，当时首缺口 3624641，冲突为零。前缀 SHA-256 为 `1ba7ae896a33561d413a0c910af493098d14ae855abeaca2c574e2bdd7af638c`，收集 SHA-256 为 `24407346657eda82167f186b584d077e9186230db49ed6db7d1d92a8709f28be`，混合收集约 **122.475** 秒。非立方好数及解仍为 23 和 26，暂定好数总数为 166。
-
 
 ### 8.157 3624641 的双曲线证明、双路径校正与前缀 3631918
 
@@ -4513,7 +4390,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 该快照有 **3,662,397** 个完整认证、连续前缀 **3,631,918**，首缺口 3631919，冲突为零。前缀 SHA-256 为 `6c51d53f88d0e9c1c64f35a256cf101f192d60511f76fe8301c5dad33975d4bf`，收集 SHA-256 为 `e81d95c7da9e26a5113d6b3a970e60b3c68367ed840e8f19fb49154f9938578c`，混合收集约 **214.121** 秒。非立方好数及解仍为 23 和 26；这不是全区间完成标记。
 
-
 ### 8.158 3631919 的通用后备及前缀 3633152
 
 此编号不需要新增曲线，直接使用通用完整求解器并归档：
@@ -4541,7 +4417,6 @@ python3 scripts/freeze_prefix.py \
 
 新快照有 **3,669,496** 个完整认证、连续前缀 **3,633,152**，首缺口 3633153，冲突为零。前缀 SHA-256 为 `479d5576ab2c7365c860636f6609a4812fff51a2a2d7a5d9abfb39f62cecd173`，收集 SHA-256 为 `f2df0fcd974e20de82b88375876fc7e77279005736b73d36dbd4f3339b683284`，混合收集约 **190.025** 秒。3631918 的旧快照保持原样。不可变选择报告若已存在，应改用新批次名并核验已有证明，而不是覆盖旧报告。
 
-
 ### 8.159 bi 的版本化补充报告与 bj 的全量复核
 
 `bi_supplement.json` 保留 3624641 当时的未决状态，不能在原文件上改写。用 v2 追加后续完整证明；bj 则是另一批较早编号，不与新的 bk 批次混用文件名：
@@ -4557,7 +4432,6 @@ python3 -u experiments/review_progress.py --prefix 3633152
 ```
 
 bi 的 v2 有 `supplement_finished=true`、`unresolved_after_supplement=[]`。bj 的 16 项全部有完整来源，原始统计为 8 个新认证、4 个完整对照和 4 个已有证明，零未决、零待补类证书。两者均不是全区间分类。新版前缀审查还包含 3624641 的双曲线、双路径与语义校正证据；较早 3631918 的审查输出保持独立，不覆盖。
-
 
 ### 8.160 3650401 的 8192 位普通证明、bk 闭合及审查对照
 
@@ -4623,7 +4497,6 @@ python3 -u experiments/profile_progress_review.py --prefix 3656192 \
 
 3656192 的冻结快照有 **3,697,131** 个完整认证，前缀 SHA-256 为 `4e380789181aba9d75c047c6e5cf9a2e5f06cad27e3a5501777e0985cd3b32ac`，收集 SHA-256 为 `c6e622a01bdcfc864ffe0a6a58bc0439db1450d05cb78e14679981992806442b`，混合收集约 **169.759** 秒。3655121 由通用后备以 **290.674** GP 秒证明为坏数，`base=337,strong=337,ne=9207,after=0`，见 `descent_3655121_targeted_solver.json`。
 
-
 ### 8.161 历史未决报告与进程审查的兼容验证
 
 原始 `bi_supplement.json` 是历史报告，不能用 3624641 后来的完整证明重算覆盖。修复后的入口先验证原始队列和原始状态，历史未完成报告原样返回；后续完整来源由 v2 记录：
@@ -4653,7 +4526,6 @@ python3 -u experiments/profile_progress_review.py --prefix 3656560 \
 
 最新快照有 **3,701,833** 个完整认证、连续前缀 **3,656,560**，首缺口 3656561，冲突为零。前缀 SHA-256 为 `e82bb4a768647cf80fae563e4b6f770fdc2b6c691108251fa3a49913f499651e`，收集 SHA-256 为 `c0b81e9df2fe8df7590baf4aa4c47c7f7ac4f4ba63e47ab548a743e0f4c0a643`，混合收集约 **217.311** 秒。3656193 的通用完整证明为 **182.557** GP 秒，`base=93,strong=41,ne=1079,after=0`，见 `descent_3656193_targeted_solver.json`。审查完成前不发布通过结论。
 
-
 ### 8.162 3656561 与冻结前缀 3657920
 
 3656561 的通用完整求解输出 `base=347,strong=147,ne=6141,after=0`，GP 时间 **356.598** 秒，没有解。证书为 `descent_3656561_targeted_solver.json`。可使用通用队列复算和去重：
@@ -4672,7 +4544,6 @@ python3 scripts/freeze_prefix.py \
 
 `make smoke` 已在历史未决报告兼容修复后完整通过，内部计时 **484.153** 秒，见 `work/full_regression_historical_supplement.log`。四进程审查针对较早的 3656560 快照继续执行，不能把该过程称为 3657920 的审查已经完成。
 
-
 ### 8.163 前缀 3664720 与 bl 批次的选择
 
 本次快照有 **3,710,563** 个完整认证，连续前缀 **3,664,720**，首缺口 3664721，冲突为零。前缀 SHA-256 为 `840c9ff2038979bcf6d59936adb20d269f527bea36b0965159991ad232031add`，收集 SHA-256 为 `252b473178e6826ae09dd5f2a18c68b97ceae7d54eb1d289807d4c365ef5b61d`，混合收集约 **221.736** 秒。3657921 的证明为 **202.988** GP 秒，`after=0`，没有解，已纳入快照。
@@ -4690,7 +4561,6 @@ python3 -u experiments/select_gap_candidates.py --after 3664720 \
 
 `gap_selection_bl.json` 只是候选报告，`big_rank_queue_bl_16.json` 也只在各编号完整结束后记录证明。已有完整来源会跳过，不重复认证；未完成输出和曲线类待补项必须继续后备，不得根据超时推断坏数。四进程审查仍在复核较早的 3656560 快照，不能将启动或部分队列完成写成全部审查通过。
 
-
 ### 8.164 bl 阶段收集与前缀 3672046
 
 在 bl 的前 8 项完成后，使用混合收集冻结当时的真实首缺口：
@@ -4703,7 +4573,6 @@ python3 scripts/freeze_prefix.py \
 ```
 
 本次有 **3,714,976** 个完整认证，连续前缀 **3,672,046**，首缺口 3672047，冲突为零。前缀 SHA-256 为 `89133673fd054df6cdc95a32c317bdadfa4fed3cab78ee4f2ee70b9835610de0`，收集 SHA-256 为 `25998809c5bf56aa8e6bc05cc5db398357b93172812bd07da586b0f7a1f783aa`，混合收集约 **154.700** 秒。3672047 随后也已闭合，必须由下一次收集纳入，不能回写本快照。bl 其余编号继续按完整输出、日志和见证归档，不能把 8/16 写成整批完成。
-
 
 ### 8.165 3677185 的秩一空表、不可变类来源与整编号证明
 
@@ -4752,7 +4621,6 @@ env NMIN=3677185 NMAX=3677185 NLIST=0 NESELECT=1 COUNTONLY=0 \
 ```
 
 3656560 的四进程审查已经通过，报告为 `progress_3656560_review.json`，SHA-256 为 `92a49b230e1bd06e59c45e499f96c1c05177ab9a265e80d70f7fb67aba035074`。发布级 `make review` 仍须最终一千万索引，不能在当前阶段用部分索引替代。最新冻结前缀 **3,677,184** 的 SHA-256 为 `c29b78b326b9d4c08e4f5c3f64799f464ca2f92b1f8ffd737274b93c3372594a`，混合收集约 **129.851** 秒。
-
 
 ### 8.166 第二条空曲线与 3677185 的联合完整证明
 
@@ -4817,7 +4685,6 @@ PY
 
 最终应为 `base=903,strong=295,ne=8124,after=0`，GP 时间 **46.271** 秒，没有解，`newly_certified=true`，无完整基线加速比。`validate_curve_pair_3677185()` 已加入 `scripts/review_project.py` 和 `scripts/regression.py`，新前缀也可用 `review_progress.py --workers 4 --backend process` 复核。
 
-
 ### 8.167 bl 完成后的前缀 3685998 与 bm 调度
 
 在双曲线证书和 bl 补充审查通过后，重新收集并冻结：
@@ -4840,7 +4707,6 @@ python3 -u experiments/select_gap_candidates.py --after 3677184 \
 ```
 
 选择约 **47.014** 秒，已归档 3686159、3686801、3689519，其余继续求解。必须等各编号完整输出后再收集，不把候选选择或部分完成当成全区间结论。
-
 
 ### 8.168 前缀 3690960 与 3690961 的曲线后备
 
@@ -4873,7 +4739,6 @@ K=994602082101861168 EFFORT=100 timeout 600 \
 
 $`K=994602082101861168`$ 已有两个独立点，但首次 Sage 计算因 `bnfinit` 精度不足中止，故保留原日志并用 `--precision 8192` 重做饱和和整点枚举。另两条分别尝试高强度 PARI 和 Heegner 方法。最终必须由整编号 `SEARCH_OK` 和对应结束标记闭合，不能用这些尝试推断坏数。
 
-
 ### 8.169 秩二空表与 107 个独立精确分支
 
 以下命令以两个 PARI 独立点和 8192 位精度重算 $`K=994602082101861168`$ 的饱和基和整点集：
@@ -4902,7 +4767,6 @@ python3 -u experiments/run_balanced_branch_queue.py \
 
 扫描列出 107 个必要分支，当前 8 个组完成。`--resume` 重新验证完整原件、保留中断输出，且只有全部 107 个分支闭合后才能使用 `certify_balanced_split.py` 合成整编号证明。不能把单个组或部分扫描当成坏数结论。
 
-
 ### 8.170 用 107 个完整分支证明 3690961
 
 扫描和分组求解如下。`--resume` 重新检查已有完整分支，保留中断原件，只有完整输出才跳过：
@@ -4923,7 +4787,6 @@ PY
 应得到 14 个完整分支组，`complete_branches=107`、`unresolved=[]`。合成整编号为 `base=236,strong=107,ne=1670,after=3`，没有解，`newly_certified=true`。证书为 `balanced_split_3690961.json`，SHA-256 为 `4991f6f47e696872e12b7048ff8817f81bab6520f6e45caa33355a7e3d915f76`。
 
 首组 `D8_last2730` 的 `after=2` 与另一组的 `after=1` 都由精确 Thue 求解，不能把非零计数当作未决。各组 GP 时间之和为 **3328.623** 秒，4 路队列墙钟约 **1431.805** 秒；两者计时口径不同。原始 900 秒通用路径和单曲线尝试超时都不是完整基线，因此不计算加速比。完整回归日志为 `work/full_regression_balanced_split_3690961.log`，实际状态为 `ALL_PARI_REGRESSIONS_PASSED`，内部计时 **641.608** 秒。
-
 
 ### 8.171 冻结 3717760 并启动下一缺口批次
 
@@ -4947,7 +4810,6 @@ python3 -u experiments/select_gap_candidates.py --after 3717760 \
 
 此次冻结应给出 `certified_n=3757649`、`continuous_prefix=3717760`、`first_unresolved=3717761` 和 `conflicts=[]`；前缀 SHA-256 为 `1b95a9a7ad36712ed80b35eed4816ca61d4ae0497ae48ba6f393dbc71940fd83`。`complete_sources(3717761)` 启动前为空。bn 的选择报告只证明这些编号当时没有完整来源，队列最终报告必须逐项检查；不得预填其完成数量，也不得由前缀快照推断后续缺口均为坏数。
 
-
 ### 8.172 相同正指数局部筛及其边界复核
 
 运行两个独立自检，均应输出 **19,112** 个案例通过，且标准错误为空：
@@ -4962,7 +4824,6 @@ python3 -u experiments/select_gap_candidates.py --after 3717760 \
 实验源码为 `thue_crt_inverted_descent_big_rank_quotient.gp` 和 `thue_crt_inverted_descent_big_rank_cubic.gp`。必要条件是 $`a=v_r(n)=v_r(D)\in\{1,2\}`$ 时 $`-D/n`$ 在约去 $`r^a`$ 后为模 $`r^{3-a}`$ 的立方剩余。必须保留 `a>0 && a==d && a<=2` 守卫；`quotient_zero_guard_correction.json` 记录了早期零指数误用版本的隔离，不得运行或引用该无效版本作为证明。
 
 两个实验版本均通过前 1000 项和全部 26 组非立方见证回归。3750447、3751247 的强筛分支分别降为 43、33，但 GP 时间比仅为 0.9943546383262696、1.0051494888940127，因此复现时不应把它们作为加速案例或改动生产快照。
-
 
 ### 8.173 用两条空 Mordell 表消除 D=8 精确求解
 
@@ -5007,7 +4868,6 @@ python3 experiments/certify_targeted_n.py --n 3750447 --K 42197558099427 \
 
 3751247 使用同一曲线族和 `K=85258683`，选择器、证明及基线文件名中的编号相应替换。整编号环境为 `NLIST=0 NESELECT=1 COUNTONLY=0 NUMSPLIT=32 SPLITLIM=10000 PROFILE=1 DLIST=0 CUBELIMIT=10000000 DESCENTTRACE=1 NOINVERT=1 DESCENTBIGRANK=2`，`NMIN=NMAX` 为目标编号。应分别得到 108.771 和 63.879 GP 秒、时间比 6.438471651451214 和 8.598694406612502，且 `newly_certified=false`。原始回归为 `D8_K42197558099427_K85258683_regression.json`，不能把曲线枚举时间当作整编号时间。
 
-
 ### 8.174 推广曲线后备并执行统一审计
 
 3756271 使用 $`K=380958439286907`，3768199 使用 $`K=33396809350869552`。对应的精确秩证据分别保存在 `rank_K380958439286907_effort100.txt` 和 `rank_K33396809350869552_effort100.txt`，输入点、饱和基和空整点集分别保存在 `mordell_K380958439286907_integral.json`、`mordell_K33396809350869552_integral.json`。曲线证明均按第 8.173 节的同一 `integral_curve_certificate.py` 参数规则生成，不能用秩界或生成元替代完整整点枚举。
@@ -5042,7 +4902,6 @@ python3 scripts/freeze_prefix.py \
 
 执行时 `work/collection.json` 必须仍是 SHA-256 `2087ed45808350417c72f9376361a7e63c6bc7f8e450e77f7f09cd819e642621` 的那一份；若已有新收集，必须生成匹配的新检查点，不能沿用旧计数。此次快照为 `certified_n=3808365`、`continuous_prefix=3786302`、`first_unresolved=3786303`，前缀 SHA-256 为 `d3b368b4ecc30c67af8fc73f20082d3406680ee4f89730d5517498ac775942b6`。
 
-
 ### 8.175 自动曲线后备的端到端复现
 
 3583633 的原始基线已含精确秩 1 的有理点，因此自动工具不需要重复搜索生成元：
@@ -5071,7 +4930,6 @@ sha256sum --quiet -c SHA256SUMS
 
 最新前缀检查点为 `checkpoint_bu_3802702.json`，使用 `--previous-audit certificates/prefix_3793790_audit.json` 冻结。它对应 `certified_n=3824995`、`continuous_prefix=3802702`、首缺口 3802703，前缀 SHA-256 为 `dbb6e91a446e869cff5651b963757d0a56458ecd2207c8d0791c018842ffd48d`，收集 SHA-256 为 `0b2d80e2e07d2a5ec3a0df4718d621209f3a5cad76e21a89c60cb466a617e0f2`。只有实际收集文件仍与该哈希一致时才能复用此命令。
 
-
 ### 8.176 无基线 curve-first 与非空整点表
 
 先用 `DLIST='[8]'` 和 `COUNTONLY=1` 获取类来源。然后对 3813631 执行：
@@ -5096,7 +4954,6 @@ python3 -u experiments/auto_cube_curve_first.py \
 
 最新前缀检查点为 `checkpoint_bx_3822270.json`，使用 `--previous-audit certificates/prefix_3818542_audit.json`。对应 `certified_n=3845352`、连续前缀 3822270、首缺口 3822271，前缀 SHA-256 为 `691fa4dcb7c314071b79b9e671d87c832183dffbd58f857ef9fd9de62c404335`，收集 SHA-256 为 `2366169e6c06f589ed81cc8733f72ec573738ea26beed790472f6787310a78d7`。只有实际收集哈希未变化时才可使用该检查点。
 
-
 ### 8.177 curve-first 队列试跑与完整回退
 
 先做候选解析自检：
@@ -5117,7 +4974,6 @@ python3 -u experiments/run_curve_first_queue.py 编号1 编号2 编号3 编号4 
 
 最新前缀检查点为 `checkpoint_bx_complete_3826368.json`，使用 `--previous-audit certificates/prefix_3822270_audit.json`。对应 `certified_n=3849470`、连续前缀 3826368、首缺口 3826369，前缀 SHA-256 为 `11f14a79420c065326fa8468d5ecde8def1e8eeeedd5ff1020c10e95bc8a004a`，收集 SHA-256 为 `a2c8b6c819078c564d826c936597e33b0edb32b2d59e9ad6fac250304d0b4261`。
 
-
 ### 8.178 首个队列化新认证及报告审查
 
 实际选择为 `3833393,3833647,3834417,3834797`，最终报告 `curve_first_pilot_queue.json` 给出 `certified=4,unresolved=[]`。3833393 的状态为 `curve_first_certified` 且 `newly_certified=true`，曲线尝试约 **151.099** 秒，整编号 **72.553 GP 秒**、`after=0`；3833647、3834797 由完整后备新认证，3834417 已由主搜索认证。队列内部墙钟约 **377.705** 秒。
@@ -5133,7 +4989,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 `validate_curve_first_pilot()` 逐项复核扫描哈希、干净日志、回退报告和真实 `complete_sources()`，再调用 `validate_curve_first_target()` 检查曲线类、当前脚本、整编号及认证状态。报告路径必须使用 `.name.removesuffix('.report.json')`，不能只去掉 `.json` 后误留 `.report`。首次前置审查的这一路径错误已修复，完整回归须重新实际通过。
 
 最新前缀检查点为 `checkpoint_curve_first_pilot_3837568.json`，使用 `--previous-audit certificates/prefix_3826368_audit.json`。对应 `certified_n=3856767`、连续前缀 3837568、首缺口 3837569，前缀 SHA-256 为 `82be6ee1c25f9623058241c34df78ff9f2a9c1be7a8808b8989a02e96ea6d50c`，收集 SHA-256 为 `b7585b4000328d0141c79ed8be6b19ab35db3b19ec27bdfe756a963a090efd1c`。
-
 
 ### 8.179 全部回退对照和 K=2162403 类来源
 
@@ -5163,7 +5018,6 @@ python3 experiments/certify_targeted_n.py --n 3840593 --K 2162403 \
 
 最新前缀检查点为 `checkpoint_cfq_3841682.json`，使用 `--previous-audit certificates/prefix_3837568_audit.json`。对应 `certified_n=3862285`、连续前缀 3841682、首缺口 3841683，前缀 SHA-256 为 `ef0da05e7a44a99bd129efe6bd0bb653256275c41867421641e8fbaa9ffdf9f7`，收集 SHA-256 为 `6dd0da671b018740b99e183ddfde5b09acd588be9a7a276675b6a05b27d1f73f`。
 
-
 ### 8.180 3844353 的非空表 curve-first 新认证
 
 3844353 的原始类来源为 `cfr_scan_3844353.txt`，两个剩余类对应同一 $`K=44337149965827`。曲线精确秩 1，输入点为 $`(1281451,1450602532)`$，完整整点集为 $`(1281451,\pm1450602532)`$。`auto_cube_curve_first.py` 接受非空表后，仍须由类检查逐点回代，不能因整点非空而跳过。
@@ -5187,7 +5041,6 @@ PY
 
 最新前缀检查点为 `checkpoint_cfr_3844352.json`，使用 `--previous-audit certificates/prefix_3841682_audit.json`。对应 `certified_n=3865632`、连续前缀 3844352、首缺口 3844353，前缀 SHA-256 为 `863c1393e83cbb864e0c6fdb4b46483ddf75e01736519c7347af6509b891d11a`，收集 SHA-256 为 `b24aa299124d080a2fd379155698c4b2da3714a3d59b36dd63595d1ec9bd85ea`。
 
-
 ### 8.181 cfr 历史未决与当前状态复核
 
 `curve_first_cfr_queue.json` 的原始状态必须保持为 `certified=7,unresolved=[3845633]`，不能在补证后改写。`validate_curve_first_cfr()` 检查 3844353 的 curve-first 新认证、3843071 的完整后备新认证、其他回退和已有证明，并保留 3843121 的失败尝试记录。
@@ -5206,7 +5059,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 最新前缀检查点为 `checkpoint_cfr_complete_3850960.json`，使用 `--previous-audit certificates/prefix_3844352_audit.json`。对应 `certified_n=3872823`、连续前缀 3850960、首缺口 3850961，前缀 SHA-256 为 `263c4a141a47bc7ca15a48f401a831bc817054e859f4456e7a49d5b7eaf8bb2a`，收集 SHA-256 为 `2b20da2822d3bd12ee20ef74385dec402bd2b497eb914e8f19aae4fba079e2a0`。
 
-
 ### 8.182 cft 对照与 3853249 的完整平衡分支
 
 cft 的原始报告为 `certified=7,unresolved=[3853249]`，没有 curve-first 命中。`validate_curve_first_cft()` 验证六次完整后备、一个已有证明及两次失败的曲线尝试，保留历史未决并单独计算当前未决。3857289 已由主搜索独立完成，不属于遗留未决项。
@@ -5221,7 +5073,6 @@ python3 -u experiments/certify_balanced_split.py --n 3853249
 ```
 
 扫描给出 `base=309,strong=142,ne=803,after=3`。平衡末组后来超过 240 秒上限，未生成 `balanced_split_3853249.json`，不能把该未决组当成坏数证明。随后独立长时完整路径完成了所有因子分支，重复续跑已停止，部分输出保留。
-
 
 ### 8.183 3853249 的长时完整证明及 cg 类归档
 
@@ -5245,7 +5096,6 @@ PY
 3885569 的 $`K=972`$ 类归档为 `K972_3885569_experiment.json`，`newly_certified=true`，整编号 **48.707 GP 秒**。3886001 使用 `mordell_K75_integral_sage.txt` 的原始空集输出，复制到 `work/K75_integral.txt` 并保留空日志后，以 `--extra-curve certificates/mordell_K75_integral.json` 完成类绑定；整编号 **26.889 GP 秒**，`newly_certified=false`。文件名统一不替代数学证明，两个类均通过 `TARGETED_N_AUDIT_OK`。
 
 最新前缀检查点为 `checkpoint_3853249_certified_3885568.json`，使用 `--previous-audit certificates/prefix_3853248_audit.json`。对应 `certified_n=3904250`、连续前缀 3885568、首缺口 3885569，前缀 SHA-256 为 `2565b2ea60d8672ba2c859a000378903dcfa64e2abd6e28c71a339c309ff53ca`，收集 SHA-256 为 `289c26743b35ee7afe55b37481617796a804c9a31b479eae19bdf0088e6e7933`。
-
 
 ### 8.184 3887999、3888191 与 3892656 前缀
 
@@ -5281,7 +5131,6 @@ python3 scripts/freeze_prefix.py \
 ```
 
 回归内部计时 **890.708** 秒，标记为 `ALL_PARI_REGRESSIONS_PASSED`。检查点对应 `certified_n=3915822`、连续前缀 3892656、首缺口 3892657、零冲突。前缀 SHA-256 为 `777ee5f2db04325350e148d35c6bca1c3029ec0b16816c1ee8bde44aa6d76cd6`，收集 SHA-256 为 `d411e7b08898f0ac5a7059ac5c30a10b3be03f7e602bd9a9d9eb804eb4d1d8a1`。这仍是连续前缀快照，不是一千万完整分类。
-
 
 ### 8.185 有限立方因子下降与 3901648 前缀
 
@@ -5338,7 +5187,6 @@ python3 scripts/freeze_prefix.py \
 
 对应 `certified_n=3936221`、连续前缀 3901648、首缺口 3901649、零冲突。前缀 SHA-256 为 `f0257f5f3c65283efc639095534c1fdb21b491ca8b1c1ecd7f11884daf466d6f`，收集 SHA-256 为 `89d4076ff198fac28bbfcafda94de932a3cc3b987225ffed46445605edf90c14`。
 
-
 GP 函数本身还须通过幸存解与非法变量检查，不能只验证空集案例：
 
 ```bash
@@ -5346,7 +5194,6 @@ python3 experiments/check_divisor_gp.py
 ```
 
 该测试使用与隔离求解器完全相同的函数体，验证 $`n=432107,\delta=258,R=1,s=5719`$ 的真实形式解返回幸存并保留后备，3892657 的遗留类返回排除，且 $`n=7,\delta=2,A=c=1`$ 时虽有非立方的 $`R=2,s=1`$ 满足纯三次方程，仍因 $`R`$ 不是立方而不被错误接纳。原始输出和源码哈希保存在 `certificates/divisor_descent_gp_unit.json`。
-
 
 ### 8.186 3912943 的队列内逐类审计
 
@@ -5362,7 +5209,6 @@ python3 experiments/certify_divisor_n.py \
 
 诊断原文保留 `unresolved=[[3,3,3912943,3]]`，新完整日志保留对应的 `DESCENT_DIVISOR_EXCLUDED` 和 `unresolved=[]`。整编号为 `base=441,strong=173,ne=1429,after=0,time=124946`，解集为空，`newly_certified=true`。原诊断的 `after=1` 不是完整基线，不得用两个时间直接计算加速比。
 
-
 ### 8.187 dk 队列与 3913726 检查点
 
 完整队列为 `work/divisor_queue_dk.json`，最终 `certified=16,unresolved=[]`，内部墙钟约 **2210.285** 秒。逐行保留原诊断、完整证明、归档日志及哈希；`divisor_excluded_classes` 是求解器实际排除数，`divisor_audited_classes` 则只计原诊断遗留类中经独立算术证书复核的类，二者不能混用。
@@ -5377,7 +5223,6 @@ python3 scripts/freeze_prefix.py \
 
 统一集成回归命令仍为 `make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta`，其中 `checks['divisor_descent']` 重跑共同算术审计、GP 函数测试、每个真实命中类和已有完整基线对照。外层工具若只有 600 秒上限，可能截断通常需要更长时间的完整回归；截断日志不能当成通过或数学失败，应在允许完整运行的环境中重跑并读取最终标记。
 
-
 ### 8.188 3923921 的三类证书
 
 ```bash
@@ -5389,7 +5234,6 @@ python3 experiments/certify_divisor_n.py \
 ```
 
 证书包含三个类及其全部正立方因子。复核程序不仅检查 `all_remaining_classes_covered=true`，还逐项重算 `R` 的整除界限、$`s`$ 的立方条件和原方程，并要求完整日志中的对应 `DESCENT_DIVISOR_EXCLUDED` 标记。最终 `after=0`、`newly_certified=true`，完整队列为 `certified=16,unresolved=[]`。原 `FILTER_OK` 计数诊断只是类来源，不作为坏数证明或完整加速基线。
-
 
 ### 8.189 原生集成回归通过与 3930512 前缀
 
@@ -5410,7 +5254,6 @@ python3 scripts/freeze_prefix.py \
 ```
 
 对应 `certified_n=3951518`、连续前缀 3930512、首缺口 3930513、零冲突。前缀 SHA-256 为 `74376dbb53be7d635fb2558d62592478d9d50357d7ab4ef0d7a55c59f0fe1d75`，收集 SHA-256 为 `7ad5d89ccf601ac783b5b757856d2f433062abf070afccec02cb68264e1e71cb`。
-
 
 ### 8.190 dm、dn 与 3935358 检查点
 
@@ -5435,7 +5278,6 @@ python3 scripts/freeze_prefix.py \
 
 对应 `certified_n=3955685`、连续前缀 3935358、首缺口 3935359、零冲突。前缀 SHA-256 为 `c9e7a0b593efd353538e49ecbf379727d8c67d9267e4c9b75117b59b2198025c`，收集 SHA-256 为 `6c4af66c35c1601e362de694777edbef2b0439d1631d781a72a9f72a040a40d1`。这是收集时点的严格连续前缀，不否认随后完成的编号，也不表示一千万已全覆盖。
 
-
 ### 8.191 do、dp 与 3938926 检查点
 
 `work/divisor_queue_do.json` 和 `work/divisor_queue_dp.json` 均为 `certified=16,unresolved=[]`。dp 中有独立逐类证书的编号为 3940033、3940159、3940303、3940351、3941359；统一复核可调用：
@@ -5458,7 +5300,6 @@ python3 scripts/freeze_prefix.py \
 
 对应 `certified_n=3960212`、连续前缀 3938926、首缺口 3938927、零冲突。前缀 SHA-256 为 `277704de54e600515e6eae07b29521e613dca6452d4e03a49cc619f9fb826a9a`，收集 SHA-256 为 `711026d0b39685ac2636d5105edf24b420fbb6e0495ca824582d5928c71dfff1`。
 
-
 ### 8.192 dq 与 3944012 检查点
 
 `work/divisor_queue_dq.json` 最终为 `certified=16,unresolved=[]`，内部墙钟约 **1174.804** 秒。原遗留类审计对应 3942065、3942863、3943313、3943473；相关原始文件均使用 `dq_` 前缀，完整证书统一保存在 `certificates/divisor_N_audit.json`。
@@ -5470,7 +5311,6 @@ python3 scripts/freeze_prefix.py \
 ```
 
 对应 `certified_n=3964294`、连续前缀 3944012、首缺口 3944013、零冲突。前缀 SHA-256 为 `2187d7f96888880a4828c6096ed21ed749e5c77bc984e13b44e91e0ce04391c0`，收集 SHA-256 为 `2dfd5ac84c41b7beeb8f8a64125396b0b97d6096ac084114fc7f4353df4c724f`。该快照之后完成的 3944013 不回写历史检查点。
-
 
 ### 8.193 dr、ds 与 3950206 检查点
 
@@ -5491,7 +5331,6 @@ python3 scripts/freeze_prefix.py \
 
 对应 `certified_n=3967051`、连续前缀 3950206、首缺口 3950207、零冲突。前缀 SHA-256 为 `3c1f2f70a23a106b19671fbd6b3395f897d241ad8265ff9a9377a610d44dfe38`，收集 SHA-256 为 `9990cb0dcf4027147adff8ddec4d960d93885bdbd5c2cba45368a4d60aad76ba`。
 
-
 ### 8.194 冗余进程取消自检
 
 ```bash
@@ -5504,7 +5343,6 @@ PY
 预期输出为 `DIVISOR_QUEUE_REDUNDANT_CANCELLATION_OK`。测试在临时目录中启动真实 GP 长任务，第一次证据检查返回空，第二次返回已有证明；队列必须终止自己的子进程组、保留不含 `SEARCH_OK` 的部分输出，并删除临时测试目录。生产搜索和其他队列的进程不属于这个新建进程组，不会被该操作终止。
 
 后续队列命令不变。若求解期间其他路径完成，记录包含 `status=already_certified`、`stopped_redundant_work=true` 和 `partial_output_sha256`；这些部分文件只用于审计冗余取消，不用于证明好数或坏数。
-
 
 ### 8.195 dt、du、dv 与 3956342 检查点
 
@@ -5519,7 +5357,6 @@ python3 scripts/freeze_prefix.py \
 对应 `certified_n=3973731`、连续前缀 3956342、首缺口 3956343、零冲突。前缀 SHA-256 为 `6323e8ae22b05d7d56846fabc7c847132e67bf98e6d05879ec506e8abfd1b99f`，收集 SHA-256 为 `c3f21e7631f8b9adf2bc46b160df9a809d79cde2f5bdddd88a5ba50206de477f`。
 
 `work/divisor_queue_dw.json` 随后同样达到 `certified=16,unresolved=[]`，内部墙钟约 **799.855** 秒。它的原始证据保留旧调度语义；冗余取消从 dx 起启用，复现时应查看对应队列脚本版本和 `stopped_redundant_work` 字段，而不是把后续规则倒填到旧报告。
-
 
 ### 8.196 dx、dy 的真实冗余取消记录
 
@@ -5537,7 +5374,6 @@ PY
 
 这些项必须同时有 `status=already_certified`、独立完整证书路径和部分输出哈希。检查器不把部分输出当作证明；最终认证来自 `complete_sources()` 返回的完整原始证据。dx 有 3 个真实取消项，dy 有 4 个；它们的独立完整证书均保留。
 
-
 ### 8.197 dx、dy 与 3962812 检查点
 
 `work/divisor_queue_dx.json`、`work/divisor_queue_dy.json` 均为 `certified=16,unresolved=[]`，并分别含 3、4 个真实冗余取消项。最新前缀冻结命令为：
@@ -5551,7 +5387,6 @@ python3 scripts/freeze_prefix.py \
 对应 `certified_n=3979896`、连续前缀 3962812、首缺口 3962813、零冲突。前缀 SHA-256 为 `cec0dcb072b7ac325deb7a9f54996bb0d57f91d46d3a6fc4cfcaa18c753ae449`，收集 SHA-256 为 `d1fd3bb8726474d121aa0f453f6b8d63262b5d4828695946ea8a28649e2ee9eb`。
 
 后续 `work/divisor_queue_dz.json`、`work/divisor_queue_ea.json` 也均为 16 项全闭合。dz 有 3 个原遗留类独立审计，ea 有 10 个；相关类证书均可用 `certify_divisor_n.py` 逐项重算，不需要相信队列汇总数字。
-
 
 ### 8.198 dz、ea 与 3966718 检查点
 
@@ -5567,7 +5402,6 @@ python3 scripts/freeze_prefix.py \
 
 eb 有 8 个原遗留类独立审计，ec 有 7 个；其中 3967999 一例就包含 5 个类。逐类计数和冗余取消计数分别在队列 JSON 的 `divisor_audited_classes`、`stopped_redundant_work` 字段中，不能混用。
 
-
 ### 8.199 eb、ec 与 3969658 检查点
 
 `work/divisor_queue_eb.json`、`work/divisor_queue_ec.json` 均为 16 项全闭合，后续 `work/divisor_queue_ed.json` 也为 `unresolved=[]`。最新前缀冻结命令为：
@@ -5581,7 +5415,6 @@ python3 scripts/freeze_prefix.py \
 对应 `certified_n=3985649`、连续前缀 3969658、首缺口 3969659、零冲突。前缀 SHA-256 为 `c93f7db28a721fed6f2c0ba358f9103e267bcf581be93759dfb0c23a1feda57c`，收集 SHA-256 为 `854ba857b1a67206bfa9d71a43da2c1ccaf0455c6c2b6425263b6f92471bfa32`。
 
 ed 的 8 个真实取消项可通过 `stopped_redundant_work` 筛选；其 `already_certified` 证书路径必须指向独立完整证据，部分输出只用于审计调度行为。
-
 
 ### 8.200 ed、ee 与 3973240 检查点
 
@@ -5597,13 +5430,11 @@ python3 scripts/freeze_prefix.py \
 
 ee 有 7 个原遗留类独立审计，ef 有 9 个。复现时可逐类调用 `certify_divisor_n.py`，并单独筛选 `stopped_redundant_work`，不需要把调度计数当作数学结论。
 
-
 ### 8.201 eg、eh 的队列验收
 
 `work/divisor_queue_eg.json`、`work/divisor_queue_eh.json` 均为 `certified=16,unresolved=[]`。eg 的内部墙钟约 **1061.123** 秒，有 7 个真实取消项和 1 个独立审计类；eh 约 **541.332** 秒，有 1 个真实取消项和 4 个独立审计类。
 
 可分别用 `divisor_audited_classes` 与 `stopped_redundant_work` 筛选原始记录。独立审计类还须用 `certify_divisor_n.py` 重算，真实取消项则必须有独立完整证书路径。两批的时间差异包含不同编号集合和主搜索竞态，不作为单一机制的加速比。
-
 
 ### 8.202 ee、ef 与 3974656 检查点
 
@@ -5619,7 +5450,6 @@ python3 scripts/freeze_prefix.py \
 
 ej 的独立审计编号为 3978127、3978449、3979201、3979249，共 13 类。复现时可逐类读取 `certificates/divisor_N_class_check.json` 并重跑 `certify_divisor_n.py`，特别检查 3979249 的八类是否全部被完整日志排除。
 
-
 ### 8.203 eg、eh、ej 与 3980578 检查点
 
 `work/divisor_queue_eg.json`、`work/divisor_queue_eh.json`、`work/divisor_queue_ej.json` 均为 16 项全闭合；后续 ei 也为 `unresolved=[]`。最新前缀冻结命令为：
@@ -5633,7 +5463,6 @@ python3 scripts/freeze_prefix.py \
 对应 `certified_n=3997034`、连续前缀 3980578、首缺口 3980579、零冲突。前缀 SHA-256 为 `beb508b615f5b58cef0f65983bf5af6df72babfa3b149dc696d1ff98ab775249`，收集 SHA-256 为 `7940dddc81e236749941e3ebc3925a136604c22a5729f03c9f393be12186e121`。
 
 ei 的独立审计对应 3976571、3976879、3977423，各一类。相关类证书和整编号归档均可由统一有限因子审查重新验证。
-
 
 ### 8.204 ei、ek 与 3981866 检查点
 
@@ -5649,7 +5478,6 @@ python3 scripts/freeze_prefix.py \
 
 ek 的独立审计对应 3980337、3980401、3980479，共四类；其 3 个真实取消项另行标记，均不计为专项新认证。
 
-
 ### 8.205 el、em、en 与 3982882 检查点
 
 `work/divisor_queue_el.json`、`work/divisor_queue_em.json`、`work/divisor_queue_en.json` 均为 `certified=16,unresolved=[]`。最新前缀冻结命令为：
@@ -5664,7 +5492,6 @@ python3 scripts/freeze_prefix.py \
 
 el 有 6 个原遗留类独立审计，em 有 2 个，en 有 9 个。复现时须逐类重跑证书，不能用这些计数替代整编号证明；em 的 2 个和 en 的 1 个冗余取消项另行统计。
 
-
 ### 8.206 el、em、en 与 3987352 检查点
 
 `work/divisor_queue_el.json`、`work/divisor_queue_em.json`、`work/divisor_queue_en.json` 均为 16 项全闭合，后续 eo 也为 `unresolved=[]`。最新前缀冻结命令为：
@@ -5678,7 +5505,6 @@ python3 scripts/freeze_prefix.py \
 对应 `certified_n=4005338`、连续前缀 3987352、首缺口 3987353、零冲突。前缀 SHA-256 为 `12b72330fc58ff632e22332904aa732a67ef8b8c982bdb4ad380889417568cf1`，收集 SHA-256 为 `fee45eab5d627746a8d2f1257e95be66022745e5c331710201e996dfbfb7c622`。
 
 eo 的独立审计对应 3987121 和 3987199，共三类；该批没有冗余取消项，不能因其他批次的取消机制而假定这里也节省了重复工作。
-
 
 ### 8.207 en、eo 与 3990250 检查点
 
@@ -5702,7 +5528,6 @@ sha256sum --quiet -c SHA256SUMS
 
 共 **3496 个文件**通过校验。后续新增证据仍须在下一检查点重新生成校验文件，不能沿用这个文件数。
 
-
 ### 8.208 ep、eq 与 3992518 检查点
 
 `work/divisor_queue_ep.json`、`work/divisor_queue_eq.json` 均为 `certified=16,unresolved=[]`。最新前缀冻结命令为：
@@ -5717,13 +5542,11 @@ python3 scripts/freeze_prefix.py \
 
 er、es、et 的日志只有在达到完整成功标记、干净日志和解集合校验后才能进入下一前缀；正在运行或只有计数诊断的编号继续保留为未决。
 
-
 ### 8.209 es、et 的队列验收
 
 `work/divisor_queue_es.json`、`work/divisor_queue_et.json` 均为 `certified=16,unresolved=[]`。es 的内部墙钟约 **606.054** 秒，有 3 个原遗留类独立审计和 1 个真实取消项；et 约 **547.484** 秒，有 9 个原遗留类独立审计和 5 个真实取消项。
 
 独立审计可用 `certify_divisor_n.py` 逐类重算；取消项可用 `stopped_redundant_work` 筛选，并检查其独立完整证书路径。两批的时间均包含不同编号集合和主搜索竞态，不能直接作为单一机制的加速比。
-
 
 ### 8.210 eq、es、et 与 3994228 检查点
 
@@ -5739,7 +5562,6 @@ python3 scripts/freeze_prefix.py \
 
 er 的独立审计对应 3992367、3992383、3993601，共四类；其 1 个冗余取消项另行标记。后续 eu、ev、ew 仍须按各自完整日志验收。
 
-
 ### 8.211 er、es、et 与 3998638 检查点
 
 `work/divisor_queue_er.json`、`work/divisor_queue_es.json`、`work/divisor_queue_et.json` 均为 `certified=16,unresolved=[]`。最新前缀冻结命令为：
@@ -5753,7 +5575,6 @@ python3 scripts/freeze_prefix.py \
 对应 `certified_n=4016703`、连续前缀 3998638、首缺口 3998639、零冲突。前缀 SHA-256 为 `e8ff57a5782b9e837c9bf6351af4789cb3ea4583f6f13e9950967e4c585c499b`，收集 SHA-256 为 `fdae5c5c03142361f3cbde6428a68465bacebbaa44f94e218d256e01512347ee`。该次收集约 **149.181** 秒。
 
 eu、ev、ew 的记录仍须逐批验收，之后才能越过 400 万的连续前缀。历史快照不回改，新增认证在下一检查点体现。
-
 
 ### 8.212 4000751 的高精度完整补证
 
@@ -5789,7 +5610,6 @@ python3 scripts/freeze_prefix.py \
 
 对应 `certified_n=4019786`、连续前缀 3999294、首缺口 3999295、零冲突。前缀 SHA-256 为 `c2e1c5a546c022f53e36bdb5ca65b40e54cbac1435ca99a0a6dcccd01bdea26f`，收集 SHA-256 为 `2872ad2f7c240caa1a7cf10b24ef85e2206e2c0a03affed810ad7740b78d7850`。
 
-
 ### 8.213 eu、ew、ex 与 4006090 检查点
 
 `work/divisor_queue_eu.json`、`work/divisor_queue_ew.json`、`work/divisor_queue_ex.json` 均为 `certified=16,unresolved=[]`。最新前缀冻结命令为：
@@ -5804,7 +5624,6 @@ python3 scripts/freeze_prefix.py \
 
 eu 有 5 个原遗留类独立审计，ew 有 3 个，ex 有 6 个；ex 的 3 个真实取消项另行统计。后续 ey、ez、fa 仍按相同完整证明标准验收。
 
-
 ### 8.214 ey、ez、fb 与 4012498 检查点
 
 `work/divisor_queue_ey.json`、`work/divisor_queue_ez.json`、`work/divisor_queue_fb.json` 均为 `certified=16,unresolved=[]`。最新前缀冻结命令为：
@@ -5818,7 +5637,6 @@ python3 scripts/freeze_prefix.py \
 对应 `certified_n=4031493`、连续前缀 4012498、首缺口 4012499、零冲突。前缀 SHA-256 为 `95cb6fd90eec6b72b87fc2bcb5e886d2b116387ebb26be73d7b5137875019815`，收集 SHA-256 为 `d77482d8debfe01ac2f528260476acdbef060b85cc55d72f8c7b52b564af7dfd`。该次收集约 **223.905** 秒。
 
 ey 有 2 个原遗留类独立审计，ez 有 3 个，fb 有 5 个；三批各有一个真实冗余取消项，均不计为专项新认证。
-
 
 ### 8.215 冗余取消集成回归与 4020670 检查点
 
@@ -5840,7 +5658,6 @@ python3 scripts/freeze_prefix.py \
 
 对应 `certified_n=4037808`、连续前缀 4020670、首缺口 4020671、零冲突。前缀 SHA-256 为 `f5927b4b3fdb93b35a0e39a1379592617daaafea2644e8178f77f9c24c3f3e71`，收集 SHA-256 为 `209d07ed5b0bc4a5013f8a337d4c928715ef8cec154183869d395b4c2f75d10a`。
 
-
 ### 8.216 fe、ff、fg 与 4026488 检查点
 
 `work/divisor_queue_fe.json`、`work/divisor_queue_ff.json`、`work/divisor_queue_fg.json` 均为 `certified=16,unresolved=[]`。最新前缀冻结命令为：
@@ -5854,7 +5671,6 @@ python3 scripts/freeze_prefix.py \
 对应 `certified_n=4042965`、连续前缀 4026488、首缺口 4026489、零冲突。前缀 SHA-256 为 `ae2ad587ee1131ab4bcf6e231aa3e8c236c95a703c7519fac417325950bca382`，收集 SHA-256 为 `2c2c30b7220af976a0afe68f1e351fbec66d3adbce224a957b6645a55af07569`。该次收集约 **234.507** 秒。
 
 fe 有 5 个原遗留类独立审计，ff 有 5 个，fg 有 11 个；真实冗余取消分别为 2、4、0 项。后续 fh、fi、fj、fk 仍按完整证明标准验收。
-
 
 ### 8.217 fh、fi、fj 与 4027882 检查点
 
@@ -5870,7 +5686,6 @@ python3 scripts/freeze_prefix.py \
 
 fh 有 6 个原遗留类独立审计，fi 有 6 个，fj 有 5 个；真实冗余取消分别为 2、2、3 项。后续 fk、fl、fm 仍按完整证明标准验收。
 
-
 ### 8.218 fi、fj、fk 与 4032598 检查点
 
 `work/divisor_queue_fi.json`、`work/divisor_queue_fj.json`、`work/divisor_queue_fk.json` 均为 `certified=16,unresolved=[]`。最新前缀冻结命令为：
@@ -5884,7 +5699,6 @@ python3 scripts/freeze_prefix.py \
 对应 `certified_n=4049616`、连续前缀 4032598、首缺口 4032599、零冲突。前缀 SHA-256 为 `0c0c510a36f3ce7d57a05d78e5b2d62897897f771aa164f130ae407a1e8048bb`，收集 SHA-256 为 `d7d2e4c9fcb1cb8d98f1210cddd0969049f1ac50c2e89f9ed658f9a09e421f41`。该次收集约 **150.917** 秒。
 
 fk 的独立审计对应 4030993、4032001、4032689，共四类；其 3 个真实取消项另行统计，均不计为专项新认证。
-
 
 ### 8.219 fi、fj、fk 与 4034548 检查点
 
@@ -5900,7 +5714,6 @@ python3 scripts/freeze_prefix.py \
 
 fl 的独立审计对应 4033391、4033455、4034623，共四类；该批没有冗余取消项，不能从其他批次推定这里也节省了重复工作。
 
-
 ### 8.220 fl、fm、fn、fo 与 4037572 检查点
 
 `work/divisor_queue_fl.json`、`work/divisor_queue_fm.json`、`work/divisor_queue_fn.json`、`work/divisor_queue_fo.json` 均为 `certified=16,unresolved=[]`。最新前缀冻结命令为：
@@ -5914,7 +5727,6 @@ python3 scripts/freeze_prefix.py \
 对应 `certified_n=4056430`、连续前缀 4037572、首缺口 4037573、零冲突。前缀 SHA-256 为 `a338c03eb4ad5369c738b69dfae8cadfee236284005281404c2c4874ccc149b0`，收集 SHA-256 为 `c929db9dc9bcfaa911b031d3fb5ac484d19328f348c15bf52934d8e2eaaac866`。该次收集约 **154.883** 秒。
 
 fm 有 5 个原遗留类独立审计，fn 有 4 个，fo 有 8 个；真实冗余取消分别为 1、2、0 项。后续 fp、fq、fr 仍按完整证明标准验收。
-
 
 ### 8.221 fn、fo、fp 与 4041406 检查点
 
@@ -5930,7 +5742,6 @@ python3 scripts/freeze_prefix.py \
 
 fp 的独立审计对应 4041199、4041553、4042095、4042479、4042561、4042751，共十一类；其 3 个真实取消项另行统计，均不计为专项新认证。
 
-
 ### 8.222 fp、fq、fr 与 4045312 检查点
 
 `work/divisor_queue_fp.json`、`work/divisor_queue_fq.json`、`work/divisor_queue_fr.json` 均为 `certified=16,unresolved=[]`。最新前缀冻结命令为：
@@ -5944,7 +5755,6 @@ python3 scripts/freeze_prefix.py \
 对应 `certified_n=4063311`、连续前缀 4045312、首缺口 4045313、零冲突。前缀 SHA-256 为 `2e2cd541d6e4cfd2db6d535c6abd13d8642cd782035718a589193680619c42b6`，收集 SHA-256 为 `eef496dc8809a510367aacd7c204d6e1b4812de572716e91930c155fa9a6000f`。该次收集约 **240.032** 秒。
 
 fq 有 11 个原遗留类独立审计和 6 个真实取消项，fr 有 2 个独立审计类和 3 个真实取消项。后续 fs、ft、fu 仍按完整证明标准验收。
-
 
 ### 8.223 fr、fs、ft、fu 与 4048870 检查点
 
@@ -5960,7 +5770,6 @@ python3 scripts/freeze_prefix.py \
 
 fs 有 2 个原遗留类独立审计，ft 有 4 个，fu 有 9 个；三批各有 2 个真实取消项，均不计为专项新认证。
 
-
 ### 8.224 fv、fw 与 4053110 检查点
 
 `work/divisor_queue_fv.json`、`work/divisor_queue_fw.json` 均为 `certified=16,unresolved=[]`。最新前缀冻结命令为：
@@ -5974,7 +5783,6 @@ python3 scripts/freeze_prefix.py \
 对应 `certified_n=4073180`、连续前缀 4053110、首缺口 4053111、零冲突。前缀 SHA-256 为 `d5880255a90a03b7aba6e4ff8b3707143f6007381231a929467c1179f275c1ba`，收集 SHA-256 为 `1acb1d445b821c6b0412c18707dce291034c81fb77c49cdb2d2c56263a32a319`。该次收集约 **211.879** 秒。
 
 fv 有 3 个原遗留类独立审计和 1 个真实取消项，fw 有 10 个独立审计类且没有取消项。后续 fx、fy、fz 仍按完整证明标准验收。
-
 
 ### 8.225 fx、fy、fz 与 4058500 检查点
 
@@ -5990,7 +5798,6 @@ python3 scripts/freeze_prefix.py \
 
 fx 有 6 个原遗留类独立审计和 3 个真实取消项，fy 有 1 个独立审计类且没有取消项，fz 有 6 个独立审计类和 1 个取消项。后续 ga、gb、gc 仍按完整证明标准验收。
 
-
 ### 8.226 ga、gb 与 4065390 检查点
 
 `work/divisor_queue_ga.json`、`work/divisor_queue_gb.json` 均为 `certified=16,unresolved=[]`。最新前缀冻结命令为：
@@ -6005,7 +5812,6 @@ python3 scripts/freeze_prefix.py \
 
 ga 有 7 个原遗留类独立审计，gb 有 4 个；两批各有 1 个真实取消项，均不计为专项新认证。后续 gc、gd、ge、gf 仍按完整证明标准验收。
 
-
 ### 8.227 gc、gd、ge 与 4068478 检查点
 
 `work/divisor_queue_gc.json`、`work/divisor_queue_gd.json`、`work/divisor_queue_ge.json` 均为 `certified=16,unresolved=[]`。最新前缀冻结命令为：
@@ -6019,7 +5825,6 @@ python3 scripts/freeze_prefix.py \
 对应 `certified_n=4087299`、连续前缀 4068478、首缺口 4068479、零冲突。前缀 SHA-256 为 `a0b8af900640e33c556e7ca9e5ec22237a2adb8de8639c0059a14095a88083de`，收集 SHA-256 为 `a953e80a84d53650177afeb36b9f328456264d1441ad6ab5776829e22c52803f`。该次收集约 **150.149** 秒。
 
 gc 有 1 个原遗留类独立审计，gd 有 7 个，ge 有 2 个；真实冗余取消分别为 2、4、5 项。后续 gf、gg、gh 仍按完整证明标准验收。
-
 
 ### 8.228 立方根缺陷修复、全量复核与放行
 
@@ -6090,7 +5895,6 @@ python3 experiments/finalize_cuberoot_revalidation.py --apply --workers 64
 
 `--apply` 将未选中的受影响旧件移到 `certificates/cuberoot_quarantine/`，保留原路径、哈希和原因，再全量重建收集。只有新 `work/collection.json`、隔离清单和复核报告全部绑定后，才生成 `work/cuberoot_clearance.json`。`scripts/run_search.py` 对含缺陷扫描记录的目录强制检查该放行文件及其收集哈希，因此旧索引不能直接续跑。普通新目录回归不受此历史目录保护规则影响。
 
-
 ### 8.229 4000751 的完整曲线补证
 
 先执行两条 Sage 完整整点枚举。`--expected-rank` 只采用日志中上下界相等的 PARI 秩；饱和指数必须为 1，且必须输出 `INTEGRAL_ENUMERATION_FINISHED`。
@@ -6120,7 +5924,6 @@ python3 experiments/build_high_D_4000751.py
 该命令逐点验证排除原因、生成 `certificates/high_D_4000751_class_check.json`，并调用 `experiments/regress_cube_family.py` 检查前 1000 项及全部 23 个非立方好数、26 组解。最终整编号使用 `experiments/thue_crt_inverted_descent_4000751_cuberoot.gp`，原始输出为 `work/cuberoot_reproofs/000400/4000751_curves_cuberoot.txt`，正式证书为 `work/thue_retries/000400/4000751_fullCuberoot.txt`。
 
 验证要求包括唯一 `SEARCH_OK`、匹配的 `CHUNK_FINISHED`、干净日志、无 `THUE_ERROR/N_ERROR/SEARCH_UNRESOLVED`，以及两条表记录 `K=4762800 points=2` 和 `K=297675 points=4`。`after=1` 不表示未决，最后一个候选已经精确求解。`work/cuberoot_4000751_curves_audit.json` 绑定求解器、族证书、原始输出及正式证书的 SHA-256。
-
 
 ### 8.230 最后补证期间的独立并行搜索
 
@@ -6153,7 +5956,6 @@ wait
 ```
 
 `4000065` 的直接 Thue 和代数代表路径继续在原 `work` 目录执行。新目录的逐编号成功标记仍需与原目录的最后补证、历史隔离和统一收集一起审计，不能直接把它们拼成连续前缀。最终合并时必须核对解集合、重复编号、证明来源及所有哈希。
-
 
 ### 8.231 4000065 的理想/CRT 互素证明
 
@@ -6205,7 +6007,6 @@ python3 experiments/finalize_cuberoot_revalidation.py --apply --workers 64 \
 
 历史回归读取被隔离的旧统计文件时，还必须经 `current_safe_proof(n)` 核对当前索引中的安全来源。旧文件只用于原哈希、原统计和历史耗时审计，不重新加入生产收集，也不以旧 `SEARCH_OK` 代替当前安全证明。
 
-
 ### 8.232 更新版 GPU 搜索与统一证据合并
 
 更新版 GPU 求解器由 `experiments/build_gpu_big_rank_cuberoot.py` 从已修复的曲线逻辑和 GPU 模筛代码生成。8 个 worker 的每个区间仍为 125000 个编号，但使用 32 组 CRT、10000 的分裂素数上限和以下环境参数：
@@ -6233,7 +6034,6 @@ python3 experiments/collect_supplementary_evidence.py \
 ```
 
 该工具重新检查逐编号成功标记、日志、原始见证和 SHA-256；同一编号的失败重试不会覆盖另一条有效证明，多个有效证明的见证取并集。`global_evidence.tsv` 保存每个采用来源的哈希，`global_evidence.solutions.tsv` 保存见证。报告未覆盖全部范围时明确写 `SUPPLEMENTARY_EVIDENCE_NOT_A_RANGE_CERTIFICATE`，不能仅凭分段区间相加就宣布一千万完成。
-
 
 ### 8.233 9750063 的分支拆分与缓存重放
 
@@ -6272,7 +6072,6 @@ python3 experiments/certify_ideal_gcd_9750063.py
 `run_balanced_candidate_scan.py` 和分支队列均使用不可变记录。若需要重跑且原始时间或哈希已经改变，应先保留旧 JSON、原始输出和日志，再生成新记录，不能强行覆盖。最终证书必须核对扫描覆盖、全部 15 个分支原始输出、缓存重放、原始见证及 SHA-256；正式整编号输出为 `work/forward_cuberoot/thue_retries/000975/9750063_fullIdealGCD.txt`。
 
 通用有理代表筛选的整基守卫可通过 `work/primitive_reps_check.gp` 回归：特殊整基下保留原代表，标准整基下排除有理非单位代表，同时保持真实非有理代表的完整解集不变。该守卫只决定能否使用坐标整除性，不代替完整理想覆盖。
-
 
 ### 8.234 多立方分支的通用合成与增量索引
 
@@ -6337,7 +6136,6 @@ python3 experiments/collect_supplementary_evidence.py \
 
 增量模式要求与检查点相同的范围和来源顺序，先核对旧索引哈希，再并行检查新增或变更文件的元数据与原始证明。已选文件失效时会撤销其认证；若另有有效证明则采用替代来源。缺少伴随日志的旧来源以 `log_present=false` 记录，不能误判为未证。
 
-
 ### 8.235 冻结目录的增量收集
 
 若且仅若原 `work` 已完成历史复核、具有匹配的 `cuberoot_clearance.json`，并且当前工作流不再向其中写入证据，可在增量收集时显式冻结它：
@@ -6365,7 +6163,6 @@ OMP_NUM_THREADS=4 ./build/global_mod_filter 10000 256 \
 ```
 
 本次汇总为 `eliminated=0, undecided=9979, cubic=20`。该实验只说明这一模筛在此范围没有排除能力，不替代任何完整证明。
-
 
 ### 8.236 追加八百万搜索段
 
@@ -6396,7 +6193,6 @@ python3 experiments/collect_supplementary_evidence.py \
 
 增量来源列表必须保持旧顺序，只能在末尾追加新目录，不能删除或重排旧目录。`source_roots` 保存完整来源顺序，避免把不同范围的证据误关联。八百万段的初始 `main_ok=0` 仅表示首批尚未完成，不能据此推断其为坏数或已包含在认证集合中。
 
-
 ### 8.237 显式启用完整倒置下降
 
 `4202353` 的成功运行没有设置 `NOINVERT=1`，而是允许求解器尝试完整倒置下降：
@@ -6424,7 +6220,6 @@ python3 experiments/repair_forward_timeouts.py --workers 16 --timeout 1800 \
 ```
 
 默认仍为 `NOINVERT=1`。`--allow-inverted` 仅切换是否允许这一数学路径，不省略任何分支或日志检查；实际采用前应核对是否有倒置成功记录及完整基线。
-
 
 ### 8.238 9000335 的理想/CRT证明
 
@@ -6457,7 +6252,6 @@ python3 experiments/certify_ideal_gcd_composite.py --n 9000335 --D 8
 成功输出应包含 `CRT_SURVIVORS 220 [2]` 和 `NO_PRIMITIVE_SOLUTION`。完整整编号证书为 `certificates/ideal_gcd_split_9000335.json`，覆盖 62 个必要分支且没有解。若理想/CRT留下非有理或单位代表，则不能采用这条互素性结论，必须继续精确求解。
 
 补证器的 `--allow-inverted` 已在小型真实案例上通过参数回归，默认仍保留 `NOINVERT=1`。该参数只决定是否允许倒置下降，不能替代完整理想覆盖或其他必要分支。
-
 
 ### 8.239 4220273 的双曲线证明与输出隔离
 
@@ -6497,7 +6291,6 @@ timeout 1800 ../pari-2.19.0-gmp/Olinux-x86_64/gp-sta -q \
 ```
 
 空整点集必须写为 `return(-1)`。运行前须确保旧 GP 子进程已退出，不能复用仍有其他进程写入的文件名。最终只接受唯一 `SEARCH_OK`、唯一匹配的 `CHUNK_FINISHED`、干净日志、两条 `points=0` 标记以及原始见证复算。交叠文件应保留在 `work/incomplete_outputs`，不能通过截取其中一段来冒充独立运行。
-
 
 ### 8.240 三个完整回退案例与持续补证调度
 
@@ -7055,7 +6848,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5054769 \
 
 `certificates/curve_5054769_comparison.json` 绑定两份完整证明、曲线证书、分析报告及时间比：驱动器约 **13.242807** 倍，GP 约 **13.261741** 倍。这里原路径已经完整结束，因此加速比有有效基线；它仍是单编号测量，不外推为固定全局加速。主证明保持不变，新对照在独立目录，不重复计数。`scripts/regression.py` 新增 `curve_5054769_empty_integral_class` 和 `curve_5054769_complete_speedup_comparison`，同时验证曲线证书、已知见证、两份证明和求解器哈希；完整输出为 `work/curve_5054769_full_regression.log`。最终回归日志明确包含 `curve_5054769_empty_integral_class=true`、`curve_5054769_complete_speedup_comparison=true` 和 `ALL_PARI_REGRESSIONS_PASSED`，内部计时约 **1087.271** 秒，工具墙钟约 **1091.457** 秒；设备脱敏及文档检查均通过。
 
-
 ### 8.257 通用完整曲线表构建器及两个新前沿对照
 
 本节将8.249节的只读分析器推进为可复现的独立求解器构建流程。新组件为 `experiments/build_verified_mordell_solver.py`，基础求解器、派生求解器和证书均保留 SHA-256。它不是在全区间搜索时在线替换 GP 文件，而是为指定 `$n$` 生成单独文件，因而不会改变已经运行的任务。
@@ -7116,7 +6908,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5084421 \
 
 `scripts/regression.py` 新增 `generic_verified_mordell_builder`、`curve_5084421_complete_speedup_comparison`、`curve_5086001_complete_speedup_comparison` 和 `integral_table_certificate_mismatch_rejected`。最后一项在临时目录分别验收新版、旧版整点文本，再将原始整点集篡改为空集，要求加载器拒绝。完整回归输出为 `work/mordell_builder_full_regression.log`；只有日志明确包含这些新增检查和 `ALL_PARI_REGRESSIONS_PASSED`，才视为该版本源码通过。本轮日志明确包含上述全部检查及 `ALL_PARI_REGRESSIONS_PASSED`，内部计时约 **1049.874** 秒，工具墙钟约 **1053.585** 秒，设备脱敏及文档检查均通过。
 
-
 ### 8.258 后续四个真实缺口的完整证明与旧证书兼容边界
 
 在8.257节的流程上继续处理统一证据中的真实缺口，新增6条完整曲线证书：
@@ -7144,7 +6935,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5084421 \
 
 汇总器只扫描每个来源根下的 `thue_retries/`。独立对照目录本身不是自动证据来源；需正式采用时，在重新执行 `retry_actions()` 后以原子硬链接写入 `work/forward_cuberoot/thue_retries/`，若主证明已存在则保留原文件。`5088251` 的新证明按此方式进入统一证据，随后连续前缀正式越过该编号；其余三个编号已有主证明，未覆盖。另一次手工增量汇总因等待正常持锁的前一次汇总而超时，没有修改检查点，也没有以此判坏任何编号。
 
-
 ### 8.259 自动曲线队列、严格秩0路径与大参数边界
 
 `experiments/run_mordell_frontier.py` 将8.257和8.258节的步骤组成单编号队列。输入为明确的 `$n$` 列表，不使用搜索结果缓存代替证明。每个任务依次执行：读取直接下降类、独立复算 PARI 秩、检查精确秩与生成元数量、独立 Sage 饱和及完整整点枚举、逐点回代、构建独立选择性求解器、复核 `$n=3,4,20$` 的四组见证、运行整编号严格证明、原子采用主证明。采用时先写日志再写证明，使用不覆盖已有文件的硬链接；若另一任务已经写入主证明，则保留它并核对两组解集。队列返回 `ALREADY_CERTIFIED` 时不重复计算。
@@ -7167,7 +6957,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5084421 \
 `5119297` 的 `$K=78621605322627$` 秩界为 `$[0,2]$`，同样不能进入饱和枚举流程。回归中的 `rank_bounds_or_generator_shortage_rejected` 明确要求这类输入被拒绝；`rank0_large_curve_complete_badness` 验证超大参数秩0证书、已知见证和完整整编号证明；`generic_verified_mordell_frontier_queue` 及两个 `curve_<n>_queue_complete_badness` 检查验证自动队列。完整回归输出为 `work/mordell_rank0_queue_full_regression.log`，必须明确出现新增检查和 `ALL_PARI_REGRESSIONS_PASSED`，并通过设备脱敏与文档检查。最终日志明确包含全部新增检查及 `ALL_PARI_REGRESSIONS_PASSED`，内部计时约 **1071.549** 秒，工具墙钟约 **1074.607** 秒，设备脱敏及文档检查均通过。
 
 另启动 `experiments/run_mordell_frontier_continuous.py`，以两路 worker 监测主路径仍未完成、没有活动求解且不在已认证区间中的编号。它记录未决原因及源文件状态，只有源输出或独立秩证据变化才重试；不直接判坏，也不代替统一汇总。`--once --dry-run` 已验证调度入口，输出为 `work/mordell_frontier_continuous_dry_run.json`。启动时 `selected_n=[]`，故这次空选择不是新增证明。持续状态保存在 `work/mordell_frontier_continuous.json`，实际完成的任务仍须经过与前述相同的整编号验收和原子采用。
-
 
 ### 8.260 显式候选证据的快速原子合并
 
@@ -7207,7 +6996,6 @@ flock -n work/candidate_checkpoint_watch.lock \
 
 包含旧候选跳过、伪造候选拒绝和空文件撤销检查的完整 `make smoke` 已通过。`work/candidate_checkpoint_skip_full_regression.log` 明确包含 `candidate_checkpoint_fast_path` 和 `ALL_PARI_REGRESSIONS_PASSED`，内部计时约 **1017.816** 秒，工具墙钟约 **1021.380** 秒；设备脱敏及文档检查均通过。
 
-
 ### 8.261 同编号并发竞态的隔离与跨进程防重
 
 持续曲线调度器曾在 `5174499` 的状态中出现两个相同活动编号，并实际启动两个使用同一派生求解器的 GP 进程。发现后立即停止辅助调度，主 CPU/GPU 搜索、困难补证和快速证据合并未停止。调度器停止后，两个 `timeout` 及其 GP 子进程成为孤儿进程，继续按已核实的 PID 终止，避免它们继续写中间文件。
@@ -7241,7 +7029,6 @@ flock -n work/candidate_checkpoint_watch.lock \
 
 `5170285` 以及随后选取的 `5173741`、`5173361`、`5176555` 在队列启动前已由其他路径认证，故返回 `ALREADY_CERTIFIED`，不重复计数。`5173741` 的独立大参数曲线 `$K=11563601443954992$` 虽然可严格确定为秩0，也不需要为该编号再跑一次完整对照。
 
-
 ### 8.263 秩0案例5208785与主路径案例5209265
 
 完成防重修复后，队列继续从后续分片选取未排队编号。`5208785` 的下降类对应 `$K=3255772941147$`。独立 PARI 证据为 `TARGET_K 3255772941147 [0, 0, 0, []]`，即严格代数秩0；Sage 挠群平凡，空基完整整点枚举约 **0.030** 秒并明确结束，证书为 `certificates/mordell_K3255772941147_5208785_integral.json`。
@@ -7251,7 +7038,6 @@ flock -n work/candidate_checkpoint_watch.lock \
 `5209265` 的一条相关曲线 `$K=29307357187443$` 为精确秩1但没有返回生成点，因此曲线队列不能据此生成饱和基或完整整点表。主困难队列随后通过完整第四版路径在约 **81.916** 秒内完成，解集为空，证明 SHA-256 为 `2c0ec1dae1371400d769111a73058afe12684c2d3f6114a4927f2eec9e3b2ba3`。这里使用已有的完整主证明，不为了曲线方法重复计算，也不把缺生成元解释为无解。
 
 `5207569` 和 `5209297` 在辅助任务启动前已经认证，返回 `ALREADY_CERTIFIED`；`5207749` 和 `5209751` 被主队列接手，返回 `ACTIVE_IN_MAIN_SCHEDULER_NOT_DUPLICATED`。这些状态都不是失败，也不构成重复认证。`5208785` 的旧输出没有完整基线，因此不计算加速比。当前工作继续遵循“先检查活动任务、单编号加锁、完整证明、原子采用、统一复验”的顺序。
-
 
 ### 8.264 521分片的两份新证明与启发式找点边界
 
@@ -7267,7 +7053,6 @@ flock -n work/candidate_checkpoint_watch.lock \
 
 上述两条曲线的启发式搜索原件为 `work/mordell_5217169_heuristic_gens.txt` 和 `work/mordell_5209265_heuristic_gens.txt`。两次 `gens(proof=False)` 均在180秒上限内结束，输出只有开始标记，没有返回非挠点，因此没有取得饱和基、完整整点集或新曲线证书，也没有用于判坏。后者对应已经由主路径完成判定的 `5209265`，仅用于研究生成元搜索，不改变该编号的既有证明。
 
-
 ### 8.265 522分片的四份完整证明
 
 本批从522分片选取未进入主困难队列的编号，两路并行完成四份严格坏数证明。所有派生求解器均先保留 `$n=3,4,20$` 的四组见证，再完成整编号复算，最终解集均为空。
@@ -7280,7 +7065,6 @@ flock -n work/candidate_checkpoint_watch.lock \
 因此 `5221369`、`5221505`、`5223419`、`5223149` 均为**坏数**。队列报告为 `work/mordell_frontier_queue_522_shard.json`，四份主证明均原子采用。快速合并时三份作为新认证计入，另一份已被常规汇总收录；`work/curve_522_shard_collection.log` 中 `newly_certified_n=3`，没有把四份简单相加为四个新增编号。旧输出没有构成完整基线，故不计算加速比。
 
 `5221807` 的 `$K=81801805035747$` 秩界为 `$[0,2]$`，没有足够生成元，未形成完整曲线证书，也未据此判坏。该编号继续留给完整主求解路径处理。
-
 
 ### 8.266 522分片第二批与部分曲线表方法
 
@@ -7303,7 +7087,6 @@ flock -n work/candidate_checkpoint_watch.lock \
 
 `5225041` 的唯一相关曲线 `$K=81903160355043$` 秩界为 `$[0,2]$`，没有可插入的完整表，仍不能使用这条曲线路径，继续留给完整主求解路径。
 
-
 ### 8.267 523分片的两份新证明
 
 部分表与完整后备路径继续处理523分片，得到两份完整坏数证明。
@@ -7316,7 +7099,6 @@ flock -n work/candidate_checkpoint_watch.lock \
 
 `5236433` 和 `5239295` 没有任何可用的完整曲线表，不能以部分分析判坏；`5236999` 由主队列接手并跳过，未重复启动求解。
 
-
 ### 8.268 5241241的秩0证明与5241727的超时边界
 
 `5241241` 的 `$K=11867302319074992$` 被 PARI 严格确定为秩0，Sage 挠群平凡，完整整点集为空。派生选择性求解器保留 `$n=3,4,20$` 的全部见证，整编号输出 `SEARCH_OK 5241241 base=111 strong=75 ne=1157 after=0 inverted=0 time=44376`，解集为空，因此是**坏数**。驱动器约 **44.632** 秒，证明 SHA-256 为 `449202583aa6636d20e498385220f6b2f513c29792a34186aa38bdeda96b3f9d`，求解器 SHA-256 为 `c133b1d372377c5f8da7725fdef71c2a3607d1516a6d55d1bce9ec9331ad9f00`。主证明由队列原子采用，常规汇总随后收录，显式合并没有重复计数。
@@ -7324,7 +7106,6 @@ flock -n work/candidate_checkpoint_watch.lock \
 `5241727` 的曲线证书和整编号计算不是同一件事。虽然 `$K=1284476592$` 取得了精确秩1及完整整点枚举，其他未覆盖分支仍须执行完整 Thue。实际输出先进入 `D=9261`，随后进入 `D=21952`，在 **1200.053** 秒达到本任务上限，没有唯一 `SEARCH_OK` 和匹配的 `CHUNK_FINISHED`。严格报告为 `UNRESOLVED_NOT_A_CERTIFICATE`，中间文件 SHA-256 为 `8a42c3bfd279ea55e22450709957a8a18de20e27bd450e324927dfe34d579542`。该文件没有用于判坏，也未被当成“搜索很久所以无解”的证据。
 
 超时后，主困难队列已经接手 `5241727`，因此没有另行启动重复的高精度任务。`5242351` 已认证并跳过，`5242927` 由主队列接手并跳过；`5242735`、`5241937`、`5242511` 没有可用的完整曲线表，同样不据此判坏。这个案例再次说明部分表只消去已解决分支，最终证明必须覆盖全部原始分支。
-
 
 ### 8.269 5247871、5248721、5248001的完整证明
 
@@ -7338,7 +7119,6 @@ flock -n work/candidate_checkpoint_watch.lock \
 
 `5248001` 是部分表路径的第二个实际整编号案例。它说明未覆盖类不会因为只插入了一张曲线表而被省略；`after=0` 和空解集是在全部原始分支完成后才得到的。本批没有完整基线用于比较加速，因此不声称这些较慢任务比原路径更快。
 
-
 ### 8.270 525分片的四份完整证明
 
 本批与慢缺口并行完成四份坏数证明，均先通过 `$n=3,4,20$` 的全部见证，再完成整编号严格复算，最终解集为空。
@@ -7349,7 +7129,6 @@ flock -n work/candidate_checkpoint_watch.lock \
 - `5254199`：`$K=4064688$` 为精确秩1，完整整点集有两个点，均无合法回代。输出 `base=343,strong=140,ne=2608,after=0,inverted=0,time=41132`，驱动器约 **42.876** 秒。证明 SHA-256 为 `b3762b6ebf922504c9178e73959889f5d14035b6af846211e03ea22385c8d293`。
 
 四份主证明由队列原子采用，记录为 `work/mordell_frontier_queue_525_shard.json`。`5252241` 由主队列接手并跳过；`5252209` 没有可用的完整曲线表，未据此判坏。旧输出不构成完整基线，不计算加速比。
-
 
 ### 8.271 5241727的完整曲线表与高精度重证流程
 
@@ -7384,7 +7163,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
 
 `scripts/regression.py` 新增 `curve_5241727_all_curves_complete_badness`，检查五类均由四张完整证书覆盖、秩证据哈希、已知见证、4096位精度、最终空解集、证明与求解器哈希，以及 `$ \delta=7,12,21,28,84$` 均为 `unresolved=[]`。完整回归输出为 `work/curve_5241727_all_full_regression.log`，必须明确出现该检查和 `ALL_PARI_REGRESSIONS_PASSED`，并通过设备脱敏及文档检查。最终日志明确包含 `curve_5241727_all_curves_complete_badness=true` 和 `ALL_PARI_REGRESSIONS_PASSED`，内部计时约 **1033.270** 秒，工具墙钟约 **1038.038** 秒，设备脱敏及文档检查均通过。
 
-
 ### 8.272 526分片的三份完整证明
 
 本批得到三份坏数证明，均以 `$n=3,4,20$` 的全部见证作前置检查，整编号最终解集为空。
@@ -7395,7 +7173,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
 
 三份主证明由队列原子采用，记录为 `work/mordell_frontier_queue_526_shard.json`。`5264251`、`5264977`、`5266159`、`5260561` 已认证并跳过，没有重复计算。旧输出不构成完整基线，不计算加速比。
 
-
 ### 8.273 5272993的秩1完整证明
 
 `5272993` 的 `$K=5288976432$` 为精确秩1，独立 PARI 返回有理生成点，Sage 饱和和完整整点枚举均为完成状态，整点集为空。派生选择性求解器通过 `$n=3,4,20$` 的全部见证。
@@ -7403,7 +7180,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
 整编号输出 `SEARCH_OK 5272993 base=340 strong=148 ne=2336 after=0 inverted=0 time=45822`，解集为空，因此 `5272993` 是**坏数**。驱动器约 **48.994** 秒，证明 SHA-256 为 `2d0ad9f0b625d0fc18751bcde864a3723ac48d5c806190bd8e8d2354ef10e111`，求解器 SHA-256 为 `26660b93a0aa26762a0231942c040b9fe94c967a621ed7b18b1c24283672b7a1`。主证明由队列原子采用，记录为 `work/mordell_frontier_queue_527_shard.json`，随后经快速检查点合并复核。
 
 `5271209`、`5270249`、`5270865`、`5270131` 已由其他路径认证并跳过；`5272783` 没有可用的完整曲线表，未据此判坏。旧输出不构成完整基线，不计算加速比。
-
 
 ### 8.274 527分片第二批的三份完整证明
 
@@ -7415,7 +7191,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
 
 三份主证明由队列原子采用，记录为 `work/mordell_frontier_queue_527_shard2.json`。`5273039` 已认证并跳过；`5276865` 和 `5275001` 没有可用的完整曲线表，未据此判坏。旧输出不构成完整基线，不计算加速比。
 
-
 ### 8.275 5278033与5276671的秩0证明
 
 `5278033` 的 `$K=83572897047267$` 为严格秩0，挠群平凡，完整整点集为空。整编号输出 `SEARCH_OK 5278033 base=51 strong=37 ne=55 after=0 inverted=0 time=42489`，解集为空，驱动器约 **43.167** 秒，证明 SHA-256 为 `62c679ff7a5e4c0b97fc47d740b18fc66744548a38e04aa7e40a35b6ad5a93e2`。
@@ -7423,7 +7198,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
 `5276671` 的 `$K=83529770526723$` 同样为严格秩0，空基完整整点枚举约 **0.011** 秒并明确结束。整编号输出 `SEARCH_OK 5276671 base=144 strong=74 ne=247 after=0 inverted=0 time=263603`，解集为空，驱动器约 **266.381** 秒，证明 SHA-256 为 `953f03daca4971c3fbe06d0413b472f8cf3b93e6bd23f0bd62a94baf9a8aa097`。
 
 二者均为**坏数**。派生求解器均先保留 `$n=3,4,20$` 的全部见证，主证明由队列原子采用，记录为 `work/mordell_frontier_queue_527_shard3.json`。`5277071`、`5271857` 已认证并跳过；`5279727`、`5276911` 没有可用的完整曲线表，未据此判坏。旧输出不构成完整基线，不计算加速比。
-
 
 ### 8.276 528分片的五份完整证明
 
@@ -7437,7 +7211,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
 
 五份主证明由队列原子采用，记录为 `work/mordell_frontier_queue_528_shard.json`。`5282751` 没有可用的完整曲线表，未据此判坏。旧输出不构成完整基线，不计算加速比。
 
-
 ### 8.277 528分片第二批的五份完整证明
 
 本批五项均为精确秩1曲线，独立 Sage 饱和和完整整点枚举均完成。整编号解集均为空，因此都是**坏数**。
@@ -7450,7 +7223,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
 
 五项均以 `$n=3,4,20$` 的全部见证作前置检查，主证明由队列原子采用，记录为 `work/mordell_frontier_queue_528_shard2.json`。快速合并实际新增3个认证，另外两份由常规汇总收录，见 `work/curve_528_shard2_collection.log`。`5281409`、`5281009` 已认证并跳过。旧输出不构成完整基线，不计算加速比。
 
-
 ### 8.278 5289473的秩2完整证明
 
 `5289473` 的 `$K=1087212$` 为精确秩2，两个独立生成点饱和成功，完整整点集有两个点，均不能合法回代。派生选择性求解器保留 `$n=3,4,20$` 的全部见证。
@@ -7458,7 +7230,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
 整编号输出 `SEARCH_OK 5289473 base=109 strong=79 ne=199 after=0 inverted=0 time=59023`，解集为空，因此 `5289473` 是**坏数**。驱动器约 **64.177** 秒，证明 SHA-256 为 `c7789812f391a30e0ac525685bbcf34db0f146c765fe5f71f1be43eec5028d9a`，求解器 SHA-256 为 `3522e3ec927639739a919f60b1d716dee85b52dd96d28297b8aefc4632d6221e`。主证明由队列原子采用，记录为 `work/mordell_frontier_queue_528_shard3.json`。
 
 `5284351`、`5284879`、`5288575`、`5281739`、`5285073`、`5288705` 已认证并跳过，没有重复计算。旧输出不构成完整基线，不计算加速比。
-
 
 ### 8.279 5293745、5294753与多曲线部分表5292433
 
@@ -7470,7 +7241,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
 
 三者均为**坏数**，主证明由队列原子采用，记录为 `work/mordell_frontier_queue_529_shard.json`。`5291969`、`5290055` 已认证并跳过；`5293861`、`5294479` 没有可用的完整曲线表，未据此判坏。旧输出不构成完整基线，不计算加速比。
 
-
 ### 8.280 5299291与5297663的秩1完整证明
 
 `5299291` 的 `$K=24972023088$` 为精确秩1，独立饱和和完整整点枚举均完成，整点集为空。整编号输出 `SEARCH_OK 5299291 base=459 strong=210 ne=3510 after=0 inverted=0 time=50766`，解集为空，驱动器约 **52.252** 秒，证明 SHA-256 为 `b429ef5fe202393656a2b4b6f9b27a3a20e94c8591bf41dc3dd3254b4bc382c6`。
@@ -7478,7 +7248,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
 `5297663` 的 `$K=140603148$` 为精确秩1，完整整点集为空。整编号输出 `SEARCH_OK 5297663 base=251 strong=131 ne=403 after=0 inverted=0 time=55103`，解集为空，驱动器约 **56.402** 秒，证明 SHA-256 为 `d80fe7c9eab48cb590d1ee231d8a418f09bc9503b0cd556124dfb5382e7cfa0c`。
 
 二者均为**坏数**，主证明由队列原子采用，记录为 `work/mordell_frontier_queue_529_shard2.json`。`5295679`、`5295553`、`5292673` 已认证并跳过；`5297039`、`5298673` 没有可用的完整曲线表，未据此判坏。旧输出不构成完整基线，不计算加速比。
-
 
 ### 8.281 530分片的六份完整证明
 
@@ -7492,7 +7261,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5241727 \
 - `5302313`：`$K=1939248$` 为精确秩1、空整点集。输出 `base=33,strong=23,ne=38,after=0,inverted=0,time=38179`，驱动器约 **38.559** 秒，证明 SHA-256 为 `1a2ecb2fdfd0d8fe621127d1bad51a3db1310430e490df4fd075d2b67afc7180`。
 
 六份主证明由队列原子采用，记录为 `work/mordell_frontier_queue_530_shard.json`。显式快速合并重新读取全部六份原文并逐份复验，日志为 `work/curve_530_shard_collection.log`；结果显示 `skipped_unchanged_certified=6`，因为常规全量汇总已先行收录，并非证明丢失。`scripts/regression.py` 对六项逐一检查曲线清单、缺失证书边界、原始整编号证明、哈希、解集和四组已知见证。
-
 
 ### 8.282 原始未决输出的持续曲线调度
 
@@ -7521,13 +7289,11 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_mordell_raw_continuous.py \
 
 回归新增 `raw_mordell_frontier_discovers_unscheduled_numbers`、`raw_mordell_frontier_explicit_solver_environment`、`raw_mordell_frontier_skips_locally_completed` 与 `raw_mordell_frontier_primary_reuse_prevents_source_switch`，覆盖历史之外的原始候选、空未决表排除、活动及已认证编号排除、暂缓来源变化重试、本地完成去重、显式运行环境和主证明复用。最终完整回归日志为 `work/raw_mordell_primary_reuse_full_regression.log`，逐项检查名及 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现，内部计时约 **1059.587** 秒，工具墙钟约 **1063.628** 秒；两项实际下降解检查也通过，设备脱敏及文档检查通过。这只是回归耗时，不是全量搜索耗时。
 
-
 ### 8.283 秩1缺生成元曲线的限时补充试验
 
 `5313215` 的另一条曲线 `$K=30488673927123$` 为精确秩1，但默认 `ellrank` 不返回生成点。`ellheegner` 在240秒上限内没有找到点，退出码124；`ellrank(E,10)` 正常结束但仍返回 `[1, 1, 2, []]`，没有生成元；`ellrank(E,100)` 在300秒上限内同样未完成。另一未认证暂缓候选 `5334673` 的 `$K=768385872457083$` 也采用短时 `ellrank(E,10)`，约 **5.652** 秒正常结束，仍为 `[1, 1, 0, []]`。
 
 原始输出分别保存在 `work/heegner_K30488673927123.txt/.log`、`work/rank_effort10_K30488673927123.txt/.log`、`work/rank_effort100_K30488673927123.txt/.log` 和 `work/rank_effort10_K768385872457083.txt/.log`。这些结果都没有提供数量足够的独立生成元，不能构造饱和基或完整整点集，均未用于分类。`5313215` 的判定继续依赖已经严格验收的“部分曲线表＋完整 Thue 后备”整编号证明，不受上述补充试验影响。
-
 
 ### 8.284 完整原始下降证明优先复用与重复补算审计
 
@@ -7538,7 +7304,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_mordell_raw_continuous.py \
 回归 `raw_mordell_frontier_complete_fulldescent_reuse` 强制将后续曲线入口设为异常，验证这个真实 `after=1` 文件直接复用且哈希一致，同时保留其余116份不完整来源的后续证明边界。完整项目回归日志为 `work/raw_mordell_fulldescent_reuse_full_regression.log`，该检查名及 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现；内部计时约 **1038.562** 秒，工具墙钟约 **1041.932** 秒。两项实际下降解检查、设备脱敏及文档检查均通过。这只是回归耗时，不是全量搜索耗时。
 
 另对 `5343473` 的 `$K=7481711163$` 做 `ellrank(E,10)`，约 **2.174** 秒正常结束，秩界仍为 `$[0,2]$`，见 `work/rank_effort10_K7481711163.txt/.log`。本地 Sage 没有四下降模块，`three_selmer_rank()` 明确依赖 Magma，而当前环境未安装 Magma，故没有用三 Selmer 方法得到新的秩界。工具缺失、秩界不定和超时均未用于分类；此编号的完整结论只来自上述已验收的整编号原始证明。
-
 
 ### 8.285 原始完整下降证明的快速持续汇总
 
@@ -7572,7 +7337,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_raw_complete_checkpoint
 
 回归新增 `raw_complete_candidate_discovery`、`raw_complete_dry_run_preserves_checkpoint` 与 `raw_complete_all_per_n_suffixes`，覆盖合法完整文件、错误文件、缺结束标记文件、无成功文件、已认证排除、`_fulldescent16` 与其他后备后缀、非数字文件名排除及干跑禁止合并。定向检查日志为 `work/raw_complete_checkpoint_targeted_regression.log`，最终全后缀完整项目回归日志为 `work/raw_complete_all_suffixes_full_regression.log`；三个检查名及 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现。内部计时约 **1055.838** 秒，工具墙钟约 **1059.017** 秒，两项实际下降解检查、设备脱敏及文档检查均通过。这只是回归耗时，不是全量搜索耗时。
 
-
 ### 8.286 Simon与Heegner补点试验的边界及5382911的独立完整证明
 
 为探索秩证据不足的曲线，先以 `$K=7481711163$` 验证 Sage 的 `simon_two_descent()`，约 **1.350** 秒返回 `$ (0,2,[])$`，没有改善原来的秩界 `$[0,2]$`。随后在未决候选 `5382911` 上尝试两条曲线：
@@ -7584,7 +7348,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_raw_complete_checkpoint
 
 在补点试验期间，其他完整路径独立完成了 `5382911`。正式证明为 `work/forward_cuberoot/thue_retries/000538/5382911_fullCuberoot.txt`，输出 `SEARCH_OK 5382911 base=1367 strong=344 ne=1548 after=0 inverted=0 time=106509`，解集为空，因此 `5382911` 是**坏数**。统一 `inspect_source()` 再次验收通过，证明 SHA-256 为 `41c17583f2bf6fe25d69aa431a37f17e2a4e76554346f2a37da38f1de5480e4d`。这是完整整编号路径的成功，不能记作 Simon、Heegner 或完整曲线表的成功，也不重复计算认证数量。
 
-
 ### 8.287 检查点锁与并行哈希复验的实测边界
 
 对快速汇总做分阶段计时，日志为 `work/raw_complete_checkpoint_timing_probe.log`。本次1831份候选的文件扫描约 **1.451** 秒，检查点锁等待约 **28.545** 秒，索引读取约 **13.012** 秒，原子提交约 **17.693** 秒，提交后复验约 **32.384** 秒，锁内总计约 **72.964** 秒；整个真实合并约 **109.437** 秒，新增 **1822** 个认证，拒绝候选为空。可见候选扫描不是主要瓶颈，大索引读写、复验及多路收集器的锁排队才是主要成本。
@@ -7592,7 +7355,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_raw_complete_checkpoint
 随后实验把 SHA-256 与逐行索引、见证复验重叠执行，没有删除任何检查。真实基准 `work/parallel_checkpoint_validation_benchmark.log` 中，`validate_checkpoint` 约 **32.054** 秒，`load_checkpoint` 约 **12.526** 秒，与先前串行测量基本相同，不能据此宣称加速。两次操作的工具总墙钟约 **723.865** 秒，而净计算合计约 **44.580** 秒；其余主要是锁等待和排队，进程状态也实际观察到 `locks_lock_inode_wait`。
 
 该实验的结论是并行哈希本身不是有效全局加速手段，不能通过省略索引复验或绕开检查点锁来提速。完整项目回归日志为 `work/parallel_checkpoint_validation_full_regression.log`，用于确认并行实现的断言、哈希和证据语义不变；`ALL_PARI_REGRESSIONS_PASSED` 已实际出现，内部计时约 **1036.874** 秒，工具墙钟约 **1039.911** 秒，两项实际下降解检查、设备脱敏及文档检查均通过。长期求解队列不因为这一无实质收益的实验而重启。
-
 
 ### 8.288 不可变快照上的乐观检查点合并实验
 
@@ -7603,7 +7365,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_raw_complete_checkpoint
 回归使用真实 PARI 小编号证明覆盖三种情况：`optimistic_checkpoint_concurrent_rebase` 验证另一写入器新增的认证不会丢失，`optimistic_checkpoint_stale_failure_revalidated` 验证扫描后的修复能重新被接受，`optimistic_checkpoint_stale_acceptance_rejected` 验证已认证文件随后损坏时会撤销同源认证。初次测试发现空文件未生成失效记录的问题，已修正并复测，见 `work/optimistic_checkpoint_targeted_regression.log`。
 
 真实旁路试运行 `work/optimistic_checkpoint_pilot.log` 从 **5,473,765** 个认证、连续前缀 **5,414,950** 的基线开始，最终得到 **5,476,232** 个认证、连续前缀 **5,417,806**，冲突为空，检查点自验通过，临时文件全部清理。工具总墙钟约 **775.873** 秒，函数计时约 **773.449** 秒。该结果只证明真实规模上的合并正确性，不能把单路总耗时当成加速比；是否减少其他汇总器的锁等待仍须生产并发对照。当前组件尚未替换常规汇总，完整项目回归日志为 `work/optimistic_checkpoint_full_regression.log`；三项竞态检查名及 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现，内部计时约 **1032.455** 秒，工具墙钟约 **1035.344** 秒，两项实际下降解检查、设备脱敏及文档检查均通过。
-
 
 ### 8.289 生产并发试点与可选乐观汇总入口
 
@@ -7623,7 +7384,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_supplementary_evidence.
 
 默认启用后约 **1548.092** 秒的观察窗内，快速通道完成15轮，新增 **5920** 个认证，相邻轮次最大间隔约 **120.516** 秒，未再出现此前数百秒的长停滞，所有已提交检查点均无冲突。候选量和困难编号分布随时间变化，该观察窗只用于说明锁等待改善，不换算成固定全局加速比。默认乐观路径保留，`--no-optimistic` 可回退。
 
-
 ### 8.290 锁外不可变快照复验
 
 `validate_checkpoint()` 需要重新读取完整索引和见证表，前述实测通常占锁内时间的重要部分。新增 `validation_snapshot()` 与 `validate_snapshot()`：在检查点锁内、当前代原子提交完成后，为该代报告、索引及见证表建立唯一硬链接快照，然后释放锁，再对快照执行原有完整复验。验证结束后删除三个临时路径；验证异常同样保留为异常，不改变“先提交、后复验”的错误处理。
@@ -7633,7 +7393,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_supplementary_evidence.
 `merge_candidates()`、乐观合并和常规全量/增量入口均已接入该机制。回归 `validation_snapshot_survives_later_commit` 先建立一代快照，再提交下一代并删除原索引，确认快照仍能按原代际通过完整复验；`candidate_validation_runs_outside_lock` 在复验入口以非阻塞方式取得检查点锁，若仍在锁内则测试立即失败。两项测试及快照清理见 `work/validation_snapshot_targeted_regression.log`，完整项目回归日志为 `work/validation_snapshot_full_regression.log`；两个检查名及 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现，内部计时约 **991.220** 秒，工具墙钟约 **994.345** 秒，两项实际下降解检查、设备脱敏及文档检查均通过。这些改动减少锁占用，但不减少哈希、来源结构、区间、计数或原始立方和见证检查。
 
 真实计时 `work/validation_snapshot_timing_probe.log` 中，索引读取约 **9.923** 秒，原子提交约 **8.748** 秒，检查点锁持有约 **23.135** 秒，锁外完整复验约 **29.789** 秒；复验入口非阻塞取锁成功，合并新增1个认证且检查点自验通过。此前对照的锁内总计约 **72.964** 秒来自不同候选量和系统负载，不能直接换算加速比。两路持续收集器已停止旧进程并以锁外复验版本恢复，常规新收集进程也会加载该实现。
-
 
 ### 8.291 新曲线证书触发暂缓编号重评
 
@@ -7653,20 +7412,17 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_supplementary_evidence.
 
 项目已有的 `validate_balanced_split_certificates()` 又逐份审查了9份平衡证书，目标结果为 `BALANCED_SPLIT_AUDIT_OK`、`branches=61`、`newly_certified=true`，见 `work/balanced_split_5447681_targeted_review.log`。完整 `make review` 在更早的历史阶段因缺少 `certificates/search_index.tsv.gz` 而停止，错误为 `FileNotFoundError`，与本证书的正确性无关；没有用缺失文件或未经核验的替代文件掩盖该问题。
 
-
 ### 8.292 5447543的普通完整证明与独立覆盖对照
 
 `5447543` 的普通补证在约 **237.821 GP 秒**完成，输出 `base=28,strong=22,ne=152,after=0,inverted=0`，唯一 `SEARCH_OK` 和 `CHUNK_FINISHED`，解集为空，因此是**坏数**。正式输出为 `work/inverse_alarm_v4_frontier_reproof/000544/5447543_cuberoot.txt`，统一 `inspect_source()` 验收通过。此时不需要再运行全平衡分支队列。
 
 独立覆盖扫描 `work/balanced_candidate_scan_5447543.json` 也已通过 `validate_scan()`，给出相同的 `base=28`、`strong=22`，但计数为 `ne=162,after=1`，与普通路径的 `ne=152,after=0` 不同。两条路径的候选筛选和计数口径不能混用；分支覆盖的一致性由 `base`、`strong` 检查，`ne`、`after` 差异单独保留，不能据此宣称所有计数一致或据此认定遗漏分支。扫描本身也不代替上述普通完整证明。
 
-
 ### 8.293 5447679长时未决后的普通完成与避免无效改道
 
 `5447679` 曾在普通路径运行约20分钟时停在 `$D=4096$，且有一条缺生成元的曲线类，因此先生成独立平衡覆盖扫描，准备必要时切换到平衡路径。普通路径随后继续完成，最终输出 `base=211,strong=64,ne=1954,after=1,inverted=1,time=1424336`，约 **1424.336 GP 秒**，唯一 `SEARCH_OK` 和结束标记，解集为空，因此是**坏数**，没有再启动全平衡队列。
 
 独立扫描 `work/balanced_candidate_scan_5447679.json` 给出 `base=211,strong=64,ne=1970,after=2,time=126350`，与普通路径的分支覆盖计数 `base`、`strong` 一致，但 `ne`、`after` 不同。该案例说明早期停顿不能单独作为改道依据；应在比较普通路径进展后再投入全分支计算。独立扫描用于覆盖对照，最终判定仍来自普通完整输出，候选计数差异不解释为遗漏分支。
-
 
 ### 8.294 全量源存在性检查的并行化与实测
 
@@ -7678,13 +7434,11 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_supplementary_evidence.
 
 首次调用曾因包装器未转发 `workers` 报 `TypeError`，临时快照已清理，随后重新运行成功，错误原件保留为 `work/global_evidence_parallel_snapshot_audit_interface_error.log`。完整项目回归日志为 `work/parallel_snapshot_audit_full_regression.log`，`ALL_PARI_REGRESSIONS_PASSED` 已出现，内部计时约 **966.260** 秒，工具墙钟约 **969.134** 秒，两项实际下降解检查、设备脱敏及文档检查均通过。
 
-
 ### 8.295 5451473的普通证明与取消的冗余预扫描
 
 `5451473` 的普通补证在约 **455.590 GP 秒**完成，输出 `base=221,strong=108,ne=8940,after=0,inverted=0`，唯一 `SEARCH_OK` 和 `CHUNK_FINISHED`，解集为空，因此是**坏数**。统一 `inspect_source()` 验收的原始输出 SHA-256 为 `c59fa8b7229ab7d928ec1a5e7694416d429904d9a4de2a7fe09ddd0f5d8bbdf4`，位于 `work/inverse_alarm_v4_frontier_reproof/000545/5451473_cuberoot.txt`。
 
 预扫描启动时普通路径尚未完成，原本用于判断是否值得切换平衡路径。主证明完成后，该预扫描被停止，残留的两个子进程也已结束。它只有 `REDUCED`、初始化和 `CHUNK_FINISHED`，没有 `FILTER_OK` 或完整分支清单，故不是有效覆盖证明。相关 `.txt/.log/.gp` 原件已移入 `work/incomplete_outputs/balanced_candidate_scan_5451473.*`，没有用于分类，也没有启动全平衡队列。
-
 
 ### 8.296 外部来源快照与9000503的空曲线整编号证明
 
@@ -7695,7 +7449,6 @@ GPU 未决记录中的 `9000503` 用普通 CPU 完整求解器运行1200秒仍�
 最终整编号输出为 `SEARCH_OK 9000503 base=126 strong=57 ne=1131 after=0 inverted=0 time=124965`，含 `MORDELL_INTEGRAL_TABLE K=21482928 points=0`，且 `$ \delta=3$` 的下降类变为 `unresolved=[]`。解集为空，因此 `9000503` 是**坏数**。GP 时间约 **124.965** 秒，驱动器约 **126.738** 秒，未复用已有整编号输出。证明 SHA-256 为 `a059043d9ad27796702cd149a5969cfeda4ccf25c15833eaf3280626324e8ebc`，求解器 SHA-256 为 `e5aa0aef69c7a5d4e4fdf14a41a8e9c77d9a6d1cfbed726965aa8f50bff86b11`。
 
 `9000503` 已原子采用，`work/mordell_9000503_external_collection.log` 记录新增1个认证，当时全局 `certified_n=5580266`、`contiguous_prefix=5455310`。普通1200秒超时不能作为完整加速基线，故不计算加速比。`external_mordell_9000503_complete_badness` 已加入 `scripts/regression.py`，检查快照、清单、四组见证、解集、最终计数及证明和求解器哈希；完整回归日志为 `work/external_mordell_9000503_full_regression.log`，该检查名及 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现，内部计时约 **976.255** 秒，两项实际下降解检查、设备脱敏及文档检查均通过。另一试点编号 `9000721` 的普通超时仍不构成判定。
-
 
 ### 8.297 9000721的D8分支完成与全平衡覆盖队列
 
@@ -7721,12 +7474,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_candidate_checkpoint.py
 
 证书为 `certificates/balanced_split_9000721.json`，`newly_certified=true`，正式证明为 `work/thue_retries/000900/9000721_fullbalancedsplit.txt`，SHA-256 为 `b687ce9c22004ca9d2ff5a35ea2f448727b2dd82c76cb78ac682068842690ef6`。合成日志为 `work/balanced_split_9000721_certify.log`，状态为 `BALANCED_SPLIT_AUDIT_OK`。统一候选合并新增1个认证，见 `work/balanced_split_9000721_collection.log`；该代自验为 `certified_n=5602393`、`contiguous_prefix=5458622`、`solution_rows=26`、`complete=false`。这些数字只记录该次提交，不是最终覆盖率。`9000721` 的完整坏数结论来自47个精确分支及无条件 Thue 求解，不依赖前述错误秩文件、普通超时或不完整分组输出。
 
-
 完整回归日志为 `work/balanced_split_9000721_full_regression.log`。回归新增 `balanced_split_9000721_complete_badness`，除调用既有逐分支验证外，还固定检查 `base=72,strong=47,ne=457,after=3,time=2403360` 与空解集；该检查名及 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现。内部计时约 **1010.733** 秒，工具墙钟约 **1014.039** 秒，两项实际下降解检查、设备脱敏及文档检查均通过。项目 `validate_balanced_split_certificates()` 另对当时全部10份平衡证书逐份复核，目标记录为 `branches=8`、`newly_certified=true`，见 `work/balanced_split_9000721_targeted_review.log`。首次审查命令漏加项目 `scripts` 模块目录，报 `ModuleNotFoundError`，修正调用路径后通过；这不是证书错误。首次完整回归则被后台600秒默认时限中止，不是断言失败；以1800秒上限重新运行后得到上述完整通过结果。完整 `make review` 仍可能提前遇到历史缺失文件 `certificates/search_index.tsv.gz`，不以它替代上述实际执行的目标审查。
 
 作为后续加速探索，对正确的 `$K=243038935559523=3\cdot9000721^2$` 重新独立执行 `ellrank`，约 **0.232** 秒返回 `$[0,2,0,[]]$`，即秩界仍为 `$[0,2]$`、没有生成元，见 `work/mordell_9000721_rank.txt` 和 `work/mordell_9000721_rank_driver.log`。另一次 Simon 调用因 Sage 导入环境错误而未实际运行，错误保留在 `work/simon_K243038935559523.log`，不构成任何秩结论。两项均未用于 `9000721` 的判定，也没有据此声称曲线加速成功；正式坏数结论完全来自上述已验证的47分支无条件 Thue 覆盖。
-
-
 
 ### 8.298 GPU未决记录分类与三个完整曲线证明
 
@@ -7755,8 +7505,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_candidate_checkpoint.py
   --out work/global_evidence.json --workers 4
 ```
 
-
-
 ### 8.299 最大栈不足的定位、高栈完整证明与GPU派生快照
 
 第8.298节的125个 `e_STACK` 记录不能直接当成“增加初始栈即可解决”。原始 GPU 日志和一次普通 CPU 补算都显示 `thueinit` 从16、32、64、128、256、512百万字节逐级增长，最后撞上脚本的 `default(parisizemax,1000000000)`。因此真正限制是**最大栈**，不是只有进程启动时的初始栈。
@@ -7784,7 +7532,6 @@ GPU 驱动 `scripts/run_gpu_batch_worker.py` 新增两个独立参数：
 
 真实 GPU 小编号回归 `work/gpu_highstack_smoke_driver.log` 已保留 `$ (3,3,6)$`，批次状态为 `GPU_BATCH_COMPLETE`，用时约 **5.5 秒**。`9001793` 另作原 `e_STACK` 编号的高栈 GPU 完整对照，结果须以其最终报告和整编号证明为准；在这一对照完成前，不把参数修复外推为全部125个编号都能快速完成，也不直接重启长期 GPU 队列。
 
-
 高栈 GPU 完整对照现已完成。`9001793` 的原始输出曾含 `N_ERROR 9001793 e_STACK`，新路径实际运行约 **824.987 秒**，`process_returncode=0`、`timed_out=false`、`unterminated_output=false`、`stderr_clean=true`，得到：
 
 ```text
@@ -7801,8 +7548,6 @@ CHUNK_FINISHED 9001793 9001793
 
 验证完成后，旧 GPU 调度已停止，8个 worker 以显式高栈参数和每编号1200秒上限恢复。新进程号记录为 `work/forward_cuberoot_gpu_highstack_worker_pids.txt`，检查未发现旧 worker 遗留进程。延长时间上限是为了让类似 `9001793` 的计算能够完成，并不保证所有原未决项都会在1200秒内结束；超时、空输出或缺结束标记仍不判坏。既有完整证书由本地来源检查跳过，不需要重复求解。
 
-
-
 ### 8.300 已有理想类GCD证书的复验与GPU跨路径去重
 
 高栈 GPU 的 `9750063` 单编号任务运行1200秒后只有一条含两个未决类的 `CUBE_DESCENT`，没有完整证明，仍不能判坏。但项目实际上早已存在这个编号的完整替代证明：`certificates/ideal_gcd_split_9750063.json` 将15个普通 Thue 分支与 `$D=8$` 的理想类 GCD 分支合成，覆盖全部16个精确分支。最终 `base=26,strong=16,covered=16,thue_solved=15,ideal_crt_gcd=1,after=0,time=937107`，解集为空，因此 `9750063` 早已确定为**坏数**，不是本轮新发现的好数或仍待判定的编号。
@@ -7816,8 +7561,6 @@ CHUNK_FINISHED 9001793 9001793
 真实端到端对照 `work/gpu_global_skip_9750063.log` 对这个已有完整证书的编号直接跳过，GP 求解批次为0，`global_evidence_skipped=1`，并记录实际代际。新增回归 `gpu_global_evidence_refreshed_each_batch` 还模拟跨路径并发：编号3预先由其他路径认证；GPU 只求解4；求解期间另一路径将5纳入新代际，下一批必须跳过5。测试要求实际求解调用仅为 `$n=4$`，批次记录旧代际、最终状态记录新代际，且全局跳过数为2。该机制只减少重复计算，不放宽任何证明条件。
 
 另两次 Simon 直接模块试验分别在 `$K=2249753387787387$` 和 `$K=243038935559523$` 的 `bnfinit` 阶段报 `small_norm` 精度不足，原件为 `work/simon_direct_K<K>.txt/.log`。它们没有给出新的秩界或生成元，不用于分类。`9128209` 的 Heegner 尝试同样因栈溢出未得到点，仍保持未决。
-
-
 
 ### 8.301 并发立方复核的原子写入与9128209的理想分支
 
@@ -7833,10 +7576,7 @@ CHUNK_FINISHED 9001793 9001793
 
 分支证书为 `certificates/ideal_gcd_9128209_D8.json`，缓存 SHA-256 为 `e6a7a031062e5566ef99b33bd5fa31b3944db3220e2d28619247415e795e0672`，重放 SHA-256 为 `831f82b8f50c22cfd61407bff2b7d1798bcb5ea5cea4edf2efbb805fd9c39f69`。证书明确标记 `whole_integer_certificate=false`，所以这里只排除 `$D=8$` 分支，不据此判定整个 `9128209`。整编号结论必须再由 `run_balanced_candidate_scan.py` 得到完整分支清单，用 `run_balanced_branch_queue.py --exclude 8` 求解其余分支，最后经 `certify_ideal_gcd_composite.py` 无重无漏合成。
 
-
 `9128209` 的完整覆盖扫描已完成，见 `work/balanced_candidate_scan_9128209.json`。它需要 **104** 个精确分支，计数为 `base=331,strong=104,ne=4019,after=1,time=275464`；GP 时间约 **275.464 秒**，驱动器墙钟约 **280.757 秒**。`$D=8$` 已由上述理想类证书排除，剩余103个分支按每组8个、4个 worker 运行，`--exclude 8 --resume` 防止重复计算。最终合成必须验证 `excluded_running_branches=[8]`、其余103个分支无重无漏、分支计数与扫描一致，不能把这个扫描或理想类单分支误当成整编号结论。
-
-
 
 ### 8.302 9128209的104分支完整判定与数域缓存试验边界
 
@@ -7855,10 +7595,7 @@ solutions=[]
 
 因此当前没有采用数域序列化缓存，也没有修改生产求解器来复用未经验证的对象。初始化成本高是值得继续优化的实测线索，但不能把“小方程结果相同”提升为“原生对象无损恢复”。完整回归另外加入 `ideal_gcd_9128209_complete_badness`，重新执行合成器并固定检查13份分组、103＋1覆盖、空解集、GP 时间总和与证明 SHA-256；最终回归结果以 `work/ideal_gcd_9128209_full_regression.log` 为准。
 
-
 `9128209` 的最终完整项目回归已通过，日志为 `work/ideal_gcd_9128209_full_regression.log`，内部计时约 **975.123 秒**，工具墙钟约 **977.969 秒**。`ideal_gcd_9128209_complete_badness`、`concurrent_cube_rerun_atomic_replacement`、`gpu_global_evidence_refreshed_each_batch` 和 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现，两项实际下降解、设备脱敏及文档检查通过。统一证据中已确认该编号位于认证区间且冲突为空。
-
-
 
 ### 8.303 5465087的跨GP版本45分支证明与连续前缀推进
 
@@ -7890,13 +7627,9 @@ CHUNK_FINISHED 5465087 5465087
 
 回归新增 `gp213_5465087_complete_badness`，再次执行合成器并固定检查7份文件、45个分支、空解集、实际版本、计数和证明哈希。最终完整回归结果见 `work/gp213_5465087_full_regression.log`。
 
-
 兼容脚本还用 `$n=3,4,20$` 做了正例检查，`work/gp213_compat_positive_smoke.txt` 精确返回 `$ (3,3,6),(4,11,20),(20,3,40),(20,15,70)$`，每个都重新通过原始立方和复算，日志符合允许的栈增长警告。由此不仅验证困难分支没有解，也验证普通范数表示不会漏掉这四组已知好数见证。该正例检查与最终45分支证书是两类独立证据，不把正例数量加入 `5465087` 的解集。
 
-
 `5465087` 的完整项目回归已通过，见 `work/gp213_5465087_full_regression.log`。内部计时约 **464.986 秒**，工具墙钟约 **465.938 秒**；`gp213_5465087_complete_badness` 和 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现，两项实际下降解、设备脱敏及文档检查通过。不同回归运行的机器负载和缓存状态不同，不把这次较短墙钟解释为算法加速比。后续统一快照已继续推进，不能把上一段记录的5466830当成停滞位置。
-
-
 
 ### 8.304 5467391的高effort生成元与单曲线完整证明
 
@@ -7921,10 +7654,7 @@ CHUNK_FINISHED 5467391 5467391
 
 回归新增 `mordell_5467391_complete_badness`，检查最终证明哈希、曲线常数、精确秩界、饱和指数、空整点集、空解集以及四组已知见证。统一候选合并记录为 `work/mordell_5467391_collection.log`，完整项目回归记录为 `work/mordell_5467391_full_regression.log`。该单编号成功不代表所有缺生成元曲线都能通过 `ellrank(...,100)` 解决，也不把其他曲线的超时解释成无解。
 
-
 快速原始证明汇总先收录了 `5467391`，定向合并因此返回 `CANDIDATES_REVALIDATED_NO_CHECKPOINT_CHANGE`、`skipped_unchanged_certified=1`、`rejected_candidates=[]`，没有重复计数。对应统一快照为 `certified_n=5734651`、`contiguous_prefix=5467518`、`good_n=23`、`solution_rows=26`、`complete=false`，连续前缀由5467390推进到 **5467518**，冲突为空。该快照是本次证明收录时的状态，后续前缀仍会继续变化。
-
-
 
 ### 8.305 5467519的独立完整重证
 
@@ -7941,13 +7671,9 @@ CHUNK_FINISHED 5467519 5467519
 
 随后通过既有 `adopt()` 再次执行完整来源验收，并原子纳入 `work/forward_cuberoot/thue_retries/000546/5467519_fullCuberoot.txt`，采用日志为 `work/targeted_5467519_adoption.log`，统一候选合并为 `work/targeted_5467519_collection.log`。若主调度也完成同编号，采用与合并过程会比较解集并去重，不能把多个独立路径重复计为多个认证。此例与 `5467391` 的完整曲线表路径不同：本例由普通完整求解器及反向下降直接完成，不需要新增曲线证书。
 
-
 `adopt()` 对 `5467519` 返回 `newly_adopted=true`，正式主证明与独立归档逐字节一致。统一候选合并随后接受1个新认证、无拒绝项，提交后自验为 `certified_n=5734652`、`contiguous_prefix=5468092`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀因此由5467518推进到 **5468092**。这些数字只记录本次提交时的状态，不把其他并行路径重复计数。
 
-
 `5467391` 的完整项目回归已通过，见 `work/mordell_5467391_full_regression.log`。内部计时约 **466.784 秒**，工具墙钟约 **467.709 秒**；`mordell_5467391_complete_badness` 和 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现，两项实际下降解、设备脱敏及文档检查通过。不同运行的负载与缓存条件不同，不把该墙钟当作固定回归耗时。
-
-
 
 ### 8.306 GPU完整证明快速汇总与5468093
 
@@ -7975,13 +7701,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_raw_complete_checkpoint
 
 主调度独立完成了 `5468093`，输出 `SEARCH_OK 5468093 base=75 strong=75 ne=1334 after=0 inverted=2 time=108957`，解集为空，因此是**坏数**。驱动器约 **109.295 秒**，证明 SHA-256 为 `5cdae5df59ab6be9e3c3235d8275ffb42ea2227a7facbdd8bfdeb4a86b67f773`。当时连续前缀推进到 **5468158**；`5468159` 仍由调度器处理，未将活动任务误判为坏数。主 CPU、GPU 和证据收集继续并行，所有路径都只按完整证明计数。
 
-
 新版 `--source-tree` 的首次端到端运行又接受了 `9627311`，`accepted_rows=1`、`newly_certified_n=1`、`rejected_candidates=[]`，见 `work/gpu_complete_checkpoint_driver.log` 和 `work/gpu_complete_checkpoint.json`。随后已按上述命令启动 GPU 全后缀持续收集，主 CPU 的默认收集器也继续运行。两个来源树只共享最终证据提交与去重，不共享候选扫描锁；任何一方没有新完整候选时，都不会凭空改变认证计数。
 
-
 持续运行后的后续日志又接受 `$9754952$` 至 `$9754959$` 共8个编号及 `9130063`，每批均无拒绝项。加上首次11个候选和随后的 `9627311`，本轮 GPU 快速通道累计接受 **21** 个认证。之后两轮 `NO_COMPLETE_CANDIDATES` 均为 `committed=false`，没有把空轮次写成新增认证。这里累计的是各次独立证明验收，不是 GPU 报告中的批次数，也不包括已认证去重跳过项。
-
-
 
 ### 8.307 5468159与持续GPU收集的生产验证
 
@@ -7989,13 +7711,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/collect_raw_complete_checkpoint
 
 GPU 持续收集器又接受 `$9255392$` 至 `$9255399$` 共8个编号，接受行数与新增认证数均为8、拒绝项为空。本轮快速通道因此累计接受 **29** 个认证。其后的空轮次继续返回 `NO_COMPLETE_CANDIDATES` 且 `committed=false`，不产生虚假覆盖。每轮报告只表示该次候选和合并结果，最终一千万覆盖仍由统一检查点的认证区间、连续前缀、解集、冲突和完成标志决定。
 
-
 持续收集随后再接受 `$9630096$` 至 `$9630103$` 和 `$9754960$` 至 `$9754967$` 两组各8个编号，均无拒绝项。本轮 GPU 快速通道累计认证数更新为 **45**。这里按每次实际接受且新增的统一证据行计数，已认证跳过项与空轮次均不重复累计。
 
-
 GPU 来源树的完整项目回归已通过，见 `work/gpu_source_tree_full_regression.log`。内部计时约 **884.083 秒**，工具墙钟约 **885.676 秒**；`raw_complete_gpu_source_tree` 和 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现，两项实际下降解、设备脱敏和文档检查通过。此次运行包含大量文件读写，不能把不同负载下的回归墙钟直接解释为算法耗时变化。
-
-
 
 ### 8.308 5469071的完整重证与对照任务清理
 
@@ -8014,8 +7732,6 @@ CHUNK_FINISHED 5469071 5469071
 
 此例不把省略可选反向部分解释为不完整证明：实际采用的是包含反向下降和完整后备的输出。对照任务的停止只释放资源，不改变数学结论。GPU 来源树的独立完整回归 `work/gpu_source_tree_full_regression.log` 已通过，内部约 **884.083 秒**、工具墙钟约 **885.676 秒**，`raw_complete_gpu_source_tree` 与 `ALL_PARI_REGRESSIONS_PASSED` 均实际出现。
 
-
-
 ### 8.309 5469297的完整证明与版本对照边界
 
 `5469297` 的初始输出只有 `CUBE_DESCENT n=5469297 delta=2 cases=8 unresolved=[]`，没有整编号成功标记。独立完整重证包含反向下降和无条件后备，同时用 GP 2.13 正向兼容脚本作版本对照，两条路径均不把数域初始化阶段当成结果。
@@ -8031,8 +7747,6 @@ CHUNK_FINISHED 5469297 5469297
 
 随后停止 GP 2.13 对照及其旧子进程，未采用其不完整输出。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000546/5469297_fullCuberoot.txt`，采用日志为 `work/targeted_5469297_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5469297_collection.log`；当次检查点为 `certified_n=5734776`、`contiguous_prefix=5469952`、`solution_rows=26`、`complete=false`，连续前缀因此推进到 **5469952**，冲突为空。两路径启动和完成时间不同，不能据此计算版本加速比。
 
-
-
 ### 8.310 5469953从头完整重证与采用
 
 `5469953` 最初 `_fulldescent.txt` 为空，不能解释为下降类已经排除。独立从头重证包含反向下降和无条件后备，同时用 GP 2.13 正向兼容脚本作对照。2.19 路径首先给出完整结果：
@@ -8045,8 +7759,6 @@ CHUNK_FINISHED 5469953 5469953
 解集为空，因此 **`5469953` 是坏数**。驱动器约 **326.915 秒**，`reused_existing=false`。正式证明为 `work/targeted_frontier_archive/thue_retries/000546/5469953_fullCuberoot.txt`，SHA-256 为 `9f08638b41474622d589cb071ae8874a3f3be74d9728d241b05b449bbbbb0780`。
 
 随后停止 GP 2.13 对照及其旧子进程，未采用未完成输出。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000546/5469953_fullCuberoot.txt`，采用日志为 `work/targeted_5469953_adoption.log`。统一候选合并接受1个新认证、无拒绝项，见 `work/targeted_5469953_collection.log`；当次自验为 `certified_n=5734817`、`contiguous_prefix=5469982`、`solution_rows=26`、`complete=false`，连续前缀推进到 **5469982**，冲突为空。不同启动时间的对照任务不构成版本加速比。
-
-
 
 ### 8.311 5469983完成主调度证明及独立复验
 
@@ -8063,8 +7775,6 @@ CHUNK_FINISHED 5469983 5469983
 
 同期 GPU 持续收集又接受 `$9630120$` 至 `$9630127$`、`$9505320$` 至 `$9505327$` 和 `$9130152$` 至 `$9130159$` 三批各8个编号，均无拒绝项。本轮快速通道累计接受 **61** 个认证。各次接受均重新检查原始证明，空轮次不提交；主 CPU 和 GPU 的认证区间不会互相重复计数。
 
-
-
 ### 8.312 5470529的独立完整重证与采用
 
 `5470529` 的原始输出只有 `CUBE_DESCENT n=5470529 delta=2 cases=6 unresolved=[]`，没有整编号成功输出。独立重证包含反向下降和无条件后备，最终得到：
@@ -8077,8 +7787,6 @@ CHUNK_FINISHED 5470529 5470529
 解集为空，因此 **`5470529` 是坏数**。驱动器约 **386.667 秒**，`reused_existing=false`。正式证明为 `work/targeted_frontier_archive/thue_retries/000547/5470529_fullCuberoot.txt`，SHA-256 为 `63d80d45103b2637f466f47b24e9748df79e2094cc25dcb646ba031a9a1d9768`。
 
 `adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5470529_fullCuberoot.txt`，采用日志为 `work/targeted_5470529_adoption.log`。统一候选合并接受1个新认证、无拒绝项，见 `work/targeted_5470529_collection.log`；当次检查点自验为 `certified_n=5734883`、`contiguous_prefix=5471312`、`solution_rows=26`、`complete=false`，连续前缀推进到 **5471312**，冲突为空。没有因为其他对照路径尚未完成就降低证明要求。
-
-
 
 ### 8.313 5471313的独立完整重证与采用
 
@@ -8093,8 +7801,6 @@ CHUNK_FINISHED 5471313 5471313
 
 `adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5471313_fullCuberoot.txt`，采用日志为 `work/targeted_5471313_adoption.log`。统一候选合并接受1个新认证、无拒绝项，见 `work/targeted_5471313_collection.log`；当次检查点自验为 `certified_n=5734900`、`contiguous_prefix=5472220`、`solution_rows=26`、`complete=false`，连续前缀推进到 **5472220**，冲突为空。
 
-
-
 ### 8.314 5472221从头完整重证与采用
 
 `5472221` 的原始 `_fulldescent.txt` 为空，不能据此认为下降类已排除。独立从头重证包含反向下降和无条件后备，最终得到：
@@ -8107,8 +7813,6 @@ CHUNK_FINISHED 5472221 5472221
 解集为空，因此 **`5472221` 是坏数**。驱动器约 **297.812 秒**，`reused_existing=false`。正式证明为 `work/targeted_frontier_archive/thue_retries/000547/5472221_fullCuberoot.txt`，SHA-256 为 `7d5d60b3b914a11cc9c64dcdc429b3ecf715776d4be7f5774cd037cd05d64a72`。
 
 `adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5472221_fullCuberoot.txt`，采用日志为 `work/targeted_5472221_adoption.log`。统一候选合并接受1个新认证、无拒绝项，见 `work/targeted_5472221_collection.log`；当次检查点自验为 `certified_n=5734941`、`contiguous_prefix=5472500`、`solution_rows=26`、`complete=false`，连续前缀推进到 **5472500**，冲突为空。
-
-
 
 ### 8.315 5472501的高栈完整证明及扩展局部筛边界
 
@@ -8138,8 +7842,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_cuberoot_reproof.py 5472501
   --report work/targeted_5472501_8g.json
 ```
 
-
-
 ### 8.316 5472641的完整证明、直接立方下降与反向覆盖边界
 
 `5472641` 的旧 `fullcrtlong32` 输出在 `$D=64$` 出现 `THUE_ERROR ... e_STACK`，随后还有 `e_TYPE`；`fullcrthp` 也在同一分支出现栈错误。这些都不是空解证明。本次使用与第8.315节相同的8 GB最大栈完整求解器，从头运行并保留反向下降及无条件后备，约 **532.056 秒**完成，`reused_existing=false`。最终输出为：
@@ -8168,8 +7870,6 @@ CUBE_DESCENT n=5472641 delta=4 cases=6 unresolved=[]
 
 原始诊断分别为 `work/inverted_coverage_diagnostic_5472501.txt` 和 `work/inverted_coverage_diagnostic_5472641.txt`。因此，单纯调整反向分支处理顺序不能消除这两个编号的主数域初始化成本，生产求解器没有据此改动。第8.315节的扩展小素数实验对 `5472641` 也同样保留全部303个局部幸存分支，没有新增排除；这些负结果均未参与认证。
 
-
-
 ### 8.317 5472977的完整证明与多路径连续前缀推进
 
 `5472977` 使用8 GB最大栈完整求解器从头重证，保留直接立方下降、反向下降和无条件完整后备，约 **392.948 秒**完成，`reused_existing=false`。最终输出为：
@@ -8186,8 +7886,6 @@ CHUNK_FINISHED 5472977 5472977
 本次合并使连续前缀由 **5472976** 推进到 **5473616**。这段推进是多条路径共同完成的：在主调度及其他路径已经认证后续编号的情况下，补上首个空缺会自动连接既有认证区间，不能把区间内的所有编号都归因于这一份新证明。
 
 正式求解前的覆盖诊断 `work/inverted_coverage_diagnostic_5472977.txt` 得到 `base=66,strong=57`，其中 `$D=8$` 对应的直接立方下降输出为 `CUBE_DESCENT n=5472977 delta=2 cases=6 unresolved=[]`，其余 **56个分支全部需要主数域**，没有 `INVERTED_AVAILABLE`。诊断 SHA-256 为 `7c6542b032d111a55f041faa53255ec8fa587e43fec5e73be0b3a0ca8a159cdb`。它与最终 `inverted=0` 一致，也说明本例无法通过先处理反向分支来消除主数域初始化。该诊断只用于选择完整路径，不参与判坏。
-
-
 
 ### 8.318 5473617的两个反向分支与完整证明
 
@@ -8206,8 +7904,6 @@ CHUNK_FINISHED 5473617 5473617
 
 此例说明反向路径确实能处理一部分分支，但并非整编号的替代证明：若没有直接下降、两个反向分支和19个主数域分支的共同覆盖，就不能由 `inverted=2` 或空的部分输出推断坏数。
 
-
-
 ### 8.319 5473679的完整证明与双空缺并行补证
 
 `5473679` 的从头完整重证约 **305.364 秒**完成，`reused_existing=false`。最终输出为：
@@ -8224,8 +7920,6 @@ CHUNK_FINISHED 5473679 5473679
 覆盖诊断 `work/inverted_coverage_diagnostic_5473679.txt` 给出 `base=153,strong=153`，其中 `$D=8$` 的直接立方下降为 `CUBE_DESCENT n=5473679 delta=2 cases=6 unresolved=[]`，其余 **152个分支全部需要主数域**，没有反向可用分支。诊断 SHA-256 为 `7a669ed7935fb9f8bf307f71d247816bcfa6722e4cb222ff8e0ce3874692f8c6`，与最终 `inverted=0` 一致。该诊断只解释计算结构，不参与认证。
 
 从本阶段开始，首个空缺和下一真实空缺分别由独立的 `run_cuberoot_reproof.py` 任务并行计算，输出目录、报告和验收日志按编号隔离。每项仍须独立完成并通过统一验收；并行只减少等待，不允许用另一编号的成功或部分输出替代本编号证明，也不据此宣称固定的加速比。
-
-
 
 ### 8.320 5474129的并行完整重证与采用
 
@@ -8244,8 +7938,6 @@ CHUNK_FINISHED 5474129 5474129
 
 此任务与 `5473679` 的计算存在时间重叠，但两者分别生成完整输出、独立报告和独立验收日志。并行没有减少 `5474129` 的任何必要分支；其238.333秒是本次完整任务的墙钟时间，不与前一个未完成或不同负载的任务拼接计算加速比。
 
-
-
 ### 8.321 5474319的两个反向分支与完整空解证明
 
 `5474319` 的独立完整任务约 **343.862 秒**完成，`reused_existing=false`。最终输出为：
@@ -8260,8 +7952,6 @@ CHUNK_FINISHED 5474319 5474319
 独立复验日志 `work/targeted_5474319_8g_verification.log` 包含 `5474319_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5474319_fullCuberoot.txt`，采用日志为 `work/targeted_5474319_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5474319_collection.log`；当次检查点为 `certified_n=5735326`、`contiguous_prefix=5474476`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空，连续前缀由 **5474318** 推进到 **5474476**。
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5474319.txt` 给出 `base=127,strong=79`，分支组成是1个直接立方下降、2个反向可用分支和76个主数域分支。直接下降为 `CUBE_DESCENT n=5474319 delta=2 cases=8 unresolved=[]`；两个反向分支在正式输出中完整排除，与最终 `inverted=2` 一致。其余76个分支仍由主数域完整路径覆盖。诊断 SHA-256 为 `fa2853ca9ff8205c4a63dc1f58f9b1458745cc8a7415124328d9c77df46865b3`，只用于解释计算结构，不参与认证。
-
-
 
 ### 8.322 5474477的2 GB数域初始化与完整证明
 
@@ -8278,8 +7968,6 @@ CHUNK_FINISHED 5474477 5474477
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5474477.txt` 给出 `base=76,strong=50`，50个强分支全部标记为 `MAIN_REQUIRED`，没有直接立方下降或反向可用分支。诊断 SHA-256 为 `560b2a921945fbd3150dd0ea9db02a215f1e407e3a3b70266144e0d749218e1a`。这与最终 `inverted=0` 一致，也说明本例的2 GB主数域初始化不能通过现有直接或反向下降路径绕开；诊断本身不参与认证。
 
-
-
 ### 8.323 5474481的完整证明与两个反向分支
 
 `5474481` 的独立完整任务约 **375.466 秒**完成，`reused_existing=false`。最终输出为：
@@ -8295,8 +7983,6 @@ CHUNK_FINISHED 5474481 5474481
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5474481.txt` 给出 `base=77,strong=45`，分支组成是1个直接立方下降、2个反向可用分支和42个主数域分支。直接下降为 `CUBE_DESCENT n=5474481 delta=2 cases=8 unresolved=[]`；两个反向分支在正式输出中完整排除，与最终 `inverted=2` 一致。其余42个分支仍由主数域完整路径覆盖。诊断 SHA-256 为 `a13c27319d5f7bba6a1381f9580813d31651e1397622bd8792d607b4273d61c5`，只用于解释计算结构，不参与认证。
 
-
-
 ### 8.324 5474687的完整证明与D=64直接下降
 
 `5474687` 的独立完整任务约 **368.020 秒**完成，`reused_existing=false`。最终输出为：
@@ -8311,7 +7997,6 @@ CHUNK_FINISHED 5474687 5474687
 独立复验日志 `work/targeted_5474687_8g_verification.log` 包含 `5474687_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5474687_fullCuberoot.txt`，采用日志为 `work/targeted_5474687_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5474687_collection.log`；当次检查点为 `certified_n=5736323`、`contiguous_prefix=5474998`、`solution_rows=26`、`complete=false`，随后确认 `good_n=23`、冲突为空。连续前缀由 **5474686** 推进到 **5474998**。
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5474687.txt` 给出73个强分支：一个 `$D=64=4^3$` 的直接立方下降分支和72个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5474687 delta=4 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `9d2a1f70bca322c7bb45c21fb9d8d4bccca44081d9b6ed7110398ac1e1010b99`，不参与认证。
-
 
 ### 8.325 5474999的完整证明与D=125直接下降
 
@@ -8330,8 +8015,6 @@ CHUNK_FINISHED 5474999 5474999
 
 `5474687` 与 `5474999` 的完整计算存在时间重叠，两份证明先后独立验收、采用和合并，各新增1个认证，没有重复计数。两个案例也说明直接立方下降的 `$D$` 并不局限于8；必须以实际 `delta` 和完整分支覆盖为准。
 
-
-
 ### 8.326 5475089的完整证明
 
 `5475089` 的独立完整任务约 **264.509 秒**完成，`reused_existing=false`。最终输出为：
@@ -8346,7 +8029,6 @@ CHUNK_FINISHED 5475089 5475089
 独立复验日志 `work/targeted_5475089_8g_verification.log` 包含 `5475089_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5475089_fullCuberoot.txt`，采用日志为 `work/targeted_5475089_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5475089_collection.log`；当次检查点为 `certified_n=5736373`、`contiguous_prefix=5475790`、`solution_rows=26`、`complete=false`，随后确认 `good_n=23`、冲突为空。连续前缀由 **5475088** 推进到 **5475790**。
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5475089.txt` 给出46个强分支：一个 `$D=8$` 的直接立方下降分支和45个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5475089 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `06b956d59efb31048639ce7efde4ffcd3c8b603beccd03cfce8f20a566705a48`，不参与认证。
-
 
 ### 8.327 5475791的完整证明及直接下降中的秩零曲线
 
@@ -8365,8 +8047,6 @@ CHUNK_FINISHED 5475791 5475791
 
 `5475089` 与 `5475791` 同时启动并分别独立完成，各自验收、采用和合并，各新增1个认证。并行缩短了等待两份结果的总墙钟时间，但不改变任何分支的数学覆盖要求，也不把两次耗时解释为固定加速比。
 
-
-
 ### 8.328 5476141的完整证明与D=27直接下降
 
 `5476141` 的独立完整任务约 **232.224 秒**完成，`reused_existing=false`。最终输出为：
@@ -8381,7 +8061,6 @@ CHUNK_FINISHED 5476141 5476141
 独立复验日志 `work/targeted_5476141_8g_verification.log` 包含 `5476141_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5476141_fullCuberoot.txt`，采用日志为 `work/targeted_5476141_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5476141_collection.log`；当次检查点为 `certified_n=5738650`、`contiguous_prefix=5476432`、`solution_rows=26`、`complete=false`，随后确认 `good_n=23`、冲突为空。连续前缀由 **5476140** 推进到 **5476432**。
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5476141.txt` 给出310个强分支：一个 `$D=27=3^3$` 的直接立方下降分支、2个反向可用分支和307个主数域分支。直接下降为 `CUBE_DESCENT n=5476141 delta=3 cases=4 unresolved=[]`，两个反向分支在正式输出中完整排除，与 `inverted=2` 一致。诊断 SHA-256 为 `8d00bd476909ed4a29a521c6f942a79503108bf7d1b57fee8d68565cec814e36`，不参与认证。
-
 
 ### 8.329 5476433的完整证明与并行原子合并
 
@@ -8400,8 +8079,6 @@ CHUNK_FINISHED 5476433 5476433
 
 本组两份证明同时执行独立复验和 `adopt()`，随后通过统一检查点锁串行原子合并。两份日志分别显示 `accepted_rows=1`、`newly_certified_n=1`、`rejected_candidates=[]`，最终认证数和连续前缀一致，验证了并行收尾不会重复计数，也不会因提交顺序不同而覆盖证据。
 
-
-
 ### 8.330 5476799的完整证明与直接下降中的秩零曲线
 
 `5476799` 的独立完整任务约 **392.953 秒**完成，`reused_existing=false`。最终输出为：
@@ -8417,8 +8094,6 @@ CHUNK_FINISHED 5476799 5476799
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5476799.txt` 给出145个强分支：一个 `$D=8$` 的直接立方下降分支和144个主数域分支，没有反向可用分支。直接下降共6类，其中 `$K=3$` 的 Mordell 曲线为 `rank_data=[0,0,0,[]]`，即精确秩0且挠群平凡；全部6类以 `CUBE_DESCENT n=5476799 delta=2 cases=6 unresolved=[]` 完成。其余144个主数域分支仍不可省略，最终 `inverted=0`。诊断 SHA-256 为 `019b02637fc6495bc499c169b945cb723291d7e9355394d8ccf777eba37f253b`，不参与认证。
 
-
-
 ### 8.331 5477081的2 GB数域初始化与251分支完整证明
 
 `5477081` 的独立完整任务约 **522.637 秒**完成，`reused_existing=false`。最终输出为：
@@ -8433,8 +8108,6 @@ CHUNK_FINISHED 5477081 5477081
 独立复验日志 `work/targeted_5477081_8g_verification.log` 包含 `5477081_INDEPENDENT_BADNESS_PROOF_OK`，确认唯一成功与结束标记、干净日志、空解集、无错误或未决标记，以及归档和报告哈希。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5477081_fullCuberoot.txt`，采用日志为 `work/targeted_5477081_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5477081_collection.log`；当次检查点为 `certified_n=5741724`、`contiguous_prefix=5477232`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空，连续前缀由 **5477080** 推进到 **5477232**。同期其他路径也在增加认证数，不能把认证总量的全部变化归因于这一份证明。
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5477081.txt` 给出 `base=907,strong=251`，251个强分支全部标记为 `MAIN_REQUIRED`，没有直接立方下降或反向可用分支。诊断 SHA-256 为 `7b8a084dcb3b41efca81b7d7a94f4aa8386930c2823de3b8e42a9a16d6778fd7`，与最终 `inverted=0` 一致。本例无法通过现有直接或反向路径绕开2 GB主数域初始化，诊断本身不参与认证。
-
-
 
 ### 8.332 5478383的完整证明及其在连续前缀之外的认证
 
@@ -8452,8 +8125,6 @@ CHUNK_FINISHED 5478383 5478383
 本例没有推进连续前缀：更早的 `5477233` 尚未完成，所以即使 `5478383` 已有完整证明，连续前缀仍停在 **5477232**。这再次说明“某编号已认证”和“从1开始全部连续认证”是两个不同指标，不能用后方孤立证明填补前缀空缺。
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5478383.txt` 给出84个强分支：一个 `$D=8$` 的直接立方下降分支和83个主数域分支，没有反向可用分支。直接下降共6类，其中 `$K=3$` 的 Mordell 曲线为 `rank_data=[0,0,0,[]]`，即精确秩0且挠群平凡；全部6类以 `CUBE_DESCENT n=5478383 delta=2 cases=6 unresolved=[]` 完成。其余83个主数域分支仍不可省略，最终 `inverted=0`。诊断 SHA-256 为 `d0374236fcd3b7ffaefe481712dce47a99f889882ab741d3335b4f57cfa48064`，不参与认证。
-
-
 
 ### 8.333 5477233的D=8理想类分支证书与合成覆盖启动
 
@@ -8478,8 +8149,6 @@ AFTER
 
 其余分支队列启动后，停止了已在 `$D=8$` 重复消耗约 **939.996 秒**但未完成的通用主任务，并清理其旧 GP 子进程；该任务的部分输出不参与认证。当前 `5477233` 仍保持未决，必须等55个分支全部完成，再由 `certify_ideal_gcd_composite.py --n 5477233 --D 8` 检查无重无漏覆盖后才能形成整编号结论。不能把理想分支的198.501秒与未完成主任务的939.996秒直接写成整编号加速比。
 
-
-
 ### 8.334 5477233的56分支完整合成与坏数结论
 
 第8.333节的 `$D=8$` 理想类/CRT证书保持不变。其余55个分支由4个 worker 分7组完成，队列墙钟约 **326.165 秒**，所有分支日志干净、解集为空且 `unresolved=[]`。合成器 `certify_ideal_gcd_composite.py --n 5477233 --D 8` 重新检查精确排除、完整覆盖、各分支输出、缓存、脚本和哈希，得到：
@@ -8496,8 +8165,6 @@ CHUNK_FINISHED 5477233 5477233
 持续收集器在定向合并前已经收录这份证明，因此 `work/ideal_gcd_5477233_collection.log` 返回 `CANDIDATES_REVALIDATED_NO_CHECKPOINT_CHANGE`：`skipped_unchanged_certified=1`、`accepted_rows=0`、`committed=false`，没有重复计数。最终统一快照为 `certified_n=5744613`、`contiguous_prefix=5478718`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀由 **5477232** 连接到 **5478718**，其中包含其他路径此前已经认证的 `5478383` 等编号，不能把这些编号都归因于本次合成。
 
 本例各阶段的工具墙钟分别约为：理想生成198.501秒、缓存重放与分支认证176.665秒、覆盖扫描170.689秒、55分支队列326.165秒。阶段之间存在重叠，不能简单相加为总墙钟，也不能与未完成的通用主任务939.996秒直接计算加速比。最终结论只依赖完整分支覆盖，而不是依赖被停止主任务的部分输出。
-
-
 
 ### 8.335 5479751的完整证明与前缀外认证
 
@@ -8516,8 +8183,6 @@ CHUNK_FINISHED 5479751 5479751
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5479751.txt` 给出120个强分支：一个 `$D=8$` 的直接立方下降分支和119个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5479751 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `4957c3f8fc6932c370c2769469b6ad3c8bce1ddad67215fc18510d321b740948`，不参与认证。
 
-
-
 ### 8.336 5478719的2 GB数域初始化与完整证明
 
 `5478719` 的独立完整任务约 **667.252 秒**完成，`reused_existing=false`。最终输出为：
@@ -8533,7 +8198,6 @@ CHUNK_FINISHED 5478719 5478719
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5478719.txt` 给出95个强分支：一个 `$D=8$` 的直接立方下降分支和94个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5478719 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `9bd93c15549e31583e0f0abeaf8020a9403c572284bd936967da7cf1c37bbd6d`，不参与认证。
 
-
 ### 8.337 5479823的完整证明
 
 `5479823` 的并行完整任务约 **388.341 秒**完成，`reused_existing=false`。最终输出为：
@@ -8548,8 +8212,6 @@ CHUNK_FINISHED 5479823 5479823
 独立复验日志 `work/targeted_5479823_8g_verification.log` 包含 `5479823_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000547/5479823_fullCuberoot.txt`，采用日志为 `work/targeted_5479823_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5479823_collection.log`；当次检查点为 `certified_n=5747236`、`contiguous_prefix=5479920`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空，连续前缀由 **5479822** 推进到 **5479920**。
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5479823.txt` 给出83个强分支：一个 `$D=8$` 的直接立方下降分支和82个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5479823 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `b468f863162155c8b905f584750be1aded7f2e1ba56849d45bd7bcd9980118e8`，不参与认证。
-
-
 
 ### 8.338 5480591的完整证明与前缀外认证
 
@@ -8568,8 +8230,6 @@ CHUNK_FINISHED 5480591 5480591
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5480591.txt` 给出47个强分支：一个 `$D=8$` 的直接立方下降分支和46个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5480591 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `542119e39062735d8d1998af6a9a4e4dd4b9ac331c8c696104a51bd17a9d5489`，不参与认证。
 
-
-
 ### 8.339 5481407的完整证明与前缀外认证
 
 `5481407` 的并行完整任务约 **265.354 秒**完成，`reused_existing=false`。最终输出为：
@@ -8587,8 +8247,6 @@ CHUNK_FINISHED 5481407 5481407
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5481407.txt` 给出73个强分支：一个 `$D=8$` 的直接立方下降分支和72个主数域分支，没有反向可用分支。直接下降共6类，其中 `$K=3$` 的 Mordell 曲线为 `rank_data=[0,0,0,[]]`，即精确秩0且挠群平凡；全部6类以 `CUBE_DESCENT n=5481407 delta=2 cases=6 unresolved=[]` 完成。其余72个主数域分支仍不可省略，最终 `inverted=0`。诊断 SHA-256 为 `cdcba59f17c316afae99fb4e0cce0462e9a25191bf0f93e2f765769895c923ba`，不参与认证。
 
-
-
 ### 8.340 非幂整基上的理想类/CRT推广及5479921分支覆盖
 
 `5479921` 的极大整环整基为 `$[1,x,(x^2+x+1)/3]$`，不满足旧脚本的 `$[1,x,x^2]$` 守卫。隔离实验 `work/prove_ideal_gcd_general_basis_5479921.gp` 只把该守卫替换为实际整基输出，理想枚举、主理想判定、范数检查、CRT和互素性检查均保持逐字节不变。生成输出 `work/ideal_gcd_general_basis_5479921_D8.txt` 给出2个目标范数理想、2个主理想、206个分裂素数和唯一幸存有理代表2。独立重放 `work/ideal_gcd_5479921_D8_replay.txt` 再次给出 `CACHE_REPRESENTATIVES 2`、`PRINCIPAL_IDEAL_SETS_EQUAL 2 2`、`CRT_SURVIVORS 206 [2]`、`NO_PRIMITIVE_SOLUTION` 和 `AFTER`。
@@ -8600,8 +8258,6 @@ CHUNK_FINISHED 5481407 5481407
 第一次新验证器调用把 `CACHE_REPRESENTATIVES 2` 误作无参数整行匹配而失败，GP重放本身没有错误。现已改为整行或以空格开头的前缀匹配，并对现有重放直接复验通过。最终分支记录状态为 `IDEAL_CRT_GCD_GENERAL_BASIS_NO_PRIMITIVE_SOLUTIONS_NOT_A_CLASSIFICATION`，明确 `power_integral_basis=false`、`whole_integer_certificate=false`。缓存 SHA-256 为 `946e6540e6e3034dca8bd1f780790b8dcf5db3586a7d1c8eb2389b57d2f673d1`，重放 SHA-256 为 `1910944e3235db93c9adf51667c3d9ff2e6b784c49f69413304fe34085549530`，重放脚本 SHA-256 为 `03694efa97b9253c9fd3b1180c18bf05a424f4fd64516629895c0002ccdc80b5`。
 
 完整平衡扫描给出 `base=671,strong=197,ne=5801,after=3,time=69532`，所以 `$D=8$` 之外实际需要 **196个分支**，不能根据早期局部输出估计分支数。扫描 SHA-256 为 `ba5b4963247eb6704b63718aae190558b3daea2669120cb64ec660d2f8ea8210`。其余196个分支已由4个 worker 分组启动，记录时首批6组48个分支均已完成且解集为空。重复主任务在队列启动后停止并清理旧子进程，其约1090.577秒的不完整输出不参与认证。当前 `5479921` 仍未决，必须等全部196个分支完成并通过 `certify_ideal_gcd_general_basis.py` 的无重无漏合成后才能判定。
-
-
 
 ### 8.341 5481473的两个直接下降分支与完整证明
 
@@ -8618,8 +8274,6 @@ CHUNK_FINISHED 5481473 5481473
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5481473.txt` 给出83个强分支，其中 **两个直接立方下降分支** 和81个主数域分支，没有反向可用分支。两个直接下降分别为 `CUBE_DESCENT n=5481473 delta=2 cases=6 unresolved=[]` 与 `CUBE_DESCENT n=5481473 delta=8 cases=6 unresolved=[]`，对应 `$D=8=2^3$` 和 `$D=512=8^3$`，均以6类完整排除。其余81个主数域分支仍不可省略，最终 `inverted=0`。诊断 SHA-256 为 `173356d7ab7cfded71c59470eb028b87697ed4a1016623cbfa790107ee305047`，不参与认证。
 
-
-
 ### 8.342 5482049的611分支完整证明与前缀外认证
 
 `5482049` 的并行完整任务约 **217.259 秒**完成，`reused_existing=false`。最终输出为：
@@ -8634,8 +8288,6 @@ CHUNK_FINISHED 5482049 5482049
 独立复验日志 `work/targeted_5482049_8g_verification.log` 包含 `5482049_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5482049_fullCuberoot.txt`，采用日志为 `work/targeted_5482049_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5482049_collection.log`；当次检查点为 `certified_n=5752738`、`contiguous_prefix=5479920`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀没有推进，因为更早的 `5479921` 尚未完成。
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5482049.txt` 给出 `base=1367,strong=611`，其中 `$D=8$` 的直接立方下降为 `CUBE_DESCENT n=5482049 delta=2 cases=6 unresolved=[]`，其余 **610个分支全部需要主数域**，没有反向可用分支。诊断 SHA-256 为 `e9b10e4f1755ed1f4fdf79c358ba9e53a4066b0f966e020e246c69dad8467a9f`，与最终 `inverted=0` 一致，不参与认证。
-
-
 
 ### 8.343 5479921的194普通分支与三个理想分支完整合成
 
@@ -8662,7 +8314,6 @@ CHUNK_FINISHED 5479921 5479921
 
 实现上，`experiments/certify_ideal_gcd_composite.py` 仅新增可选 `case_validator`，默认路径不变并已有复验。`experiments/certify_ideal_gcd_general_basis.py` 固定生成和重放脚本的受限来源，兼容默认与规范缓存名，同时拒绝其他路径。当前验证器 SHA-256 为 `5b4844bb970670e8b403ec39960c346581b0de7fa67dd4344e89d1324b2defed`。已把 `ideal_gcd_general_basis_5479921_complete_badness` 加入 `scripts/regression.py`，完整 `make smoke` 的结果以 `work/ideal_gcd_general_basis_full_regression.log` 为准，不在日志完成前宣称通过。
 
-
 ### 8.344 5482689的完整证明与连续前缀连接
 
 `5482689` 的并行完整任务约 **344.849 秒**完成，`reused_existing=false`。最终输出为：
@@ -8677,8 +8328,6 @@ CHUNK_FINISHED 5482689 5482689
 独立复验日志 `work/targeted_5482689_8g_verification.log` 包含 `5482689_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5482689_fullCuberoot.txt`，采用日志为 `work/targeted_5482689_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5482689_collection.log`；当次检查点为 `certified_n=5752788`、`contiguous_prefix=5483408`、`solution_rows=26`、`complete=false`，随后确认 `good_n=23`、冲突为空。连续前缀由 **5482688** 推进到 **5483408**。
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5482689.txt` 给出22个强分支：一个 `$D=8$` 的直接立方下降分支和21个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5482689 delta=2 cases=8 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `efc185cbfbd65f9f2aa4fe0638f7e962d5132f8d30b34140edee1614b7912ab8`，不参与认证。
-
-
 
 ### 8.345 5483409的完整证明与连续前缀推进
 
@@ -8695,8 +8344,6 @@ CHUNK_FINISHED 5483409 5483409
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5483409.txt` 给出53个强分支：一个 `$D=8$` 的直接立方下降分支和52个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5483409 delta=2 cases=8 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `4b1357095b2fd81ff2e8e04621504ec573634f9afd908ab8baf63ad9a21b16d4`，不参与认证。
 
-
-
 ### 8.346 5483759的341分支完整证明
 
 `5483759` 的独立完整任务约 **496.810 秒**完成，`reused_existing=false`。最终输出为：
@@ -8712,7 +8359,6 @@ CHUNK_FINISHED 5483759 5483759
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5483759.txt` 给出341个强分支：一个 `$D=8$` 的直接立方下降分支和340个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5483759 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `20bee535718dbd355cc8387607584da0fd3dcd5153a2eed41fb8b4c6ff38b4ee`，不参与认证。
 
-
 ### 8.347 5483999的完整证明与D=125直接下降
 
 `5483999` 的并行完整任务约 **252.792 秒**完成，`reused_existing=false`。最终输出为：
@@ -8727,8 +8373,6 @@ CHUNK_FINISHED 5483999 5483999
 独立复验日志 `work/targeted_5483999_8g_verification.log` 包含 `5483999_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5483999_fullCuberoot.txt`，采用日志为 `work/targeted_5483999_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5483999_collection.log`；当次检查点为 `certified_n=5755541`、`contiguous_prefix=5485312`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空，连续前缀由 **5483998** 推进到 **5485312**。
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5483999.txt` 给出129个强分支：一个 `$D=125=5^3$` 的直接立方下降分支和128个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5483999 delta=5 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `4c1c78010caf62b5101653e7de1cd6dfda10ec5898adc9ba079553f9a0658365`，不参与认证。
-
-
 
 ### 8.348 非幂整基完整回归通过与5485457的证明
 
@@ -8747,8 +8391,6 @@ CHUNK_FINISHED 5485457 5485457
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5485457.txt` 给出36个强分支：一个 `$D=8$` 的直接立方下降分支和35个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5485457 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `922e4f1cc5b6de5398d992b17aac93370383cd064287ffeb43b12bc068154b93`，不参与认证。
 
-
-
 ### 8.349 5485313的完整证明与连续前缀推进
 
 `5485313` 的独立完整任务约 **360.055 秒**完成，`reused_existing=false`。最终输出为：
@@ -8764,8 +8406,6 @@ CHUNK_FINISHED 5485313 5485313
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5485313.txt` 给出69个强分支：一个 `$D=8$` 的直接立方下降分支和68个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5485313 delta=2 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `059ba906819b87c0863eda8244ce54e2627df0b15138aca864aad9cb00c4c8f0`，不参与认证。
 
-
-
 ### 8.350 5486207的D=64直接下降与完整证明
 
 `5486207` 的并行完整任务约 **225.575 秒**完成，`reused_existing=false`。最终输出为：
@@ -8780,7 +8420,6 @@ CHUNK_FINISHED 5486207 5486207
 独立复验日志 `work/targeted_5486207_8g_verification.log` 包含 `5486207_INDEPENDENT_BADNESS_PROOF_OK`。`adopt()` 返回 `newly_adopted=true`，主证明为 `work/forward_cuberoot/thue_retries/000548/5486207_fullCuberoot.txt`，采用日志为 `work/targeted_5486207_adoption.log`。统一合并接受1个新认证、无拒绝项，见 `work/targeted_5486207_collection.log`；当次检查点为 `certified_n=5758341`、`contiguous_prefix=5486108`、`good_n=23`、`solution_rows=26`、`complete=false`，冲突为空。连续前缀当时未推进，因为 `5486109` 尚未完成。
 
 覆盖诊断 `work/inverted_coverage_diagnostic_5486207.txt` 给出210个强分支：一个 `$D=64=4^3$` 的直接立方下降分支和209个主数域分支，没有反向可用分支。直接下降为 `CUBE_DESCENT n=5486207 delta=4 cases=6 unresolved=[]`，与最终 `inverted=0` 一致。诊断 SHA-256 为 `adf3703da50cc3bffc2cdbb4ce135c94a65d10879794f486902b0f0f9a3c52b9`，不参与认证。
-
 
 ### 8.351 5486109的2 GB初始化、反向分支与完整证明
 
@@ -9444,7 +9083,6 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 
 最终全项目回归写入 `work/candidate_watch_fingerprint_full_regression.log`，前一次因来源边界需要修改而中止的日志保留为 `work/candidate_watch_fingerprint_pre_source_fix.log`，根目录约束补充前的日志保留为 `work/candidate_watch_fingerprint_pre_root_guard.log`。最终回归以退出码0通过，内部 **1276.138秒**，工具墙钟约 **1279.764秒**，日志 SHA-256 为 `00e07dd3cfa075e4cccb9075fa37ab85dae8efebea6014e7559f1c5b984f084b`，含 `ALL_PARI_REGRESSIONS_PASSED`。候选观察随后已按新实现重启，保留300秒轮询及全部验收语义；重启记录为 `work/candidate_watch_fingerprint_restart.json`，SHA-256 为 `be3146c88811ee3da91e30beca4995d6eda8d0da4e2cad60008f94987cf8c0f6`。首轮真实合并新增 **2** 个认证，没有重复计数。后续真实批次输入176个新或变化候选，其中1个成为新认证，另外175个已由其他路径认证，说明去重不会妨碍不同证明通道协作。去重不是增量索引或分代压缩，而只是消除重复工作；新证明的完整复验、索引读取、冲突检查、见证复算和原子提交均保留。
 
-
 ### 8.383 大调节器缓存完整认证的派生、对照与生产门控
 
 候选文件为 `experiments/thue_crt_inverted_descent_inverse_alarm_v4_cuberoot_8g_class1_general_primitive_certified_cached_large_reg.gp`，SHA-256 为 `42c945c3c183f82cf5cbbecd37a52db75ba68722698eae09d31b2616c25a1225`。`experiments/build_certified_cached_large_reg.py` 从门控版精确替换一处认证块，并同时生成 `work/` 下的同字节派生文件和 `work/certified_cached_large_reg_build.json`。构建器检查源哈希、唯一替换位置、派生一致性及 `$Ind=1$` 位于成功认证之后：
@@ -9519,7 +9157,6 @@ python3 -u experiments/run_cuberoot_reproof.py \
 
 `experiments/thue_crt_nf_only_zero_ideals.gp` 更严格地要求所有必要分支连目标范数整理想都不存在，此时无需类群或单位认证。首批256个困难编号没有候选，16个分片均正常结束、错误计数为0且日志干净，报告为 `work/nf_zero_ideal_sample/report.json`。这两条路线仍属独立实验，不替代缓存认证生产门控，也不增加重复认证计数。
 
-
 ### 8.385 倒置开关对照的复核与暂不部署结论
 
 以下两条命令使用同一门控求解器，分别启用和关闭可选倒置，输出目录彼此独立：
@@ -9544,7 +9181,6 @@ python3 -u experiments/run_cuberoot_reproof.py \
 
 本批是专门选取长间隔样例，启用/关闭总时间比约1.443789，存在选择偏差，不能外推为全局倍率。它还不足以证明“直接优先”总是更好：若采用该策略，必须在直接路径超时、异常或未决时保留一次完整倒置重试，不能把未决编号永久写入 `deferred` 而不再处理。当前只保存实验数据，不改变生产调度、求解器或证据语义。缓存认证版本的部署评审独立于本实验继续进行。
 
-
 ### 8.386 缓存认证版全项目通过与排水接续
 
 缓存认证候选版最终 `make smoke` 已以退出码0完成，日志含 `ALL_PARI_REGRESSIONS_PASSED` 和 `frontier_scheduler_certified_cached_large_reg_solver_source=42c945c3…a1225`。内部计时 **1372.272秒**，工具墙钟约 **1375.056秒**（22分55.056秒）；`work/certified_cached_large_reg_full_regression.log` 的 SHA-256 为 `32b554b45868b2cef919825adedc1a027d4919e66d798683f368cd4c93396fc9`。`make docs-check` 同时返回 `DOCUMENTATION_LINKS_AND_MATH_DELIMITERS_OK`。
@@ -9556,7 +9192,6 @@ python3 -u experiments/run_cuberoot_reproof.py \
 `work/cached_large_reg_drain_start.json` 保存父进程号、24个活动编号、旧求解器、旧报告与回归哈希以及接续前证据计数，SHA-256 为 `fce72cb55e5c32e49611c0a7d6c1ea0c13d2e159d484ea3906999163c1a5f8c1`。排水预检已有 **22份**证明满足唯一成功及完成标记、干净日志、禁止标记检查、空解集及归档字节一致；剩余5756227、5756239仍有实际计算进展，继续等待而不重复派发。预检记录为 `work/cached_large_reg_drain_precheck.json`，SHA-256 为 `de7cae6cfc3ed17e8a14993a5bd3384657d6110b6fcd2487aeef3ee7dd15e843`。
 
 只有旧父进程完全退出、全部活动输出验收或隔离、缓存版24路调度实际启动，并且首批新生产证明通过独立验收后，才能称缓存认证版部署完成。当前仍属于接续过程，一千万全量判定未完成。
-
 
 ### 8.387 缓存认证版生产部署与首批现场验收
 
@@ -9571,7 +9206,6 @@ python3 -u experiments/run_cuberoot_reproof.py \
 `work/cached_large_reg_production_handoff.json` 当前状态为 `CACHED_LARGE_REG_PRODUCTION_DEPLOYED`，SHA-256 为 `f3eda8c37b75b2a8e5b08d4a87997939c8949fcadf5f2a5f784c11d06bc8dadc`。首次验收时统一证据为 **5828518** 个认证、连续前缀 **5757166**，26组解、无冲突、`complete=false`。这标志着缓存认证版已实际投入生产，而不是只修改源码；一千万全量判定仍需继续。
 
 接管5756227的独立对照后来因该编号已由其他路径认证而停止，输出已隔离到 `work/incomplete_outputs/cached_large_reg/race_5756227_cuberoot_incomplete.txt` 及对应日志，不形成新证据。取消记录为 `work/cached_large_reg_race_5756227_cancelled.json`，SHA-256 为 `0a6371f5cee64d200076f93a08e47ffc63fe71688a8236ad6ff4360a484bd0c8`。整理时再次核对旧接管进程已退出，未向现行调度进程发送停止信号；即使调度在证据刷新前再次计算同一编号，也只能经去重后保留一条认证。接续记录中的 `replacement_5756227_status` 已更新为 `CERTIFIED_ELSEWHERE_REDUNDANT_RACE_STOPPED`。
-
 
 ### 8.388 5757905的分支覆盖、空曲线与筛选复现
 
@@ -9619,7 +9253,6 @@ print("TARGET_K ",K," ",R);
 
 首次外部曲线调用曾因新快照与既有双曲线清单的表数不一致而停止，随后改用清单绑定的原始来源，没有放宽一致性检查。双曲线整编号尝试在1200秒处未决；三曲线尝试的外层工具超时后又定向清理了孤儿 GP 并隔离输出。未加强256路径也已停止并隔离。所有未决、停止或超时文件都不是坏数证明；这些只是最终证明前的历史阶段，最终结论见第8.392节。
 
-
 ### 8.389 首批24项报告与后续重写的时间边界
 
 缓存认证版首批24项最终报告为 `work/cached_large_reg_first_batch.json`：23项为 `COMPLETE_CUBEROOT_PROOF`，`5757905` 为 `UNRESOLVED_NOT_A_CERTIFICATE`，单编号耗时约3600.112秒，整批墙钟约3600.142秒。该报告本身不能用于判定 `5757905` 为坏数。
@@ -9628,9 +9261,7 @@ print("TARGET_K ",K," ",R);
 
 原始 `$D=1331$` 的来源快照已单独保存在 `work/mordell_5757905_D1331_source.txt`，用于曲线证书和派生求解器绑定；旧整编号未决报告仍保留作历史记录。新文件只有在当前计算独立满足唯一成功、唯一完成、干净日志、解集与原始立方和检查、来源哈希及原子归档后，才可能成为新证明。仅就报告重写本身没有增加任何认证；后来新增的认证来自第8.392节的独立完整计算及其正式归档。
 
-
 补充：`experiments/pari_stack_report.gp` 显示 `parisizemax=0`，故 Heegner 的 `e_STACK` 不是被默认 `parisizemax` 限制。首次使用8GB初始栈即失败；将单试验初始栈提高到12GB后，`work/mordell_5757905_D10648_heegner_12g.txt` 仍只有精确秩1及 `HEEGNER_ERROR e_STACK`，没有生成元。日志为空。此后不再盲目增加内存，也不把该结果解释为曲线无整点。`inverted_data_debug_5757905.gp` 另确认 `$T=n$`、 `$E=n^2D\ge D$`，所以 `$D=10648$` 没有可用的倒置映射。
-
 
 ### 8.390 88个独立分支的联合审计与最后一项（历史阶段）
 
@@ -9641,7 +9272,6 @@ print("TARGET_K ",K," ",R);
 剩余6个较小分支 `$D=4326,6798,9064,9240,10815,19965$` 以同一数域一次初始化处理，约149.87秒完成，`base=strong=6,ne=35,after=0,inverted=0`，没有 `THUE_BEGIN`。输出 `work/balanced_group_5757905_D4326_last19965.txt` 包含唯一 `PARTIAL_OK` 和 `CHUNK_FINISHED`，日志只有正常栈警告，解集为空。验收记录为 `work/balanced_5757905_remaining6_acceptance.json`。
 
 三部分联合后，当时有 **88/89** 个分支独立验收通过，唯一未决为 `$D=10648$`。总审计为 `work/balanced_5757905_88_branch_audit.json`，SHA-256 为 `b21950c9f59426a4328716fbc9847a8443d1c5e83713031c1bdc3b85e87c0648`。旧验证器因 `PARTIAL_OK` 中的 `inverted` 字段而不能直接匹配这些缓存输出，因此当时使用展开字段逐项核对，而不是修改规则强行放行。该审计本身仍不是整编号证明；最终由第8.392节的完整整编号计算闭合，而不是把尚未完成的第89个单分支伪装成完成。
-
 
 ### 8.391 `PARTIAL_OK` 中 `inverted` 字段的正式兼容
 
@@ -9654,7 +9284,6 @@ print("TARGET_K ",K," ",R);
 - `scripts/regression.py`：`38da05beac099a3fdcfd1621a920c2c99981df711602907d60f0fe6575f939b1`。
 
 这取代了第8.390节中只能手工展开字段的临时限制。早期回归先后暴露了临时目录 `ROOT` 应为 `Path`、新增断言中的元组/列表类型，以及修改历史绑定 `gp_common.py` 导致的哈希不一致；这些失败均不冒充通过。历史 `gp_common.py` 已恢复原哈希并通过独立事故审计。最终 `make smoke` 退出码为0，工具墙钟约 **1264.158秒**（21分3.758秒），日志 `work/optional_inverted_branch_format_full_regression_v4.log` 明确包含 `ALL_PARI_REGRESSIONS_PASSED`，且 `optional_inverted_partial_branch_format=true`、`legacy_partial_branch_format_without_inverted=true`、`balanced_branch_realprecision_command=true`。最后两组 `DESCENT_ACTUAL_SOLUTIONS_OK` 分别为31和43。该日志 SHA-256 为 `b744f175d9c86779a9a8b8d54bc04be8771861ede43cbdebf3f55004f6a828c9`。
-
 
 ### 8.392 `5757905` 的完整坏数证明与 PARI 参数审计
 
@@ -9698,7 +9327,6 @@ CHUNK_FINISHED 5757905 5757905
 
 为保持历史事故证据绑定，`scripts/gp_common.py` 已恢复原 SHA-256 `83cdc0d0252686f61c34d6eda8277c637703b45227ae52c2bfe30a4334970353`，并独立通过 `validate_incident(require_revalidated=True)`；精度辅助函数不放在这个历史绑定文件中。历史证明是否有效仍取决于完整覆盖、精确求解、结束标记、日志、解集和哈希，不能仅凭旧“高精度”标签否定，也不能继续把 `-p` 错标为精度。`$D=8$` 和 `$D=10648$` 的独立试验均已从原始命令确认使用 `-D realprecision=4096`，不受此次 `-p` 纠错影响。
 
-
 ### 8.393 同一编号两条完整路径的逐阶段对照
 
 普通生产调度后来也独立完成了 `5757905`，报告位于 `work/frontier_continuous_reproof.json`。其证明为 `work/inverse_alarm_v4_frontier_reproof/000575/5757905_cuberoot.txt`，SHA-256 为 `5154c256d4fd9f2b5389260a495d4bb9b0240039360b74e48bcb8cdfac9a2a89`，墙钟约 **3307.429秒**，最终 `time=3165159`，即 **3165.159 GP秒**。两条路径均为唯一成功、唯一完成、干净日志、空解集。
@@ -9712,7 +9340,6 @@ CHUNK_FINISHED 5757905 5757905
 - 两份证明中的倒置标记行数均为0，不能把差异归因于实际倒置步骤。
 
 完整记录为 `work/cached_5757905_K693_production_comparison.json`，SHA-256 为 `24787a22be3d71d75fff1ca5be5935c5cfdc7d53a3bc8c4cb36b204ff0ef00dc`。普通路径使用32个分裂条件，空曲线路径使用256个条件且带证书缓存，因此这是不同配置的单编号对照；主要收益可归因于跳过 `$D=1331$`，但不能把总比值外推为普遍加速，也不能把 `$D=10648$` 的反向差异隐瞒掉。
-
 
 ### 8.394 原始证明提交前预检与冗余任务隔离
 
@@ -9733,7 +9360,6 @@ CHUNK_FINISHED 5757905 5757905
 - `5783000`：已有证明 `time=2880`，重复补证约738.352秒；记录 `work/redundant_5783000_cancellation.json`，SHA-256 `d48d1e7990c14ba83ce558a81140e8ffa9e9e6b63513c30188901b1e041339a6`。
 
 部分输出分别位于 `work/incomplete_outputs/redundant_5775894/`、`redundant_5782399/`、`redundant_5783000/`，均不产生新认证。批量原始证明汇总则通过正式 `merge_candidates()` 完成：一次验收984份、新增982个认证且无拒绝；另一次新增68个认证。预检只防止未来重复提交，不能替代这些独立的证据合并。
-
 
 ### 8.395 `5794643` 的秩二空曲线证书
 
@@ -9763,7 +9389,6 @@ GP
 
 主生产路径约615.974秒后已经自然完成，所以没有构建第二版专用求解器，也不报告实测整编号加速。`work/mordell_5794643_curve_analysis.json` 记录 `$D=343$` 的451.926秒区间（日志差451926毫秒）、证书、回代排除和主证明哈希，SHA-256 为 `70f7cf8f599511e8be19126d3059c25b4892e05ab7e991b0164285cadc494d81`。该区间是潜在分支成本，不是另一个已完成的计时对照。
 
-
 ### 8.396 候选扫描窗口扩大到10000及正式部署
 
 原始证明预检版在集中完成一批候选后，旧1000窗口可能全部已有证明，而证据收集仍在运行，导致后续真正未完成的编号短暂无人接管。`experiments/run_frontier_reproof_scheduler.py` 现将 `unresolved_candidates(evidence, 10000)` 用于生产候选重建，保留既有原始证明预检和按容量惰性筛选，不改变证明规则。源码 SHA-256 为 `73e00dc8a99fe79e4799f5d48522291690a3d1fa86548555d0fe855b386ebad6`，回归源码 SHA-256 为 `9da7d7e8c96a623e8ba47933133488a7385226d8a4c2dbce63b069b3fec4fc53`。
@@ -9773,7 +9398,6 @@ GP
 第二次受控交接时旧调度没有内部活动 GP，外部 `5799761` 继续运行。旧报告备份为 `work/frontier_continuous_reproof_pre_scan10000.json`。新调度保留 `external_active=1` 并启动23个内部任务，未重复提交外部编号；提交后少数编号由原始路径随后完成，仍属于正常竞态，预检只保证提交时检查。部署记录为 `work/frontier_scan10000_handoff.json`，状态 `SCAN10000_SCHEDULER_PRODUCTION_DEPLOYED`，SHA-256 为 `3011ba701573dcca58a981f5c54ebc3abe1f4608c6a9f91cabc30f4ac700976d`。
 
 首批生产合并验收647份候选、新增644个认证且无拒绝，记录 `work/frontier_scan10000_first_merge.json`，SHA-256 为 `e692b6e52ab098e82680ab59eb5fcb54efd8f1bf06e3bf2d5fc3fbd20d4ee3f0`。外部 `5799761` 最后也完成完整证明，墙钟约 **497.471秒**，输出 `base=171,strong=114,ne=276,after=1,inverted=2`，解集为空；证明 SHA-256 为 `0928aa05eeb714bbf94ada50c4b232b373b181b79d86d15d6a00a57a4eb9ca02`。后续合并使连续前缀达到 **5802088**，验证了新调度和外部补证的衔接。
-
 
 ### 8.397 `5839037` 的完整曲线证书与实测对照
 
@@ -9801,7 +9425,6 @@ GP
 带证书的专用求解器为 `experiments/thue_crt_selective_5839037_verified_curves_cuberoot.gp`，SHA-256 为 `f0474454fb2d4244cddd3b002394901b93514740b630d39eae5a76274bc6e4b5`；清单为 `certificates/mordell_solver_5839037_selective.json`，SHA-256 为 `45881e33c7f526103c3571c0a3b561f8938067cf0601547d2b74da62a38ad8a6`。全部已知见证回归通过后，专用完整证明得到 `base=17,strong=10,ne=1074,after=0,inverted=0,time=133949`，耗时约 **139.765秒**，解集为空。证明 SHA-256 为 `454fd200e5e39bfe6d6e61b5ee5e4c0dad5c65564bea7ef6b45094931bf807f8`，并已正式采用。
 
 普通主路径则在约 **789.679秒** 后以 `THUE_ERROR D=29791 e_STACK` 未决，未决文件不是坏数证明。两条路径的实际墙钟比约 **5.650**；包括秩复核、证书、构建和回归的驱动总墙钟约 **217.097秒**，仍低于主路径未决耗时。对照记录为 `work/mordell_5839037_speed_comparison.json`，SHA-256 为 `b3e6f6f3ab89c787c3bce107575cfa31501ece50879df0cacd267638be4306b7`。这是单编号的实测结果，不能外推为所有编号的固定加速比。
-
 
 ### 8.398 `5848415` 的两条曲线、生产基线移植与完整坏数证明
 
@@ -9872,7 +9495,6 @@ CHUNK_FINISHED 5848415 5848415
 
 旧可选反向输出 `work/inverse_alarm_v4_frontier_reproof/optional_inverted/000584/5848415_1795495514514544425_cuberoot.txt` 虽含 `SEARCH_OK ... after=3 ... time=1917593`，但也含 `CUBE_DESCENT_DEFER n=34203958012225 delta=-429 tested=2000001`，按严格规则没有用于分类。它的 `$D=2197,2924207,78953589$` 三段 Thue 分别约 **611.892、572.120、599.079秒**，新路径全部跳过。旧 GP 累计与新 GP 累计之比约 **10.797379**，但这不是两份已验收证书的对比，只表示实际完成的旧直接枚举工作量与新完整证明工作量之比。此前单曲线尝试在1200秒超时，未决输出同样没有作为基线或证据。完整对照为 `work/mordell_5848415_speed_comparison.json`，SHA-256 `4856e6b5d41cbcd03c3c3814402bdf786b669cf3c7b4bf533b46dc537c7fc88e`。好数清单没有因此改变，千万范围仍未完成。
 
-
 ### 8.399 直接下降类联合局部筛及同配置对照
 
 第138节给出了联合条件：直接正立方右端中，若 $`z=mq=crs`$、$`h=N(N^2-1)/\delta^3`$，则 $`qh`$ 为平方数等价于 $`mcrs\,h`$ 为平方数。对每个模13或37的下降同余对，额外检查这个剩余是否属于平方剩余集合；没有任何幸存对才排除该类。反向下降没有这一原始形式，第二版只在直接调用提供原始 $`N`$ 时启用。
@@ -9909,7 +9531,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_cuberoot_reproof.py 5860545
 
 原路径驱动约 **90.736秒**，输出 `base=85,strong=59,ne=111,after=0,inverted=0,time=87975`；联合版驱动约 **76.748秒**，输出 `base=85,strong=59,ne=109,after=0,inverted=0,time=71901`。两者解集均为空。联合版出现两次 `DESCENT_JOINT_LOCAL_EXCLUDED modulus=13`，`$\delta=2$` 的16类全部 `unresolved=[]`，少两个范数候选。驱动时间比约 **1.182265**，GP时间比约 **1.223557**。两份证明均重新通过 `retry_actions()` 和原始见证复核，对照为 `work/joint_descent_v2_5860545_comparison.json`，SHA-256 `20e5e09edb87ee06c9875e541e47b3ebfe82256d3a63bba6d30aa86aefe571f4`。这是单编号、同一倒置开关下的实测结果，不能外推为统一倍率；全项目回归和生产交接仍需独立通过。
 
-
 ### 8.400 四个联合筛命中编号的配对样本
 
 为避免根据单个成功案例推断整体收益，在最近140份完整证明的28个未决下降类中另找到3个命中编号，并与 `5860545` 一起逐对重算。四组共8份证明都明确 `NOINVERT=1`、重新计算、解集为空且通过 `retry_actions()`。新3编号的4个类另经独立逐剩余验证：`5863089` 两个模13类、`5861711` 一个模13类和 `5863729` 一个模37类，曲线对数分别为9、9、9、27，联合幸存集均为空。类证据为 `certificates/joint_descent_pair_batch_classes.json`，SHA-256 `ef5d508394643c08aafe1a570d766a4e604835ee46adc975e935bc1fb6729355`。
@@ -9925,7 +9546,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_cuberoot_reproof.py 5860545
 
 完整记录为 `work/joint_descent_v2_pair_batch_comparison.json`，SHA-256 `630ba3d9b119873a9cd028d098106f591ae5d43036b563c203947dcb33aa339a`。生产调度目标已准备指向联合版，但正式切换仍以最终全项目回归和受控交接为准；配对基准不增加认证计数。
 
-
 ### 8.401 联合筛的全项目回归、受控交接与首批生产验收
 
 最终全项目回归以退出码0通过，`work/joint_descent_v2_full_regression.log` 含 `ALL_PARI_REGRESSIONS_PASSED`、`thue_crt_joint_descent_v2_cuberoot.gp_first1000`、`joint_descent_all_existing_witnesses=26`、`joint_descent_local_mod13_real_classes=3` 和 `frontier_scheduler_joint_descent_solver_source`。内部计时约 **1170.412秒**，工具墙钟约 **1172.652秒**，日志 SHA-256 `549f7a9db9ee9254ced8405cc373bf0d024206ba145009c8323599c6f542d41c`。早期一次回归因旧生产哈希断言失败，日志单独保留为 `work/joint_descent_v2_scheduler_hash_regression_failure.log`；修正断言后才是这里的通过结果，不能混用。
@@ -9937,7 +9557,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_cuberoot_reproof.py 5860545
 首批13份新鲜生产结果逐份确认 `reused_existing=false`、求解器及证明哈希、唯一成功和完成标记、干净日志及空解集，均通过 `retry_actions()` 与原始见证复核。原子合并新增 **4个认证**，其余 **9个去重**，拒绝列表为空；当时全局认证数为 **5942567**，连续前缀为 **5868896**。首批验收记录为 `work/joint_descent_first_production_verification.json`，SHA-256 `43161bc333d4093507a01f8736be7c12d6112bc66291eea0de5addc1844b394c`。
 
 因此联合版已正式部署。交接记录为 `work/joint_descent_production_handoff.json`，状态 `JOINT_DESCENT_PRODUCTION_DEPLOYED`，SHA-256 `5698f5cc55833d7dd1464d64e90405671b4d1314dab6af1867ad2c56968b3d95`；生产清单为 `certificates/joint_descent_v2_solver.json`，SHA-256 `00d533e5ee3da0ba3b2e2c23ea8022582b65596679febd1cad847af4b360d4c7`，明确 `production_changed=true`。这些是实际生产证明的验收结果，不是仅修改源码的部署声明；千万范围仍未完成。
-
 
 ### 8.402 后续生产命中及两组同开关配对
 
@@ -9955,7 +9574,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_cuberoot_reproof.py 5860545
 随后的 `5872271` 是重要的反例。其 `$D=8$` 类 `(g,a,b,c)=(3,112209,157,3)` 在模13下有9个曲线对、0个联合幸存对，但原版已经能用已有的 `$K=665523$` 两点曲线表排除该类。两版最终都是 `base=1375,strong=398,ne=353,after=0,inverted=0`，没有减少范数工作。原版驱动约 **66.823秒**、GP约 **65.632秒**，联合版驱动约 **69.313秒**、GP约 **67.935秒**，驱动时间比 **0.964065**、GP时间比 **0.966100**，即联合版反而慢约3.6%。对照为 `work/joint_descent_production_5872271_comparison.json`，SHA-256 `f5442334009c32e862479d30730c759ac764f7f23dee1bd7b90a5129610f72b7`。
 
 因此，联合排除标记本身不等于性能收益。只有当它替代昂贵的秩计算、范数枚举或Thue调用时才可能明显提速；若已有局部筛或曲线表已经 cheaply 排除该类，联合筛只是替代性证明，耗时还受系统负载影响。这个负结果必须与上述加速案例一起保留。
-
 
 ### 8.403 模19和31的扩展类验证及v2/v3配对
 
@@ -9982,7 +9600,6 @@ v3只在直接分支的模数列表中增加19和31，文件为 `src/thue_crt_jo
 
 两者的 `ne` 均由92降为90或由365降为363，解集为空，`base` 和 `strong` 不变。完整记录为 `work/joint_descent_v3_pair_comparison.json`，SHA-256 `c052e78886f3815aa4e5859f33268729c0d498f01d36ae0ac899369e99c0295b`。扩展类逐对验证已加入标准回归，生产v2继续运行，v3仍需全项目回归和受控交接。
 
-
 ### 8.404 v3全项目回归、受控交接与首批生产验收
 
 v3最终全项目回归以退出码0通过，`work/joint_descent_v3_full_regression.log` 含 `ALL_PARI_REGRESSIONS_PASSED`、`thue_crt_joint_descent_v3_cuberoot.gp_first1000`、`joint_descent_all_existing_witnesses=26`、`joint_descent_local_mod13_real_classes=3` 和 `joint_descent_extended_moduli_real_classes=7`。内部计时约 **1297.790秒**，工具墙钟约 **1301.204秒**，日志 SHA-256 `13b87d00b87e82b9394b6dc9c600babb3fbb1fe8a484807ee428b3919b39cb32`。设备脱敏扫描也通过。
@@ -9994,7 +9611,6 @@ v3最终全项目回归以退出码0通过，`work/joint_descent_v3_full_regress
 首批47份新鲜v3结果逐份确认 `reused_existing=false`、求解器及证明哈希、唯一成功和完成标记、干净日志及空解集，均通过 `retry_actions()` 与原始见证复核。原子合并新增 **35个认证**，其余 **13个去重**，拒绝列表为空；当时全局认证数为 **5952949**，连续前缀为 **5879248**。首批验收记录为 `work/joint_descent_v3_first_production_verification.json`，SHA-256 `b67f70cb96293fd5e1af3e023dbebfe13d9508e4c72b28ba52163e661db05730`。
 
 因此v3已正式替代v2。交接记录为 `work/joint_descent_v3_production_handoff.json`，状态 `JOINT_DESCENT_V3_PRODUCTION_DEPLOYED`，SHA-256 `12b132743086037683fe1c10ebd386ca637dcd3f55f53a04ca0aa8861a6008d7`；生产清单为 `certificates/joint_descent_v3_solver.json`，SHA-256 `312caf6c1f1277fbb9082da6e57368c3ab6cb8fb15f6d9034c29e763fe188719`，明确 `production_changed=true`。这些是实际生产证明的验收结果，不是仅修改源码的部署声明；千万范围仍未完成。
-
 
 ### 8.405 素因子局部检查及5879249的v3/v4配对
 
@@ -10023,7 +9639,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5879249 \
 
 另有3个素因子实例扩展了覆盖：`5884705` 的素因子2113、`5883823` 的4999和 `5885021` 的9181。三个类在对应素数下均没有下降曲线对，独立重建原三次方程后仍严格排除。证书为 `certificates/joint_descent_prime_factor_batch_classes.json`，SHA-256 `053b38710f5f7b8686168c4b6e3ae0652fc81409babe8dad38508444bdcf5b78`。这些是类级证据，不能与整编号认证数混用，但说明v4并不依赖单个特殊常数。
 
-
 ### 8.406 v4全项目回归、受控交接与首批生产验收
 
 v4最终全项目回归以退出码0通过，`work/joint_descent_v4_full_regression.log` 含 `ALL_PARI_REGRESSIONS_PASSED`、`thue_crt_joint_descent_v4_cuberoot.gp_first1000`、`joint_descent_all_existing_witnesses=26`、`joint_descent_extended_moduli_real_classes=7` 和 `joint_descent_prime_factor_real_classes=1`。内部计时约 **1254.791秒**，工具墙钟约 **1258.126秒**，日志 SHA-256 `874421aa494d2cb80a9d8ae42b6482d55c81d6f1db5d840e2e47d849b01f5d84`。设备脱敏扫描也通过。
@@ -10036,7 +9651,6 @@ v4最终全项目回归以退出码0通过，`work/joint_descent_v4_full_regress
 
 因此v4已正式替代v3。交接记录为 `work/joint_descent_v4_production_handoff.json`，状态 `JOINT_DESCENT_V4_PRODUCTION_DEPLOYED`，SHA-256 `d0b1129b1b436e27ba021ca899cf98cbb97bb7dcf18f3307e7b3049b56b22541`；生产清单为 `certificates/joint_descent_v4_solver.json`，SHA-256 `1b4a14b165a952addae2769e8fd16c8397a28d29a3f22fa27547216e2a3b4a7d`，明确 `production_changed=true`。这些是实际生产证明的验收结果，不是仅修改源码的部署声明；千万范围仍未完成。
 
-
 ### 8.407 直接素因子命中的平坦对照
 
 为避免只报告 `5879249` 的大幅收益，另选两个直接分支命中做同 `NOINVERT=1` 配对。`5890943` 的 `$D=64$` 类含素因子2767，`5890769` 的两个 `$D=8$` 类含素因子673。独立检查确认三个类在对应素数下均没有下降曲线对，证书为 `certificates/joint_descent_direct_prime_factor_classes.json`，SHA-256 `a1aad901d7cc57758b041f0251f2295342fdde3cc7c82e8e81149d422c162d07`。
@@ -10047,7 +9661,6 @@ v4最终全项目回归以退出码0通过，`work/joint_descent_v4_full_regress
 | 5890769 | 190.679 / 188.308 | 188.775 / 187.308 | 1.010083 | 1.005339 |
 
 两例的 `ne` 都完全不变：前者458，后者51576。v4在 `5890943` 上略慢约1.1%，在 `5890769` 上略快约1.0%，都属于接近持平。完整记录为 `work/joint_descent_direct_prime_pair_comparison.json`，SHA-256 `f7a75b85b87cc655cd53f041c9ff362248574adc101fa5312632a6c8feb5f6a4`。这说明素因子命中本身不保证减少总工作量；只有像 `$D=27000$` 那样替代实际昂贵的后续计算时，才会出现明显收益。
-
 
 ### 8.408 模9联合筛与5892739的完整对照
 
@@ -10066,7 +9679,6 @@ v5证明为 `work/joint_descent_v5_5892739_reproof/000589/5892739_cuberoot.txt`�
 
 另外两个模9案例 `5896321` 和 `5896591` 也各有9个曲线对且联合幸存集为空，模13、19、31、37下确有幸存，证书为 `certificates/joint_descent_mod9_batch_classes.json`，SHA-256 `c47b897d3448c8393f1054901b1315eb7748dc84b40d056dc268a83ef68ed3a4`。这些独立实例说明模9不是只对首个困难编号有效的特判。
 
-
 ### 8.409 v5全项目回归、受控交接与首批生产验收
 
 v5最终全项目回归以退出码0通过，`work/joint_descent_v5_full_regression.log` 含 `ALL_PARI_REGRESSIONS_PASSED`、`thue_crt_joint_descent_v5_cuberoot.gp_first1000`、`joint_descent_all_existing_witnesses=26`、`joint_descent_extended_moduli_real_classes=7`、`joint_descent_prime_factor_real_classes=1` 和 `joint_descent_mod9_real_classes=1`。内部计时约 **1302.987秒**，工具墙钟约 **1305.656秒**，日志 SHA-256 `f51d99e2afedd8ff44170e08bffb2667a9b775500ada64b671580cd29b5fc46e`。设备脱敏扫描也通过。
@@ -10078,7 +9690,6 @@ v5最终全项目回归以退出码0通过，`work/joint_descent_v5_full_regress
 首批19份新鲜v5结果逐份确认 `reused_existing=false`、求解器及证明哈希、唯一成功和完成标记、干净日志及空解集，均通过 `retry_actions()` 与原始见证复核。原子合并新增 **1个认证**，其余 **18个去重**，拒绝列表为空；当时全局认证数为 **5974052**，连续前缀为 **5899450**。首批验收记录为 `work/joint_descent_v5_first_production_verification.json`，SHA-256 `87a81a9fa8630c860a7e524251fd854f1f44daca635e553cbad4f7aef13882dd`。
 
 因此v5已正式替代v4。交接记录为 `work/joint_descent_v5_production_handoff.json`，状态 `JOINT_DESCENT_V5_PRODUCTION_DEPLOYED`，SHA-256 `69b293af22900db77e8ec27dfbfd8e0a3828424e2e050cce5bb5b9e773bd0a67`；生产清单为 `certificates/joint_descent_v5_solver.json`，SHA-256 `c91b417e2a39979efdcd3d2efcfb084cadee39e86488a2dd665b8b3fa034d7ea`，明确 `production_changed=true`。这些是实际生产证明的验收结果，不是仅修改源码的部署声明；千万范围仍未完成。
-
 
 ### 8.410 K199692完整曲线表、v6全项目通过与受控生产交接
 
@@ -10131,7 +9742,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta \
 **正式部署与首批验收。** 新24路任务 `bash-a2vev8pk` 的Python进程为228798，调度器SHA-256为 `0abc1605805c508421862a67884b4c9c7284a666c0d694ee5ad3237982932a6a`，报告明确使用v6，驱动日志为 `work/joint_descent_v6_production_driver.log`。首批15份新鲜结果全部满足 `reused_existing=false`，并逐份复核求解器、证明、日志、唯一成功与完成标记和空解集。原子合并新增 **1个认证**、**14个去重**，拒绝列表为空；验收时认证数为 **5988632**、连续前缀为 **5910520**，好数和见证数仍为23与26。验收文件为 `work/joint_descent_v6_first_production_verification.json`，SHA-256 `fc7e6cbedf1326c85a82c2af7204ffc6d9aa9e217f4739ad114dd348c119bfdd`。
 
 因此v6已正式替代v5。交接记录为 `work/joint_descent_v6_production_handoff.json`，SHA-256 `6b08cd2f274ec88a6a26b47b03756638012f7ab485a10b4f915911020f943283`；生产清单为 `certificates/joint_descent_v6_solver.json`，SHA-256 `395f83787b2610e90e1f5067f317fa882d3c966273ed8c705db786df50aeb682`，明确 `production_changed=true`。这些是实际生产证明的验收结果，不是仅修改源码的部署声明；一千万全量判定仍未完成。
-
 
 ### 8.411 批量回收18条曲线、v7预检与同开关对照
 
@@ -10186,7 +9796,6 @@ v6驱动约 **417.970913秒**，v7约 **51.902020秒**，驱动时间比约 **8.
 
 v7全项目回归还逐条重建18张表、校验求解器仅增加指定表项，并重新检查前1000项、全部见证、局部实类与配对证据。其实际退出结果、生产交接和首批验收在下一节记录；未完成这些步骤前，v7仍只是候选，以上单编号倍率均不能外推为全区间吞吐。
 
-
 ### 8.412 v7全项目通过、锁内交接及首批19份新证明
 
 v7的完整 `make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta` 以退出码0通过，内部约 **1307.391秒**，工具墙钟约 **1309.759秒**。日志 `work/joint_descent_v7_full_regression.log` 的SHA-256为 `d52a1bc7cdcace465f81121b0346092cc6e2983ec347f2dd09d886abb0b24334`，包含前1000项、全部26组见证、`joint_descent_frontier_integral_tables=18`、`joint_descent_K199692_complete_curve_exclusion=2` 和 `joint_descent_paired_complete_curve_exclusion=1`。标准回归还逐条重建18张新表的回代结果，比较v7与“v6加指定18个表项”的完整文本，检查局部实类及设备脱敏。
@@ -10239,7 +9848,6 @@ python3 -u experiments/run_cuberoot_reproof.py 5903983 \
 
 这些结果不表示选择性开关已并入生产。若与后续曲线表共同形成新版本，仍需把生产环境显式设置该标志，重新进行全项目回归、受控交接和首批新鲜证明验收，并保留倒置Thue完整后备。
 
-
 ### 8.414 第二批4表、v8全项目通过与首批21份生产证明
 
 第二批曲线由 `experiments/harvest_frontier_mordell_tables.py` 从v6新完成证明中回收，再由 `experiments/audit_frontier_mordell_harvest.py` 独立复核。4条全部完成独立秩、饱和和整点枚举，其中2条空整点集、2条两点集，1条为秩2，全部覆盖类回代排除。报告为 `work/mordell_frontier_table_harvest_batch2.json`，SHA-256 `81c34117a474de9115d534aaac21c0cefbff22c7226a20bcbc515cf457d1f546`；独立审计为 `work/mordell_frontier_table_harvest_batch2_audit.json`，SHA-256 `af7a58807d89d05806ed7e35f870923b7bf3d9ba3052da002084912943c9bdc8`。审计器先在首批18条上交叉复现原有结果，再用于本批，不把曲线表误计为新整编号认证。
@@ -10278,7 +9886,6 @@ v9先在v8后加入这2表，保留原字节为 `experiments/thue_crt_joint_desc
 
 这些仍只是候选证据。v10尚未因此获得生产资格；后续仍需固定来源的全项目回归、受控交接和首批生产验收。各批曲线计数与单编号倍率都不能替代一千万全量判定。
 
-
 ### 8.417 v9回归纠错、持续观察与6表合并候选
 
 **首次回归失败的保留与修正。** v9第一次全项目回归返回码2，日志为 `work/joint_descent_v9_full_regression.log`，SHA-256 `80d6a80feafe7d97ca6803b88721434128eab5315882ab72e3fedaef3e4690db`，结果文件为 `work/joint_descent_v9_regression_result.json`。失败位置是 `KeyError: 'environment'`：环境字段在总预检报告 `work/joint_descent_v9_preflight.json` 中，而代码误从 `run_cuberoot_reproof` 的见证子报告读取。该错误发生在曲线派生检查之前，不是求解器或曲线证据失败。
@@ -10297,7 +9904,6 @@ v9先在v8后加入这2表，保留原字节为 `experiments/thue_crt_joint_desc
 
 `build_next_frontier_table_solver.py` 以v10为基线加入这6表，生成 `src/thue_crt_joint_descent_v11_cuberoot.gp`，SHA-256 `5e373961eb9412850aa1ba8a24a468dd9c23d899e9cb42629169e5004996a420`，累计37张表，继承选择性开关和环境要求。`NOINVERTEDCUBEDESCENT=1` 下前1000项、全部26组见证及31/43组实际解检查均通过。随后选择 `5931155` 做双方禁用倒置的v10/v11对照，因为其秩2空曲线覆盖困难类，旧v8证明约152.219秒且 `inverted=0`。预检与对照不自动构成部署，后续全项目回归和生产验收仍分别记录。
 
-
 ### 8.418 v11同开关配对完成及观察器第二批
 
 `5931155` 的v10/v11配对均在 `NOINVERT=1 NOINVERTEDCUBEDESCENT=1 NOCUBEDESCENT=0` 下重新计算，其他 `INVERTEDTHUELIMIT=5 IDEALREPS=1 IDEALREPSMAX=1000 PRIMITIVETRACE=1` 保持一致。两条证明都是 `reused_existing=false`、`allow_inverted=false`、`inverted=0`、解集为空，且有唯一成功和完成标记：
@@ -10312,7 +9918,6 @@ v10驱动约 **150.847750秒**，v11约 **89.594219秒**，驱动比约 **1.6836
 观察器第二批也已完成3条曲线，约 **4.599秒**，均为秩1，其中2条空整点集、1条非空有限整点集，全部回代排除。报告为 `work/mordell_table_watch/batch_1795525303761706942.json`，SHA-256 `e87574f58d10f7b0ca15fa3e9bda075d0fa522909ebcaeb07dac7f02113b3434`；独立审计为 `work/mordell_table_watch/batch_1795525303761706942_audit.json`。这3条不属于v11的37表基线，不能提前归并或重复计数。
 
 交接工具另增加 `--changed-sources-only` 选项及 `seconds` 计时：仅跳过未变化旧来源的重复stat检查，新采纳及变化候选仍全部读取、验签、复算和原子合并，写锁内的索引、区间、计数、见证及冲突检查不变。默认不加该选项仍执行全来源存在性检查；优化版的实际交接耗时和检查结果将以新鲜生产记录给出，不用理论估计代替测量。
-
 
 ### 8.419 v9回归恢复、84.753秒交接与正式部署
 
@@ -10358,7 +9963,6 @@ v11驱动约 **864.900069秒**，v12约 **87.498059秒**，驱动比约 **9.8847
 
 以上仍是单编号候选结果。v12尚未经过全项目回归、受控交接和首批生产证明验收，不能提前称为生产版本或外推全区间倍率。
 
-
 ### 8.421 v10正式部署及缺生成元、饱和指数的补证
 
 **v10回归与生产验收。** 第四批6条曲线全部为秩1，其中5条空整点集、1条非空有限集，全部回代排除。v10累计31张表，求解器SHA-256为 `984b8f58d36123b997534325062520446fa0c3fab39cf35a17972ae9178b1935`。完整回归以退出码0通过，内部约 **1193.419秒**、墙钟约 **1195.640秒**，日志SHA-256 `4df4f7253a09b57fbb88d8700e74a72052682aa3a2fceee457635ef6a2101966`，开始来源记录SHA-256 `1a6d07c325287cdf34f33016d61a3e786db93ef7015f1f095773e91a7c963af9`。前1000项、全部26组见证、6张新表及累计31表检查通过，继承的选择性环境在基线中只出现一次，没有重复插入。
@@ -10383,7 +9987,6 @@ v10交接使用 `--changed-sources-only`，内部约 **125.443546秒**。冻结�
 新输出饱和指数1、完整整点集为空，约 **0.618秒** 完成。证书SHA-256为 `b97a7b2522915cc04283fc2607df8f19a29b7f5eb741bea7c5037a87fce5150a`，修复审计为 `work/mordell_K704199123_saturation_repair_audit.json`，SHA-256 `c2fce21f45d00b96e9c27cd44185216f77e6f8e43f6080d15aafe553a033c2a6`。原未饱和输出SHA-256为 `024e161d26a75520f04deb3eb31c8239a3509d4d1ba61da48b7f102bd03b9ec9`，已隔离。
 
 观察器增加有效证书自动解除 deferred 的逻辑并重启，后续只对新增或变化证据计算。`$K=72101042352$` 在effort=100下仍无生成元，独立Sage mwrank路径也未立即给出完整结果，因此保持原完整后备，不纳入上述两张表。两个新表本身不增加整编号认证数，后续仍需与完整路径、回归和生产证据共同验收。
-
 
 ### 8.422 v11正式部署及首批22份证明
 
@@ -10414,7 +10017,6 @@ v12驱动约 **92.744048秒**，v13约 **71.449328秒**，驱动比约 **1.29803
 
 v13仍只是候选，尚未以该基线完成全项目回归和生产交接。秩2与三倍点补证的其他曲线虽已进入候选表，也不能据此单独推断整编号分类；`$K=72101042352$` 仍缺生成元，继续保留原完整后备。
 
-
 ### 8.424 三倍点修复的整编号配对验证
 
 `5939441` 的配对直接使用双方 `NOINVERT=1 NOINVERTEDCUBEDESCENT=1 NOCUBEDESCENT=0` 的新计算，其他 `INVERTEDTHUELIMIT=5 IDEALREPS=1 IDEALREPSMAX=1000 PRIMITIVETRACE=1` 一致。v12求解器为 `src/thue_crt_joint_descent_v12_cuberoot.gp`，v13为 `src/thue_crt_joint_descent_v13_cuberoot.gp`，均使用独立输出目录，不覆盖主证据。
@@ -10432,7 +10034,6 @@ v12驱动约 **53.434075秒**，v13约 **42.802746秒**，驱动比约 **1.24838
 
 这不是只改变饱和参数的隔离实验，因为v13还包含其他新增表；它比较的是缺少与加入该修复空曲线的完整求解路径。原未饱和文件继续隔离，未用于排除。v13仍是候选版本，需等待其自身全项目回归和生产验收。
 
-
 ### 8.425 v12正式部署、7份新增认证及D=27成本边界
 
 v12以v11为基线合并第二、三批观察结果共7条完整曲线，累计44张表，求解器SHA-256为 `6c2feae7f322cbf4211522714ff063e5ee3c6a07e43d90d66e4e6404f28cd718`。完整回归以退出码0通过，内部约 **1294.088秒**、墙钟约 **1297.114秒**，日志SHA-256 `ec156aa5e434678d2f2168b901ce13b797e7ea3addcc5dd4abefd2a5165390e3`。回归结果文件 `work/joint_descent_v12_regression_result.json` 的SHA-256为 `c8f989577c2045e32850ccf88dcc6dede9e246905d41e0c14e86553126bda5d0`，开始来源记录SHA-256为 `0ab9655d49a61648c0e7543497faef4f520b9f61c6fa087731b0b55a37d1efd7`。前1000项、全部26组见证、合并7表、累计44表及选择性环境均通过。
@@ -10444,8 +10045,6 @@ v12交接使用 `--changed-sources-only`，内部约 **101.735796秒**。采用5
 新24路任务 `bash-kldlkuc6` 启动，Python进程878856，调度器SHA-256 `fb4327aefb0e0a20a019fb6e477135612864538ce292a7f21e6a76d8df8d5c85`。首批 **7份** 新鲜证明全部通过，新增 **7个认证**、没有去重或拒绝；验收时认证数 **6026245**、连续前缀 **5949158**，23个非立方好数、26组见证不变。验收文件SHA-256为 `394a56baa99e381fa16cf4202a17986e35c272075acb6be5f396c55839736414`，来源报告SHA-256为 `a12faa7668fdb4f38ad2169852bb8339d631e202df171406357b2acfc5d5f541`。
 
 因此v12已正式替代v11。交接记录为 `work/joint_descent_v12_production_handoff.json`，SHA-256 `ff4343da7518bd3ba0f70c9d9a4492422ecf3ca32496a8ba21fa70727cc16598`；生产清单为 `certificates/joint_descent_v12_solver.json`，SHA-256 `6b3835a9114f784611ced89c64efd6ff163096fc372acfbfbd4e38e925a56054`，明确 `production_changed=true`。以上仍是单编号实测加速和实际生产验收，不表示一千万范围已完成，也不把9.88倍外推为全区间倍率。
-
-
 
 ### 8.426 v13全量回归、受控交接及29份首批生产证明
 
@@ -10477,7 +10076,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/accept_frontier_first_production.p
 
 因此v13正式替代v12。交接记录为 `work/joint_descent_v13_production_handoff.json`，SHA-256 `3d43b140f18f58c3c9dd7beff683628648de7da66abe14af013742f5a36d0a2d`；生产清单为 `certificates/joint_descent_v13_solver.json`，SHA-256 `1c3febb5c1fa54e996a39eb973d44993274150c58e14c03d7189f66cd8984da4`，明确 `production_changed=true`。上述计数均为对应验收时刻的快照，一千万全量判定仍未完成。
 
-
 ### 8.427 v14两条小K曲线的证据分离与零触发对照
 
 v14在v13之后加入 `$K=437851683$` 和 `$K=1202281083$` 两条空曲线，累计49张表。求解器 `src/thue_crt_joint_descent_v14_cuberoot.gp` 的SHA-256为 `35537dfe4136e676b5cb67ef149a84aee27012a8077799031b7e8cc556a9e6bc`。前1000项、全部26组见证及31/43组实际解检查通过；预检SHA-256为 `44faf952c00e2f575f41f4ca7aeac1c0a5b3f96a2048e4b40bf340d87ae8c63a`，见证报告SHA-256为 `7614d7e83fcf4d542dc77106402397de843705c4267f81e5ec05f81946608598`。两条曲线均为精确秩1、饱和指数1、完整整点集为空，所有历史覆盖类回代排除。合并审计为 `work/mordell_small_k_combined_audit.json`，SHA-256 `c7191b78043ce7954626c2b5da2680eba4ddc398fbc1c3dc8670083f5e7923aa`。
@@ -10502,8 +10100,6 @@ SEARCH_OK 5345073 base=220 strong=91 ne=805 after=0 inverted=0
 
 标准回归已把两种配对分开：有触发的对照必须验证指定表标记在v14出现而在基线未出现；零触发对照必须显式记录 `curve_class_count=0`、非零 `historical_curve_class_count` 和 `no_curve_speedup_claim=true`，同时验证两份新输出均无表调用。这不放松任何曲线数学证书检查，而是防止空类集合造成虚假的性能结论。v14仍以 `production_changed=false` 保留为候选，待全项目回归、受控交接及首批新鲜生产证明全部通过后才能部署。
 
-
-
 ### 8.428 v14全项目回归、零触发核验及受控交接
 
 v14全项目回归以退出码0通过，内部约 **1335.545秒**、墙钟约 **1337.933秒**。日志为 `work/joint_descent_v14_full_regression.log`，SHA-256 `46ef20322d2349603346037e7169f21929452ee4bc34dff2591e15e54ae276f9`；来源记录SHA-256为 `e51afaae972959d77055362b5f49253d680550fb02f73c6044c57f9328b7eb66`。结果明确包含前1000项、全部26组见证、2张新表、累计49张表，以及 `joint_descent_paired_curve_table_activated=false` 和 `joint_descent_paired_current_path_curve_class_count=0`。空类集合没有被当作曲线排除实测，两对原始耗时也未被写成曲线加速。
@@ -10521,7 +10117,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/freeze_frontier_handoff.py \
 
 旧父任务停止后，再次单独核验冻结的旧Python PID 973478，定向发送SIGTERM和SIGCONT，确认退出且调度锁可获取，才启动新24路任务 `bash-ue9c2a1h`，Python进程1085981。首批新鲜证明验收另行执行；完成前v14清单继续保持 `production_changed=false`，不能仅因回归通过或进程启动就称为正式部署。
 
-
 ### 8.429 18条当前生产曲线的独立审计与v15真实配对
 
 新观察批次 `1795532843087211001`、`1795533147122870279`、`1795534656141264963`、`1795534959958993380`、`1795535263804721279`、`1795535568130536936` 共含18条曲线。逐批执行 `experiments/audit_frontier_mordell_harvest.py`，再以 `experiments/combine_frontier_mordell_audits.py` 合并，重新验证整编号源证明、曲线JSON与Sage原件哈希、秩界、饱和指数、完整整点集和逐点回代。合并报告为 `work/mordell_table_watch/batch8_combined_audit.json`，SHA-256 `93a1cde5e5610d2e8adf9aa7c0af13a6411a5887bcc283fc44eaee2a870d4eb6`。
@@ -10535,7 +10130,6 @@ v15在v14之后只插入这18张表，累计67张表。求解器 `src/thue_crt_j
 对 `$5959439$`，v14/v15驱动约 **119.278603秒对45.331314秒**，驱动比约 **2.631263**，GP比约 **2.584364**；`ne` 从2577降为2565，`$K=100885203$` 与 `$K=1614163248$` 的表标记都只在v15出现。对照SHA-256为 `fe7caf32162fb4a3fcec958911d2fd4066b5ad734a2dd4ca2eb2340391f5df96`。
 
 两组均重新执行 `retry_actions()`、原始立方和复核、日志及哈希检查，基线曲线类均经完整证书排除。回归还会检查指定表标记只在新路径出现，防止再次发生“表存在但当前路径未触发”的错误归因。v15仍为候选，需完成全项目回归、受控交接和首批生产验收。
-
 
 ### 8.430 联合局部筛的立方等价穷举与实验求解器
 
@@ -10562,8 +10156,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 \
 
 其SHA-256为 `9f97b4123364a482a27c9b830ef24c5e7fdd36851484e35407e5901d1cf744ee`，与v15相比只替换联合局部函数。首次预检因 `run_gp()` 的前1000项路径只搜索 `src/`，而实验文件当时位于 `experiments/`，以 `FileNotFoundError` 失败；该失败未计入预检。随后按路径约定生成到 `src/`，用 `joint_fast_filter_experiment_retry1` 标签从头执行全部预检。当前不把该实验视为生产版本，也不在尚未测量时宣称查表带来实际加速。
 
-
-
 ### 8.431 v14首批90份证明验收与正式部署
 
 v14生产启动后，首批 **90份** `COMPLETE_CUBEROOT_PROOF` 结果均为新鲜计算，`reused_existing=false`。逐份核对求解器路径及SHA-256、证明正文与日志哈希、唯一成功标记、完整结束标记、原始立方和和见证，再经原子候选合并及检查点写锁内验证。验收命令为：
@@ -10580,8 +10172,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/accept_frontier_first_production.p
 交接记录为 `work/joint_descent_v14_production_handoff.json`，SHA-256 `4cb707f54fe2f1763d19be0014a1a6ad78b14ff36a144d3ea5eec8a2e2a95fca`，绑定回归日志、来源记录、23个未完成项的隔离、调度器和首批验收哈希。生产清单为 `certificates/joint_descent_v14_solver.json`，SHA-256 `cde7b78cb97388eafd61910a7cdffdea44870a1988d5c7825ed18ff74f84c924`，已设置 `production_changed=true`，所以v14正式替代v13。
 
 v14的部署不改变第8.427节的性能结论：两条新曲线的秩、饱和、完整整点集和回代均合法，但来源编号的当前路径在更早局部筛阶段已排除对应类，没有证明新表带来加速。正式验收确认的是求解器完整正确性和生产证据链，而不是把零触发配对转为加速结论。v15仍需自己的全项目回归、交接和首批生产证明，千万全量判定尚未完成。
-
-
 
 ### 8.432 局部筛实验的完整预检、计时及不部署决定
 
@@ -10600,8 +10190,6 @@ SEARCH_OK 5400207 base=1361 strong=903 ne=6117 after=0 inverted=0 time=49962
 
 因此只保留代数等价、预检和阴性性能证据，不将该实现加入v16或生产。这不妨碍继续测试其他严格筛法，但后续必须分别证明正确性与实际收益，不能用前者替代后者。
 
-
-
 ### 8.433 v15正式部署、22份首批证明及连续前缀边界
 
 v15全项目回归以退出码0通过，内部约 **1356.449秒**、墙钟约 **1358.642秒**。日志SHA-256为 `3746f9ef0eaf0d69f7ccf8ef129a594dcfc9aad49f862e7412777eccc77a7ecc`，来源记录SHA-256为 `890c7a7180875cabb6a02e402859df19e40dc4edea81e805f0a25369c6d02ed2`。检查包含18张新表、累计67张表、全部26组见证，以及 `joint_descent_paired_curve_table_activated=true`、`joint_descent_paired_current_path_curve_class_count=1`。
@@ -10613,8 +10201,6 @@ v15全项目回归以退出码0通过，内部约 **1356.449秒**、墙钟约 **
 交接记录为 `work/joint_descent_v15_production_handoff.json`，SHA-256 `cee5ff8435fdbfb38b75ac9ed7e4bfa0ba941a2d2595d67eb3233118facc34b4`。生产清单为 `certificates/joint_descent_v15_solver.json`，SHA-256 `d3cc82b2af0e529fbd0a7856c315cb3a7d944dc6db735c1dd91163cea483a8b4`，已设置 `production_changed=true`，所以v15正式替代v14。
 
 这里必须区分累计认证与连续前缀。后续编号的完整证明可以使累计数增加，而首个未决编号仍阻止前缀前进；在途、超时、未决或隔离输出都不能判坏。两组真实触发表配对的倍率也不能外推为全区间吞吐。v16和后续曲线观察继续，一千万全量判定仍未完成。
-
-
 
 ### 8.434 17条新曲线、v16预检及两组真实配对
 
@@ -10642,8 +10228,6 @@ v15/v16驱动约 **213.541345秒对49.184543秒**，驱动比约 **4.341635**，
 
 两份对照均重新执行 `retry_actions()`、见证复核、日志及求解器哈希检查，并验证基线曲线类由完整证书排除。全项目回归还需核对17张表的派生关系和指定表只在v16触发的条件。上述倍率仍是单编号实测，不能外推为全区间吞吐；v16尚未受控交接或部署。
 
-
-
 ### 8.435 v17的12条新曲线、预检及多曲线配对准备
 
 新观察批次 `1795539817595309832`、`1795540134988552226`、`1795540437912887737` 共含12条曲线。每批先用 `experiments/audit_frontier_mordell_harvest.py` 复核，再由 `experiments/combine_frontier_mordell_audits.py` 重新验证源证明、证书与原件哈希、秩界、饱和指数、完整整点集和回代。合并报告为 `work/mordell_table_watch/batch10_combined_audit.json`，SHA-256 `efa347e9a1773b69ec6c832b3d0075b0a30009b8e3ec1de492382465700af0fc`。12条中8条空整点集、4条非空有限集，含2条秩2曲线，全部覆盖类排除。
@@ -10653,8 +10237,6 @@ v17在v16之后只加入这12张表，累计96张表，求解器SHA-256为 `3661
 `5967053` 的6条完整曲线分别覆盖 `$K=58185648,425401392,1092597168,3828612528,3051313566768,515671992783792`$。其中秩3曲线 `$K=3828612528$` 有10个整点，逐点回代分别为6个坐标整除失败、2个非正偏移和2个非整数 $`r$`，无幸存者。其余有限点也逐一排除，详细分类见 `docs/theory.zh-CN.md` 第153节。
 
 对 `$5967053$` 使用双方禁用倒置的v16/v17全新输出，目录为 `work/joint_descent_v17_5967053_noinvert_v16/` 和 `work/joint_descent_v17_5967053_noinvert_v17/`。对照将检查6个表标记是否只在新路径出现，以及每条曲线的完整回代，而不是仅比较墙钟。另对 `$5971629$` 的秩2空曲线 `$K=83873150052883632$` 做同口径配对，检查其两个覆盖类。两组计算仍在进行，尚无验收倍率；v17仍需全项目回归、受控交接和首批生产证明。
-
-
 
 ### 8.436 v16回归通过与v17两组强对照
 
@@ -10680,8 +10262,6 @@ v16/v17驱动约 **243.685243秒对64.977732秒**，驱动比约 **3.750289**，
 
 两组配对再次表明必须同时检查正确性和性能：6个类全部有独立证据，强倍率来自联合提前排除，不是删减证明。选定编号的结果不能外推为全区间吞吐。v17还需全项目回归、受控交接及首批生产证明，当前仍为候选版本。
 
-
-
 ### 8.437 v16正式部署及首批8份证明
 
 v16全项目回归以退出码0通过，内部约 **1435.689秒**、墙钟约 **1438.008秒**。日志SHA-256为 `bc998730d724024f4b419c231754539f37ba587080c48a6e03c6dc69b135ec55`，来源记录SHA-256为 `b129b58a461c508a076f8535733aef4e4782bbe9b1135808f7102a2abc15c4bd`。
@@ -10691,7 +10271,6 @@ v16全项目回归以退出码0通过，内部约 **1435.689秒**、墙钟约 **
 首批 **8份** 新鲜生产证明全部通过统一验收，新增 **5个认证**、**3个去重**、零拒绝；验收时认证数 **6055898**、连续前缀 **5975746**，23个非立方好数、26组见证不变。验收文件SHA-256为 `19da5e06ee2d694864cc2ff2612d3bef43f78da3a3304ecbaf39ce6cf51b49ca`，来源报告SHA-256为 `53de44c5b47e23a4433df654f5dea5369a5e9e00d7842416832372cbc8928bdd`。
 
 交接记录为 `work/joint_descent_v16_production_handoff.json`，SHA-256 `03f4870304df7fd768654e3045950934707f0bf9dc577cdc3a795535ef2234cd`；生产清单为 `certificates/joint_descent_v16_solver.json`，SHA-256 `26aa30863e7dfc57fe3aa193e86947b17927c8be553b66b3ecdab809969b10f0`，已设置 `production_changed=true`，所以v16正式替代v15。选定编号2.61或4.34倍的结果仍不外推为全区间吞吐，千万判定继续进行。
-
 
 ### 8.438 v18三类配对及曲线、覆盖类的计数区别
 
@@ -10716,8 +10295,6 @@ SEARCH_OK 5973501 base=459 strong=73 ne=642 after=0 inverted=0 time=70487
 `5971967` 的3条新空曲线均实际触发，驱动约 **221.437091秒对176.301858秒**，驱动比约 **1.256011**，GP比约 **1.250830**，`ne` 从58489降为58429，`after` 从3降为1。但基线还有 `$K=7387881492528$`、 `$K=1846970373132$` 等其他未解决曲线类，故 `all_classes_excluded=false`，这不是整编号仅靠曲线的证明。对照为 `work/joint_descent_v18_5971967_noinvert_comparison.json`，SHA-256 `df75ed7bf58141fd3b5a508bc4ab1c06bf199ef0dee63601e27429d2ad7dce70`。
 
 审计脚本曾因一条曲线覆盖两个类而误要求“类数等于曲线条数”，已改为按实际覆盖类计数后重新复核，未把首次失败当作通过证据。v18主回归对照采用 `$5973839$`，其余两个对照分别说明性能不保证和部分覆盖边界。v18仍需全项目回归、交接和首批生产验收。
-
-
 
 ### 8.439 v17回归通过与v19两组空曲线配对
 
@@ -10745,8 +10322,6 @@ v18/v19驱动约 **41.525477秒对30.760484秒**，驱动比约 **1.349962**，G
 
 两组均重新执行 `retry_actions()`、见证复核、日志和求解器哈希检查，基线曲线类均经完整证书排除，指定表调用只在v19出现。收益依具体分支而变，不能按表数或版本号外推。v18先进行全项目回归和交接，v19仍需自己的回归、交接和首批生产证明。
 
-
-
 ### 8.440 v17正式部署及effort=1000缺生成元记录
 
 v17全项目回归以退出码0通过，内部约 **1286.897秒**、墙钟约 **1289.374秒**。日志SHA-256为 `81e97971bfecd4e39de7a03aa266d78c8eda493fef32447314d4e8342e210211`，来源记录SHA-256为 `9b411a2f320aef2b1202ef4f69b730bbec7cd39dc300cbfdd6a8f2d1651f1550`。
@@ -10768,8 +10343,6 @@ K=72101042352 EFFORT=1000 timeout 3600 \
 ```
 
 任务以退出码124达到一小时上限，两个文件均为空，没有生成元或新秩证据。`work/mordell_5903983_effort1000_gap.json` 保存任务、退出码和空文件哈希，明确 `generator_found=false`、`integral_point_certificate=false`、`complete_fallback_required=true`。这不是空曲线证明，不能用来排除对应类；原完整后备不变。
-
-
 
 ### 8.441 v18回归交接与综合v22的16表直接派生
 
@@ -10808,8 +10381,6 @@ SEARCH_OK 5981743 base=176 strong=81 ne=306 after=0 inverted=0 time=26098
 
 两组均重新验证证明、日志、原始立方和、表调用、完整证书和回代。v22仍须自身的全项目回归、受控交接及首批生产证明，中间v19/v20/v21不视为生产版本。综合策略减少重复回归，不减少任何数学或生产验收。
 
-
-
 ### 8.442 v18首批43份证明验收与正式部署
 
 v18首批 **43份** `COMPLETE_CUBEROOT_PROOF` 结果均为新鲜计算，`reused_existing=false`。逐份核对求解器路径及SHA-256、证明正文与日志哈希、唯一成功标记、完整结束标记、原始立方和和见证，再经原子候选合并及检查点写锁内验证。
@@ -10819,8 +10390,6 @@ v18首批 **43份** `COMPLETE_CUBEROOT_PROOF` 结果均为新鲜计算，`reused
 交接记录为 `work/joint_descent_v18_production_handoff.json`，SHA-256 `beb11de0aaa3ed862138cb4ae10777245f5ca8bf4ec4df862fd6a29412ad575d`。生产清单为 `certificates/joint_descent_v18_solver.json`，SHA-256 `fc80fbeb5445cbb3ec96b16d1b11cecfc8002dc17c398f6746ed9652758c4f8a`，已设置 `production_changed=true`，所以v18正式替代v17。
 
 后续综合v22以v18为直接基线，一次性验证16张新表，避免中间版本重复回归；但v22仍需自己的回归、受控交接和首批新鲜生产证明，不能提前部署。连续前缀不变表示下一个编号尚未形成完整证明，未决项仍不判坏。
-
-
 
 ### 8.443 综合v22正式部署、v23配对及饱和修复
 
@@ -10845,8 +10414,6 @@ timeout 300 ../.sageenv/bin/python experiments/integral_curve_certificate_pari_r
 
 原未饱和输出先移入 `work/incomplete_outputs/mordell_K34303357872_5989465_integral_sage_unresolved.txt`，没有覆盖历史。新饱和指数为1，完整整点集有8个点，全部回代排除。修复审计为 `work/mordell_K34303357872_saturation_repair_audit.json`，SHA-256 `9199d28f27241906b0e0d95f46e7b727090af65928f498806d977c75423b768d`。v24只加入这一条已审计表，累计124张表，预检SHA-256为 `8eded28e14393403d4dc03e9cfb182a0d862f2662e2e7ccb0ebed0d4a29879fa`，完整配对另算，尚未据此宣称加速。
 
-
-
 ### 8.444 v24饱和修复表的完整配对与约1.41倍收益
 
 v24在v23之后加入修复后的 `$K=34303357872$` 完整8点表，累计124张表。预检已通过，前1000项、全部26组见证及31/43组实际解一致。双方以相同禁用倒置环境对 `$5989465$` 全部新算，输出为：
@@ -10861,8 +10428,6 @@ v23/v24驱动约 **336.839966秒对238.396841秒**，驱动比约 **1.412938**�
 配对重新执行 `retry_actions()`、原始立方和复核、日志及求解器哈希检查，并验证两个基线曲线类均由完整证书排除。修复表8个整点全部回代失败，不是将非空表当成空表。`$\delta=9$` 的其他未决类仍由原后备处理，整编号成功仍要求所有必要分支完成，不能把该结果写成仅靠曲线判坏。
 
 精确关系 `$Q=5G-2P$`、新饱和指数1、完整8点集及回代共同构成修复证据；性能结果与数学修复分开记录。v24仍需全项目回归、受控交接和首批生产证明，1.41倍不能外推为全区间吞吐。后续v25的7条曲线已审计通过，累计131张表，另做预检和配对。
-
-
 
 ### 8.445 v25空曲线与六点有限表配对
 
@@ -10888,8 +10453,6 @@ v24/v25驱动约 **85.424231秒对68.853926秒**，驱动比约 **1.240659**，G
 
 另有5条空曲线形成v26候选，累计136张表，其中 `$K=28145907$` 和 `$K=2417805963$` 来自此前混合批次的2条完整曲线，第三条 deferred 已由独立饱和修复审计处理，未重复计数。v26预检和配对另行进行。
 
-
-
 ### 8.446 v23正式部署与ellheegner未决记录
 
 v23全项目回归以退出码0通过，内部约 **1339.803秒**、墙钟约 **1342.168秒**。日志SHA-256为 `abe4d775034ea1f1c017b2d38452b8075a323013d0411617e304f9eba267e302`，来源记录SHA-256为 `0cca3627f35bd4a1e4f36cc5dc02298b0ced2dbb5c902449e67c0e28661017be`。
@@ -10903,8 +10466,6 @@ v23全项目回归以退出码0通过，内部约 **1339.803秒**、墙钟约 **
 对 `$K=72101042352$` 的独立 `ellheegner` 求点设置600秒上限，退出码124，未返回点。`work/mordell_5903983_ellheegner_K72101042352.txt` 为空，伴随日志仅含栈调整警告。`work/mordell_5903983_ellheegner_gap.json` 绑定退出码、耗时和文件哈希，SHA-256 `4c1a13e41bb4dc1cb63c565a71a70cfecbdab1712bf860f7fe10dd28d0e0e027`。该结果没有新生成元、没有新秩证据、没有整点证书，绝不能据此推断空曲线，完整后备仍必需。
 
 v24的全项目回归和v26的证据复核继续分开推进，一千万全量判定尚未完成。
-
-
 
 ### 8.447 v24回归通过与v26两组空曲线配对
 
@@ -10930,8 +10491,6 @@ v25/v26驱动约 **141.577179秒对123.625958秒**，驱动比约 **1.145206**�
 
 两组均重新执行 `retry_actions()`、见证复核、日志与求解器哈希检查，指定表只在v26出现，且基线曲线类均经完整证书排除。倍率只属于各编号，不能外推为全区间吞吐。v26仍需全项目回归、交接和首批生产证明。
 
-
-
 ### 8.448 v24正式部署及v27候选
 
 v24全项目回归以退出码0通过，内部约 **1167.446秒**、墙钟约 **1170.493秒**。日志SHA-256为 `02d104c431cc167e05e9d666a841c0cc69afb0df676e8450f3924a4dda2eea3f`，来源记录SHA-256为 `96db10e2403164436a038769ee5776b69c0322c315de33f3338c000649fb8317`。
@@ -10943,8 +10502,6 @@ v24全项目回归以退出码0通过，内部约 **1167.446秒**、墙钟约 **
 交接记录为 `work/joint_descent_v24_production_handoff.json`，SHA-256 `3350979c1a0c73cd35f34cd0e92166af5b6c8a309340d46bb1dbe4b00cde4b25`；生产清单为 `certificates/joint_descent_v24_solver.json`，SHA-256 `02b417625077e819548b7351514e7fe805980fca59b82d19adc0b52486d9009d`，已设置 `production_changed=true`，所以v24正式替代v23。
 
 v25正在全项目回归。后续6条曲线形成v27候选，累计142张表，预检通过，配对另算；一千万全量判定仍未完成，600万连续前缀只是中间里程碑。
-
-
 
 ### 8.449 v25回归交接与综合v29的12表直接派生
 
@@ -10967,8 +10524,6 @@ SEARCH_OK 6000751 base=318 strong=174 ne=1388 after=0 inverted=0 time=30374
 
 标准回归针对该标记只核验激活类的证书及无幸存点，保留其他未解决 `$K$` 和完整后备，不删除缺失证据。v29仍需自身的全项目回归、受控交接及首批生产证明，部分覆盖和强收益都不能替代这些步骤。
 
-
-
 ### 8.450 v25正式部署与综合v29、v30候选
 
 v25全项目回归以退出码0通过，内部约 **1226.291秒**、墙钟约 **1229.004秒**。日志SHA-256为 `632d119495a04eee76e968c19112e03de3b8d4d339402aa11d1d661979789385`，来源记录SHA-256为 `ec93bc35c224b38bd7f1b2b3ff66554e978894af3b5f0669287552ef4412e14f`。
@@ -10980,8 +10535,6 @@ v25全项目回归以退出码0通过，内部约 **1226.291秒**、墙钟约 **
 交接记录为 `work/joint_descent_v25_production_handoff.json`，SHA-256 `d3961617180fbb13cd8df0de52436f00ecac1e9ece1a2be5555b5ed17ba93a63`；生产清单为 `certificates/joint_descent_v25_solver.json`，SHA-256 `5158217c4b342cee0e4be3dd31f76a9b7b767ba933a315f0710efec070690d1c`，已设置 `production_changed=true`，所以v25正式替代v24。
 
 综合v29直接从v25加入12表，正在全项目回归，部分覆盖检查保留未解决 `$K$` 和完整后备。后续6条空曲线形成v30候选，累计149张表，预检SHA-256为 `a609cd0f7d93756f49ad1ad726ab73bfffd67a9053db4d735743e2dd56ec76eb`，配对另算。中间v26/v27/v28不逐个部署，任何后续生产版本仍须依次完成综合回归、受控交接和首批新鲜证明。
-
-
 
 ### 8.451 v30空曲线两类与秩2空曲线配对
 
@@ -11005,8 +10558,6 @@ v29/v30驱动约 **44.610018秒对40.801631秒**，驱动比约 **1.093339**，G
 
 两组均重新执行 `retry_actions()`、见证复核、日志与求解器哈希检查，指定表只在v30出现，且基线曲线类均经完整证书排除。收益强弱依具体分支而变，不能按版本号或表数外推。综合v29仍在回归，v30尚需自身的全项目回归、受控交接和首批生产证明。
 
-
-
 ### 8.452 综合v29正式部署与v31空曲线配对
 
 综合v29全项目回归以退出码0通过，内部约 **1279.390秒**、墙钟约 **1281.849秒**。日志SHA-256为 `227a5dbd341d2300e3980666f2c327c5560a8910ddd4d5da57f67d748aad5826`，来源记录SHA-256为 `07464f1fcf52176df371362e286920dc5576a9aa5797c629328acbfbd853848a`。12张新表直接从v25派生，累计143张整点表，部分覆盖检查明确 `joint_descent_paired_partial_curve_coverage=true`，只计1个新排除类，保留另外两个未解决 `$K$`。
@@ -11020,8 +10571,6 @@ v29/v30驱动约 **44.610018秒对40.801631秒**，驱动比约 **1.093339**，G
 v31对 `$6008879$`，双方禁用倒置时，v30/v31驱动约 **132.973664秒对104.546073秒**，驱动比约 **1.271914**，GP比约 **1.273373**，`ne` 从653降为651。对照为 `work/joint_descent_v31_6008879_noinvert_comparison.json`，SHA-256 `eccabd5c491534f7627765daeafe8b719cba241b22187ce28f542234097dc264`。对 `$6009391$`，驱动约 **67.977013秒对25.624798秒**，驱动比约 **2.652782**，GP比约 **2.713791**，`ne` 从694降为690。对照为 `work/joint_descent_v31_6009391_noinvert_comparison.json`，SHA-256 `327ecb23d35571b6bd520693cd0a35ab510dfc86e1e28daf063526f8a5a2fd31`。
 
 两组均重新执行 `retry_actions()`、见证复核、日志和求解器哈希检查，指定表只在v31出现，曲线证书及回代通过。倍率只属于选定编号，不能外推为全区间吞吐。v30正在全项目回归，v31仍需自己的回归、交接和首批生产证明。
-
-
 
 ### 8.453 v30正式部署与非空两点表v32候选
 
@@ -11076,8 +10625,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/build_next_frontier_table_solver.p
 
 v32求解器SHA-256为 `81515fc0110cdd56f5f9b0b6b7ec22db21dc3eecfba8f3b20c84bdef56b04eaf`，只增加上述2点表，累计152张整点表，完整后备不变。`certificates/joint_descent_v32_solver.json` 明确保持 `production_changed=false` 和 `whole_range_classification=false`。后续预检、配对、全项目回归及首批生产证明必须各自完成，不能由v31的候选证据或v30的生产验收替代。
 
-
-
 ### 8.454 v31生产验收、v32阴性配对与v33双配对复核
 
 v31全项目回归以退出码0通过，内部约 **1347.412秒**、墙钟约 **1350.350秒**。日志SHA-256为 `f0183dec9cdf949b80be7541b3bdb206efeef5afbf0d77a4914dee61987d6497`，来源记录SHA-256为 `40527a30176d4f3de2b309869c8318bd7dbeb0d95b19a75bb4ae5dcde83b3675`，结果记录SHA-256为 `91f82bad3deb0ff55d92380af8e5b7ed2f4ee67fb9c632d709dd5949fb13b20c`。回归时调度器SHA-256为 `569dd23670a11e6384ca37fee629aa89bd8b0cb56e357306d740ddbaad9c8292`。
@@ -11127,8 +10674,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/compare_frontier_table_pair.py 
 
 审查发现此前全项目回归只详细展开主配对，辅助配对没有同等级自动检查。v33回归脚本新增第二配对的原始输出、干净日志、报告哈希、求解器绑定、全部新表触发、逐点回代、部分覆盖边界、驱动比、GP比及 `observed_speedup` 布尔值检查；这不改变既有数学认证。脚本SHA-256为 `2c2c79291d452b046c4ba890c4e812d19f3d51bc6cd578052ba648012e8d251c`，调度器SHA-256为 `2d7b8cacfb0e8553bd6df421e5d1297ec8d9e27ec9eeaa0117392d5f1d33db40`。v33全项目回归任务为 `bash-y69awnod`，来源记录SHA-256为 `95d15244866022153b6cf5f1518f979dfd29319c11d7dfdd4069de6919294eed`。回归完成前v33仍为候选，v31继续生产。
 
-
-
 ### 8.455 v33生产与有界迭代饱和的恢复流程
 
 v33全项目回归约 **1306.988秒** 通过，日志SHA-256为 `22fbae15ca82d10d3396177f810cea8888d0edc0de2914ef393b444c1228d576`，来源记录SHA-256为 `95d15244866022153b6cf5f1518f979dfd29319c11d7dfdd4069de6919294eed`，结果记录SHA-256为 `aea469024a7764a1634e7a0161ca3249a600bf3e944f85e34718533efb60c83d`。回归同时展开主配对和辅助配对，覆盖正、负计时结果。
@@ -11170,8 +10715,6 @@ v35求解器SHA-256为 `52deea7716182e8360f06bbcdf6dbccfcbf32d974a35b08e48004060
 
 调度器还记录 `inherited_unresolved_n`、`inherited_retry_n` 和重试策略。同一求解器重启保留deferred，避免紧密循环；读取到不同求解器的旧报告时，允许历史失败在新进程中重试一次。`scripts/regression.py` 用同一临时目录分别验证两种情形，不改变未完成输出不得认证的规则。
 
-
-
 ### 8.456 v34回归作用域修复与零激活审计
 
 v34第一次全项目回归任务 `bash-9zktcv6u` 以退出码2结束，墙钟约 **406.599秒**。日志SHA-256为 `828c14407d83d85c1d38e58064f20c5848ae5c6976534a1d1092096534d116a3`，结果明确是 `REGRESSION_FAILED_NOT_A_CERTIFICATE`。错误发生在 `scripts/regression.py` 的新增重试测试：临时 `ROOT` 已改变，但重试循环未同时补丁 `SOLVER`、`has_complete_raw_proof` 和 `external_jobs`，使绝对求解器路径无法 `relative_to()` 临时根目录。没有据此判定任何编号或曲线失败。
@@ -11204,8 +10747,6 @@ python3 experiments/audit_unactivated_curve_pair.py \
 
 v36清单SHA-256为 `fee8344b6323593074ecbeba2e45667ce164ca43d36fa124cb936d0f894346f9`，包含主配对、辅助配对、两个额外配对及两个零激活配对，仍保持 `production_changed=false`。后续回归需逐个展开 `additional_paired_benchmarks`、`unactivated_paired_benchmarks` 和曲线审计中的 `additional_applications`，不能只验证主配对后便部署。
 
-
-
 ### 8.457 v34生产封存与v37去重提升
 
 v34重跑全项目回归以退出码0通过，内部约 **1251.513秒**、墙钟约 **1254.041秒**。有效日志为 `work/joint_descent_v34_full_regression_rerun.log`，SHA-256 `b4bbd483986fbf76f2d2e75798b223ae594c704e378ab871eebfa00c74aac709`；来源记录SHA-256为 `d46440832182ac9ae4256cb1ddf1b528e5a83598a3940472b6c30d7f1e5cc0b9`，结果记录SHA-256为 `7b2bc991790bcddd1f954b699e30463146ae0fa339df1a005d4404a90c29a9e1`。首次失败日志仍单独保留，不将其作为有效回归。
@@ -11236,8 +10777,6 @@ v37求解器SHA-256为 `c5427ea769777957da34d2efe98ea6c36f4f050c0ab6c313a9dd602b
 
 v35回归任务 `bash-xwy7xyiu` 正在运行，来源记录SHA-256为 `fa95cded4feb383fe230ed5569cbced2cac0a3b30f6601b94ff17105c074d4b1`，脚本SHA-256为 `1be54a7d3b1ee8aeb736f571ae0c4a7b86fbcf57597ad137a02753b83410a8a7`，调度器SHA-256为 `e276325d08f2f2a1aa8b85ef118b29ffa8482c7145ddd8d2f246f6fbcc039375`。回归扩展逐项验证 `additional_paired_benchmarks`，单独验证 `unactivated_paired_benchmarks` 的双方无表调用、历史类来源与回代，并逐个检查 `additional_applications` 而不重复生成表项。以上扩展必须由各版本实际通过，不能只看代码存在便视为验收。
 
-
-
 ### 8.458 v35生产交接与自动恢复接入验证
 
 v35全项目回归约 **1336.465秒** 通过，日志SHA-256为 `3bcf56f5badb5e628210f15b0a29e9ec9024713596323341175764d6cb3a737e`，来源记录SHA-256为 `fa95cded4feb383fe230ed5569cbced2cac0a3b30f6601b94ff17105c074d4b1`，结果记录SHA-256为 `8228a35cec9f7bb5c346b5099ac062ea7cb472d37057ae451e8d3591184e311a`。主、辅和额外配对均逐项展开检查。
@@ -11261,8 +10800,6 @@ INTEGRATED_COMPLETE_CURVE_RECOVERY_OK
 
 v36全项目回归任务为 `bash-4vsh6283`，来源记录SHA-256为 `0bd9274778c68a8118fdbe388b914a58ba5055f49127e334eb36dbc906e22a29`，脚本SHA-256为 `3585adf8fe44b77af4a903cf8e1efac72f3b2deae905787c3849f8496e3388d7`，调度器SHA-256为 `7a1add09af0d4315f4f586bbc79c35c450ebb3953edb6a67096613c9b52333c4`。回归额外执行同样的真实恢复成功与失败测试、零激活、多辅助配对及额外应用检查。现有曲线worker尚未重启，不能把接入代码视为已经完成生产验收。
 
-
-
 ### 8.459 v36生产、持久化恢复和v39强弱对照
 
 v36全项目回归约 **1334.104秒** 通过，日志SHA-256为 `9dc7e84b6e58b3984e8c1f9aecd14ac1e6e8dfba838c83ad6038a06dfa8e408b`，来源记录SHA-256为 `0bd9274778c68a8118fdbe388b914a58ba5055f49127e334eb36dbc906e22a29`，结果记录SHA-256为 `930a3807c44d45ec6353cb985a82928066a0f4e3f3bd8665e0a5014807f11585`。恢复接入、零激活、多辅助配对及额外应用均通过。
@@ -11278,8 +10815,6 @@ v37新增聚焦回归 `mordell_watch_persistent_deferred_restore`，验证历史
 v39求解器SHA-256为 `860e23b27e1c6fd3196d370768a916a36136ec9738fca3dc8e93a6f2f632790f`，累计168表，预检SHA-256为 `a1b47f77b58baab6f7f80e5c737be106426f166a2adb524230e3a550febea790`。`6049835` 的驱动比 **4.969929**、GP比 **5.129367**，对照SHA-256为 `49633f7af2f27c862395bccf96d755990e9948406684168f8344858eeccf7efd`；`6055499` 的驱动比 **1.121369**、GP比 **0.983881**，不记为加速，对照SHA-256为 `60ae6926510ede3e7ed445c99df57d7e66200acb2e27766fc659c4e928d2918e`。候选清单SHA-256为 `da73878ec84441a380e48ccd722a99fe2feaf92ce5e6b4249b7beec223abc03f`。
 
 v38在 `6050047` 的驱动比 **1.186968**、GP比 **1.154408**，对照SHA-256为 `f754f22b282011b09f620bb9952cd25d584a4570998c50684813c0699f256045`，候选清单SHA-256为 `24c33cc2209bec5bb2234ec857a6c3b747d90d5cd99491662e8e4d8974ff7455`。所有候选仍需按顺序完成回归、交接和首批生产证明；单编号倍率不能外推为一千万或一亿的完成时间。
-
-
 
 ### 8.460 v37秩点类型期望修正与重跑
 
@@ -11304,8 +10839,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_frontier_full_regression.py
 
 新批次 `work/mordell_table_watch/batch_1795574300292576210_audit.json` 中，`6058529,K=9433012619952$` 为精确秩1、饱和指数1的完整空曲线，对应类回代排除。审计SHA-256为 `6b5bbff6b1e2089abe415215c6f785c472e156c7472f8577d7ef20075e1c4d6b`；本段只确认已完成独立审计，不宣称v40已部署。v40正在预检和配对，v36生产继续。最新全局快照为认证数 **6142418**、连续前缀 **6059632**。
 
-
-
 ### 8.461 v40空曲线的完整审计和约2.17倍配对
 
 `6058529,K=9433012619952$` 的秩界为 `$[1,1]$`、扭点阶1、饱和指数1，完整整点枚举为空。对应类为 `$\delta=3,(g,a,b,c)=(1,41,147769,1)$`，回代无幸存者。批次为 `work/mordell_table_watch/batch_1795574300292576210.json`，独立审计为同名 `_audit.json`，SHA-256 `6b5bbff6b1e2089abe415215c6f785c472e156c7472f8577d7ef20075e1c4d6b`。
@@ -11325,8 +10858,6 @@ v40求解器SHA-256为 `7e0f1ae9bc269baadef945eb7306b1def2427368e8a721f9f209b26b
 
 这是选定编号的单点实测，不是全区间吞吐。v37重跑仍在进行，v38、v39、v40必须按顺序完成回归、交接和首批生产验收。最新全局快照为认证数 **6143618**、连续前缀 **6060808**。
 
-
-
 ### 8.462 v41空曲线的完整证明与阴性计时
 
 `6060419,K=49007722032$` 的精确秩为1、饱和指数为1，完整整点枚举为空。对应类为 `$\delta=3,(g,a,b,c)=(1,569,10651,1)$`，独立审计SHA-256为 `ddc7012a50938195c92e91cd53a1cad04eff84b033c0a57dda7f842716941e8a`。v41从v40直接派生，求解器SHA-256为 `09182019a1669535d5fcf30e85c7c3c2befc98c9de5dd8968f93d995645e722f`，累计170表，预检SHA-256为 `706e05c62c31741290a95f91307cfbcea0a33ed5f1fc676a253909ce4399e646`。
@@ -11336,8 +10867,6 @@ v40求解器SHA-256为 `7e0f1ae9bc269baadef945eb7306b1def2427368e8a721f9f209b26b
 对照为 `work/joint_descent_v41_6060419_noinvert_comparison.json`，SHA-256 `f951711c6db3304cbcc4e02307b217f354d44afb8100f24e18fb43cbcd7c00ac`。候选清单SHA-256为 `75d64bc5b115430f3194d49933d7684a11fa6f72c839e60bc3d9b51ab6f63005`，保持 `production_changed=false`。该阴性证据与v40的正收益同等保留，既不证明表总是变慢，也不允许宣称本例加速。
 
 v37重跑尚未完成，当前生产仍为v36。最新全局快照为认证数 **6145581**、连续前缀 **6062078**。
-
-
 
 ### 8.463 v37生产封存与后续回归状态
 
@@ -11351,8 +10880,6 @@ v38回归任务为 `bash-odapw3hr`，来源记录SHA-256为 `03bd3b3da9b9967165e
 
 最新全局快照为认证数 **6148469**，连续前缀仍为 **6062078**，不能把分散认证的增长误写为连续前缀贯通。最终完成仍要求 `$1\le n\le10^7$` 全部具有完整分类、见证复核、无未决项且无冲突。
 
-
-
 ### 8.464 v38生产封存与缺生成元失败记录
 
 v38全项目回归以退出码0通过，内部约 **1194.917秒**、墙钟约 **1197.195秒**。日志SHA-256为 `c2040d90687e3b9688d1b60601e952f590f61bf2251921cd2220bcb4248dfcfa`，来源记录SHA-256为 `03bd3b3da9b9967165e04f4aa7489f8fe728e02ba5a7c6e73283eee9b6885879`，结果记录SHA-256为 `20aeb1559a80c1a09274abd6cfb03f8f75fb46660c40af010dbab7f83bb0586b`。
@@ -11362,8 +10889,6 @@ v38全项目回归以退出码0通过，内部约 **1194.917秒**、墙钟约 **
 对 `$K=7055769946030272$`，`ellheegner` 返回 `e_STACK`，输出SHA-256为 `7c15c3ce000ee34fe08c234e5d00d8072eaf273147a53e8a3f7938791080c387`。Sage正确初始化后的求点在300秒超时，输出SHA-256为 `7e50cc79e445877d0be1c584e6b51a8350ad40b7b004f6f20ebeffdea0e0f710`，日志为空。PARI `effort=100` 也300秒超时，输出为空，伴随日志SHA-256为 `909f85ad26d0257eb9b71b0d400f1ddc2c478293b71e0c26d9d24c83f3cfeb05`。这些结果都没有生成元，不是空曲线证明。
 
 200以内全部素数模的联合局部探针也未得到排除，报告SHA-256为 `368ff4d7362f085a4073cea339cbade7d42f2c8d3d9c0bf406d086d025f2d0af`。综合失败记录为 `work/mordell_6062079_generator_attempts_gap.json`，SHA-256 `a649f4c3391a830f8171f89a32aebc762ec158977f2cdeeeb207b2ef401b4f12`，明确 `integral_point_certificate=false`、`complete_fallback_required=true`。v39回归任务为 `bash-7ent8rwx`，来源记录SHA-256为 `ed4f11d05ca66af15f83c5193527fc4d4bd889763b344ff5eb978eabe9ce0076`，尚未交接。最新全局快照为认证数 **6152473**、连续前缀 **6063552**。
-
-
 
 ### 8.465 缺生成元及局部探针后的完整后备证明
 
@@ -11380,8 +10905,6 @@ CHUNK_FINISHED 6062079 6062079
 
 综合记录为 `work/mordell_6062079_local_and_generator_gap_with_fallback.json`，SHA-256 `4874c1fa9105c3c9e2e7b115b85e202bb5e783f836febd5975d46fed5d0eb34e`，明确 `curve_table_activated=false` 而 `complete_fallback_completed=true`。连续前缀已越过该编号至 **6063552**，最新认证数为 **6154523**。这证明缺生成元不妨碍独立完整后备，但不证明该 `$K$` 的整点表已完成。v39回归仍在运行，后续版本仍按顺序验收。
 
-
-
 ### 8.466 v39生产封存与首批去重证据
 
 v39全项目回归以退出码0通过，内部约 **1336.500秒**、墙钟约 **1341.453秒**。日志SHA-256为 `b7fb5a4027b2c24832e3ce6f4baabe756062c967100cefb468df191e08e51f4d`，来源记录SHA-256为 `ed4f11d05ca66af15f83c5193527fc4d4bd889763b344ff5eb978eabe9ce0076`，结果记录SHA-256为 `f90fee0e17e6f432e4d8d1c3a9f90e803f66b2b99b186d4b6100f7dfc84f7caa`。
@@ -11391,8 +10914,6 @@ v39全项目回归以退出码0通过，内部约 **1336.500秒**、墙钟约 **
 首批18份新鲜证明全部通过，新增1个认证、去重17个、零拒绝、零冲突；验收时认证数 **6156391**、连续前缀 **6072148**。验收SHA-256为 `d6819c804767f8d08e2119c5e4201c0711a9eef7243259afa296a6b3cf4e941a`，交接记录SHA-256为 `23a8bf7c198a8b6c11e1fc6e0afb890a9c0372728f347b43e32d5844cd36590e`，生产清单SHA-256为 `06317849ffabfe402ceb2a73fadfca473b62752d91b6e5187468661515900d27`。去重编号已有独立完整证据，不是失败或重复计数。
 
 v40回归任务为 `bash-h48geu0v`，来源记录SHA-256为 `2f7b31387ea57c8dfebcd8affd09e9ec59bccbae598d15764e9137e14ddc063a`，脚本SHA-256为 `0776ee0182700e56268e13d44a8e8625057a07657bb6655ba621652dbf849799`，调度器SHA-256为 `a95796b5b707b80d029618e584ade31ce0713877a5d65aadd8b86906f433dc5a`，候选清单SHA-256为 `6ffa0571f6420301ac18d996e51c0ecda07d30b2abde33d91e6ae0eaf1762382`。v40仍需回归、交接和首批生产证明。最新快照与验收值一致，连续前缀为 **6072148**，一千万全量判定未完成。
-
-
 
 ### 8.467 v40生产封存与v42双空曲线配对
 
@@ -11405,7 +10926,6 @@ v42直接从v40加入两条空曲线，v41因未显示加速而不进入该生�
 `6074303,K=140479947$` 同为完整空曲线，驱动比 **1.768139**、GP比 **1.820586**，`$ne$` 从2309降为2307；对照SHA-256为 `bb494ad843a9b316f782c8b81628f768a291f56ac2d39d41c6d24a0396a0cff8`。独立批次审计SHA-256为 `239f064990c1fc4b915488f91286e4ef8f4318af1097676117341e6e524522f6`，v42预检SHA-256为 `94a5c2f24eae7b51d47d83b230598e76b212714953a933c3942bada1f9de1480`。
 
 v42回归任务为 `bash-1fp1j99y`，来源记录SHA-256为 `e6f050e845124fc32c8656703b2da4b3120c4bc68ded266225ba55543fe534a3`，脚本SHA-256为 `3a031ca9571b2fe11f5487c0f39c619326bb8b804a36bce063b47cc1ba15de88`，调度器SHA-256为 `651f9c6a58ebd3409d692adf71533c19eda66c43b896a22a932a24f64952b3eb`，候选清单SHA-256为 `b37e5ea6bfbf57917efe029edf5361f3200c3902ffd3f6226eac11d62ee906f3`。所有强倍率只属于选定编号，最新全局快照为认证数 **6161463**、连续前缀 **6077188**。
-
 
 ### 8.468 v42生产封存与v43双空曲线回归
 
@@ -11421,7 +10941,6 @@ v43在v42上增加两条精确秩1、饱和指数1的空曲线，累计173张表
 - `6078001,K=997436596212027$`：驱动约 **78.118068秒对66.990565秒**，驱动比 **1.166106**；GP为 **72449毫秒对66102毫秒**，GP比 **1.096018**，`$ne$` 从106降为104。对照SHA-256为 `f7e04f7030694d0e00b21a7598d62b2d3a378d5d7d212dbc3be97d624e873b6e`。
 
 两条曲线均实际触发并排除目标类；批次审计SHA-256为 `b632a02e8f1dae2850df19a01a123aefb7e7d7a93a033d8b82f045fb6e51209a`，预检SHA-256为 `ed557b1b8c92b0be65ab08f6677f9e21ef3c19af5e737dbbf3d177b704c0800b`。这些单编号实测不能外推为全区间吞吐。v43全项目回归任务为 `bash-buhzwzr6`，来源记录SHA-256为 `48e0c4b8442dcfaa190a62128622c672a85fc678d1884c144c2ca349eed55cc0`，调度器SHA-256为 `d6117376ad1a603bba8f3c7f8927521889796cb00cd5a0047884b9bf76173b06`，回归脚本SHA-256为 `7e6f74b7ce097dbd80bf9b2fb87b3e137ed6426b059d2c7af93c0decf98c9549`，候选清单SHA-256为 `a02203d666b5cc37da866ca872faf23809490f0091408f77ec62af2dccb72727`。回归仍在运行，v43尚未交接或宣称生产部署；千万全区间判定仍未完成。
-
 
 ### 8.469 v43生产封存、秩点恢复及v46精选候选
 
@@ -11441,7 +10960,6 @@ v43新任务 `bash-lwf166hj` 的Python调度进程为3209137。首批 **5份** �
 v44单独两张空曲线预检通过，第一组 `6086193,K=2046919923$` 驱动比 **1.618614**、GP比 **1.643786**，对照SHA-256为 `b00b1ec3763fed57f299c2ea4a6e554d158bb1d759592aa3f05f8541efbbbe30`。第二组 `6087089,K=287394891507$` 驱动比 **0.987993**、GP比 **0.995601**，对照SHA-256为 `999484ff4da5f7951cf9220f80908f8147ecf06020fd9de022f35bd82ead3f22`，未显示加速，故不纳入当前生产候选。
 
 v45曾作为三条新表的组合实验候选；v46进一步加入已经实测加速的 `6086193`，直接从v43派生，共177张表。`6087089` 仍保留完整实验证据但未加入v46。v46求解器SHA-256为 `e65c01c957aa44d1174f38568a87726ff7f9b14981e5204a51cf38d861bcbdfc`；v44、v45、v46均不因此自动成为生产版本，后续仍以各自预检、配对、全项目回归和首批新鲜证明验收为准。
-
 
 ### 8.470 v46全配对与v47恢复批次
 
@@ -11464,7 +10982,6 @@ v46预检SHA-256为 `a6be16fea78600ba9b63c92ce984deba3dfb5ecfd10f7d03df9f17b1be7
 
 v47从v46加入这4张表，累计181张表，求解器SHA-256为 `5a8f30b7306a54a0d60d6c2974e17ef923552bb9dda9a3c4fc15c19951ed6c3a`。预检已通过，见证报告SHA-256为 `a8fd4112c559af4b098afeedb447cc8b66c04b9d802eae326a06f14baade3e86`。四组配对仍在运行，v47不因此成为生产版本。
 
-
 ### 8.471 v48精选配对、嵌套审计与自动恢复观察器
 
 v47四组配对现已完成：`6090551` 的驱动比 **2.337270**、GP比 **2.337576**；`6090769` 为 **2.019054**、**1.988847**；`6083409` 为 **1.155721**、**1.139617**。`6091457` 的驱动比 **1.053801**，但GP比 **0.977359**，方向不一致，未纳入v48。未加速对照SHA-256为 `d9937bdbe4321336788483553b8c2d79a7221b3556867c892508460c57c9c8e6`。
@@ -11479,7 +10996,6 @@ v48从v46加入上述三组及第三批恢复的 `6095281,K=188237223243$`，仍
 
 v49从v48加入 `6095569,K=25332970347$`、`6096449,K=355972347$`、`6096639,K=111507021288963$`、`6097279,K=1699605612$` 四条空曲线，累计185张表，预检约 **45.778981秒** 通过，报告SHA-256为 `724f7e72861c59f1f5670397f5e1d85473a319f3e2981a35d736046b334c9c08`。配对继续筛选：`6096449` 的驱动比 **0.927209**、GP比 **0.924936**，未显示加速；`6095569` 为 **1.137845**、**1.161786**。其余配对及后续选择尚未完成，不能把v49当前候选直接视为生产版本。
 
-
 ### 8.472 v46生产封存与v50双曲线精简候选
 
 v46全项目回归重跑以退出码0通过，内部约 **1346.498秒**、墙钟约 **1349.012秒**。成功日志SHA-256为 `499b9d65188be692a6eb01350030dbd1e8a626901bd2b8ff51cefb2c3e4c120b`，来源记录SHA-256为 `27f708f1805fae21277412e123ba662638c71dcd19c0ebac8047524d44eff069`，结果记录SHA-256为 `087022f27a5f4c4795de1212b8f4d410433eaffc2cf4efe97f725ce4df0a93ba`。首次失败记录单独保留，未用成功日志覆盖。
@@ -11493,7 +11009,6 @@ v48全项目回归任务 `bash-6oys8vf7` 正在运行，来源记录SHA-256为 `
 v49另外两组结果现已完成：`6096639` 的驱动比 **0.944646**、GP比 **0.947146**，不纳入加速路径；`6097279` 的驱动比 **1.970087**、GP比 **1.947776**，保留。v50只加入 `6095569`、`6097279` 两条空曲线，共183张表，求解器SHA-256为 `65f392833a6184bc7e9588b57bd9d12f14d8b9e8a730d98a4a728c1efa042af8`。预检约 **43.510816秒** 通过，报告SHA-256为 `8e49857c179651a21b0e3b31aafbfd088dfc8cfc1814062e7f1dfd4cb6698a4d`，见证报告SHA-256为 `ee5d51b8fc1b2858e7702126d6f6a078556b34144ceaebbf3367047ec4340eb7`，候选清单SHA-256为 `00ae2c56e5eb5971bdd745e9a37b5cb6b3740896fa89b8254b17becdb6bb2c43`。预检哈希误引用上一版的问题已在回归前修正，并逐字段重验所有清单引用。
 
 自动秩恢复观察器继续处理新frontier，当前持久审计记录已增至9条；未恢复项仍只记未决，审计记录不等于自动部署。v50全项目回归须等待v48受控交接，千万全区间判定仍未完成。
-
 
 ### 8.473 v48生产封存与多K秩证据冲突修复
 
@@ -11513,7 +11028,6 @@ v50全项目回归任务 `bash-b7r238cn` 正在运行，来源记录SHA-256为 `
 
 v51重绑定后，`6103729` 的驱动比 **1.417851**、GP比 **1.413659**，对照SHA-256为 `29a58e14e3b579b5404533059da565d08e2eac92db9c45152666a03c9751d32e`；`6101945` 为 **1.030670**、**1.026725**，对照SHA-256为 `b36b6ca0e02bc8e7d6d1b7b8ca034e8efb6b3f1ae5c004f6c8ba5f3a13c5beeb`。后者另一个 `$K=57230619519792$` 仍只有秩界0–2，故部分曲线覆盖明确为真，整编号仍由完整Thue后备完成。v51清单SHA-256为 `a11f6740bcded4315af10eb3902cbda5f53dc1ed9029c1276ed93f60eaa7257d`，尚未部署。
 
-
 ### 8.474 v50生产封存与专属证书回代闭环
 
 v50全项目回归以退出码0通过，内部约 **1352.481秒**、墙钟约 **1354.950秒**。日志SHA-256为 `bc7ec320ca07490c01f2799917a6390cd2a503a05e416ceac8cf348655b2b87a`，来源记录SHA-256为 `f13e86223cbaf3d26d10d5a4abb06cdbe740533035389d6cb0eac94c3178766e`，结果记录SHA-256为 `c6b4db64e9288467a9a6a6fbf4e470b422b1169d22695f8963a2933b64f52979`。
@@ -11527,7 +11041,6 @@ v50全项目回归以退出码0通过，内部约 **1352.481秒**、墙钟约 **
 v52从v51加入这条空曲线，共186张表，求解器SHA-256为 `dc5137e52810dbb0d39d5ef10a841c0aea423f704a44dfe08b83b8b128570201`。预检约 **46.015626秒** 通过，报告SHA-256为 `dd445aec284ac236ec844f3dce3e7cfde07f892ba993d897f012da65ccdcc4cb`。配对驱动约 **143.459184秒对129.300968秒**，驱动比 **1.109498**；GP约 **140681毫秒对125001毫秒**，GP比 **1.125439**。对照SHA-256为 `edd21aeb5ed32a0326d499fe918b866d81556a7a7417d90340c444b282ec6434`，候选清单SHA-256为 `d864b9768de3dc7a31a2c871b770e371beec9be31be3a34936cd796541b46e66`，尚未部署。
 
 v51全项目回归任务 `bash-eac0fhen` 正在运行，来源记录SHA-256为 `98f7585efe4ae0e994d6ecbd85131cf1400ac1eb83bca50bba7d9f1be2276af5`，候选清单SHA-256为 `552c9f3eec8d747ef399bfc79859fa32a8f963c11485d41e07fc180d30aba48c`，调度器SHA-256为 `cfc4b98bcc368cc4926807bbe005437ed0c3670538787edafd763c5a9edf76c0`，回归脚本SHA-256为 `0446db0a5c35489664f126563f0e9e76b867059309f0514ffb2736a582340424`。v52必须等待v51交接后再做全项目回归。
-
 
 ### 8.475 v51/v52生产封存与GPU扩表独立验收
 
@@ -11545,7 +11058,6 @@ GPU候选由 `experiments/build_gpu_joint_table_solver.py` 生成，仅替换 `m
 
 这些是个案而非全区间倍率。连续64个编号的对照用于检查普通区间是否受额外查表开销影响，未完成前不切换GPU生产。已有 `recover_gpu_partials.py` 可在停止后仅发布完整的逐编号部分批次，但正式切换仍需先通过全部验收，再停止旧worker、恢复完整部分并复核证据。
 
-
 ### 8.476 v53四组配对与主CPU立方根解绑
 
 v53从v52加入四条完整空曲线，共190张表。`6103501,K=12280743082800$` 的驱动比 **1.169895**、GP比 **1.210330**，对照SHA-256为 `f5d02cf7475391fc611b19502ce87e5c4ff597c2ecd18e4635f0dc366192cb6f`；`6105347,K=7289684554032$` 为 **7.647739**、**7.747836**，对照SHA-256为 `5a6a40154430fdc4c1d20d41e100539a713a361540dd0238f81b9d58ce48971f`；`6106703,K=2158419987$` 为 **1.325592**、**1.257815**，对照SHA-256为 `2a76d7a58cc90ee8f0dc39a86f781f5d5b7e3fd33e5f1049fca0a5fff7dee46c`；`6113777,K=674730027$` 为 **1.631009**、**1.799312**，对照SHA-256为 `b1c936bc3d090d11973f1121b7973d9eb6a5c7f3923f1b3ab23d14c19516dd0d`。四组均实际触发并完整排除对应类，不能外推为全区间倍率。
@@ -11559,7 +11071,6 @@ v53预检约 **42.932978秒** 通过，报告SHA-256为 `ee9ec0f2c72d002bc46f738
 替代候选将这一处修正为 `ispower(r,3,&r0)` 和 `$q=c r_0 s$`，不改变完整Thue后备或大系数处理。初次失败文件及清单隔离在 `work/incomplete_outputs/main_joint_v53_cube_root_unbinding`。修正后替代求解器SHA-256为 `08b131386df80a9d0870cba0e5942ac5042a6a60cc8ce59033ee094778a929e8`，其预检SHA-256为 `0a1814bc034e67ebc06b251592bd0c19a6cc1141ba1aa9029f2fb7c2dc87da1e`。实际生产候选则直接保留已经正确的立方根函数，只扩充整点表，不能把替代候选的修正归因于它。
 
 配对工具当时也已显式支持主路径 `main` 基线标签和 `main_joint_v53_change.json` 清单。该节记录的是当时的替代实验状态，后续真实生产配对、候选文件名与验收结果以第8.477节为准。
-
 
 ### 8.477 真实生产配对、逐份分块复核与v53正式生产
 
@@ -11616,13 +11127,11 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 程序只原子合并通过检查的逐编号证明，并再次校验统一证据代际和冲突集合；不会自行把清单改为生产状态，也不会宣称千万范围完成。若对照倍率不大于1、报告数不符、来源哈希变化、原始分段不一致或证明无效，就不执行生产切换。
 
-
 ### 8.479 GPU连续64编号对照的否定结果
 
 连续64编号完整对照 `work/gpu_joint_v52_range_comparison.json` 已完成，SHA-256为 `e1418845c75ff2eb050d4afc02c08d9613dcc488109cb060956cc52af1b57e21`。旧版与候选的64个编号均逐一通过成功标记、结束标记、干净日志和原始解检查，零未决。旧版墙钟为 **6457.6秒**，候选为 **6637.0秒**，旧新比 **0.972970**；GP时间分别为6228263毫秒和6199529毫秒，比值 **1.004635**。
 
 候选墙钟约慢2.70%，GP时间仅约快0.46%，没有达到第8.478节要求的“两项倍率均大于1”的切换门槛。因此没有停止旧GPU worker，没有运行部分恢复或首批生产验收，也没有将 `production_changed` 改为真。清单记录 `continuous_range_decision=NOT_ADOPTED_NO_CLEAR_WALL_CLOCK_SPEEDUP` 和 `first_production_acceptance_status=NOT_RUN_NO_PRODUCTION_SWITCH`。这次结果不否定已验证曲线表的数学正确性，只说明当前连续样本没有明确整体加速；不能把此前强个案倍率写成生产收益。
-
 
 ### 8.480 v55全项目回归与受控生产交接
 
@@ -11654,7 +11163,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 
 首批 **12份** 全部通过，新增 **12个认证**、零去重、零拒绝、零冲突；验收快照为认证数6265444、连续前缀6174250。验收SHA-256为 `fea6549e58ec4687b3ab1be397abeadd8ce8daa9004cf232dc1ab94977652b07`，交接SHA-256为 `df5ae6b1e156b0d13745b0a0ca5426afea902f4c3e4b56d4c34aecf40026792d`，生产清单SHA-256为 `4154442da73d397cb1d3804560c9fcc9f9d5efafa3329384bf808671785ddef3`。v55已正式生产，完整千万结论仍须等待全量收集。
 
-
 ### 8.481 主CPU紧凑候选构建与两阶段基线恢复
 
 主CPU候选由 `experiments/build_main_compact_class1_v5.py` 生成，基线是314表的 `src/thue_crt_descent_cuberoot_joint_tables_v53.gp`，哈希 `bf78a67b096b1eb5912b62e5cc50d4165bdfcfdba082d7e9babec4750fd66d99`；新求解器为 `src/thue_crt_descent_cuberoot_joint_tables_v53_compact_class1_v5.gp`，SHA-256为 `f43e199d183ee513669f0e85aa9c7bb97b3e4cc0dadcc9258a71e1c74a51f5b6`。构建器显式检查四个严格初始化出口、`eps_5` 修复、显式模整基及 `e_INV` 保守跳过。
@@ -11679,13 +11187,11 @@ python3 -u scripts/run_search.py \
 
 `run_main_cuberoot_v53_range_comparison.py` 当前SHA-256为 `39dc01b7f77b8b70138f3dff9d2884d61ebb9f7723a4d0466835f30da1d37c29`，会把初始阶段和恢复阶段的墙钟相加，分别保留初始状态哈希，并逐编号要求恰好一份有效成功证明。未完成基线不用于倍率，也不把未决编号判坏。
 
-
 ### 8.482 主CPU严格基线的栈失败与资源变体
 
 `6152537` 的314表严格基线第一次独立配对约475秒后以 `e_STACK` 结束，原求解器 `default(parisizemax,1000000000)` 已触及约1GB上限，状态为 `UNRESOLVED_NOT_A_CERTIFICATE`，不是坏数证明。失败报告为 `work/main_compact_v5_pairs_rerun/6152537/baseline.json`，其 `N_ERROR` 和结束标记原样保留。
 
 为区分算法差异与资源限制，另建 `work/main_compact_v5_baseline_8g.gp`，仅将允许栈上限改为8000000000，其他源码不变，SHA-256为 `98a0a52bd46fdaf2d2a59c5e4aa08eaa09d1c53be9e26b8828a75f5dccbe8100`。数学基线路径及哈希仍为 `bf78a67b096b1eb5912b62e5cc50d4165bdfcfdba082d7e9babec4750fd66d99`。资源变体清单为 `certificates/main_compact_v5_8g_pair_change.json`，明确 `only_gp_stack_limit_changed=true` 和原栈失败，不能把资源变体说成完全相同的源码，也不能把内存或显存总容量写成运行设备信息。两组8GB基线与紧凑候选的完整配对正在执行，完成前仍不部署主CPU版本。
-
 
 ### 8.483 两组配对完成与连续区间对照启动
 
@@ -11700,7 +11206,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 任务 `bash-dxyy0g1y` 正等待原基线的3项补算完成，随后自动执行1000个连续编号及逐编号证明复核。主CPU候选仍保持 `production_changed=false`。
 
-
 ### 8.484 原生 `prinfo` 与v6扩展候选
 
 `experiments/compact_prime_info.gp` 以 `$S$`-unit因子矩阵和公开 `nfmodpr`、`nfmodprlift` 重建 `get_prime_info` 的 `$A,U,PR$`。通过 `Vecsmall` 和 `[0,modpr[2],modpr[3]]~` 保持原类型，`d=2` 的完整对象比较为 `COMPACT_PRINFO_MATCH`，报告SHA-256为 `543841e2edd34058d3036d97263037993c9e8ce702865feae79994b85b001318`。
@@ -11711,7 +11216,6 @@ v6由 `experiments/build_compact_class1_v6_solver.py` 生成，候选为 `experi
 
 主CPU连续基线已由同一旧求解器补完1000项，恢复阶段状态为 `initial_certified=997,new_certified=3,retry_failed=0`，约4057.4秒。`run_main_cuberoot_v53_range_comparison.py` 把初始17328.1秒与恢复阶段分开记录，不混作单次运行。原v53表候选和紧凑v5候选正在分别执行连续对照。
 
-
 ### 8.485 v6.1消除重复初始化与非类数1首组验收
 
 v6先调用原 `thueinit` 再调用紧凑初始化的重复实现已停止，任务 `bash-k3cf6zhy` 与 `bash-jl9slqxo` 的输出只保留为调试记录，不用于倍率。v6.1由 `experiments/build_compact_class1_v6_1_solver.py` 生成，候选为 `experiments/thue_crt_joint_descent_v53_compact_class1_v6_1.gp`，SHA-256为 `22c23c1bd5e58eb0ac2c94abc6ed7be169b7dd512989a101b71431d50ee65365`。它只用廉价 `bnfinit` 预检，非类数1大调节子才调用扩展路径。
@@ -11719,7 +11223,6 @@ v6先调用原 `thueinit` 再调用紧凑初始化的重复实现已停止，任
 前1000项报告SHA-256为 `e70897a7e0958b2bebb9004278267802d7e536f143ab792a66c7e70d440082a8`，全部见证验收SHA-256为 `157c3286b7d3585053b39a65777cf2bfab7a83de1ee4c989bd24b20556da5f95`，预检SHA-256为 `9c46e2b478270bbcb7db0369bc6564219c5e0fde9a8699b3252a34624bce1ff8`。第二版全项目回归使用 `certificates/joint_descent_v57_solver.json`，任务为 `bash-rsju0w3y`。
 
 首组 `6179207` 的基线约 **366.489秒**，候选约 **210.051秒**，比值 **1.744759**，原新分支统计及空解集一致。候选 `bnfcertify` 单项约207.902秒，未触发严格回退。验收 `work/compact_v6_1_6179207_pair_verification.json` 的SHA-256为 `02e1d20c75b8086194d1881a7d94be57cc95373fd374053bff1b7d29f3ebda33`。第二组任务 `bash-r11ui68m` 尚在执行，完成前不部署，也不把选择性倍率外推为全区间收益。
-
 
 ### 8.486 v6.1两组非类数1配对完成
 
@@ -11729,7 +11232,6 @@ v6先调用原 `thueinit` 再调用紧凑初始化的重复实现已停止，任
 - `6185633`：v53约 **342.139秒**，v6.1约 **199.417秒**，比值 **1.715700**。
 
 两组原新分支统计和解集一致，候选均通过认证且未触发严格回退。独立复核还检查了原始证明哈希、伴随日志、成功标记、归档字节和见证。倍率只属于选择性单编号，不能作为全区间吞吐预测。v57全项目回归任务 `bash-rsju0w3y` 正在执行，候选清单仍为 `production_changed=false`。
-
 
 ### 8.487 v57全项目回归与v6.1正式生产交接
 
@@ -11779,7 +11281,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 以上只验收生产交接，不表示一千万分类已完成。曲线观察器的共享辅助文件日志清洁修复晚于此次全项目回归，之后仅做定向加载验证，不应把该修复描述成已经被这次全回归覆盖。
 
-
 ### 8.488 调度器停止后的抢救与恢复
 
 `experiments/recover_frontier_after_scheduler_stop.py` 用于调度器已经退出、不能执行在线冻结的情形。它先取得前沿文件锁，再逐份调用 `retry_actions()` 和原始立方和复核；完整证明通过 `adopt()` 原子采用，未完成编号的残留进程结束后，输出和日志移入隔离区。此次命令为：
@@ -11805,7 +11306,6 @@ GPU恢复器 `experiments/recover_gpu_partials.py` 增加了重复输出检查�
 
 随后旧主CPU和中段停止，512份及16份新临时文件分别隔离，旧调度器保存为 `experiments/run_search_pre_main_compact_v5.py`。新调度器SHA-256为 `762cacd45fa1541e5bf0f1e527c323703d79b5ecba953c53c34153d45b675e3a`，主任务 `bash-b0nh1hye` 使用256路，中段任务 `bash-2icqb3n8` 使用8路。候选来源链为 `certificates/main_compact_v5_change.json`；首批生产结果由 `experiments/accept_main_compact_v5_first_production.py` 按启动后新文件、候选源码、完整成功标记和见证逐份验收，通过前保持 `production_changed=false`。
 
-
 ### 8.490 v6.2/v59分进程单位认证候选
 
 实验库源码为 `experiments/pari_unit_certify_parallel.c`，SHA-256为 `d60e7dad4b6607d59e1c50bcb9148ff08e98b31cafbd744235efd4590868330b`。构建命令为：
@@ -11829,7 +11329,6 @@ v6.2由 `experiments/build_compact_class1_v6_2_parallel.py` 生成，当前求�
 
 预检命令使用 `NOINVERTEDCUBEDESCENT=1 UNITCERTWORKERS=4`，前1000项、全部见证及真实类检查通过，报告SHA-256为 `349b14c7b38e6824598319f4421815bf21268a0ad7893e82a117f4576adea2b2`。两组真实非类数1完整证明的时间比为 **2.647822** 和 **2.847451**，分支统计和空解集一致，配对SHA-256为 `2a62d0e8f006f5276e445ed35d960f3f738db1bad0fbecbab2bb0745802510a9`。v59清单SHA-256为 `a60bff6de1c262d8a431abe66673157274af0128d9b0c79692f80bed83ae3cf0`，来源链SHA-256为 `2edc881b9ecb889d83ec892dabf21c1cac08bf3c85115ac508f9ff632b76d4d2`。全项目回归任务 `bash-393cbl4e` 正在运行，候选尚未进入生产。
 
-
 ### 8.491 v58主CPU紧凑版首批验收与正式部署
 
 v58主CPU与中段分别由 `bash-b0nh1hye`、`bash-2icqb3n8` 运行，调度器SHA-256为 `762cacd45fa1541e5bf0f1e527c323703d79b5ecba953c53c34153d45b675e3a`。首批验收程序为 `experiments/accept_main_compact_v5_first_production.py`，只选择对应调度器启动后生成的 `fulldescent16` 或 `fulldescent` 证明，并核对候选路径、日志、成功标记和见证。
@@ -11850,7 +11349,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 生产交接 `work/main_compact_v5_production_handoff.json` 的SHA-256为 `ed7619cafadb0716a761d3c87f7a8c284fc3ed6e17f2029eabf0a8f14d7b4df9`，主来源链SHA-256为 `e8f47310572abadca7fa5d74dd46584d2093cee256bdc8caad1477bdbaca1b23`，v58正式清单SHA-256为 `c76dafb61d8ba38540cbb618f3368c111e884d7471eeac6f1af30fd3b92de761`。主CPU和中段现均已正式部署；首批启动段耗时不作为全区间倍率，最终结论仍待千万全覆盖。
 
-
 ### 8.492 v59首次回归失败的清单修正与重跑
 
 v59首次全回归在约 **493.402秒** 后以返回码2失败，断言为 `preflight_report['witnesses']['report'] == manifest['witness_regression']`。原因是候选清单继承了v6.1的 `witness_regression` 路径，并同时保留了旧、新两个 `preflight` 键；并非求解器、并行认证或数学结论失败。失败日志SHA-256为 `c4fe5c35ac01425e40c99e302f35283656a843840cce460489a0cd2cdc37a932`，失败结果SHA-256为 `b874bfa59af5094b745ea74b30fb8bffc7ce56360c49b1c318c96b53b86e9d40`。
@@ -11867,7 +11365,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 重跑任务为 `bash-brh39b62`。通过前仍保持 `production_changed=false`，不以预检或配对替代全回归。
 
-
 ### 8.493 三次域类群并行认证实验
 
 `experiments/pari_cubic_class_certify_parallel.c` 使用与 `bnftestprimes` 相同的 `recover_partFB`、自同构轨道和 `SPLIT`，按互不重叠的素数区间分进程。三次且只有一个复共轭对的字段使用与PARI相同的 Zimmert 常数 `$e^{-1.37420604}$`，代码明确拒绝非三次域，不能把该常数推广到其他次数。
@@ -11875,7 +11372,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 小字段测试 `experiments/test_cubic_class_certify_parallel_small.gp` 覆盖 `$d=2,7,15,23,43$` 的原类群认证、串行和4进程调用，计数均与 `$\\pi(B)$` 一致，验收SHA-256为 `f65f0468698e679fd53f60c29f6801cb0cc51b68bb8bebb93f811eb26b0ff0ad`。
 
 大实例比较命令为 `D=6179207 WORKERS=4 .../gp-sta -q experiments/compare_cubic_class_certify_parallel.gp`。原认证 **51896毫秒**、候选 **13625毫秒**，比值 **3.808881**，`CLASS_CERTIFY_PRIMES_CHECKED=547588`，与 `$\\pi(8124648)$` 一致。报告SHA-256为 `20cba563e08aee50682df3207019d7ae9e50e993ff07230b187ee1f0ec29edd6`，库SHA-256为 `858844584d0749ff94dfa5f80133e6dc6d84bef7e3d9a4c2973ff0ccfd1a0e4f`。该实验不改变v59清单或生产，后续需要与单位认证并行路径组合后重新做完整证明回归。
-
 
 ### 8.494 v59全回归通过与正式生产交接
 
@@ -11898,7 +11394,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 v6.3两组整编号证明虽完整，但其耗时相对v6.2的比值仅0.752532和0.767082，故暂不切换，配对SHA-256为 `eb49f2d77ae35b507e919370b19c3be5c9b802e91a22b850913bddb4ca844c08`。后续需要同负载对照，不能把原完整认证的组合倍率直接当成对v6.2的增益。
 
-
 ### 8.495 v60同负载比较与双计数验收
 
 同负载基线 `work/compact_v6_2_same_load_candidates_report.json` 与v6.3结果比较为：`6179207` 的 **137.314秒对105.417秒**，比值 **1.302573**；`6185633` 的 **127.146秒对91.298秒**，比值 **1.392645**。早期结果方向相反，报告明确保留该反转，SHA-256为 `c260aacf10a4d30e4c2b565e78344ce7d8fd31ac202de482fbded1da52245dc5`。它只用于启动全回归，不能外推为生产倍率。
@@ -11917,7 +11412,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 ```
 
 两组证明全部通过，验收SHA-256为 `5e55680d3751490e481462e175965f1f1e5d01f96ebcbf867242fc74b60f3023`。`verify_class_parallel_markers.py` 独立计算类群 `$\\pi(B)$`；删除类群标记会在合并前拒绝，未改变全局证据。v59仍为生产版本，其后续53份验收SHA-256为 `ee002fd2c984e72786a8a1b776abd496c3667d835c9cdf682186e252f9754e0d`。
-
 
 ### 8.496 v60全回归、冻结竞态重试与正式生产验收
 
@@ -11966,7 +11460,6 @@ v59交接后的后续生产证明也已持续验收：123份验收新增1个认�
 
 以上均不是一千万分类完成。只有认证数和连续前缀均达到10000000、未决与冲突均为空、全部见证和证据审计通过后，才生成最终好数清单并登记总运行时间。
 
-
 ### 8.497 v60后续207份双并行生产证明扩大验收
 
 在首批2份验收和正式部署之后，对调度器当时已有的全部新结果执行：
@@ -11987,7 +11480,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 207份证明的调度记录耗时合计约 **10326.377秒**，中位数约 **41.915秒**，最大约 **409.906秒**；这些是不同编号的耗时统计，不是串行墙钟，也没有同编号旧版对照，不用于计算加速比。v60清单已登记后续验收，当前SHA-256为 `3e593d4d9c64bbb44d3e1070b8231fb7596452f216a57711d5046f62121cb2d9`；第8.496节的正式部署清单哈希是此前历史状态，不回写。
 
 这次扩大验收不改变全区间完成条件。当前未决编号继续由v60前沿、v58主CPU、中段、GPU及定向补证路径处理。
-
 
 ### 8.498 类群计数融合候选的编译、计数验收与阶段对照
 
@@ -12046,7 +11538,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 整编号报告SHA-256为 `46d858e05d604ced9b0cb827052636fde989e871abdba84e4988bbb461b645c2`。因此不启动全项目回归和生产交接，候选清单保持 `production_changed=false`、`production_active=false`，记录为 `HOLD_NO_FULL_REGRESSION_NO_PRODUCTION_SWITCH`。更新后的候选清单SHA-256为 `a68f3605b113112534d84d84c43f99b08f4a3fc6e554d5f9856048806e374642`。所有原始证明、计时、失败测试日志和源码差异均保留；未来若重新启用，仍须重新执行完整回归和新鲜生产验收。
 
-
 ### 8.499 v60第二批411份累计生产证明验收
 
 继续以v6.3正式求解器和 `--unit-parallel --class-parallel` 验收当时全部411份结果，输出 `work/joint_descent_v60_followup2_production_verification.json`。任务 `bash-1g4p3kw4` 用时约 **184.183秒**，返回码0。此时间是含重复复核前207份的累计验收墙钟，不能与前一批195.969秒直接计算收集加速比，也不是求解411个编号的总耗时。
@@ -12056,7 +11547,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 验收新增 **4个认证**、去重 **407个**，零拒绝、零冲突。两个407分别表示并发收集器已先行合并的证明数和实际双并行调用数，只是数值巧合，含义不同。验收快照为认证数 **7093892**、连续前缀 **6956470**，仍有2906108项未决；非立方好数23个、非立方解26组，`complete=false`。
 
 验收SHA-256为 `857dd41dc18723cb800c3127fdbfb567201f7f564e22363d755f01279568b890`。v60清单已登记第二批验收，当前SHA-256为 `41414db7aae563628cd879208b9086c66ba1788ed65c38919e168d57ad52e624`。这次验收与第8.498节的v6.4不采纳决定互不影响：生产继续使用v6.3，候选库未进入调度器。
-
 
 ### 8.500 类群worker耗时探针与序号分片对照
 
@@ -12081,7 +11571,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 两组合计 **77802毫秒对77812毫秒**，比值 **0.999871**。所有12次大实例认证与计数均通过，报告SHA-256为 `c1b869446c050f35d8e50382aca167524292838bb445517747bbab6ec22ab06b`。候选同时包含计数融合，所以此比值不是分片单独的贡献。
 
 由于类群阶段合计没有净收益，不再为该版本执行整编号配对或全项目回归，也不改变v60生产。候选决定清单为 `certificates/class_parallel_stride_candidate.json`，SHA-256为 `19d584ea3f39725a3cd732495408ea751b5f05f00dc88e4b738c18c655da8689`。这不否定其他负载均衡方案，只否定本次序号分片具有已证实净收益的说法。
-
 
 ### 8.501 16小块交错分片、独立覆盖审计与v6.5候选
 
@@ -12124,7 +11613,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 因此不启动全项目回归和生产交接，候选保留 `production_changed=false`、`production_active=false`，决定为 `HOLD_NO_FULL_REGRESSION_NO_PRODUCTION_SWITCH`。不采纳清单为 `certificates/class_blocks_candidate.json`，SHA-256为 `7938ff2d8b78f067960dac448f857e3e62e23c9487019bac4dd8bbde6f56b2b0`。全部原始证明、计数、计时和覆盖审计均保留；未来重新启用仍须重新执行完整回归和新鲜生产验收。
 
-
 ### 8.502 v60第三批513份累计生产证明验收
 
 第三批使用同一v6.3生产求解器和双计数参数，累计复核当时全部513份结果，输出 `work/joint_descent_v60_followup3_production_verification.json`。任务 `bash-ddj1x311` 用时约 **143.073秒**，返回码0。这是包含前两批重复复核的累计验收耗时，不能与411份的184.183秒或207份的195.969秒直接计算加速比。
@@ -12134,7 +11622,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 并行收集器已先行合并全部513份，所以本次 `accepted_new_certifications=0`、`deduplicated_candidates=513`，合并状态为 `CANDIDATES_REVALIDATED_NO_CHECKPOINT_CHANGE`。这不表示没有新证明，也不减少已认证覆盖。验收快照为认证数 **7097926**、连续前缀 **6957952**，未决2902074项；非立方好数23个、非立方解26组，`complete=false`。
 
 验收SHA-256为 `8b4d9f86b33000b209a402108c2ad5eb89069235999347cdaf83b80dc02f6556`。v60清单登记第三批验收后的SHA-256为 `0575c0ae288cab75bda07754140d0b83c9e8c1a16a943dc6391e969e13ddf6b5`。生产继续使用v6.3，v6.5仍只在独立目录做候选整编号对照。
-
 
 ### 8.503 复用及新证两条曲线表闭合6957953
 
@@ -12206,7 +11693,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 全回归清单继承v60通过回归所需的51项历史配置，前沿设为v62，主CPU路径仍为当前v58版本，预检与见证路径绑定v62，避免缺失 `paired_benchmark` 或沿用旧见证。清单SHA-256为 `27a2a3ed9e1c5a96baa07a86442fa94e88eec0966cec190154105fc064093b8e`。标准全项目回归任务 `bash-ctzygbnn` 正在运行；生产仍使用v60，尚未执行受控交接或新鲜生产验收。
 
-
 ### 8.504 第二条曲线通用注册与5031937完整对照
 
 `K=1616268` 的通用复用证书由 `certificates/mordell_K1616268_6957953_integral.json` 及其Sage原件生成，保留原秩证据路径、饱和基与整点，并追加来源证书及哈希。通用证书SHA-256为 `e7f962a51d32b9afad8a00e4303c848e9597a570323655d7c91a560dc0f3f75c`，Sage字节SHA-256仍为 `10b98f9f4329289f6309fe53c830655899b20f4c0979d949d58acc4560649749`。专属证书继续保留，运行中的v62回归不修改。
@@ -12246,7 +11732,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 这是第二个完整实例，不是生产切换。v62全项目回归任务 `bash-ctzygbnn` 仍在运行，v60继续承担正式前沿生产。
 
-
 ### 8.505 v60第四批756份累计生产证明验收
 
 第四批继续使用v6.3正式求解器和双计数参数，累计复核756份新生产结果，输出 `work/joint_descent_v60_followup4_production_verification.json`。任务 `bash-i0knaj3i` 用时约 **187.656秒**，返回码0。累计验收重复检查前几批，耗时不用于推算求解或收集加速比。
@@ -12256,7 +11741,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 并行收集器已全部合并，所以新增0、去重756，状态为 `CANDIDATES_REVALIDATED_NO_CHECKPOINT_CHANGE`，不表示没有产生证明。零拒绝、零冲突。验收快照认证数为 **7104657**、连续前缀 **6964272**，非立方好数23个、非立方解26组，`complete=false`。
 
 验收SHA-256为 `36366c557fd16e018b0b1774b702b18092156b535837719a7d62e5e147406398`，v60清单更新后SHA-256为 `e876415487d45af4b90cd5a33bb417d7e00ecdc58456acf17f7e0b159ab87d1d`。v62全项目回归继续运行，正式前沿仍由v60承担。
-
 
 ### 8.506 第三条空曲线、v63完整证明及回归排队
 
@@ -12298,7 +11782,6 @@ v63预检通过前1000项、26组见证及真实下降类，SHA-256为 `cc5602f2
 
 v63清单继承v62的回归配置，前沿替换为v63并绑定自己的预检和见证，SHA-256为 `7280314612a36dcd4e6dc4b448c344d7527875ea900f6d370960ea18ce742f4d`。v62全回归仍在运行，v63全回归**尚未启动**：两个回归入口最终都会写 `certificates/pari_regression.json`，必须串行以避免汇总文件竞态。生产继续使用v60，待v63全回归通过后再决定受控交接对象。
 
-
 ### 8.507 v62首次回归失败、v52白名单修复与独立重跑
 
 首次v62全回归任务 `bash-ctzygbnn` 返回码2，墙钟约 **1203.066秒**。失败断言为 `measured['solver_sha256'] in accepted_solver_hashes`，发生在历史配对基准检查。原日志SHA-256为 `b27492c13e1c4e0982a2cbc28e7f3e880ad4fd0f0320b66f05f29b2cc39ff422`，来源SHA-256为 `1c20f1061b18838dfc0a221bd1896e72ab913e86bf2682017d6e340dfb3666ab`，结果SHA-256为 `a7d2a0e77bac9dae9ac4b8854535b2a681a7841b2cb92d5fa5dccfdbd2c44f24`。
@@ -12325,7 +11808,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 任务 `bash-kpo8ripl` 正在运行。v63全回归仍未启动，避免与v62重跑共享 `certificates/pari_regression.json` 的写入。v60生产继续，任何候选在完整回归与新鲜生产验收前都不切换。
 
-
 ### 8.508 6964273的精度重试、平衡证明与第五批验收
 
 原未决输出 `work/inverse_alarm_v4_frontier_reproof/000696/6964273_cuberoot.txt` 在 `D=74088` 为 `THUE_ERROR e_PREC`，约192.653秒，不能判坏。随后使用以下命令尝试8192位精度：
@@ -12351,7 +11833,6 @@ python3 -u experiments/run_cuberoot_reproof.py 6964273 \
 
 验收SHA-256为 `72e559ab46b5c056968e7966c25de612a8f75ef6f50833ba9dccb5fb187a5056`，v60清单更新后SHA-256为 `1f83980a29c3cc2bfe0808d9a4042b4f47ca74b02478dbf4a723f5f7aa7b54e1`。v62重跑仍在进行，v63全回归尚未启动，生产继续使用v60。
 
-
 ### 8.509 v60第六批1094份累计生产证明验收
 
 第六批使用同一v6.3生产求解器与双计数参数，累计复核1094份结果，输出 `work/joint_descent_v60_followup6_production_verification.json`。任务 `bash-w3gqoe41` 用时约 **339.326秒**，返回码0。累计验收包含前几批重复检查，耗时不用于推算求解或收集加速比。
@@ -12361,7 +11842,6 @@ python3 -u experiments/run_cuberoot_reproof.py 6964273 \
 本次新增 **17个认证**、去重 **1077个**，去重来自并发收集器先行合并，不表示没有证明。验收快照认证数为 **7109789**、连续前缀 **6972036**，非立方好数23个、非立方解26组，`complete=false`。证明耗时中位数约 **47.662秒**，最大仍为 `6957953` 的1448.702秒，不能将不同编号直接作版本对照。
 
 验收SHA-256为 `a451c937ce2068e5cc5438c38b780133f9777c39989864cdd21eb58cb0a818f4`，v60清单更新后SHA-256为 `638ab66f2062fb507c4208c6d3361f4dcc8a78be6c95764a17b0ff2956deffd0`。v62全回归重跑仍在运行，v63随后串行执行，正式生产继续由v60承担。
-
 
 ### 8.510 v62回归通过与v63串行启动
 
@@ -12381,7 +11861,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 当前生产快照认证数 **7111084**、连续前缀 **6973318**，非立方好数23个、非立方解26组，冲突为空。v60继续正式生产，v63只有完成全回归、受控交接和新鲜生产验收后才可替换。
 
-
 ### 8.511 v60第七批1276份累计生产证明验收
 
 第七批继续使用v6.3正式求解器和双计数参数，累计复核1276份新生产结果，输出 `work/joint_descent_v60_followup7_production_verification.json`。任务 `bash-3qxid34d` 用时约 **321.690秒**，返回码0。累计验收重复检查前几批，耗时不用于推算求解或收集加速比。
@@ -12391,7 +11870,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 全部1276份已由收集器先行合并，因此新增0、去重1276，状态为 `CANDIDATES_REVALIDATED_NO_CHECKPOINT_CHANGE`，不表示没有证明。验收快照认证数为 **7113688**、连续前缀 **6975680**，非立方好数23个、非立方解26组，`complete=false`。证明耗时中位数约 **47.755秒**，最大仍为 `6957953` 的1448.702秒，不能将不同编号直接作版本比较。
 
 验收SHA-256为 `2bcae261b5f2ec365d325f8fcb010d510ce4dd80da6249c6efa90bad2e362e6c`，v60清单更新后SHA-256为 `e84858a8d2af3e1e050586fdf4dfd9ce89747ec2acb5c27300dd36c00ec0a494`。v63全项目回归继续运行，正式前沿仍由v60承担。
-
 
 ### 8.512 v63全回归、受控交接与首批17份生产验收
 
@@ -12439,7 +11917,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 共17份新鲜证明，全部不是复用输出；单位、类群并行认证各17份均通过。新增17、去重0、零拒绝、零冲突。验收快照认证数7117360、连续前缀6978748、非立方好数23个、非立方解26组。验收SHA-256为 `5e837668a63fab297420b484d12fda15a25373f6b1175972173b18b214011060`，交接SHA-256为 `17235fb57059a4a4cad3330c707fd6148024ac96e7bac24c86f95d52286018c6`。v63清单SHA-256为 `63b63d6543919b05e1b66526b1498026857ac3abef88ac4aa68a38d77aa6baf2`，已登记 `production_changed=true`、`production_active=true`；v60只追加被v63接替的信息，不修改历史求解器或证明。
 
-
 ### 8.513 v64批量曲线表生成、证书复核与全键GP验收
 
 生成器 `experiments/build_bulk_mordell_table_candidate.py` 的SHA-256为 `380bfa9798d721a5a88a960cc69244574fc465d60d432941d108e44046133db5`。本次固定输入为v63，命令如下；输出使用排他创建，重试时必须另选新文件名，不能覆盖证据：
@@ -12468,7 +11945,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 验证器SHA-256为 `2c0962a4032cf21a89a01e6bf8ea007ce8837ea7edfaaf36e958cc90e4ddc77d`。它重新读取所有入选证书，检查继承表不变、键严格排序、全部曲线方程，然后以真实GP调用查询3303个已知键和3个未知键。输出含 `BULK_MORDELL_BINARY_LOOKUP_VERIFIED count=3303 unknown=3 time=62`；标准错误只有一条PARI栈上限调整警告，`gp_stderr_is_clean` 按项目既有规则接受该警告，未出现其他诊断。标准错误SHA-256为 `909f85ad26d0257eb9b71b0d400f1ddc2c478293b71e0c26d9d24c83f3cfeb05`，验收SHA-256为 `ea9f22843aa64b752224b30563fbbdcdd9139ac531a8b18466f70622e9233faf`，原始输出SHA-256为 `54c11f92323e77122bc833afc2175a857deb3e16d08b3afdda21a08c137669ec`。
 
 早期内部空表标记及通用证书元数据处理错误没有进入生产。相关候选和日志保留在两个隔离目录，归档记录SHA-256分别为 `44f6d549af8a039b6567a0b44f5c5855fb5a4c0be927a4530e124de7620ebf11`、`81855c50cca105af8a45593d881d32b20afe6ccc7790e5c45bc10fb1c3834250`。重新生成时会发现后续新证书，因此结果数量可以不同；精确复现本节应验证上述固定求解器和固定审计，而不是覆盖它们。
-
 
 ### 8.514 v64预检、配对对照与标准全回归
 
@@ -12511,7 +11987,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 任务 `bash-3fguz9t2` 正在运行。全回归新增检查批量审计、生成器与验证器哈希、全部键GP验收记录、零冲突及历史通用证书边界。结果文件尚未生成，不能预先写为通过；v63继续正式生产，v64的 `production_changed=false`、`production_active=false`。
 
-
 ### 8.515 证书内容一致性补充审计及过严条件更正
 
 补充工具 `experiments/audit_bulk_curve_certificate_contents.py` 对4248份入选证书重新核对秩证据行输入点、最终饱和基、曲线方程及饱和历史。运行命令为：
@@ -12529,7 +12004,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 批量表内容、全部键GP查询、预检、有效配对及补充内容审计现均已完成；全项目回归和生产交接仍未完成，不能将这些中间结果写成千万全覆盖或v64已经正式部署。
 
-
 ### 8.516 v63第一轮475份累计生产证明验收
 
 为检查正式生产持续运行中的证据一致性，使用与首批相同的工具、v63求解器及双并行审计参数，输出 `work/joint_descent_v63_followup1_production_verification.json`。任务 `bash-l061yt0b` 返回码0，工具墙钟约 **224.155秒**；该时间包含前几批的重复复核，不能作为475个编号的求解总时间或收集加速比。
@@ -12539,7 +12013,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 本次新增 **10个认证**、去重 **465个**，去重来自并发收集器先行合并，不表示没有证明。验收快照认证数为 **7122172**、连续前缀 **6984118**，非立方好数23个、非立方解26组，`complete=false`。验收SHA-256为 `6d516be724f1f9f27ef4f3d19b2fb8f1a8572edb4d1b712247f9508cf93d37ff`，来源调度报告快照SHA-256为 `93ca3a412443d41eef27c70c2a43e97e4f78544f376529d20d0c45b28db26b0c`。
 
 v64全项目回归继续运行，正式前沿仍由v63承担；本轮验收不替代v64自身的全回归和首批生产验收。
-
 
 ### 8.517 v64首次回归失败证据、日志规则修复与独立重跑
 
@@ -12566,7 +12039,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 任务 `bash-p891m36n` 正在运行，结果文件尚未生成，不能写成已通过。重跑使用排他创建，不能覆盖首次失败证据；共享 `certificates/pari_regression.json` 在新任务成功结束前仍是v63的历史通过记录，不是v64的验收结果。v63生产与独立判定路径继续运行。
 
-
 ### 8.518 证据索引gzip无损压缩基准
 
 基准工具为 `experiments/benchmark_evidence_index_compression.py`，SHA-256为 `751abfc7e65d00988b9ef7df53d1a0495e94eb30e1eb6ef1f18d004e996eea23`。运行命令：
@@ -12584,7 +12056,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 压缩函数计时 **30.588792秒**，任务墙钟约 **41.018秒**，后者还包含解压、压缩文件哈希和清理。报告SHA-256为 `31f68d29a2a5ad8dd179ff1cd64e24618c7d8bae3bf6bf645005da5894cb1278`。报告中的验证快照路径是已清理的临时路径；在新代际重跑会得到不同代际和哈希，应比较相同输入而不是复用本次字节数。
 
 这只是格式候选基准，没有修改生产收集器。后续接入需让 `binary_lines` 按文件内容识别gzip，以覆盖硬链接后的 `.tsv` 快照；同时验证格式2读取、压缩格式写入、旧代际清理、原子替换及完整回归。全量重写的复杂度仍需后续的增量索引方案解决。
-
 
 ### 8.519 小规模压缩检查点、连续合并与快照验证
 
@@ -12604,7 +12075,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 同一内容重复压缩得到同一SHA-256；损坏gzip被异常拒绝。最终压缩索引SHA-256为 `4bb61c93f03c5e4b807e6565080fe348d4e41f0bb6b7ad853ee134a0cf0dae51`，解压内容SHA-256为 `18579246f50717f05a8cb710489dd251042c9e2f620fec0600c522bba233b72c`，报告SHA-256为 `24c50e565eb086f98a7e239bb73f9b975a1382d929470645ca9067209d1bae22`。
 
 前两次试验目录 `work/checkpoint_gzip_candidate/` 和 `work/checkpoint_gzip_candidate_v2/` 保留，分别记录上下文管理器遗漏与末段迭代调用错误，未修改生产文件。真实索引对照脚本 `experiments/pilot_checkpoint_gzip_real_index.py` 已准备，SHA-256为 `94e9366cf9bbd544cd45646a51d57d780ce9e7483cb41680566cf1b053b2ec38`，将在v64回归结束后运行，避免大文件试验加重回归和汇总负载。
-
 
 ### 8.520 v64第二次回归的设备审查失败、独立复核与第三次准备
 
@@ -12630,7 +12100,6 @@ PY
 
 为减少I/O竞争，先完成真实索引压缩对照；随后更新结果文档并冻结文档，再启动第三次回归。当前第三次尚未启动，不能预写通过或生产交接。
 
-
 ### 8.521 真实索引纯文本与压缩提交对照及不采纳决定
 
 真实索引对照脚本为 `experiments/pilot_checkpoint_gzip_real_index.py`，SHA-256为 `94e9366cf9bbd544cd45646a51d57d780ce9e7483cb41680566cf1b053b2ec38`。正式对照前已用小型格式2检查点跑通相同脚本，小输入报告SHA-256为 `28a76f7423818a5928cb8b992d1b171d32f395113a638a1e429e5713bab4872d`；小输入的耗时比不用于性能结论。
@@ -12653,7 +12122,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 因此 `recommendation=HOLD_NO_MEASURED_END_TO_END_SPEEDUP`，不接入生产。报告SHA-256为 `582cf5a70bf3dd7992eb46dbb5add6873828f86e076b439b036dff8a04c66b93`，驱动日志SHA-256为 `aeafa4ba075b408d1c48dd5a48796a1dbaf1cc306d716234d739199b8ecb935f`。试验大文件已删除，真实全局检查点未修改。
 
 增量汇总的第二轮已成功结束，调度报告 `last_collection_error=null`，第三轮正在执行。这是实际恢复状态，不是对以后收集耗时的保证。v64第三次全回归将在本结果及文档复核后启动，运行期间冻结文档。
-
 
 ### 8.522 真实追加索引对照与全部小规模前置测试
 
@@ -12679,7 +12147,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 一次性迁移验证为39.560966秒。原全量合并为88.549935秒；追加增量提交为0.152409秒，追加完整历史审计为45.518222秒，合计45.670631秒，同口径比1.938881。单独增量提交的581.003744倍不含同等完整审计，禁止当作整体加速比。重复候选为0.110814秒且不提交。
 
 两种路径的认证数、连续前缀、区间和26组解一致，真实输入只读。试验生成的大文件已清理。真实报告SHA-256为 `b43a3dd4e3597ec3d63166e7d45df8095c4dd4b72ac12b1191056885fc21fd07`，驱动日志SHA-256为 `e4b5b48e19176016aecf3bdb9e6ad11569cbc53c90d9a0d9c6e5664a89520bc4`。生产收集器未修改，后续仍需集成实现和完整回归。
-
 
 ### 8.523 v64第三次回归、受控交接与首批15份生产验收
 
@@ -12728,7 +12195,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 15份证明均为新鲜执行，单位、类群并行认证各15份通过。新增15、去重0、零拒绝、零冲突。验收快照认证数7135947、连续前缀6993768、非立方好数23个、解26组。验收SHA-256为 `16b3461f83a770ccc8d5de36047c9a41c47c278e4a585e945cae5391f67e9181`，交接SHA-256为 `ecff3042e24031475970f78659969b72f2058ecf396f9f505d7b09fc6ee34724`。
 
 v64清单SHA-256为 `0b02b6fc24de6f9eea4285d1555eaf5a0acfacbd40df0cf4bcd4d4828050398e`，已登记 `production_changed=true`、`production_active=true`；v63清单SHA-256更新为 `8afb0b8653cfb1845e88ebab7088636e90bd355feae1610d2ca4d708ae8e15dc`，标记被v64接替。千万范围 `complete=false`，生产判定继续。
-
 
 ### 8.524 流式追加索引的全回归、正式迁移与37份新鲜验收
 
@@ -12872,7 +12338,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 
 37份证明均为新鲜执行，单位及类群并行认证全部通过；新增37、去重0、拒绝0、冲突0。验收快照认证数 **7157250**、连续前缀 **7013223**，验收SHA-256为 `39352643e8f0119c44d8ce457091152089ab30a7f9698d6d7bee1e4a0b31ec84`。生产证书为 `certificates/checkpoint_append_integration.json`，理论及性能口径见 `docs/theory.zh-CN.md` 第207至209节、`docs/performance.zh-CN.md` 第331至332节。格式4部署不改变求解器或数学判定条件；千万范围仍为 `complete=false`，后台继续逐编号证明。
 
-
 ### 8.525 文件消失、有效替换与段内查找修复的验收
 
 本节对应第210节。以下输出均为不可变证据，复现时须使用新文件名。核心测试命令为：
@@ -12928,9 +12393,7 @@ python3 -u experiments/accept_frontier_first_production.py \
 
 20份新鲜证明全部通过，新增19、去重1、零拒绝、零冲突。验收快照认证数 **7168078**、连续前缀 **7024372**，验收SHA-256为 `2da1c100290578ef9e1f25893be4810e8c3ab91174727c87faf5f664b3cc20bc`。这些步骤只改变证据管理，千万范围 `complete=false`。
 
-
 首次周期汇总正常结束后，`work/frontier_scheduler_collect.log` 含完整追加链一致标记，认证数 **7171313**、连续前缀 **7030398**、新增来源879个，冲突为空。调度报告最终为 `collection_active=false`、`last_collection_error=null`。成功日志另存为 `work/checkpoint_append_race_fix_collection_success.log`，SHA-256为 `e1a16498e59d926dfc14a71fdd203c13abbc30237f4740a3d2dd149b0b773753`。至此全回归、真实重放、恢复、新鲜验收和首次周期汇总均通过，生产继续剩余编号判定。
-
 
 ### 8.526 K=3与K=572907的曲线、整编号和加载器复核
 
@@ -12979,7 +12442,6 @@ python3 -u experiments/run_cuberoot_reproof.py 7032527 \
 
 实际运行还提供单位和类群并行认证环境，与生产v64一致。两条报告分别为 `work/K3_7032367_report.json`、`work/K572907_7032527_report.json`，SHA-256为 `9112b04350d6b385362bebdbb1cd207089e94e3341e6af85b5cb56492144327b`、`da3c5c6940cdbcff6f2cfdff48e662952476461421b705fb103cb0eb894b17e5`。K=572907实验约23.618秒、`after=0`；K=3实验没有加速证据，具体分支和计时差异见 `docs/performance.zh-CN.md` 第333节。手工重排大表的 rejected 副本为 `work/K572907_table_insert_rejected.gp`，最终实验只增加显式表项。生产求解器未改，千万范围 `complete=false`。
 
-
 ### 8.527 K=8010142514352的迭代饱和、回代与整编号复核
 
 先运行迭代饱和。`TARGET_K` 记录给出精确秩1和有理种子点，第一轮指数3，第二轮指数1，完整整点集为 `$`(37137,\pm6573249)`$`：
@@ -13010,7 +12472,6 @@ python3 -u experiments/run_cuberoot_reproof.py 7043651 \
 
 实际运行还使用与v64一致的单位、类群并行认证环境。输出含 `MORDELL_INTEGRAL_TABLE K=8010142514352 points=2` 和 `DESCENT_MORDELL_EXCLUDED`，最终 `after=2`，原问题无解。实验 GP 约814.274秒、墙钟约851.828秒；生产独立证明同样 `after=2`，GP约974.146秒，负载不完全同步，不能外推固定倍率。报告SHA-256为 `57a4e257f9e93a036c9c230595694f9156b3dc29c37fe261945e682c359a22e4`。独立证明保存为 `work/forward_cuberoot/thue_retries/000704/7043651_fullK8010142514352.txt`，正式合并接受1、去重1、无新增。生产求解器未改，千万范围 `complete=false`。
 
-
 ### 8.528 统一曲线来源的回归、受控交接与现成证明复用
 
 曲线输入层新增 `direct_source_paths()` 和 `direct_source()`，依次检查反向 `_cuberoot.txt`、主 `_fullCuberoot.txt`、原始 `_fulldescent.txt`，选择第一个确实含当前编号下降类的文件。两个持续调度器共用该函数，暂缓签名记录三个来源。它只扩展输入覆盖，不改变秩、饱和、整点枚举、回代或最终无条件后备；v64求解器SHA-256仍为 `b0304149746845e8f39dcbe5c07a7a1bbf5ebe75a41158915ab98b749e7d057f`。
@@ -13036,7 +12497,6 @@ python3 -u experiments/run_frontier_full_regression.py \
 
 初始只读扫描检查首缺口后的10000个未决编号，没有找到只在主文件中含未决曲线类的实例。因此此次改动不宣称已修复实际漏判，也不给出求解提速。完整验收记录为 `certificates/mordell_fullcuberoot_source_v65.json`，SHA-256为 `fc629cc9553697dc06af2aa308fdbe80853746ef0033f05a82c1008e041f3434`。千万范围仍为 `complete=false`，生产搜索继续。
 
-
 ### 8.529 已认证重复任务观察器的安全测试与生产启用
 
 长期主求解与其他路径会产生时间差：某编号已被另一路径认证，旧整编号进程仍可能继续运行。新增 `experiments/watch_certified_duplicates.py`，默认只读，只有显式 `--apply` 才允许发送 SIGTERM。候选编号必须同时在主调度活动列表和全局已认证前缀内；另一份原始完整证明必须重新通过 `retry_actions()` 和见证复核。进程组必须全部属于指定调度器的后代，所有成员的标准输出必须指向同一编号的反向输出。发送信号前再次检查进程组和证明哈希；任一项变化都放弃，不自动升级为 SIGKILL。zombie 状态按已退出处理，终止本身永不构成坏数证明。
@@ -13055,7 +12515,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/watch_certified_duplicates.py \
 
 此前人工按同一安全条件清理的6组记录为 `work/v64_duplicate_retirement_20261130.json` 和 `work/v64_duplicate_retirement_followup_20261130.json`。观察器证书为 `certificates/certified_duplicate_watch_v1.json`，SHA-256为 `43a43609adbdfbfcdd1042014f3e24747b1e9246e43e0ca6059e1a3bcfcc069d`。另一次 `make verify` 因既有归档索引 `certificates/search_index.tsv.gz` 缺失而在 `audit_archive` 入口停止，不能记作通过；这与本次全回归无关，曲线专项审计另行通过，未掩盖该限制。
 
-
 ### 8.530 K=237523212空整点表与7066495的原路径证明
 
 7066495的两个剩余类共用 `$`K=237523212`$`。独立秩证据给出精确秩1和有理种子点，Sage验证挠群平凡、饱和指数1，完整整点集为空。驱动约 **4.618秒**，类分析 `work/K237523212_7066495_curve_analysis.json` 确认 `$`\delta=4,12`$` 两类都无回代保留项。空表严格排除两类，但不自动等于整编号证明。
@@ -13063,7 +12522,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/watch_certified_duplicates.py \
 随后启动固定来源快照的独立选择性后备。原v64路径先完成整编号，耗时约 **790.685秒**，正式证明为 `work/forward_cuberoot/thue_retries/000706/7066495_fullCuberoot.txt`，SHA-256为 `dc34dfe807ed75d0303511792f9d33ad704a5ed4134bd932321249bc2eceb260`，解集为空，故7066495是坏数。选择性后备在约 **260.330秒** 时仍未完成，因已有独立完整证明而停止，未用于判定，不能宣称曲线提速。
 
 分类与路径边界记录为 `certificates/K237523212_7066495_class_check.json`，SHA-256为 `b255ae64774b9bbf6642dae65928999f951a5a80276e9347138938310b2a903c`。曲线证书和标准加载器复核通过，`audit_mordell_integral.py` 返回 `MORDELL_INTEGRAL_TABLES_STATIC_OK`。千万范围继续，不能把类级排除写成整区间完成。
-
 
 ### 8.531 三张完整曲线表的独立整编号复核与单例时间比
 
@@ -13099,7 +12557,6 @@ python3 -u experiments/run_cuberoot_reproof.py 7072001 \
 
 过程审查还发现，停止外层 Python 不保证 GP 子进程退出。每次转向更强表前都显式按输出路径和进程组清理，实验进程组 `1729707,1739998,1743283` 均已退出，两个主搜索重复 GP `1720953,1736669` 只按 PID 单独停止，未整组停止主调度器。随后实测曲线锁释放，未完成的输出没有用于判定。综合证书为 `certificates/three_curves_7072001_certificate.json`，SHA-256为 `e676811dfa31428c3c70b5aa08211a7689a90bc3e575f53ee7f28a53ebcf385c`。
 
-
 ### 8.532 秩二空表驱动7079521整编号证明
 
 先运行独立秩与完整整点枚举，证书为 `certificates/mordell_K1060932065133287088_7079521_integral.json`。精确秩2、挠群平凡、饱和指数1、整点集为空，类分析 `work/K1060932065133287088_7079521_curve_analysis.json` 给出 `all_classes_excluded=true`。随后固定类来源 `work/mordell_external_sources/7079521_cuberoot.txt`，构建 `experiments/thue_crt_selective_7079521_verified_curves_cuberoot.gp`，并复核四组已知好数见证。
@@ -13107,7 +12564,6 @@ python3 -u experiments/run_cuberoot_reproof.py 7072001 \
 独立选择性复算约 **158.460秒**、驱动约 **158.975秒**。正式输出为 `work/mordell_curve_queue_archive/thue_retries/000707/7079521_fullCuberoot.txt`，`base=115,strong=50,ne=2253,after=0,inverted=0,time=154641`，解集为空；采用到主路径 `work/forward_cuberoot/thue_retries/000707/7079521_fullCuberoot.txt`，`newly_adopted=true`。两个文件SHA-256均为 `87cb18e7beaccacae372e7e9718b6fe5c4edbf003c5793aa189052a6a8b83a87`，独立 `retry_actions()` 得到一个有效动作和空解集。
 
 候选合并接受1份，段为 `work/segments/5cb0e888276647819ab9e9ee85b7255b.tsv`，连续前缀从7079520跃升至 **7083788**。自动观察器随后停止原v64进程组 `1768290`，`remaining_pids=[]`，没有将未完成输出用于判定。综合证书为 `certificates/K1060932065133287088_7079521_certificate.json`，SHA-256为 `05a5586ee24a6584a930ba8fc2f8ce2ba0b986ba561a5195cc81ae3447720732`。
-
 
 ### 8.533 主搜索重复GP观察器的根因、回归与持续部署
 
@@ -13125,7 +12581,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 ```
 
 首批自动停止 **71个**重复GP，全部退出，主调度器未收到信号。持续主任务 `bash-q26i09p7` 首轮又停止 **67个**，报告快照为 `work/search_duplicate_watch_4155609_first_continuous.json`；中段任务 `bash-kv0c9g41` 没有待处理项。此前人工同标准清理65、61、29、8个，共155个，报告均保留。自动报告、原始证明和退出状态均另行复核，终止不构成坏数证明。验收证书为 `certificates/search_duplicate_watch_v1.json`，SHA-256为 `161460705573706851d0f77e34a65cf9efa0537b1141cf1e66c685a4d32ce7c0`。
-
 
 ### 8.534 跨前缀重复清理与30秒原始证明汇总
 
@@ -13166,7 +12621,6 @@ CHECKPOINT_APPEND=1 PYTHONDONTWRITEBYTECODE=1 python3 -u \
 原始汇总器则仅调整运行参数，以 `--workers 16 --poll 30 --window 20000` 重启，保持 `CHECKPOINT_APPEND=1`、同一报告路径和同一证据验证器。首批快照为 `work/raw_complete_fast_poll_first_pass.json`，接受270份候选、新增256个认证、去重14份、拒绝0份，SHA-256为 `79c369f013df1a610a4ad7b9f44c554f4c2c3b7f3079937eb46f0f7e62b77585`。
 
 中段补扫仍调用标准 `complete_candidates()` 和 `merge_candidates()`，仅将扫描用快照副本设置为 `contiguous_prefix=7999999,limit=8099999`，窗口100000，来源为 `work/forward_cuberoot_mid/thue_retries`；真实全局文件不作为扫描起点被改写。51份候选全部通过验收，新增51个认证，追加段SHA-256为 `6a691765e51f1536b1c39d7e15674ecc2961afa3ee192f9dff7a14fa37cc8db6`。
-
 
 ### 8.535 v65批量曲线候选的构建、预检和单例配对
 
@@ -13210,7 +12664,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 候选启动清单为 `certificates/joint_descent_v65_solver.json`，当时SHA-256为 `ce7e125296c69a221e2be7c3d386e254685bb8693df05d8c0069ae50a0a32f9b`。正式全回归任务 `bash-5kvwjyu5` 已用 `experiments/run_frontier_full_regression.py --version v65` 完成，返回码0，内部 **1375.797秒**、墙钟 **1377.540秒**。日志、来源和结果SHA-256分别为 `f066e1d0bc744c469afe8dd3540c8e5068ecb709cc2f10f108a0c289a826df62`、`6209eb5bdc080690e5ad68793c88f49930ab337737cce8442dc10b566689da27`、`412e75541fd9f553ac5b02349d8fba99fc412e34774330517afb5da977d86d21`，结果文件内容已另行复核。当前正在执行正式冻结交接，尚未完成首批新鲜生产验收，不能写成v65已经部署。
 
-
 ### 8.536 首次交接超时、在途分组复核与无短时限续接
 
 首次正式冻结交接使用 `joint_descent_v65` 标签，外层任务在 **900.450秒** 时达到时限并终止，未生成 `work/joint_descent_v65_salvage.json`，因此不能记为交接完成。旧调度器仍处于 `T` 状态并持有前沿锁，全局证据锁已释放；没有残留 GP。交接前记录为 `work/joint_descent_v65_pre_handoff.json`，SHA-256为 `918d01772eeb53d5d7b71401ee63a9abb0c47d510ab03c4c162ed1523c4d206f`；原调度报告备份SHA-256为 `fd31007da55f11389dc7460c2de509b8f7787ef37caafb33608876892a3f8743`。
@@ -13220,7 +12673,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u \
 调用 `validate_checkpoint(check_source_files=False)` 后，追加链状态为 `CHECKPOINT_APPEND_CHAIN_CONSISTENT_NOT_A_NEW_MATHEMATICAL_PROOF`，当时有 **7270443个认证编号**、连续前缀 **7122288**、524个段、26组解且无冲突，链根SHA-256为 `0aaf9ba825f0a3ad0ec2eb659b6a850b14a01bd63eb5b57d9f11c9f3c80e912d`。这证明超时没有破坏证据链，但不代替交接完成报告。
 
 第二次使用新标签 `joint_descent_v65_retry` 和独立输出名续接同一标准工具，执行时不设置外层短时限，任务为 `bash-00ptgb8x`。旧调度器在新任务完成前继续保持冻结，主搜索、GPU和其他证据生产路径不停止。后续必须先核对抢救数、隔离数、合并结果和锁释放，再进行首批新鲜生产验收。
-
 
 ### 8.537 v65交接完成、16份新鲜生产验收与正式部署
 
@@ -13245,13 +12697,11 @@ CHECKPOINT_APPEND=1 PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 v65现已登记 `production_active=true`、`production_changed=true`，生产清单SHA-256为 `46d4006976c1848f7724810a33fd8707368e4af0715ab9979e7982609c746344`；v64清单标记被v65接替，SHA-256为 `a50bb7626bcfd16bf084d9ef7818ed6f355220a05036e304b0cae3d9432db4ce`。候选启动清单和v64交接前清单分别保存为 `work/joint_descent_v65_candidate_manifest_snapshot.json`、`work/joint_descent_v64_pre_v65_manifest.json`。首缺口7122289在v65下仍处活动求解状态，不能提前判坏；千万最终好数清单仍须等待全覆盖。
 
-
 ### 8.538 v65独立完成7122289及生成元搜索的否定边界
 
 正式生产报告随后出现7122289的 `COMPLETE_CUBEROOT_PROOF`，求解器和SHA-256分别为v65及 `74d333f341be18b823f25e43260004c2b7cd8f742d2d44b73194138f325c9d3d`，`reused_existing=false`。整编号输出为 `base=83,strong=45,ne=134,after=0,inverted=0,time=116765`，驱动约 **178.375秒**，解集为空，因此7122289是坏数。主证明为 `work/forward_cuberoot/thue_retries/000712/7122289_fullCuberoot.txt`，SHA-256为 `6d02d7623aff9bc44564d7900cb384ef89c1b401d2104b2fcb3538ac0385fc5c`；独立 `retry_actions()` 得到一个有效动作和空解集。
 
 该编号的曲线 `$K=1369629016187067$` 不在v65现有3620条表中，所以不能把完成归因于新增空表。PARI精确秩为1，但有界搜索没有生成点；Sage/mwrank规范化搜索运行 **600.290秒** 后超时，只留下开始标记，没有点输出，曲线锁已释放。前两次尝试分别因聚合导入和初始化顺序失败，也没有形成曲线证书。上述尝试均没有用于这份整编号证明；它来自v65保留的完整严格后备路径。联合搜索的连续前缀随后达到 **7132288**，检查时有 **7276606个认证编号**，26组解不变、冲突为零，`complete=false`。
-
 
 ### 8.539 100000编号窗口的常驻原始证明汇总
 
@@ -13268,7 +12718,6 @@ CHECKPOINT_APPEND=1 PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 首批共读取 **729份候选**，全部接受，新增 **703个认证**，另有26份重复候选完成复核，零拒绝。追加段为 `work/segments/11f47555593a4576a19a40a52b912d7e.tsv`，SHA-256为 `e82b2146ceab7cf2a9bbdad9e9bca74a6857f95676118456cb7726cd853eba2d`；当时有7282241个认证、连续前缀7137648、26组解、无冲突，链根SHA-256为 `583393f9f91f016b2070b53ba16ceb4417eb18aaeeca75f59f958c6bbd846b72`。首批固定报告为 `work/raw_complete_wide_window_first_pass.json`，SHA-256为 `548065b2fb50e6a5e9cc07ca697cf2c312261a5c7b9b22dd6b0c5483bced567e`。该改动缩短的是已有证明进入统一证据和重复清理器的等待，不减少数学分支。
 
-
 ### 8.540 中段完整证明的60秒常驻回收
 
 中段不再只依靠人工补扫。常驻任务 `bash-0xsxew8i` 以 `work/mid_complete_checkpoint.lock` 排他加锁，每60秒读取原子全局快照，将扫描用副本的 `contiguous_prefix` 设为 `max(7999999,evidence['contiguous_prefix'])`、`limit` 设为8999999，再以1000000窗口调用既有 `complete_candidates()`。真实全局文件不采用这个扫描起点，所有候选仍由 `merge_candidates(...,16)` 逐份验收并以追加方式原子合并。报告为 `work/mid_complete_checkpoint.json`，状态为 `MID_COMPLETE_CHECKPOINT_PASS_FINISHED`，不使用部分输出或未完成文件。
@@ -13276,7 +12725,6 @@ CHECKPOINT_APPEND=1 PYTHONDONTWRITEBYTECODE=1 python3 -u \
 该循环直接复用已验证的 `complete_candidates()`、`atomic_json()` 和 `merge_candidates()`，没有引入新的数学判定。每份报告包含实际扫描范围、候选编号、合并结果和 `whole_range_classification=false`；冲突、拒绝或异常会中止任务，不把失败静默当作坏数。
 
 完整日志前五批分别新增 **11、5、5、6、10个认证**，合计 **37个**，全部零拒绝。此前先观察到第二批的5个，不能误写成首批数量。前五批固定报告为 `work/mid_continuous_first_five_passes.json`，SHA-256为 `bb47e63bcf4081c3cefb1fa8299d41116b27e2cf5711660cdeba77aeeb05bf33`。这条路径与主目录100000窗口汇总及GPU后缀汇总并行，专门减少800万–900万中段证明的收集等待。
-
 
 ### 8.541 v66类数认证线程扩展、全回归、交接与直接种子曲线
 
@@ -13386,7 +12834,6 @@ python3 -u experiments/build_verified_mordell_solver.py \
 
 派生求解器SHA-256为 `b7e8a4dc0c240a130cbf35f21aad948a0cc11593b270cb28e4bd3262067acd7f`。对 `7192623` 运行独立 `run_cuberoot_reproof.py`，新输出须显示 `CUBE_DESCENT n=7192623 delta=2 cases=8 unresolved=[]`、`SEARCH_OK` 和空解集。整编号报告为 `work/direct_seed_curve_7192623_whole_n.json`，SHA-256为 `410d585cb9910e5317dcc9d7e4d4d4f928ae079e8f41e280f71ff272d49e2825`。这是一次性实验，v66生产表并未加入这条曲线；千万全量结论仍只能来自逐编号完整证明。
 
-
 ### 8.542 第二个直接补点曲线K=62242582084801200
 
 先执行标准有界补点恢复，参数为 `$`n=7202001`$、`$`K=62242582084801200`$、整编号超时600秒、秩搜索超时120秒、力度10。项目内可直接调用：
@@ -13412,7 +12859,6 @@ python3 -u experiments/build_verified_mordell_solver.py \
 派生求解器SHA-256为 `464e595fd0072744db5841e120f2899ac0010dc61fb038b1c49c23d5eac9608d`。运行 `run_cuberoot_reproof.py` 时，类数认证保持v66的8线程，单位认证保持4线程。独立整编号输出必须包含 `$`\delta=5`$ 的 `unresolved=[]`、`SEARCH_OK` 和空解集，再经 `retry_actions()` 和 `adopt()`。实际 `newly_adopted=false`，因为原编号已先认证，不能重复计数。
 
 最终整编号报告为 `work/direct_seed_curve_7202001_whole_n.json`，SHA-256为 `64f581e2e61de59f390d1d0fb86790dbf751c2ecda51b1272f047bf3347aa1c6`；新证明SHA-256为 `fdeeee24df9785f19d4ec21d6727cc9b2559de998bad4b75930bf06a790bb297`。新增表没有加入v66生产，千万最终清单仍须等待全范围证明。
-
 
 ### 8.543 第三个直接补点曲线K=10107317808及双表整编号复算
 
@@ -13442,7 +12888,6 @@ python3 -u experiments/build_verified_mordell_solver.py \
 
 对 `$`K=1401995483231643,457804354243248`$ 另外做了限定180秒的独立 `ellheegner` 求点探针，均在时限内没有返回生成元，退出码124。对应报告SHA-256分别为 `6f0b7d640ad669b8cf9e8c071882af98d4fa14012a777bb8f2ded1c1ea2fb6b5`、`e3d384a86d08e47676ccf053aa93fbb8574c4b34bbeb5cc60818d60ecbb430ef`。这些探针不是秩证明、整点枚举或空曲线证明，不用于任何判坏结论，也不在同一路径上盲目重复。
 
-
 ### 8.544 第四个直接补点曲线K=623518353669132
 
 对 `7208319` 调用：
@@ -13469,7 +12914,6 @@ python3 -u experiments/build_verified_mordell_solver.py \
 
 实际派生输出为 `ne=1499,after=0,inverted=0,time=29814`，证明SHA-256为 `bef01794222fedc85106d901f2070dcbd86994d4dc51a43bebb3063d2edf024e`；原路径独立输出为 `ne=1498,time=452434`，也为空。原路径先进入证据，`newly_adopted=false`，去重1份。最终报告SHA-256为 `052f82912a8fec48bfe4d0e336a6a5ae2d3e1bb08252aa7d1dd923b9d0ff5454`。生产v66未改，千万最终清单仍须等待全范围证据。
 
-
 ### 8.545 主搜索与GPU后备的完整曲线扩表候选
 
 主搜索候选从原v5基座重建，GPU候选从其实际worker来源重建，输出均放在新的 `src` 文件，不能覆盖生产输入：
@@ -13492,7 +12936,6 @@ python3 -u experiments/build_bulk_mordell_table_candidate.py \
 
 主候选的定点复算使用 `reprove(7208319, ..., solver=src/thue_crt_descent_cuberoot_joint_tables_v53_compact_class1_v5_bulk_tables.gp)`，必须出现 `$`K=623518353669132`$ 的 `points=0`、两个类 `unresolved=[]`、完整 `SEARCH_OK` 和空解集。候选GP为189821毫秒，报告SHA-256为 `27066fe7c9f9fd892b3f2ae70923695e4f24c3853755e7a596b08a000675faab`。原主搜索基线1200秒超时，结果文件没有完整 `SEARCH_OK`，所以配对报告明确 `exact_speed_ratio=null` 和 `mathematical_classification_from_this_pair=false`，SHA-256为 `f682fa1a2fcf42d23fd1e5fe8114bb9a32430bcecb9c0ce10a60bf3ed5988f2c`。原编号的分类来自另行验收的完整证明，不来自这次超时。两个候选均未直接部署。
 
-
 ### 8.546 第二个主搜索样本与GPU筛选/CPU审计路径
 
 对 `7210559` 使用同一主候选复算，要求命中 `$`K=50334839883`$、目标类 `unresolved=[]`、完整 `SEARCH_OK` 和空解集。实际GP为194218毫秒，报告 `work/main_compact_v5_bulk_early_7210559.json` 的SHA-256为 `afb4278b07480efcd1c5a4ecb4f658123585597e13f029aedbbc5a1483231876`。原主搜索基线900秒超时，只有 `$`D=8`$ 的 `THUE_BEGIN`，没有完整成功标记；有界报告SHA-256为 `6976320d45b1a9914faf92ce711f4c94727d615ac804761eaa8c5a2f79636bf8`，同样不计算精确倍率。
@@ -13512,7 +12955,6 @@ python3 -u experiments/run_cuberoot_reproof.py 7208319 \
 ```
 
 要求GPU与CPU审计正常结束、目标空表激活、两个类 `unresolved=[]` 且解集为空。实际GP为200815毫秒、驱动约294.007秒。整编号记录 `work/gpu_big_rank_bulk_early_7208319.json` 的SHA-256为 `8647f57c8b1effc0f5aab10481032284439b870484ce2e7d7630123a10d4ac42`。这验证GPU库与候选表的组合，不是生产worker切换；设备编号只是复现实验参数，不构成设备型号信息。
-
 
 ### 8.547 v67候选、修正重跑与正式生产交接
 
@@ -13568,7 +13010,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 
 实际首批20份全新证明全部通过，新增7个认证、去重13个、零拒绝、零冲突。验收SHA-256为 `2a40cf4045cc3cfcec392f415d4484ce1c114f64204c196753b6e3303ec366c0`，生产清单登记SHA-256为 `05cac2aa548b7683c0ab14dd3d727b0c13bf8adebaf3afcd16189a692ccb9d0d`。v66已标记被接替；主搜索与GPU候选另行验证，千万最终清单仍须等待全范围证据。
 
-
 ### 8.548 v68联合回归、主搜索/中段交接与恢复
 
 v68的联合回归使用v67前沿及主搜索3816表候选，返回码0，内部1379.925秒、墙钟1381.896秒，日志SHA-256为 `4653a3b913689d9a31cf430f094fae5e19a382ce5a42b1d47a72258d72833641`。主搜索交接先做只读检查：
@@ -13616,7 +13057,6 @@ python3 -u experiments/accept_main_compact_v5_first_production.py \
 
 中段首份新鲜证明已先行用 `--count 1` 验收，求解器、调度器、原立方和和证据合并均通过，零拒绝；因其他路径先认证，合并为去重1份。验收文件 `work/mid_v68_first_single_proof_verification.json` 的SHA-256为 `b5b817812fdbc0893b7824e012e26e1b77fb6bedc4ebc34f88f49eb93669160f`。这只是中段首份链路验证，主搜索仍未完成恢复，整体 `production_accepted=false`。
 
-
 ### 8.549 GPU候选的真实worker集成与v69回归
 
 将候选同字节复制到worker实际来源 `experiments/thue_gpu_batch_big_rank_cuberoot_bulk_tables.gp`，与 `src` 版本共同核对SHA-256 `bfed2b25fe7c30347308501cfc32f28a7e361962510135b30a938fb8c9a7ba80`。`scripts/run_gpu_batch_worker.py` 的 `--solver` 增加这个显式可选项，默认生产文件不变。隔离集成命令为：
@@ -13637,7 +13077,6 @@ python3 -u scripts/run_gpu_batch_worker.py \
 要求 `gpu_batch_raw/reports_device0.jsonl` 中只有一条 `GPU_BATCH_COMPLETE`，`certified_n=[7208319]`、`unresolved_n=[]`、`source_script_sha256` 与候选一致、`audit=true`、`stderr_clean=true`。再对 `work/gpu_v68_worker_candidate/thue_retries/000720/7208319_fullgpubatch.txt` 执行 `retry_actions()` 和原立方和检查，必须出现目标空表、两个类 `unresolved=[]`、完整 `SEARCH_OK` 和空解集。实际GP为111628毫秒，worker约112.702秒，验收SHA-256为 `6029aa9ca23cd151d0b604ccc63706792a4e4e288d813d914086da8a078b2e76`。
 
 v69清单设置 `regression_gpu_worker_solver=thue_gpu_batch_big_rank_cuberoot_bulk_tables.gp`。回归运行器传递 `REGRESSION_GPU_WORKER_SOLVER`，`scripts/regression.py` 对候选worker快照执行来源、栈改写、哈希和已知见证检查。启动命令为 `CHECKPOINT_APPEND=1 PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_frontier_full_regression.py --version v69`。候选清单SHA-256为 `a470797bc8395289ab6c12c792f8eb97fd1598af9a8a07596d6f44fa0993868b`，冻结副本为 `work/joint_descent_v69_candidate_manifest_snapshot.json`。v69全项目回归已经通过，后续交接见下节。
-
 
 ### 8.550 v69回归、GPU冻结交接与首批验收
 
@@ -13667,7 +13106,6 @@ python3 -u experiments/accept_gpu_first_production.py \
 
 验收仍要求每台设备的报告、原始输出、日志清洁、来源哈希及每个完成编号的独立证明，不允许把部分批次整体当成完成。`--integration` 只替代旧版速度对照，不放宽任何数学检查。当前首批尚在计算，`production_accepted=false`，不提前宣称部署完成。
 
-
 ### 8.551 9503999的双空曲线证明与恢复冲突隔离
 
 对 `9503999` 的两条曲线分别执行标准恢复：
@@ -13694,8 +13132,6 @@ python3 -u experiments/build_verified_mordell_solver.py \
 独立证明确认后，只停止仍在该编号的重复GPU GP，保留资源回收记录 `work/gpu_v69_duplicate_9503999_stop.json`，SHA-256为 `9eaacef8999302f5e5124546d729c42b49b4cea6a8ac32b9468bfc8147a78d70`。设备4因此为 `GPU_BATCH_PARTIAL`，首批验收工具会额外调用 `complete_proof()` 核验独立证明；没有GPU新证明不等于没有数学证明，也不能把部分批次整体当作完成。
 
 主搜索恢复冲突 `7193921_fulldescent.txt` 则只因缺 `CHUNK_FINISHED` 而被隔离。先验证 `7193921_fullCuberoot.txt` 完整且哈希为 `f26293fcffec24e725878393d8f02d28798fb7484e68985be10dbd0c8d4a18ec`，再把未完成 `.txt` 和 `.log` 移到 `work/incomplete_outputs/main_v68_resume_conflicts/`。报告为 `work/main_v68_resume_conflict_quarantine.json`，SHA-256为 `c1d5b5abc11acf6a7254004c6c6a09fab792eafc644285dad02ff7c37614eb12`。随后以原 `--resume` 参数恢复，日志为 `work/main_compact_v5_bulk_resume_after_quarantine_driver.log`。恢复冲突不是数学未决，恢复启动也不等于验收完成。
-
-
 
 ### 8.552 首批独立补证、首份报告等待域与延长复算
 
@@ -13724,7 +13160,6 @@ pending = sorted({n for row in first.values()
 
 八台首份报告到齐且 `pending=[]` 后，仍须执行 `freeze_gpu_worker_handoff.py` 和第8.550节的 `accept_gpu_first_production.py`。不能用“所有后续报告都无未决”替代首批条件，也不能跳过冻结、原文、日志和独立证明检查。当前观察日志为 `work/gpu_v69_first_batch_watch_driver.log`，最终验收文件尚未生成前不得登记 `production_accepted=true`。
 
-
 ### 8.553 主搜索短路检测与16路恢复收集
 
 `scripts/run_search.py` 的求解器映射未变，只将恢复前的完整 `retry_files()` 存在性枚举改为：
@@ -13748,8 +13183,6 @@ python3 -u scripts/run_search.py \
 ```
 
 待日志出现v68求解器路径和SHA-256 `d0542eca6ccfa307ace4947a8426b8c329bfc49368e2c968d3206a2f1b4833ff`，并凑齐16份新鲜证明后，第8.548节主搜索验收命令的 `--driver` 改为上述新日志，`--scheduler-pid` 改为本任务实际Python PID，`--scheduler-sha256` 改为 `b620d709e0be24a598d871e500ee8a74eb3c3eb06af504307d2e0ce22c518cf5`。中段旧进程仍按加载时的旧调度器哈希单独验收，不能把两个进程的调度器版本混写。
-
-
 
 ### 8.554 用两条既有完整空表复算7227199
 
@@ -13780,8 +13213,6 @@ r = reprove(7227199, root / 'work/direct_7227199_v67_tables', 3600,
 
 只有返回 `COMPLETE_CUBEROOT_PROOF` 才允许 `adopt()` 和 `merge_candidates()`。实际目标输出两条空表命中、`ne=875,after=2,inverted=0,time=8421` 和空解集，`newly_adopted=true`，新增1个认证，连续前缀达到7231463。证明SHA-256为 `25c3967e53f25fbdd796b16c5fd4351c4ad9af89e17b16ba7a4036f5ca0c62d8`，报告SHA-256为 `6597ff17bb44f258c70736a98a4315f2103725258f06d82db3b61ee2100a66a6`。`7231703` 的既有完整证明另行复核时返回 `skipped_unchanged_certified=1`，只去重不新增，报告SHA-256为 `3084a8ec0d9e8d1701757f15141a7c37d6d706acbef2c7d8a780e70db3b7ba28`。
 
-
-
 ### 8.555 主搜索首批16份验收与重复复算的安全停止
 
 主搜索恢复日志出现正确v68路径后，实际Python PID为4047915，执行：
@@ -13811,8 +13242,6 @@ assert proof['proof_sha256'] == 'd6d8a4a6c5e1d51044fb6c0d14ffc36107f25306cb9cf74
 
 该证明来自 `work/forward_cuberoot/thue_retries/000723/7231464_fullreduced.txt`，有效动作1个、解集为空且已入链。此后才停止重复任务 `bash-ov5rki0v`，并保留 `work/direct_v67_7231464_duplicate_stop.json`，SHA-256为 `2457a12eccebecd0f72ad49228f6b25f9b6e1d6bbcf077250a8a9ba7d98671cc`。未完成的定向文件没有移动为主证据，也没有用于分类。
 
-
-
 ### 8.556 并行恢复调度修改后的独立完整回归
 
 使用既有v69清单和独立输出路径执行：
@@ -13828,15 +13257,11 @@ python3 -u experiments/run_frontier_full_regression.py \
 
 实际返回 `ALL_PARI_REGRESSIONS_PASSED`、返回码0，内部1018.822秒、墙钟1021.467秒。结果文件SHA-256为 `df032f72bf69b50eb4b192d8ebc233bec1ae446a622c434036bcc3e09a47e196`，日志SHA-256为 `623d41bb8d1274549adfef948dff0acb1d666ecd7619c1d37564b903680a24c4`。独立路径避免覆盖第8.550节的607.750秒回归证据；两次负载不同，不比较倍率。
 
-
-
 ### 8.557 9001407的素数与素数幂局部筛探针
 
 探针对两个类 `[1,1,9001407,1]`、`[3,9,3000469,3]` 使用 `$`\delta=2`$`，调用 `class_parameters()` 得到 `$`A,\mathrm{off},C,B`$`，令 `$`h=n(n^2-1)/\delta^3`$`。对每个 `$`r,s\in\mathbb Z/m\mathbb Z`$`，先要求 `$`U=A r^3+\mathrm{off}`$` 满足 `$`U^2+C-Bs^3\equiv0\pmod m`$`，再检查 `$`p=\delta+gar^3`$`、`$`q=crs`$` 的原模方程，并统计 `$`qh\bmod m`$` 为平方剩余的次数。这与完整回归中的 `joint_counts()` 使用同一公式。
 
 第一批模数为9、13、19、31、37及41至241的素数，报告SHA-256为 `8fbbb5369ad4a1cec05e3e6fea0f71b3affb8de09bef5b01867915943dfd7230`；第二批为不超过1024的素数幂，报告SHA-256为 `7fc2504255a071f94ff460b078c6a04cf1ada902a5f29b15d84fa24ede08db32`。两批 `zero_survivor_rows=[]`，只能记录为有界否定探针。不得据此生成类排除证书，也不得改变 `9001407` 的未决状态。
-
-
 
 ### 8.558 v70统一曲线差集审计、构建和联合回归
 
@@ -13871,8 +13296,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v70 --timeout 3
 
 统一v70的定向交叉验证可在独立目录调用 `reprove(7227199, ..., 120, ..., solver, 0, False)`，必须出现 `MORDELL_INTEGRAL_TABLE K=460497941358768 points=0` 和 `MORDELL_INTEGRAL_TABLE K=699867 points=0`，完整 `SEARCH_OK` 及空解集。本次 `time=15738`，新证明SHA-256为 `4134acf6d07fe1dabf3e31ad4f83945c17571ef4f684c3aec2b6f5c756e42fc6`。验证前后均调用 `complete_proof(7227199)` 确认原证据未变，且不执行 `adopt()` 或 `merge_candidates()`；报告SHA-256为 `7773168bc54062b865d91a37cf6d744db4eb0b229ea6a7e41d3d2165e80dfe67`。
 
-
-
 ### 8.559 9001407延长复算、GPU首批验收和恢复
 
 `9001407` 使用独立目录调用：
@@ -13897,8 +13320,6 @@ python3 -u experiments/freeze_gpu_worker_handoff.py \
 
 恢复时仍使用原 `$`[9000000+125000d,9124999+125000d]`$` 设备区间、同一候选和 `--global-evidence work/global_evidence.json`，新PID文件为 `work/forward_cuberoot_gpu_v69_accepted_worker_pids.txt`，任务为 `bash-xkdaeami`。不得只从冻结时的下一批开始而漏掉历史未决项；全局证据跳过已认证编号，其余编号继续完整计算。新任务启动不改变首批已冻结的验收报告。
 
-
-
 ### 8.560 v70联合回归结果与只读交接干跑
 
 v70联合回归命令见第8.558节。实际结果内部1567.561秒、墙钟1570.934秒，日志SHA-256为 `88d6681ab013e74d33e7c889e3cae450d40079d1dba09ed89e6d6cd96227be28`，结果SHA-256为 `374c662039772407bbebaad6d0004843e6c9db232acad743ddde24950c67acc3`。
@@ -13918,8 +13339,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/freeze_frontier_handoff.py \
 干跑输出20个活动编号且没有改变任何进程或文件。去掉 `--dry-run` 后实际冻结时有24个活动编号，冻结前报告为 `work/joint_descent_v70_pre_handoff.json`，旧报告备份SHA-256为 `cbaf82aa88ae2ec545165a3db64707c1c7525e16fea660625bfd036e977d02bb`。只有生成状态为 `FROZEN_SALVAGED_READY_FOR_NEW_SCHEDULER` 的 `work/joint_descent_v70_salvage.json` 后，才可停止旧任务、确认锁释放并修改默认 `SOLVER`；本命令记录不构成生产验收。
 
 GPU重启验收 `work/gpu_v69_accepted_restart_verification.json` 逐台核对PID、命令行、设备区间、栈改写脚本哈希、库哈希、审计和全局跳过状态，SHA-256为 `ba047be71aa17b6aedd106f131f1ac91da6b179824e6db851ac058cb2715fab5`。
-
-
 
 ### 8.561 v70 salvage、旧锁释放和首批生产验收
 
@@ -13946,8 +13365,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 ```
 
 快照源报告SHA-256为 `311d3433df42b8c52434c688c530e3ae168b63e64f5be61b47a0abf827e497d8`。实际验收41份，新增10个认证、去重31份、零拒绝，验收SHA-256为 `ce489ee22740bf7705acba16b504031a2f90254eb624e34853772f11cfd82650`。验收前保持 `production_accepted=false`；验收后登记为 `true`，快照之后的生产继续运行。
-
-
 
 ### 8.562 v71主搜索与GPU扩表、见证和真实worker集成
 
@@ -13978,15 +13395,11 @@ python3 -u experiments/run_frontier_full_regression.py --version v71 --timeout 3
 
 清单 `certificates/joint_descent_v71_solver.json` 当前SHA-256为 `be44b3192cd58976b833c2bd589cd8d39d5e7e2370dad4358da74d85c864b391`。静态审计 `work/joint_descent_v71_static_audit.json` 要求上述引用、计数、worker来源和空表激活全部一致，SHA-256为 `933527f06607ba89433a2b429c66cd1cc07670f0ff62a1b7d5b9cb591465d684`。GPU构建和直接见证使用 `src` 路径，真实worker使用 `experiments` 路径，两者必须同字节且SHA-256相同。回归前 `production_active=false`、`production_changed=false`、`production_accepted=false`，不得直接替换现生产。
 
-
-
 ### 8.563 7248277的有界局部筛探针
 
 从 `work/inverse_alarm_v4_frontier_reproof/000724/7248277_cuberoot.txt` 提取 `$`\delta=7`$` 的 `[1,1,7248277,1]` 类，使用第8.557节相同的 `class_parameters()`、曲线模方程、原模方程和 `$`qh`$ 平方剩余计数。模数取9、13、19、31、37及41至241的素数，共46个组合，全部 `survivors>0`。
 
 报告为 `work/local_sieve_7248277_primes.json`，SHA-256为 `15a2cadf0152b146db1d30e5cd7073c680b6cc17920aaedd20130e1cbe29f854`。报告状态仅为 `BOUNDED_LOCAL_SIEVE_NOT_A_WHOLE_N_CERTIFICATE`，不得据此生成类排除或整编号证书。
-
-
 
 ### 8.564 7248277的模27类证书与整编号复算
 
@@ -13997,8 +13410,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v71 --timeout 3
 普通见证后在独立目录调用 `reprove(7248277, ..., 300, ..., solver, 0, False)`，必须得到 `DESCENT_JOINT_LOCAL_EXCLUDED modulus=27`、目标类 `unresolved=[]`、完整 `SEARCH_OK` 和空解集。实际GP11.620秒，独立证明SHA-256为 `46c73f0e2a5185756c585a1b47d4c46bca71ea535cd6087495193ab83c1b0f4f`，合并为去重1，报告SHA-256为 `fd2426d321e11e6bed6f70c28008423b8475c253e6d557ce39d658f4b9c3fa5f`。
 
 `preflight_frontier_solver.py` 按 `src` 文件名加载，不能直接给 `experiments` 路径。先复制同字节到 `src/thue_crt_joint_descent_7248277_mod27.gp`，再用 `--tag joint_descent_mod27_v70_src` 运行完整预检。第一次 `experiments` 路径失败只记录为加载路径错误，不作为数学反例。
-
-
 
 ### 8.565 v71回归结果与v72模27联合候选
 
@@ -14017,11 +13428,9 @@ python3 -u experiments/run_frontier_full_regression.py --version v72 --timeout 3
 
 回归和后续新鲜证明验收完成前，保持现生产及v72的 `production_accepted=false`。
 
-
-
 ### 8.566 模27在9261剩余类上的完整枚举与GP交叉验证
 
-对每个 `$`0\le n<9261`$`，先要求 `$`n(n^2-1)\equiv0\pmod{343}`$`，再令 `$`h=n(n^2-1)/343`$`。曲线参数和 `$`qh`$ 条件都在模27下计算；原模方程逐对断言。周期必须取 `$`27\times343`$`，仅取27会漏掉343整除和商的信息。
+对每个 `$`0\le n\lt 9261`$`，先要求 `$`n(n^2-1)\equiv0\pmod{343}`$`，再令 `$`h=n(n^2-1)/343`$`。曲线参数和 `$`qh`$ 条件都在模27下计算；原模方程逐对断言。周期必须取 `$`27\times343`$`，仅取27会漏掉343整除和商的信息。
 
 结果为81个整数 `$`h`$ 剩余类，其中63个零生存者。报告SHA-256为 `4769b81d85c7ebec51a9df106d8e53c26c88c9daddb16516fc0e634b32f5baa9`。GP交叉调用形式为：
 
@@ -14031,15 +13440,11 @@ print(cube_descent_joint_local(n,1,1,1,n,1,7));
 
 第二参数必须按实际语义取 `$`m=1`$，不能传 `$`n`$`。零类343、344、686、7248277、15436、24697均返回1，非零类1、685、687、1716、2402、2744均返回0，与完整表一致。交叉报告SHA-256为 `3d9f27ad0613cec55a876a2b814353573a654fd130e46732d158aec955bb5832`。将全部模数列表改为仅 `mods=[27]` 的独立实验文件 `experiments/thue_crt_joint_descent_mod27_only.gp` 后，对81个剩余类逐一调用，63个返回1、18个返回0，完整验证SHA-256为 `8d7f6c33065ac3c48ee9897e46ae874a17321dfcf66ff81a245f58b16c991829`。这些返回值仍只控制一个下降类，不能单独作为整编号分类。
 
-
-
 ### 8.567 模27零类的qh模式与3-adic分解
 
 对第8.566节的81个剩余类，除了统计生存者，还按 `$`qh\bmod27`$` 的完整分布分组。模27平方剩余集合为 `$`\{0,1,4,7,9,10,13,16,19,22,25\}`$`。结果只有 `$`qh=18,12,21,3`$` 四种非平凡恒定模式，各6个剩余类，以及39个无曲线对模式。报告SHA-256为 `2784e372a8e0d0f160091688f1363b51d8f5ad7f125f72578c128f923e41c16a`。
 
 `7248277` 的详细分解在 `work/mod3_mod9_mod27_7248277_analysis.json`，SHA-256为 `dfc6edbb113209a0371f5ba7f378c189f627a14a76a239b7e325cd39fa467712`：模3和模9下所有 `$`qh=0`$` 且生存，模27下所有 `$`qh=18`$` 且不生存。模27排除不能被已有模9代替，但可由完整27个剩余对直接验证。四种非平凡模式及39个空曲线类仍只用于下降类过滤，不能单独决定整编号。
-
-
 
 ### 8.568 检查并收编前缀缺口处的现成完整证明
 
@@ -14048,8 +13453,6 @@ print(cube_descent_joint_local(n,1,1,1,n,1,7));
 `7258567`、`7258621` 已位于标准主搜索路径，不需要 `adopt()`；逐份复核后直接合并，结果为 `skipped_unchanged_certified=2`，零拒绝。报告SHA-256为 `c36ef5de538a0a5e64a53dba48082ff0d7566ef55f1d18f805af56a058fd17f0`。所有全局写入保持 `CHECKPOINT_APPEND=1`，合并且仅合并且验证通过的完整证明，不把活动中的部分输出当成证据。
 
 `7262737` 也位于标准路径且 `complete_proof()` 返回有效动作1、空解集，直接合并后 `APPEND_CHECKPOINT_COMMITTED`、`newly_certified_n=1`，连续前缀为7262750。证明SHA-256为 `4b1352b43fad0c3f01a8fe562dd817b9198a77758bb20d9777814fa368fe9edc`，报告为 `work/direct_7262737_complete_merge.json`。收编结果必须按实际合并区分新增和去重。
-
-
 
 ### 8.569 v72审计不一致的诊断与恢复
 
@@ -14069,8 +13472,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v72 --timeout 3
 
 只有重试返回 `ALL_PARI_REGRESSIONS_PASSED` 才能继续交接，首次失败和拒绝重建均不得删除。重试前的静态预审文件为 `work/joint_descent_v72_static_regression_audit.json`，逐项复核求解器、基座、表数、审计、查表、预检和模27剩余对，SHA-256为 `52c9c3ee2e4b16e3088bfe929ddce6a27957be82dfd1f8f4fc21ac37cd986b17`。
 
-
-
 ### 8.570 v72后续GPU交接工具的只读预检
 
 `experiments/freeze_gpu_worker_handoff.py` 新增可选 `thue_gpu_batch_big_rank_cuberoot_v70_bulk_tables.gp`，不改变默认求解器。当前v69生产预检命令为：
@@ -14083,8 +13484,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/freeze_gpu_worker_handoff.py \
 ```
 
 必须返回 `DRY_RUN_NO_PROCESS_OR_FILE_CHANGED`，并识别8个worker和8个在途GP；不得据此推断实际交接已经完成。更新后工具SHA-256为 `6f5ea7bab6e5965c2d7450d5290f145856d353301759256ce8674a2fd1a6a35b`。真实交接时仍需先冻结worker、复核完成输出并隔离未完成批次，不能只改候选名称。
-
-
 
 ### 8.571 v72模数计数断言兼容性与retry2
 
@@ -14114,15 +13513,11 @@ python3 -u experiments/run_frontier_full_regression.py --version v72 --timeout 3
 
 清单当前SHA-256为 `06b6ea396da1f3228fc88314a8cecb66cee17f7523852f4435a1c3a5f35cb492`，重试完成前不进行生产交接。
 
-
-
 ### 8.572 7263391的素数与奇素数幂否定探针
 
 对 `$`n=7263391,\delta=61`$` 和类 `[3,3,n,3]`，使用第8.557节相同的 `class_parameters()`、曲线模方程、原模方程及 `$`qh`$ 平方剩余计数。先验证 `$`n(n^2-1)`$` 可被 `$`61^3`$` 整除，再分别测试46个素数模组合和17个奇素数幂组合，均满足 `$`h`$` 为整数。
 
 两批 `zero_survivor_rows=[]`，报告SHA-256分别为 `6e29921d643268c27f83c8757290ca354ddc56888f94293ead86aca05bbf8e18`、`a86b4752688675a0577f9e1c28454863fea4a48b3a5c790b9318145295317838`。报告状态仅为 `BOUNDED_LOCAL_SIEVE_NOT_A_WHOLE_N_CERTIFICATE` 或其奇素数幂版本，不能用于生成类排除证书，也不能改变该编号的未决状态。
-
-
 
 ### 8.573 主搜索与中段交接工具的只读预检
 
@@ -14135,9 +13530,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/freeze_main_search_handoff.py \
 ```
 
 中段将参数改为 `--pid 3742901 --out work/forward_cuberoot_mid --tag mid_v72_dry_run`。两者均须返回 `DRY_RUN_NO_PROCESS_OR_FILE_CHANGED`，本次分别识别255个和8个活动GP。干跑只核对进程和输出路径，不表示已完成交接，也不能用于停止或判定任何编号。真实交接仍须先冻结调度器、复核完整证明并隔离未完成输出。
-
-
-
 
 ### 8.574 v72实际交接与前沿首批验收
 
@@ -14170,9 +13562,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 
 结果复核23份新鲜证明，新增16、去重7、零拒绝，验收SHA-256为 `18d3633769f83740d8f1248d200dbc41b90660277b5297cd7c5dab3c5b05b4c5`。主搜索调度器SHA-256为 `da366ac33c21bced69e32e2b7490f35cbd1b44dc6ad4b5265e95edcedf69acff`，前沿调度器SHA-256为 `9da15c20caa26ccb92b70e2b4186d80a5450858e2a2c6025c98b53eb20febf50`。其余组件仍须分别用各自新产生的完整证明验收；当前 `all_production_components_accepted=false`，不得把这一节解释为千万范围完成。
 
-
-
-
 ### 8.575 主搜索无冲突索引恢复及首批验收
 
 先确认 `work/forward_cuberoot/collection.json` 的 `start=4080047`、`limit=10000000` 且 `conflicts=[]`；用 `retry_files()` 列出旧日志，将当前文件名与 `search_index.tsv` 的旧来源比较，必须没有缺失来源。若来源消失或发生有效替换，仍按第8.535节的全量恢复规则处理，不能省略审计。全量恢复冻结时没有活动GP，交接文件为 `work/main_v72_index_resume_salvage.json`。
@@ -14193,9 +13582,6 @@ python3 -u scripts/run_search.py \
 日志必须明确包含 `INDEX_ONLY_RECOVERY certified=3160265` 和3986表求解器SHA-256 `2e4314ae3296bd9ec595926d33105c6be7afd94fbea5a76cd358153cda8f6d36`。调度器SHA-256保持 `da366ac33c21bced69e32e2b7490f35cbd1b44dc6ad4b5265e95edcedf69acff`，没有修改数学源码。新观察器绑定PID718198。
 
 首批验收使用 `experiments/accept_main_compact_v5_first_production.py`，参数包括 `--driver work/main_v72_index_only_driver.log --output work/forward_cuberoot --scheduler-pid 718198 --count 16` 以及上述3986表求解器和调度器哈希。验收文件 `work/main_v72_first_production_verification.json` 的SHA-256为 `3db3b985417f1a8198cfdf1685acbda5ec52980417c4d41aa98ddce33ec57629`；16份全为去重、零拒绝。`--resume-index-only` 只加快启动，退出前的完整 `collect()` 仍是必要步骤。
-
-
-
 
 ### 8.576 GPU独立补证验收与v73大栈候选回归
 
@@ -14228,9 +13614,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v73 --timeout 3
 
 回归来源清单SHA-256为 `809ab16fe5896c68f041ce8eafb49a10cd977fd51cfbc1634baaa7a876fa81e6`。当前仍是 `FULL_REGRESSION_STARTED`，没有生产交接，也不能把本节解释为全范围判定完成。
 
-
-
-
 ### 8.577 SPLITLIM控制变量和真实主调度器验证
 
 `run_cuberoot_reproof()` 设置 `NUMSPLIT=32,SPLITLIM=10000`，而 `gp_environment()` 不显式设置 `SPLITLIM`，求解器默认值是1000。保持 `scripts/gp_common.py` 不变，通过外部环境即可做对照。
@@ -14257,9 +13640,6 @@ python3 -u scripts/run_search.py \
 
 v74清单 `certificates/joint_descent_v74_solver.json` 在 `required_production_environment` 中固定 `SPLITLIM=10000`，主求解器保持v72的3986表版本不变，v73仅作为栈基线。候选清单初始SHA-256为 `63be66b47723268532e67ffb78fbb72a1da01cd79595df11ec4caf4edeea5665`；收缩为最小环境变更后的当前SHA-256为 `a88f43536ec6e3af7d37c6cffd265bb1f1b4e3c7cd45ce975169f3358fa81daa`。完整回归与生产交接尚未进行。
 
-
-
-
 ### 8.578 v73基线归档与v74最小环境候选回归
 
 v73完整回归通过，结果文件 `work/joint_descent_v73_stack8g_regression_result.json` 显示内部1471.267秒、墙钟1473.729秒；日志SHA-256为 `20235b84b371192b2119e93c010a897279e3fd108ecd546b8a284385d3a12a89`。其状态已归档为 `JOINT_DESCENT_V73_STACK8G_REGRESSION_PASSED_NOT_ADOPTED`，没有据此切换生产。
@@ -14277,9 +13657,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v74 --timeout 3
 ```
 
 来源报告明确包含 `SPLITLIM=10000` 和原主求解器SHA-256，来源清单SHA-256为 `77aaac65ac4c49fb7e57efc0b9f9d5dd17bc012aca2f3f29ee77188842d8c98b`。当前只完成主搜索和中段的只读交接预检，未冻结生产、未改生产环境、未完成v74验收。
-
-
-
 
 ### 8.579 8005423的秩恢复边界与完整补证
 
@@ -14307,9 +13684,6 @@ python3 -u experiments/run_cuberoot_reproof.py 8005423 8013633 \
 
 两个编号均完成且解集为空。`8005423` 的证明SHA-256为 `04319946a0c2c820095cae58504781ef643de8f0d55f933109b12d1ecea9125f`，`8013633` 的证明SHA-256为 `1cd55e21cf45710559498f6027b2015dee3a16899bfc038e7f59c53d6f37d78f`，报告SHA-256为 `4b93d415edc366ade8f6e4ea2cb096f6eefa884fc03e1b3a35dbd007b2b3a4e5`。这些是单编号证明，不是千万范围完成证书。
 
-
-
-
 ### 8.580 K62208单键曲线证书与7276608派生复算
 
 先运行：
@@ -14332,9 +13706,6 @@ if(K==62208,return([[52,-280],[52,280]]));
 文件为 `src/thue_crt_joint_descent_v72_K62208.gp`，SHA-256为 `611e42e13da1d5f7d21f2f968143fd28acd509a85474bb3b924666334d63243d`。再用 `run_cuberoot_reproof.py 7276608`、该派生求解器和生产一致的认证环境复算，输出目录 `work/direct_7276608_K62208`，报告 `work/direct_7276608_K62208_report.json`。
 
 派生输出已确认36个 `$`\delta=12$` 类全部排除，但整编号大型Thue枚举尚未结束，报告生成前不得将 `7276608` 记为认证数。此单键文件不是生产批量表更新，后续仍需走标准候选、全键查表和回归流程。
-
-
-
 
 ### 8.581 v74生产环境恢复和首批验收
 
@@ -14359,9 +13730,6 @@ python3 -u scripts/run_search.py \
 
 `certificates/joint_descent_v74_solver.json` 已登记全部组件生产验收，SHA-256为 `72a6fff4f271b97d9ce60e1b31e98b8e6d3aa8283b96e89ec4422a560ce0b93d`。`7276608` 的整编号复算仍在独立目录中，不能由v74部署推断它已经完成。
 
-
-
-
 ### 8.582 中间范数解不能替代原立方和见证
 
 对 `7276608`，设置 `NLIST=[1]` 而不是空列表，以免求解器把空列表当成默认范围并重新进入整编号计算。随后按第8.580节的 `$`d=4211,m=12,D=14269973760232121152,h=27`$` 计算：
@@ -14377,9 +13745,6 @@ w=expandnorm(nf)[1];
 得到 `ne=36`、 `#nf=1` 和 `$`w=-4*x+2425536`$`。按 `$`p=2425536,q=4`$` 检验有 `$`p^3-dq^3=D`$`，所以它是中间Thue方程的解。可是 `$`\gcd(p,q)=4`$`，且 `$`q*h=108`$` 不是平方数，不能通过原求解器最后的互素和平方检查，因而不能构造 `$`S(n,k)`$` 的立方见证。
 
 该探针既没有给出新好数，也没有给出坏数证明。其他相伴元素及全部整数解仍需完整Thue枚举；不得为了加速而把中间方程的解直接加入原问题见证表。
-
-
-
 
 ### 8.583 4132表候选的标准构建、模27恢复与首轮超时记录
 
@@ -14408,9 +13773,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/verify_bulk_mordell_table_candi
 
 `7276608` 首轮报告 `work/direct_7276608_K62208_report.json` 为 `complete_n=[]`、`unresolved_n=[7276608]`，约3600秒纯超时。条件后备使用同一单键派生求解器、独立输出 `work/direct_7276608_K62208_long` 和7200秒上限继续计算，不能用首轮失败替代坏数证明。
 
-
-
-
 ### 8.584 v75新增曲线表的完整回归入口
 
 第8.583节的4132表候选已经通过全键真实GP查表。v75清单 `certificates/joint_descent_v75_solver.json` 固定求解器 `src/thue_crt_joint_descent_v75_mod27_K62208_bulk.gp` 和SHA-256 `3b48ad85649777f77e6dead0274815d63b8e8db102a8a5cdfaa6b783973988a1`，同时保留v74主搜索求解器、GPU来源及 `SPLITLIM=10000`。
@@ -14428,9 +13790,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 3
 任务为 `bash-d2qpi5ya`，来源清单SHA-256为 `cede70a4a9726706e16bfb621fb21eeca720a556e8a35392fb510fe21661ba1b`。回归结果产生前不得设置 `production_changed` 或 `production_accepted`。
 
 `7276608` 的延长复算使用 `work/direct_7276608_K62208_long` 和7200秒上限，与v75回归相互独立。首轮 `work/direct_7276608_K62208_report.json` 仍保留为纯超时未决证据，不能从任务列表推断该编号已经判好或判坏。
-
-
-
 
 ### 8.585 7277400的独立证明、保守驱动标记与标准收编
 
@@ -14450,9 +13809,6 @@ python3 -u experiments/run_cuberoot_reproof.py 7277400 7280064 \
 用 `run_mordell_frontier.adopt()` 收编该输出，再以 `merge_candidates()` 合并到 `work/global_evidence.json`，并调用 `validate_checkpoint()`。结果新增1个认证、零拒绝、零冲突。证明SHA-256为 `a9efb52829b8e3ed5634fc7948c9f2102f29296d54e19175ff9ddd6dd0d846e1`，报告 `work/direct_v75_7277400_merge.json` 的SHA-256为 `915c1c8144b3d7e27837e2b876ed059d297fa1f65e3c120ade8942019226a691`。
 
 该例未激活相对v72新增的曲线键。另一个请求 `7280064` 仍在计算，不得把批量任务的部分完成误写为两个编号都完成。
-
-
-
 
 ### 8.586 v75预检引用修正与retry1
 
@@ -14479,9 +13835,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 3
 
 任务为 `bash-3swebxzs`，首次失败与重试使用不同文件保存。生产未切换。
 
-
-
-
 ### 8.587 v75前沿交接与中段专用环境覆盖
 
 v75回归通过后，对v72前沿PID671955执行 `freeze_frontier_handoff.py`，使用 `work/joint_descent_v75_full_regression_retry1.log` 和 `certificates/joint_descent_v75_solver.json`。交接报告SHA-256为 `f091d89e0bc37dfbcbdd77f4025ae4ff1895c0c302c7e08121db4760c9fd0f4f`。随后恢复24路v75，首批99份证明验收通过，新增29个认证、去重70个，验收SHA-256为 `6bc6933d8600095d50f3604d1f35cb63d2d5d261b421b26f3d1874d26ef9b6d6`。
@@ -14500,9 +13853,6 @@ NOINVERTEDCUBEDESCENT=1 PYTHONDONTWRITEBYTECODE=1
 随后以原参数运行 `scripts/run_search.py --start 8000000 --limit 8999999 --workers 16 --main-script thue_crt_descent.gp --descent --reduced --shard-size 10000 --out work/forward_cuberoot_mid --resume --resume-index-only`。驱动首行记录覆盖参数，主求解器SHA-256为 `3b48ad85649777f77e6dead0274815d63b8e8db102a8a5cdfaa6b783973988a1`，新调度器SHA-256为 `0a6971ba38fd41baa4fe324e737677e754be26b8cbbfaf06da83a905a329c301`。
 
 中段首份验收使用 `accept_main_compact_v5_first_production.py --count 1`，验收SHA-256为 `1837d691d3961206924ad5dc47a4d7a2bc4104e89a881103ff63d7cdaa3a4420`，`8029631` 为空解集，证明SHA-256为 `d56ad9f754e6f2057b64b87bdcc74d538b7f9f2ff1d1ece90f2c392f0f5d18ae`。v75清单SHA-256为 `888b1305acd5ddd97f29fc321480a1b60c6694946284df8e3611e5f400152eaa`，主搜索和GPU保持原配置。
-
-
-
 
 ### 8.588 中段第二批16份证明的独立验收
 
@@ -14524,23 +13874,17 @@ CHECKPOINT_APPEND=1 PYTHONDONTWRITEBYTECODE=1 python3 -u \
 
 该脚本会拒绝覆盖已经存在的验收报告；不能把反复执行同一命令当作新批次验收。复现新的批次时须使用当时真实的PID、日志、来源哈希及新的报告路径，并复核最新输出，不能硬编码本次16个编号或认证快照。第8.584至8.586节的完整回归早于 `MAIN_SOLVER_OVERRIDE` 的加入，覆盖代码的验证依据是本节真实调度器测试及逐份生产验收，而不是事后扩大旧回归的覆盖范围。
 
-
-
-
 ### 8.589 错误线性互素实验、已知解反例与追加撤回
 
 `src/thue_crt_linear_gcd_7276608.gp` 和 `src/thue_crt_joint_descent_v76_linear_gcd.gp` 是**已拒绝的错误实验源码**，SHA-256分别为 `3704faf22a9858bdde79d5572b240304e75e544ab8b39337f873f37fde76f82e`、`65012549180543d94c1fa4e6c3e0c532e0e118e1f74f2a20c6337351aa112b35`。保留它们仅供审计，不得用于新证明或生产。
 
-错误在于把 `$`\gcd(p,z)>1`$` 当成违反原互素条件，而原代码实际检查 `$`\gcd(p,z/m)=1`$`。可用已知见证 `$`288,273,2856`$` 复核：它对应 `$`p=48,z=14,m=2`$`，所以 `$`\gcd(48,14)=2`$`，但 `$`\gcd(48,14/2)=\gcd(48,7)=1`$`。错误v76预检在前1000项断言 `solutions == expected` 处失败，不能通过修改断言或删除见证来绕过。
+错误在于把 `$`\gcd(p,z)\gt 1`$` 当成违反原互素条件，而原代码实际检查 `$`\gcd(p,z/m)=1`$`。可用已知见证 `$`288,273,2856`$` 复核：它对应 `$`p=48,z=14,m=2`$`，所以 `$`\gcd(48,14)=2`$`，但 `$`\gcd(48,14/2)=\gcd(48,7)=1`$`。错误v76预检在前1000项断言 `solutions == expected` 处失败，不能通过修改断言或删除见证来绕过。
 
 原始错误输出保留在 `certificates/retracted_linear_gcd_7276608/`，SHA-256为 `4cfa1edc4cf942d894aa81d06197bab6b0698868deec328ae49eb8f408677a1d`。撤回采用证据系统已有的失败来源复核机制：先把主证据路径及其 `.log` 以硬链接保存到隔离目录，再删除主证据路径，最后对原路径调用 `merge_candidates()`。缺少有效动作的逐编号候选产生失败记录，标准合并追加 `RETRACTED 7276608`，没有改写历史段。
 
 撤回报告 `work/linear_gcd_7276608_retraction.json` 的SHA-256为 `722bf17c79e0405964f5d3ac3506bb604f0884a25972af07acac959ff32b152a`。`lookup_n(7276608)` 已为空，`validate_checkpoint()` 通过，连续前缀恢复为 **7276607**，冲突为零。撤回后的证书 `certificates/linear_gcd_7276608_D14269973760232121152.json` 的SHA-256为 `448115155bc0bf4b7d430e302359c2e4b03799b60a390793956823cc14da683a`，其状态为 `LINEAR_GCD_7276608_RETRACTED_NOT_A_CERTIFICATE`；原错误声明另存于 `work/linear_gcd_7276608_certificate_pre_retraction.json`。
 
-修正版必须检查 `$`g\nmid m`$`：存在素数 `$`\ell`$` 使 `$`v_\ell(g)>v_\ell(m)`$` 时，该素数不能在除以 `$`m`$` 后完全消失，才能强制 `$`\gcd(p,z/m)>1`$`。若 `$`g\mid m`$`，必须调用原完整Thue。对 `$`288`$` 有 `$`g=m=2`$`，对 `$`7276608`$` 有 `$`g=4,m=12`$`，二者都不能使用旧捷径。新的源码、预检和回归必须独立生成，不能复用错误候选的“通过”表述。
-
-
-
+修正版必须检查 `$`g\nmid m`$`：存在素数 `$`\ell`$` 使 `$`v_\ell(g)\gt v_\ell(m)`$` 时，该素数不能在除以 `$`m`$` 后完全消失，才能强制 `$`\gcd(p,z/m)\gt 1`$`。若 `$`g\mid m`$`，必须调用原完整Thue。对 `$`288`$` 有 `$`g=m=2`$`，对 `$`7276608`$` 有 `$`g=4,m=12`$`，二者都不能使用旧捷径。新的源码、预检和回归必须独立生成，不能复用错误候选的“通过”表述。
 
 ### 8.590 m安全修正的反例复验与独立预检
 
@@ -14552,7 +13896,7 @@ if(g0>1 && m%g0!=0 && denominator(lift(w/g0))==1 \
   print("LINEAR_GCD_MSAFE_EXCLUDED ...");return([]));
 ```
 
-这里的 `$`m\%g!=0`$` 等价于存在素数赋值 `$`v_\ell(g)>v_\ell(m)`$`，保证该素数在 `$`z/m`$` 中仍存在。其他情形调用原 `thue()`。先运行第8.589节的 `$`288`$` 反例，使用独立输出 `work/linear_gcd_msafe_288`、报告 `work/linear_gcd_msafe_288_report.json` 和独立归档，实际得到唯一见证 `$`288,273,2856`$`，驱动约0.265秒，报告SHA-256为 `bae7545fa050294bfa800c7b0af0bcd057c7bfc383476a293aacddcc2bfc1e56`。
+这里的 `$`m\%g!=0`$` 等价于存在素数赋值 `$`v_\ell(g)\gt v_\ell(m)`$`，保证该素数在 `$`z/m`$` 中仍存在。其他情形调用原 `thue()`。先运行第8.589节的 `$`288`$` 反例，使用独立输出 `work/linear_gcd_msafe_288`、报告 `work/linear_gcd_msafe_288_report.json` 和独立归档，实际得到唯一见证 `$`288,273,2856`$`，驱动约0.265秒，报告SHA-256为 `bae7545fa050294bfa800c7b0af0bcd057c7bfc383476a293aacddcc2bfc1e56`。
 
 随后重新执行完整预检和全键查表：
 
@@ -14572,9 +13916,6 @@ python3 -u experiments/verify_bulk_mordell_table_candidate.py \
 ```
 
 预检SHA-256为 `b88e8b170bb44e71d8003f37f7dd669b054edc918f9d28c34f10e9c70fb2188d`，查表SHA-256为 `ea173a82f487c648981a229310376aa3097262cef370cca87f4b1a459cfe892b`。候选清单SHA-256为 `d54794ad2616ff7cdc4ebe4c56b2e981f860ccfb24af33945bcabd8bf0bf942d`。任务 `bash-74z32xlh` 正在以 `work/joint_descent_v76_full_regression_retry1.log`、独立来源和结果文件执行完整回归，生产未切换。目标 `$`7276608`$` 不满足 `$`g\nmid m`$`，不得用修正版宣称该编号已解决。
-
-
-
 
 ### 8.591 m安全同编号对照的复现与限制
 
@@ -14597,9 +13938,6 @@ python3 -u experiments/run_cuberoot_reproof.py 14161 351231 \
 ```
 
 两版的 `$`14161`$` 都输出 `$`14161,1624,249424`$`，`$`351231`$` 都输出 `$`351231,418489,43104264`$`。报告 `work/linear_gcd_msafe_two_n_comparison.json` 的SHA-256为 `3a01de4268cdb5e41dd5191ff6a2737f4276ed6ce7149d30a6bb02bdbc2ec53c`。GP时间分别出现219对214毫秒、806对763毫秒，不能把较短的整批驱动时间解释成统一GP加速。复现这些对照只验证局部正确性和性能，不改变全局证据，也不能替代仍在进行的完整回归。
-
-
-
 
 ### 8.592 v76完整回归、受控交接与生产恢复
 
@@ -14630,9 +13968,6 @@ python3 -u experiments/freeze_frontier_handoff.py \
 
 默认 `SOLVER` 改为v76后，调度器SHA-256为 `986a5e0e261f32a6441e839f5e0027a0383782adecd00361060fd6415e47037a`。沿用第8.587节认证环境，运行 `experiments/run_frontier_reproof_scheduler.py --workers 24 --timeout 3600 --collect-interval 1800 --collect-timeout 1800`，驱动为 `work/joint_descent_v76_production_driver.log`。新任务为 `bash-l3mpvl76`、PID1788503，观察器为 `bash-6nwo0dki`。当前清单SHA-256为 `15646a72e166e95fdb2fefb06f36d2e9db535b9c9c3504b8e818dbf37057a780`，生产证明验收仍待完成，主搜索、中段和GPU不变。
 
-
-
-
 ### 8.593 v76首批285份新鲜证明验收
 
 新版报告 `work/frontier_continuous_reproof.json` 已绑定v76求解器。实际验收命令为：
@@ -14649,9 +13984,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 脚本对285份非复用完整结果逐份验证证明及日志哈希、唯一整编号动作、解回代、单位与类数并行认证标记，然后调用 `merge_candidates()` 和 `validate_checkpoint()`。结果为新增25个认证、去重260份、零拒绝、零冲突；验收SHA-256为 `f0ea1e7088d679059447c833eeb9e1f20779dbca605b75dce46946bbe1478081`。验收时认证数为7442981，连续前缀仍为7276607，非立方好数23个、26组见证。
 
 正式清单SHA-256为 `01778781389591def128367c691ac81e1e962b9cc584709eea5d1caaed5b102d`，已登记全部生产组件验收。主搜索、中段和GPU没有切换到v76；v75历史清单SHA-256更新为 `dfcdcb717d2d17fd5bf42b1cad9c4a99ffd0baf3e06215027230a0b941ee1d23`，仅标记前沿被取代，中段继续使用v75。验收报告已存在时脚本拒绝覆盖，新的批次必须使用新报告路径和当时真实来源，不能重放本批计数。
-
-
-
 
 ### 8.594 多代表候选的预检、24点抽样和停止决定
 
@@ -14670,17 +14002,11 @@ python3 -u experiments/run_cuberoot_reproof.py <上述24个编号> \
 
 对每份输出使用 `retry_actions()` 和 `verify_solutions()`，得到15个有效完整动作、9个超时未决、见证不一致0个。再与原v76证明中的 `LINEAR_GCD_MSAFE_EXCLUDED` 行比较，新增排除为0。故不启动完整回归，不切换生产。汇总报告 `work/v77multi_evaluation.json` 的SHA-256为 `6e370bc73cba2536ce505edd8fff4afe1e7267e18597365bc6147161d20c98c2`，更新后的v76清单SHA-256为 `137bdf331e7a9490ec0eb0109a34f21472609961a416ee79df45073a88fa6f26`。
 
-
-
-
 ### 8.595 模3候选的证伪和未决输出
 
 `src/thue_crt_joint_descent_v78_mod3.gp` 只在v76的 `mods` 开头加入3，SHA-256为 `f9ec2bfc853b023856cb395990cad433651d2303c309dec8becac0efcf4a40b7`。预检标签为 `joint_descent_v78mod3`，全部已知见证通过。可是 `$`7280064`$` 的独立复算仍进入原大型Thue分支，使用 `work/mod3_7280064` 和300秒上限后未决，报告为 `work/mod3_7280064_report.json`。
 
 正确复核为 `$`\{x^3\bmod3:x=0,1,2\}=\{0,1,2\}`$`，所以模3不会提供所声称的排除。不能把 `$`D=14290315843787023040\equiv2\pmod3`$` 当成矛盾，也不能把超时输出当成坏数证明。负结果报告 `work/mod3_7280064_evaluation.json` 的SHA-256为 `315606a68978aaaa75a185f698ba401617bde77c81a919e348bb21ca7c195e0b`，更新后的v76清单SHA-256为 `66abcb5ce7d50cf1227409255a29ede4f3180d2fd1e83c6a1c7717af2290331f`。未收编、未交接、未改变生产。
-
-
-
 
 ### 8.596 中段第三批16份新鲜证明验收
 
@@ -14699,9 +14025,6 @@ CHECKPOINT_APPEND=1 PYTHONDONTWRITEBYTECODE=1 python3 -u \
 ```
 
 16份均为有效完整动作，解回代通过，零拒绝、零冲突；自动汇总已先收编，因此新增0、去重16。验收SHA-256为 `1a531111dd5267910b51f37e7503e8a00aa187d67c569144e305b17a16f7ebb3`，更新后的v76清单SHA-256为 `30068c6a1f4d8ec523d147e53ac54d1ba4b3213d8cda962a6761179d8129492c`。逐份证明路径、哈希和 `SEARCH_OK` 时间可从报告复核，GP时间最小0.196秒、中位数1.660秒、最大125.280秒。脚本拒绝覆盖既有报告，新批次须使用新路径和当时真实来源。
-
-
-
 
 ### 8.597 v76第二批验收、deferred审计与512位恢复
 
@@ -14722,9 +14045,6 @@ python3 -u experiments/run_cuberoot_reproof.py 7285249 \
 
 任务为 `bash-rvvpfvwu`，结果产生前仍为未决。更新后的v76清单SHA-256为 `b32653ba58d4498474e38874e92b9e0238aaebf016482a7534b00562f0f05ebf`。新验收或恢复必须使用独立报告和输出，不覆盖原超时及错误证据。
 
-
-
-
 ### 8.598 7285249的512位完整恢复与收编
 
 第8.597节命令实际产生 `work/precision512_7285249/000728/7285249_cuberoot.txt`，含 `SEARCH_OK 7285249 base=4295 strong=993 ne=20344 after=1 inverted=0 time=152819` 和 `CHUNK_FINISHED 7285249 7285249`，解集为空。驱动约163.037秒，报告约163.069秒。证明SHA-256为 `5a509d5d61f8e57e4ff9cf9aad8565dcff7c38142aa4480cfe45da9d7011e35b`，报告为 `work/precision512_7285249_report.json`。
@@ -14732,9 +14052,6 @@ python3 -u experiments/run_cuberoot_reproof.py 7285249 \
 复核步骤为：用 `retry_actions()` 确认唯一有效整编号动作，用 `verify_solutions()` 检查空解集，确认无 `THUE_ERROR` 或 `N_ERROR`；随后用 `adopt()` 收编到 `work/forward_cuberoot/thue_retries/000728/7285249_fullCuberoot.txt`，再以 `merge_candidates()` 原子合并并用 `validate_checkpoint()` 校验。实际新增1个认证，零拒绝、零冲突，收编快照为7447121个认证、连续前缀7276607、非立方好数23个、26组见证。
 
 合并报告 `work/precision512_7285249_merge.json` 的SHA-256为 `3de513d25f16e27edf65c5da2f22f345df0a36f7cfbac8feb695e1e438ad4e2a`，更新后的v76清单SHA-256为 `2c95512e96756a615b4e3c099c330840646ea437c5ff7d40b680e01014e94dd2`。该结果不改变生产默认精度，其他纯超时编号仍须各自完成证明。
-
-
-
 
 ### 8.599 8个纯超时deferred的约化路径补证
 
@@ -14757,9 +14074,6 @@ python3 -u experiments/run_cuberoot_reproof.py <编号列表> \
 
 `7276608` 的新证明为 `work/reduced_7276608/000727/7276608_cuberoot.txt`，SHA-256为 `d946fd0ef842eaf5e7975ed5eadba87b342601723ad8e81c5826ced81cfbc903`。历史 `RETRACTED` 段不删除，新有效证明追加收编，不能用旧错误源码复现这一成功。更新后的v76清单SHA-256为 `da0b8229f2121f478a4c3e9a3a936fc52167494c08c6cdf4ee1454fa11dc4261`。
 
-
-
-
 ### 8.600 后续7293186与7293672的约化补证
 
 后续两个编号均先确认 `has_cubic_factor(n)=true`，再按第8.599节相同环境和求解器分别运行 `run_cuberoot_reproof.py`，输出为 `work/reduced_7293186`、`work/reduced_7293672`，归档使用对应 `_archive/thue_retries` 独立目录，单编号上限900秒。
@@ -14770,9 +14084,6 @@ python3 -u experiments/run_cuberoot_reproof.py <编号列表> \
 
 最后用 `interval_contains()` 对 `work/frontier_continuous_reproof.json` 的 `unresolved_n` 与 `work/global_evidence.json` 的认证区间取差，当前没有未认证deferred。更新后的v76清单SHA-256为 `336a5db2693fe43a615faf38360c95fe441c53bee8092e2211afc9c51331757c`。该审计只描述当前状态，新deferred出现时仍须逐份补证。
 
-
-
-
 ### 8.601 约化路径与v76的24点对照
 
 从近期1000个 `COMPLETE_CUBEROOT_PROOF`、`reused_existing=false` 且 `has_cubic_factor(n)=true` 的编号中，排序等距抽取24个。沿用第8.599节认证环境，以 `src/thue_crt_reduced_cuberoot.gp`、8路和60秒上限运行，输出 `work/reduced_v76_sample24`、报告 `work/reduced_v76_sample24_report.json` 和独立归档。
@@ -14780,9 +14091,6 @@ python3 -u experiments/run_cuberoot_reproof.py <编号列表> \
 对每份输出使用 `retry_actions()` 与 `verify_solutions()`，并与 `work/frontier_continuous_reproof.json` 中同编号的解集和驱动时间比较。结果22个有效证明、2个超时，见证不一致为0；7个约化更快、15个更慢，时间比中位数约0.785。原v76耗时达到10秒者只有2个，不能拟合切换阈值。
 
 完整逐编号对照在 `work/reduced_v76_sample24_comparison.json`，SHA-256为 `81ed7a1154d9a5c4ee78564a67dfed43c5f4f58254671a1b57cf6e1d1833e3ad`。更新后的v76清单SHA-256为 `4f8654745f8afc258c3949e1539ba851616ce1c91559232d92fdf3a63472bcbd`。该实验只验证后备策略，未改变生产，也不将这些编号重复收编。
-
-
-
 
 ### 8.602 中段第四批16份证明及新增计数
 
@@ -14792,9 +14100,6 @@ python3 -u experiments/run_cuberoot_reproof.py <编号列表> \
 
 逐份 `SEARCH_OK` 时间可复算为最小0.604秒、中位数6.662秒、最大124.730秒。稳态窗口起点为 `work/steady_throughput_window_start.json`，SHA-256为 `b245b132fa3e18ab5c5f888e82ce47e64d261a0ff26611f68b43c145ffa71a8e`。既有验收报告不覆盖，新批次必须另设报告路径并绑定当时真实来源。
 
-
-
-
 ### 8.603 新增三个deferred的约化补证与合并
 
 先确认 `7295500,7295616,7296048` 均满足 `has_cubic_factor(n)=true`。前两个以2路运行 `run_cuberoot_reproof.py`，输出 `work/reduced_7295500_7295616` 和独立归档，求解器为 `src/thue_crt_reduced_cuberoot.gp`，单编号上限900秒。`7296048` 以相同环境单独运行，输出 `work/reduced_7296048` 和独立归档。
@@ -14802,9 +14107,6 @@ python3 -u experiments/run_cuberoot_reproof.py <编号列表> \
 前两个输出分别为 `SEARCH_OK 7295500 base=191 strong=95 ne=294 after=1 time=1105` 和 `SEARCH_OK 7295616 base=39 strong=39 ne=1082 after=1 time=3716`，合并新增2个认证，报告SHA-256为 `e3befef13a11ee354d160bd8505291311c3c448e7cd788c54111208db53de847`。`7296048` 输出 `SEARCH_OK 7296048 base=43 strong=43 ne=414 after=1 time=1979`，再新增1个认证，报告SHA-256为 `837799d6eabcf0148698a0ce32183b35b0f8a8b67a497ef5047f87ae18a517f9`。
 
 三份证明均以 `retry_actions()`、`verify_solutions()`、`adopt()` 和 `merge_candidates()` 复核收编，零拒绝、零冲突。连续前缀分别达到7296047和7296541，非立方好数仍为23个、26组见证。当前再次没有未认证deferred，更新后的v76清单SHA-256为 `86476e72b370f12ad8142dbc9864beadcb0e416848ed70124f65da87278ee1d6`。后续deferred仍按实际出现顺序补证，不重复收编已认证编号。
-
-
-
 
 ### 8.604 7296542的约化补证与最新deferred审计
 
@@ -14814,9 +14116,6 @@ python3 -u experiments/run_cuberoot_reproof.py <编号列表> \
 
 合并报告 `work/reduced_7296542_merge.json` 的SHA-256为 `46edc913d80197e59db530297838f96278cd40107117964097fe74580b0c25a5`。约化后备累计解决14个deferred；以 `interval_contains()` 对最新 `unresolved_n` 和认证区间取差，当前没有未认证deferred。更新后的v76清单SHA-256为 `3baf8f978396bc5e0e6efbf6eee5385b945055b67a3bb6734dd72b2e3bfb7078`。后续deferred仍须逐份完成真实证明，不能只凭此前成功案例跳过。
 
-
-
-
 ### 8.605 7297074约化恢复与初始化路径核对
 
 先确认 `has_cubic_factor(7297074)=true`，以第8.599节相同环境运行 `run_cuberoot_reproof.py 7297074`，输出 `work/reduced_7297074` 和独立归档，单编号上限900秒。`src/thue_crt_reduced_cuberoot.gp:283` 直接调用 `$`\mathrm{thueinit}(x^3-d,1)`$`，而v76使用紧凑初始化及并行认证路径，这是源码结构差异，不应与错误互素捷径混淆。
@@ -14825,9 +14124,6 @@ python3 -u experiments/run_cuberoot_reproof.py <编号列表> \
 
 经 `retry_actions()`、`verify_solutions()`、`adopt()` 和 `merge_candidates()` 收编，新增1个认证、零拒绝、零冲突。合并报告 `work/reduced_7297074_merge.json` 的SHA-256为 `e45b25c620b8319eb95961eb6cab076f4bc6fb1784e82651250f796e4560008d`。连续前缀达到 **7300249**，约化后备累计解决15个deferred，当前没有未认证deferred。更新后的v76清单SHA-256为 `02d4b835f5ca5a87d941a6da003271165cf311df4d6eb5f0b586118c4d6574a3`。
 
-
-
-
 ### 8.606 中段第五批验收与稳态窗口检查点
 
 沿用第8.596节的PID、驱动、v75求解器和调度器SHA-256，将输出改为 `work/mid_v75_fifth16_production_verification.json`，`--count` 为16。实际合并新增8个认证、去重8份，零拒绝、零冲突，验收SHA-256为 `2f14759fe9b1b0ea8b32e5b2af444f94b0776b76be683fa5e998bad47c4e4d45`。逐份 `SEARCH_OK` 时间最小0.262秒、中位数约3.126秒、最大111.047秒。
@@ -14835,9 +14131,6 @@ python3 -u experiments/run_cuberoot_reproof.py <编号列表> \
 窗口起点 `work/steady_throughput_window_start.json` 固定时间戳、认证数、前缀、前沿完成数及主搜索/中段状态，SHA-256为 `b245b132fa3e18ab5c5f888e82ce47e64d261a0ff26611f68b43c145ffa71a8e`。检查点以 `time.time()-timestamp` 计算经过时间，对同一全局证据和前沿报告重新计数，得到3321.546秒、认证增加3630、前沿结果增加2977。报告为 `work/steady_throughput_window_checkpoint1.json`，SHA-256为 `5c4523ff9e3af4d9913bb2e794f42b35838acb65a9c8aba2089f7ab3764b3991`，更新后的v76清单SHA-256为 `285038082c050b9a77fc429340721fee9ac5d1b65bc72c993823e72b976f6579`。
 
 窗口记录同时标注“包含所有并行路径、去重竞争和deferred恢复，不能外推总工期”。复现新的检查点必须另存文件并保留起点哈希，不覆盖历史窗口。
-
-
-
 
 ### 8.607 中段第六批与第三批大规模验收入口
 
@@ -14856,9 +14149,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 
 任务为 `bash-w5pia8s9`，当前仍在运行，不能引用尚未生成的通过报告。清单SHA-256为 `1d2c48ad94f49b8c57d88f814696019dc565bd5e88d158faf3286bd07c8504c7`，明确登记 `third_frontier_verification_pending=true`。验收完成前不得将其写成正式通过或改变生产状态。
 
-
-
-
 ### 8.608 第三批约一万份驱动时间统计
 
 只读 `work/frontier_continuous_reproof.json`，选取 `status=COMPLETE_CUBEROOT_PROOF` 的 `seconds` 字段并排序。中位数使用 `statistics.median`，P90/P95/P99按排序后 `min(n-1,int(p*n))` 的索引取值，最大项同时记录编号。该统计包含驱动开销，不能解释为纯GP时间。
@@ -14867,17 +14157,11 @@ python3 -u experiments/accept_frontier_first_production.py \
 
 更新后的v76清单SHA-256为 `b0454606520d6335e5c2866e5b6ee048fbd4b7fb4e863f37f347819b9bdafa02`。此统计不替代第8.607节正在进行的正式验收，新批次必须重新绑定当时的报告哈希。
 
-
-
-
 ### 8.609 中段第七批16份证明验收
 
 沿用第8.596节的PID、驱动、v75求解器和调度器SHA-256，将输出改为 `work/mid_v75_seventh16_production_verification.json`，`--count` 为16。正式合并新增3个认证、去重13份，零拒绝、零冲突，验收SHA-256为 `8c0108e022c3a97b5326fd46ac6aa2667639c54098ec6b072830514d676ca988`，更新后的v76清单SHA-256为 `71d0c208ba5332150640fc967c4b57dade265b1b439d969f9146abc078071349`。
 
 逐份 `SEARCH_OK` 时间最小0.458秒、中位数约8.996秒、最大146.680秒。验收时认证数为7454790，连续前缀7300249，非立方好数23个、26组见证。既有验收报告不覆盖，新批次使用独立报告路径并绑定当时真实来源；第三批大规模验收仍另行等待实际结果。
-
-
-
 
 ### 8.610 第三批9983份与第八批16份验收结果
 
@@ -14886,9 +14170,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 第八批中段沿用第8.596节配置，将输出改为 `work/mid_v75_eighth16_production_verification.json`，`--count` 为16。实际合并 **新增16个认证、去重0**，零拒绝、零冲突，验收SHA-256为 `54acb0349d34e8f9ff4a4853c8bc640a4c9196e91971af9096f032eb90838800`。GP时间最小0.244秒、中位数约3.581秒、最大58.747秒，验收时认证数为7454848。
 
 两批均使用 `retry_actions()`、`verify_solutions()`、`merge_candidates()` 和 `validate_checkpoint()` 完成证据检查。更新后的v76清单SHA-256为 `70f3c84238045aeea1c1db7d6af2d93a5473b7df7724ea76bca8acd8473f7bb4`。后续批次必须另建报告并绑定新来源，不能把本批新增或去重计数当成固定比例。
-
-
-
 
 ### 8.611 7300250约化补证与最新deferred审计
 
@@ -14900,26 +14181,17 @@ python3 -u experiments/accept_frontier_first_production.py \
 
 以 `interval_contains()` 对最新 `unresolved_n` 和认证区间取差，当前没有未认证deferred。更新后的v76清单SHA-256为 `b5c1bd5486d12b03d564bd2a0d3884bf81902bc944b507f94dab1f5ee1b0576d`。后续编号仍须逐份真实求解，不因该例快速完成而跳过证明。
 
-
-
-
 ### 8.612 中段第九批16份证明验收
 
 沿用第8.596节的PID、驱动、v75求解器和调度器SHA-256，将输出改为 `work/mid_v75_ninth16_production_verification.json`，`--count` 为16。正式合并新增3个认证、去重13份，零拒绝、零冲突，验收SHA-256为 `b7a4f51a4be6f33e2bbcb3630a57a0be7f7ca0c9a51b5c3694d89d7c6859829b`，更新后的v76清单SHA-256为 `d24c235e4300ca5cf61d4007a4c02227454dbd1c74e2b7a45f7de4770b1aee65`。
 
 逐份 `SEARCH_OK` 时间最小0.269秒、中位数约2.729秒、最大162.101秒。验收时认证数为7455148，连续前缀7301846，非立方好数23个、26组见证。既有验收报告不覆盖，新批次须使用新报告路径并绑定当时真实来源；当前没有未认证deferred，但千万范围仍未完成。
 
-
-
-
 ### 8.613 中段第十批验收与锁等待复核
 
 沿用第8.596节配置，将输出改为 `work/mid_v75_tenth16_production_verification.json`，`--count` 为16。正式合并新增3个认证、去重13份，零拒绝、零冲突，验收SHA-256为 `b06f4e2c9873637e5423156b93a2c68e4470e02082e2b56959ebfcc40294a7cd`，更新后的v76清单SHA-256为 `d3443158cdec5ef2dde9fe105a2bd4f917d89b40a6e06fa2450f06a93347fee4`。
 
 验收时认证数为7455186，连续前缀7301846，非立方好数23个、26组见证。逐份 `SEARCH_OK` 时间最小0.158秒、中位数约5.236秒、最大117.358秒。任务总墙钟约463.001秒，锁诊断显示验收进程等待 `global_evidence.lock`，持锁的是前沿增量证据收集器。等待其自然释放后验收完成，未强制终止进程、未删除锁文件，也未把锁等待写成数学失败或吞吐回退。
-
-
-
 
 ### 8.614 中段第十一批与第二窗口检查点
 
@@ -14929,9 +14201,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 
 检查点另记录 `collection_active=true`、前沿活动编号为空、外部活动任务0和真实收集器进程。由此区分汇总等待与调度死亡，也区分证据锁等待与数学未决。未强制重启或删除锁，当前没有未认证deferred。
 
-
-
-
 ### 8.615 中段第十二批与增量汇总成本复核
 
 沿用第8.596节配置，将输出改为 `work/mid_v75_twelfth16_production_verification.json`，`--count` 为16。正式合并新增6个认证、去重10份，零拒绝、零冲突，验收SHA-256为 `261a97a024d22b949ca85bb45406f3e7d7602ed1a1cc687f61346ed59e71dc5d`，更新后的v76清单SHA-256为 `a702fda9147f9776944c0b9316fb8d7029b742927e60719c8e94badf1d9b549c`。
@@ -14939,9 +14208,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 逐份 `SEARCH_OK` 时间最小0.309秒、中位数约11.660秒、最大167.790秒。验收时认证数为7455568，连续前缀7301846，非立方好数23个、26组见证。
 
 `experiments/checkpoint_append_candidate.py:511-572` 是本次审查的增量汇总入口。它保留文件和日志修改状态检查，并处理未认证编号所需的旧证明。复现任何优化前，必须保留这些必要验证，设计带修改时间和解析器版本的缓存并跑完整回归，不能用简单跳过旧文件来制造速度。当前无未认证deferred。
-
-
-
 
 ### 8.616 前沿证明缓存的失效测试与全回归入口
 
@@ -14961,26 +14227,17 @@ python3 -u experiments/run_frontier_full_regression.py --version v76 --timeout 3
 
 任务为 `bash-4lgemzac`，当前清单SHA-256为 `01288a0558778c3980069d38c16f68c66e0cff286b8703d40a824cb61da9c080`。生产尚未切换；第十三批中段验收任务 `bash-qom9cepb` 另在进行，不能把回归启动或临时测试通过写成正式部署。
 
-
-
-
 ### 8.617 中段第十三批16份证明验收
 
 沿用第8.596节配置，将输出改为 `work/mid_v75_thirteenth16_production_verification.json`，`--count` 为16。正式合并新增6个认证、去重10份，零拒绝、零冲突，验收SHA-256为 `cc67e7c231b81f6feac4ed8cda1a04fe417f2d4edee7ca47d0e443f8b4825a14`，更新后的v76清单SHA-256为 `36660515e4067a3c22c1f7a66cf0ff63526f3111e107beceae75cfaa95eefa90`。
 
 逐份 `SEARCH_OK` 时间最小0.418秒、中位数约7.776秒、最大89.605秒。验收时认证数为7455729，连续前缀7301846，非立方好数23个、26组见证。新批次须使用独立报告并绑定当时真实来源。缓存回归与生产继续并行，未认证deferred为0，但全范围尚未完成。
 
-
-
-
 ### 8.618 中段第十四批16份证明验收
 
 沿用第8.596节配置，将输出改为 `work/mid_v75_fourteenth16_production_verification.json`，`--count` 为16。正式合并新增3个认证、去重13份，零拒绝、零冲突，验收SHA-256为 `ccad1c2252dd76a57a2fb36beec8d10a169d72ce518a139d3c57fdf27efd0ed6`，更新后的v76清单SHA-256为 `e238e3159573ff55f57892db4731c9a28e1f211cfef3f45e33279c1673d7261f`。
 
 逐份 `SEARCH_OK` 时间最小0.500秒、中位数约8.787秒、最大174.716秒。验收时认证数为7455879，连续前缀7301846，非立方好数23个、26组见证。既有验收报告不覆盖，新批次必须绑定新来源。缓存完整回归仍在进行，生产未切换，当前没有未认证deferred。
-
-
-
 
 ### 8.619 缓存交接与首批75份真实生产验收
 
@@ -15001,9 +14258,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 
 75份新鲜证明全部通过，新增50个认证、去重25份，零拒绝、零冲突，验收SHA-256为 `62b6fdcc3590034414e24cf21d644330133aad353f2a99bac87fc2883d2248b3`，连续前缀达到7301879。正式清单SHA-256为 `6246cd6769d403d129a847274eb65bd3750816bf4a269af715e1f354c744abe0`。中段第十五批另有新增5个认证，验收SHA-256为 `34d43aaa4024cd7219e1208eb77abdd1d742907bcccdfc692434452c660c4f90`，其806.768秒墙钟包含锁等待。
 
-
-
-
 ### 8.620 中段第十六批与缓存稳态窗口起点
 
 沿用第8.596节配置，将输出改为 `work/mid_v75_sixteenth16_production_verification.json`，`--count` 为16。正式合并新增6个认证、去重10份，零拒绝、零冲突，验收SHA-256为 `b35cea3cd5f70ef9b7ae58d08c9b84e89bf1db53e1d4f3b5aa2974561a5aa314`。GP时间最小0.332秒、中位数约4.232秒、最大91.410秒。
@@ -15011,9 +14265,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 `work/scheduler_cache_steady_window_start.json` 固定缓存采用后的时间戳、调度器SHA-256 `22ecf055878a31875986f4d80fe080f896c1f72791a28755fe92b645313716e4`、任务 `bash-31a37hnu`、PID2586158、认证数7457000、前沿完成结果783份、连续前缀7301879及零未认证deferred，SHA-256为 `d6e8f78baeafcb465dca02bafb9746b178d002e30d35380a4390215188a1b0fa`。后续检查点应以 `time.time()-timestamp` 和相同指标增量计算，不覆盖起点。
 
 更新后的v76清单SHA-256为 `41ccee9bc058e37532990a2dc571e231b63994984c9ac3678342a71bc58879dc`。当前没有未认证deferred，但全范围仍未完成。
-
-
-
 
 ### 8.621 中段第十七批与缓存首个检查点
 
@@ -15023,15 +14274,11 @@ python3 -u experiments/accept_frontier_first_production.py \
 
 检查点明确包含所有生产路径和锁等待，不能外推总工期。更新后的v76清单SHA-256为 `5a8b53b33b37f7c033f9646cbb5e5e94f4917fb3972fb75926b5bbfc5f086d71`。当前无未认证deferred，千万范围继续。
 
-
-
-
 ### 8.622 中段第十八批16份证明验收
 
 沿用第8.596节配置，将输出改为 `work/mid_v75_eighteenth16_production_verification.json`，`--count` 为16。正式合并新增10个认证、去重6份，零拒绝、零冲突，验收SHA-256为 `f9209d4034ea287fd99fbd6b31d638b9828a30b014eb093cb30a508cf1e5f566`，更新后的v76清单SHA-256为 `c4656a44189bae73b0dad6f5dec61ecfc9345dee323f3e44597a7e8c251d51c3`。
 
 逐份 `SEARCH_OK` 时间最小0.297秒、中位数约6.191秒、最大111.176秒。验收时认证数为7458215，连续前缀7301879，非立方好数23个、26组见证。既有验收报告不覆盖，新批次必须绑定新来源。当前无未认证deferred，但千万范围尚未完成。
-
 
 ### 8.623 中段第十九批验收与来源错位校正
 
@@ -15041,7 +14288,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 
 第二十批使用新的 `work/mid_v75_twentieth16_production_verification.json`，不得覆盖本报告。前沿未认证deferred仍为0，千万全范围结论尚不能发布。
 
-
 ### 8.624 中段第二十批与缓存第二检查点
 
 沿用第8.596节配置，将输出改为 `work/mid_v75_twentieth16_production_verification.json`，`--count` 为16。正式合并新增8个认证、去重8份，零拒绝、零冲突，验收SHA-256为 `f0592b359e953f11175c73ab993bb488adeb01cd1d2b010a408f48fe18b9d680`。验收任务 `bash-235am4sn` 总墙钟约61.452秒，逐份GP时间最小0.440秒、中位数约16.252秒、最大90.974秒，快照有7459713个认证、连续前缀7303121。
@@ -15049,7 +14295,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 第二窗口沿用第8.620节固定起点，重新读取时间戳、全局证据和前沿结果数。检查点 `work/scheduler_cache_steady_window_checkpoint2.json` 的SHA-256为 `b5d5fc947207b3822dd8e4e3fff6472693fe059991583c108075d2741ec916c2`，记录经过2819.797秒、认证增加2933、前沿结果增加2586、认证数7459933、连续前缀7303121、24个前沿活动编号和零未认证deferred。检查脚本先将 `scripts` 与 `experiments` 都加入模块路径，再调用 `interval_contains()` 和 `has_cubic_factor()`；只添加 `scripts` 会造成实验模块之间的导入失败，该失败不产生证据。
 
 更新后的v76清单SHA-256为 `d4ac32b1562ed8e0fc08362978c2482af1df78b3994154ac2774acce3e384d2b`。第二十一批报告为 `work/mid_v75_twentyfirst16_production_verification.json`，验收任务 `bash-t3t57hcr`。新批次不覆盖旧报告；速率、汇总等待和数学判定仍分别记录。
-
 
 ### 8.625 第二十一、二十二批及文档校验
 
@@ -15066,7 +14311,6 @@ sha256sum -c SHA256SUMS
 ```
 
 第19至20批文档对应的运行生成18023条校验记录，全部显示 `OK`。输出只保留计数、末尾样例及失败项，没有留下临时日志。第二十三批命令沿用相同来源但使用 `--count 64`，输出为 `work/mid_v75_twentythird64_production_verification.json`，任务为 `bash-g3z5z1xi`；批次大小不改变逐份证明验证条件。
-
 
 ### 8.626 第二十三批64份完整验收
 
@@ -15085,7 +14329,6 @@ python3 -u experiments/accept_main_compact_v5_first_production.py \
 64份证明全部通过，正式合并新增2个认证、去重62份，零拒绝、零冲突，验收SHA-256为 `41e617ecc4b61d5f92d749972c3aaa41954005a4811aa3d55898dd4adb503fcd`。逐份GP时间最小0.275秒、中位数约4.050秒、最大126.714秒。快照认证数7461671、连续前缀7303877，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `b2536e718c889a383375ec5c80373df11ad97fef4e43b00ef354d7157fd5e69e`。
 
 第二十四批使用 `work/mid_v75_twentyfourth64_production_verification.json`，任务 `bash-3vjnm63s`，不覆盖本批文件。
-
 
 ### 8.627 第24至31批64份验收报告索引
 
@@ -15107,7 +14350,6 @@ d9cc37ec8e75411cc84d644b4e1c089877515a800bbc89df6f079968b64d40e9
 每份证明在登记统计时再次以 `retry_actions()` 检查恰好一个完整成功动作，以 `verify_solutions()` 回代解集，并重算证明与伴随日志SHA-256。8批合计512份，正式新增27个认证、去重485份，零拒绝、零冲突。第31批快照认证7465116、前缀7308737，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `f0eb0d7fd18042be4a619c2e598ebf11833b461b29250f14341d50bbb3a52cde`。
 
 第32批报告为 `work/mid_v75_thirtysecond64_production_verification.json`，任务 `bash-1w95890r`，不覆盖上述任何文件。
-
 
 ### 8.628 模81通用扫描、类证书和v78回归入口
 
@@ -15136,7 +14378,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v78 --timeout 3
 
 任务为 `bash-3m90gb8m`。只有完整回归、性能评估、受控交接和真实生产验收都完成后才可采用；目前生产未切换。所有扫描和证书脚本均拒绝覆盖既有输出，复现时应使用新的输出路径并同步更新绑定哈希，不能删除不利证据。
 
-
 ### 8.629 第32至40批报告索引
 
 第32至40批均沿用第8.626节命令，使用64份独立报告，文件名中的批次英文依次为 `thirtysecond`、`thirtythird`、`thirtyfourth`、`thirtyfifth`、`thirtysixth`、`thirtyseventh`、`thirtyeighth`、`thirtyninth`、`fortieth`，均形如 `work/mid_v75_<批次>64_production_verification.json`。对应SHA-256依序为：
@@ -15154,7 +14395,6 @@ bab24b49478be4bb35954dc6c235764b3876d8f521048459c3c07992b39369d5
 ```
 
 9批合计576份证明，正式新增32个认证、去重544份，零拒绝、零冲突。第40批快照认证7468842、前缀7311848，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `b323b3ab7d2513d2f8cbc471def223166879ff29c24bb08f0a0618efe42d8f31`。第41批使用 `work/mid_v75_fortyfirst64_production_verification.json`，任务 `bash-7mkv14hx`，不覆盖旧报告。
-
 
 ### 8.630 v78曲线表审计重建与retry2
 
@@ -15180,7 +14420,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v78 --timeout 3
 
 retry2任务为 `bash-vy9budub`。约化整编号对照报告为 `work/mod81_reduced_12691_comparison.json`，SHA-256 `ee6c9f461b136fa01c0fe0fa6ba025df67f8e2132fa34b82e2e0b9c93bf4427b`。根枚举微基准报告为 `work/mod81_cube_root_microbenchmark.json`，SHA-256 `71521e7f355e30ce78ebfe7b0caf17cf0027b4f0cec8428036b59e588c1fe1bd`，未部署到v78。当前生产仍未切换。
 
-
 ### 8.631 第41至47批报告索引与汇总状态
 
 第41至47批沿用第8.626节命令，每批64份。报告批次英文依次为 `fortyfirst`、`fortysecond`、`fortythird`、`fortyfourth`、`fortyfifth`、`fortysixth`、`fortyseventh`，路径形如 `work/mid_v75_<批次>64_production_verification.json`。对应验收SHA-256依序为：
@@ -15198,7 +14437,6 @@ b44df041aaf2f2fff82fe2f58fb8f8d9f702953ec7a0424db6876cad60d61546
 7批合计448份证明，正式新增57个认证、去重391份，零拒绝、零冲突。第47批快照认证7478098、前缀7312064，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `cb2bb9195145fa28e2d132b96e181629c40a06426d29b909024d3d8838b77efa`。
 
 第48批报告为 `work/mid_v75_fortyeighth64_production_verification.json`，任务 `bash-mxdassbi`。检查未认证deferred时，应同时添加 `scripts` 与 `experiments` 到模块路径，使用 `interval_contains()` 排除已认证编号，并检查 `has_cubic_factor()`；不要只凭 `unresolved_n` 的历史列表重复补证。活动编号为0时应检查真实收集器，不把汇总阶段当成停滞。
-
 
 ### 8.632 v78完整回归通过与受控交接命令
 
@@ -15220,7 +14458,6 @@ python3 -u experiments/freeze_frontier_handoff.py --pid 2586158 \
 ```
 
 任务为 `bash-3cillicc`。该工具冻结旧PID2586158，逐个复核活动编号，完整证明调用 `adopt()` 收编，未完成输出移入独立隔离目录，并执行追加式合并和证据链验证。未完成编号不作为坏数。主搜索、中段和GPU配置不变；旧任务退出及锁释放后，才可编辑调度器的求解器绑定并启动新进程。
-
 
 ### 8.633 v78调度器重启与首批生产验收
 
@@ -15248,7 +14485,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 
 验收任务为 `bash-p4iixtjl`。它逐份重算证明和日志哈希，检查完整动作、并行认证标记和原式解，再原子合并并验证证据链。完成前只称生产已启动，不称已完成生产验收。
 
-
 ### 8.634 v78首批53份验收通过与正式清单
 
 首批验收实际读取53份新鲜完整证明，全部通过，零拒绝、零冲突。报告 `work/joint_descent_v78_first_production_verification.json` 的SHA-256为 `c2813c059cd147a9ef70e3ecc3d32757c0d97f1ee7f1299fb1890ed74ef37b2f`，任务墙钟约141.928秒。自动汇总已先收编这些编号，因此正式合并新增0、去重53。
@@ -15266,7 +14502,6 @@ v76保留历史版本和被取代记录，清单SHA-256为 `f53aafa267ef100be457
 
 第51批中段使用 `work/mid_v75_fiftyfirst64_production_verification.json`，64份证明新增61个认证、去重3份，验收SHA-256为 `430709d067cb2595861f0b2a560f62d181e9545bcf13d812e9e436d4cdf069bf`。其GP时间最小0.144秒、中位数约8.372秒、最大155.096秒。第52批使用独立报告 `work/mid_v75_fiftysecond64_production_verification.json`，任务 `bash-4zcpu8do`，不覆盖上述证据。
 
-
 ### 8.635 第48至53批报告索引
 
 第48至53批均沿用第8.626节命令，每批64份，报告批次英文依次为 `fortyeighth`、`fortyninth`、`fiftieth`、`fiftyfirst`、`fiftysecond`、`fiftythird`，路径形如 `work/mid_v75_<批次>64_production_verification.json`。对应验收SHA-256依序为：
@@ -15283,7 +14518,6 @@ a6ef93b672944a8261a07baba07f861facf81822e53f0252ff31fd55c4c06246
 6批合计384份证明，正式新增105个认证、去重279份，零拒绝、零冲突。第53批快照认证7490780、前缀7320402，非立方好数23个、26组见证。更新后的v76历史清单SHA-256为 `ad92e80457ce6bdc9f49208f0a83d3a5e3c070d1d5427f93874ae4346bdf0cd6`，v78正式生产清单仍为 `17cb3e4478037acace06786d174706ffd49158ed99043668747af11bc15bf6ad`。
 
 第54批报告为 `work/mid_v75_fiftyfourth64_production_verification.json`，任务 `bash-ipwshwd2`。第49至50批的锁等待均自然结束，不能把这些墙钟直接当作GP耗时或证明失败的证据。
-
 
 ### 8.636 模81生产命中与两组v76对照复现
 
@@ -15307,7 +14541,6 @@ python3 -u experiments/run_cuberoot_reproof.py 7326719 7332337 \
 
 v78绑定清单SHA-256为 `cfe444ab30a8f51b194ed6bfb29324324989403f0a1af1a7ef2cecb4498831e3`。这些数据只证明模81命中实例的收益，不能外推为全区间统一加速或用来跳过其他编号的完整证明。
 
-
 ### 8.637 模243与模729的负结果复现
 
 选取 `n=7320403,\delta=39` 的未排除类 $`(g,a,b,c)=(1,1,7320403,1)`$，$`m=1`$，有 $`A=2`$、$`\operatorname{off}=117`$、$`B=29281612`$、$`C=4563`$、$`h=6613192277148296`$。对每个模数 $`M\in\{81,243,729\}`$，枚举 $`r,s\in\mathbb Z/M\mathbb Z`$，先检查
@@ -15317,7 +14550,6 @@ $$
 再检查 $`rsh`$ 是否为模 $`M`$ 平方剩余。每个曲线对都额外回代 $`p^3-nq^3\equiv\delta^3\pmod M`$，不把曲线条件本身误当成原方程。
 
 计数结果为：模81有405个曲线对、189个幸存；模243有486个曲线对、243个幸存；模729有1458个曲线对、729个幸存。没有新增排除，因此不生成v79。报告 `work/mod3_higher_7320403_probe.json` 的SHA-256为 `3c3e482bf33f7cca91b73af972ebda26bfd6d8dc77852adc791250084558ffd2`，状态为 `HIGHER_3ADIC_PROBE_NO_NEW_EXCLUSION_NOT_A_CLASSIFICATION`。这不是整编号证明，也不影响v78生产和后续无条件Thue后备。
-
 
 ### 8.638 第54至65批报告索引与256份批次
 
@@ -15342,7 +14574,6 @@ e9f4ee17f566b65ab8c6a63efcb5760d20d170cba50cb285c6e8af42c7c70190
 
 第66批将 `--count` 改为256，报告为 `work/mid_v75_sixtysixth256_production_verification.json`，任务 `bash-5xbvnu4x`。其余驱动、调度PID、v75求解器和调度器SHA-256不变；扩大批次只减少管理开销，不能省略任何一份证明或日志检查。
 
-
 ### 8.639 第66批256份证明验收结果
 
 第66批 **256份** 证明全部通过，正式新增1个认证、去重255份，零拒绝、零冲突。验收SHA-256为 `5035e388bd9e396048197c746d588ace3db9726673349d47c02844c6b8b441da`，任务墙钟约48.910秒。GP内部时间最小0.030秒、中位数约5.226秒、最大136.422秒，快照认证7503895、前缀7338640，非立方好数23个、26组见证。
@@ -15350,7 +14581,6 @@ e9f4ee17f566b65ab8c6a63efcb5760d20d170cba50cb285c6e8af42c7c70190
 登记统计时再次逐份调用 `retry_actions()` 和 `verify_solutions()`，并重算证明及伴随日志哈希。更新后的v76历史清单SHA-256为 `eef8122a06c6fefefb6796365118bd19c7cc8765d7e5308d213c10884d38fc8c`。
 
 第67批报告为 `work/mid_v75_sixtyseventh256_production_verification.json`，任务 `bash-0tl2z53e`，仍使用256份独立验收，不覆盖第66批。新增与去重由自动汇总时序决定，不把去重255份解释为缺失证明或省略检查。
-
 
 ### 8.640 第67批复验命令与第68批超时重跑
 
@@ -15368,7 +14598,6 @@ verify_solutions(solutions)
 随后重算证明与伴随 `.log` 文件的SHA-256，并与报告逐项比较。`driver_sha256` 是活动驱动日志在验收读取时的哈希，不应与之后继续增长的日志直接断言相等；这不影响逐份证明和日志的独立复核。
 
 第68批初次任务 `bash-1ce8ip5x` 的工具时限为300秒，约300.868秒时退出，未生成报告。进程检查必须排除诊断shell自身，不能把命令行中的脚本名误判为存活的验收进程。确认旧验收进程退出、报告及临时文件均不存在后，沿用第8.639节的256份命令重跑，仅把任务时限提高到1800秒。锁等待保持自然结束，不删除锁文件，不把未生成报告称为证明失败。
-
 
 ### 8.641 第68至72批报告与四个前沿缺口的定向复现
 
@@ -15416,7 +14645,6 @@ validation = validate_checkpoint(global_evidence_path, check_source_files=False)
 
 下一批输入保存在 `work/frontier_next64_v78_n.txt`，包含64个经最新检查点筛选、无立方因子且无完整原始证明的缺口，以相同求解器和24路worker运行。报告目标为 `work/frontier_next64_v78_report.json`；完成、逐份复核和收编前不能将其标为认证。
 
-
 ### 8.642 64缺口最终审计与生产环境重试
 
 首轮64缺口报告SHA-256为 `fc2091bfe628ca0a8382e12c721bd222d164de1acc86c3e3eeca1014b6af9680`，完成61份，剩余3个超时未决。部分验收依次为 `work/frontier_next64_v78_partial1_verification.json` 和 `work/frontier_next64_v78_partial2_verification.json`，SHA-256分别为 `193dd266658c5b7d90e1c0cd5e272bc969786226bfd8c3348c96f88adc15fd77`、`5337283087e177f8f834fa69ab4db3da28e78243764863c8e2fc5161cfd274a0`。最终61份交叉审计为 `work/frontier_next64_v78_final_audit.json`，SHA-256为 `1ca26a0028f1baf1175afd9585e067dfdb2f26e82eae9a79e7aa271c9b9fc43a`。
@@ -15438,7 +14666,6 @@ python3 -u experiments/run_cuberoot_reproof.py \
 来源报告SHA-256为 `948de58bb121704e4cc299fd18e8b96bcdb0e2e51cb171fb6abd3d2a82e8e041`，三者均完整结束，驱动总墙钟约75.429秒。日志中 `$`D=n`$` 的 `INVERTED_FALLBACK` 均约5秒，随后直接分支完整完成。逐份 `retry_actions()`、`verify_solutions()`、`adopt()`、追加式合并及 `validate_checkpoint()` 的验收报告SHA-256为 `f648fbffc26cf3c0f66865c6a99579292e2027b13fce778b08ead77672e710c0`。自动汇总先收编，故新增0、去重3。至此64个编号全部有完整证明，验收快照前缀7352016。
 
 调度器的 `external_jobs()` 读取位置参数中的编号，不解析 `--list` 文件。使用列表文件的外部批次运行期间不要直接交接调度器，以免重复调度；本次等列表批次结束、重试改为位置参数后才交接。该事项只影响重复计算风险，不改变已有证明的有效性。
-
 
 ### 8.643 调度刷新候选的回归、交接和首批生产验收
 
@@ -15484,7 +14711,6 @@ python3 -u experiments/accept_frontier_first_production.py \
 
 首批 **102份** 全部通过，新增0、去重102，验收SHA-256为 `fc3743237eb9791a96093ed25e53aadbda2efcb781adb20dd4bb528f30d8d41f`，快照认证7529773、前缀7368244。新观察器任务为 `bash-ahnwov95`，PID3919982。v78清单SHA-256为 `39bc6326231c6907faa44d22f2ecbb4f7dd84d27760f35e6223f3e6b764ae754`，刷新调度清单SHA-256为 `cb424a95476d84562948c9ae620d6c9382906217f10060f5f290e7c2a967edff`。千万范围仍 `complete=false`。
 
-
 ### 8.644 第73至75批报告索引
 
 第73至75批沿用相同的256份中段验收命令，报告分别为 `work/mid_v75_seventythird256_production_verification.json`、`work/mid_v75_seventyfourth256_production_verification.json`、`work/mid_v75_seventyfifth256_production_verification.json`。对应SHA-256依次为：
@@ -15496,7 +14722,6 @@ cf8f55a6cef4502130d647f014cdd0de4079959d8b6ff66cb3a2bcf302b1e389
 ```
 
 三批共768份证明，正式新增16个认证、去重752份，零拒绝、零冲突。第75批快照认证7533863、前缀7373126，非立方好数23个、26组见证。更新后的v76历史清单SHA-256为 `9f14a41c804df86962c39484596f392a4dfea79abfbeaf6c9d89a723457504b4`。登记时逐份重新调用 `retry_actions()` 和 `verify_solutions()`，重算证明与伴随日志哈希，未以抽样代替全批检查。
-
 
 ### 8.645 首次真实收集超时验证与第76至77批
 
@@ -15518,7 +14743,6 @@ assert not evidence['conflicts']
 
 第76至77批报告为 `work/mid_v75_seventysixth256_production_verification.json` 和 `work/mid_v75_seventyseventh256_production_verification.json`，SHA-256分别为 `6f7a091c002e86a09e61347129984c29a84e3e5bb94c5fa170f0784e3963c60d`、`5a0d13f05bfe18dca99301e1dc1b830be64669e63c2f42b7a4a22589326411bd`。合计512份证明，新增9、去重503，零拒绝、零冲突。更新后的v76清单SHA-256为 `7d17306e262a32431fb8f18e4c7e0d767b91970e9d1c64b20769e5c9aaee4ba3`，v78清单SHA-256为 `e0061d8292f080108591b963decf6db6b2880a76b3b225b67b15dc018522552c`，刷新调度清单SHA-256为 `604ed69dfcfc181fff09c8e244ba914b8adcce625005cf2f205f6c789260c32b`。
 
-
 ### 8.646 第78至79批与零新增分支复核
 
 第78至79批报告为 `work/mid_v75_seventyeighth256_production_verification.json` 和 `work/mid_v75_seventyninth256_production_verification.json`，SHA-256为 `5eb2186c96da177b93cef48ba3512727f08e125a7b9d9ccefeaefc3f7dc19f4c`、`7dca212d0eaf5925df63629edd8e5d5df142e5e7a825ae0b63bd1b2e97fc86ae`。合计512份证明，新增8、去重504。
@@ -15538,7 +14762,6 @@ else:
 
 随后仍逐份执行 `retry_actions()`、`verify_solutions()` 及证明和伴随日志哈希检查，不能因没有新segment而跳过。更新后的v76清单SHA-256为 `21c11cff8111e222bb6240583b0ef1a0cee768a51a67f2e50209cb9c1d28e56b`。
 
-
 ### 8.647 600秒窗口、第二轮收集启动与第80批
 
 稳态窗口起点为 `work/frontier_scheduler_refresh_steady_window_start.json`，SHA-256为 `1a4a21fe73728e6acbe989f22ee1c6236306c91acd7c07eb16aa7f9f5f7f334f`；600秒结果 `work/frontier_scheduler_refresh_steady_window_600s.json` 的SHA-256为 `1e2738bd3df6d24ee2ef11c2c3701fa5527f1a310ce162937b25d390c543b787`。实际计时600.063秒，认证增量2418、前缀增量2866、前沿结果增量77、完成编号增量70，好数和见证增量均为0。速率包含所有生产路径和锁等待，不作全区间外推。
@@ -15547,13 +14770,11 @@ else:
 
 第80批报告 `work/mid_v75_eightieth256_production_verification.json` 的SHA-256为 `e6b7491c6bf3c7bd6dde107543adc8b9067590f228c1cca98edf246a928a6ae5`，256份证明全部通过，新增4、去重252，快照认证7541768、前缀7380798。更新后的v76清单SHA-256为 `27fc15e9661319ac4ce39a5483b9c5972c4293ff9ee7875a453eb69a532ad862`，v78清单SHA-256为 `07b0c3a01fb7fb08f8fbfe95bc7da2134b54aa2aa61e1420a19e1763d89d8abd`，刷新调度清单SHA-256为 `a301feab45e366a6af92cdb23185821e05fcac52bbbc56c2ea54c626749b1cb8`。
 
-
 ### 8.648 第81至82批报告索引
 
 第81至82批报告为 `work/mid_v75_eightyfirst256_production_verification.json` 和 `work/mid_v75_eightysecond256_production_verification.json`，SHA-256分别为 `b30c8decf52abb1f62dea7bf22876d62566cefdbbbde4ab814eb81f4a977983a`、`3f093cecac31c169d2cb590ba16b873c7ee91c331715df9b3937c718dbe39ae0`。
 
 合计512份证明，正式新增17个认证、去重495份，零拒绝、零冲突。第82批快照认证7546354、前缀7382932，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `4557c22167e9acd049bb2a380c6cd40c53927c2def6f3c52886541b9afa69dd0`。每批均逐份重新调用 `retry_actions()` 和 `verify_solutions()`，重算证明与伴随日志哈希。
-
 
 ### 8.649 定向证明、等价主文件与第83至84批
 
@@ -15576,13 +14797,11 @@ actual_primary_sha256 = digest(primary)
 
 第83至84批报告SHA-256为 `576ace114dcd4a196640adeb4bf462d6c4e782b97df9943de8817d7e7e5aa5f6`、`82233a2fdb1f8121cf57ebee9bc0089e117acf05b2dc37f62a19395490f9c05d`，合计512份，新增14、去重498。第83批525.171秒墙钟主要包含锁等待，不能用于推算GP速度。更新后的v76清单SHA-256为 `ec35cee4d010a00e18c771da9a8437aa1dd7a0d1a57bf94e805c3d09ed2342b0`，v78清单SHA-256为 `286eb4c573f49bda7ce759bc9a0288ab53b7d5c79e8507c78858517739861c00`，刷新调度清单SHA-256为 `a339d3c517e4559f7f64531a004d53d762f5dc7e3fb4a74c5da871cfb11748bc`。
 
-
 ### 8.650 第85至86批报告索引
 
 第85至86批报告为 `work/mid_v75_eightyfifth256_production_verification.json` 和 `work/mid_v75_eightysixth256_production_verification.json`，SHA-256分别为 `6679f6a70290c222abf2a13f3d468ea5d081433b2f1e2f0ea1d0e5c6da9973a6`、`aa08784ece792965702b6deafc69bca15661774c7752e7712cebc65f2039f262`。
 
 合计512份证明，正式新增2个认证、去重510份，零拒绝、零冲突。第86批快照认证7554890、前缀7391650，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `8361b3148d0ce4bf3b393f056bc2d08fde1c36d7ac70b484e75aa32c9c5c3625`。每批均逐份重新调用 `retry_actions()` 和 `verify_solutions()`，重算证明与伴随日志哈希。
-
 
 ### 8.651 第87至88批零新增报告
 
@@ -15590,18 +14809,15 @@ actual_primary_sha256 = digest(primary)
 
 两批合计512份证明，正式新增0、去重512，均为 `APPEND_CANDIDATES_REVALIDATED_NO_CHECKPOINT_CHANGE`、`committed=false`。第88批快照认证7557310、前缀7395514，非立方好数23个、26组见证。复核时按无新segment分支检查，但逐份动作、解回代和哈希没有省略。更新后的v76清单SHA-256为 `2b8386c80b6a882f947524b50847ba6cf145d807ae67f33fe190c5a2ee5fd86b`。
 
-
 ### 8.652 第三轮收集启动与第89至90批
 
 第三轮启动验证为 `work/frontier_scheduler_refresh_third_collection_start_verification.json`，SHA-256为 `2c75eaf189753eccd93ac9494c0d7df5a7ef2d131881abf15960ef5210a2cb2d`，来源报告快照SHA-256为 `d26f86bbccd9a40f7908c4dcfea44d669403416b4d0f85ca42971f8b06f17c0d`。快照时间8000.501秒，`collection_active=true`，11个编号活动中、1337个完成，未认证deferred为0，认证7560170、前缀7397760。
 
 第89至90批报告为 `work/mid_v75_eightyninth256_production_verification.json` 和 `work/mid_v75_ninetieth256_production_verification.json`，SHA-256分别为 `bdf1894963772c693dd8b28bd88d749969a8196ad7691d5fca423d701b9a56e0`、`0a62215e07940c598630ca2a4629234267ea2ebcb4d6876ed3deb201d0d45f85`。合计512份证明，新增10、去重502，零拒绝、零冲突，第90批快照认证7560401、前缀7397760。更新后的v76清单SHA-256为 `e5b13c1ac3f31c9db404631a8bd687a31c1e9061f2bf11e094322329543f160f`，v78清单SHA-256为 `3fdf5949723c25fd6c6085fc23f6e920c0ae5b9ed2a1fc45afacc76d8ec84c0c`，刷新调度清单SHA-256为 `fb4315760d1eeb7b70a848b4ad1255440b5a88eeec57a56e128ff147896c9b5e`。
 
-
 ### 8.653 第91批零新增报告
 
 第91批报告为 `work/mid_v75_ninetyfirst256_production_verification.json`，SHA-256为 `d6c761af0ad1dc89e74e7a252a65d93ccbd3e306d224288d9d295a91b48ff5ee`。256份证明全部通过，正式新增0、去重256，合并为 `APPEND_CANDIDATES_REVALIDATED_NO_CHECKPOINT_CHANGE`、`committed=false`。第91批快照认证7562284、前缀7397822，非立方好数23个、26组见证。复核时按无新segment分支检查，逐份动作、解回代和哈希没有省略。更新后的v76清单SHA-256为 `4bc76276708595f845c22f9700b3d9cce74c28f2f46d89f6598ebcc49c7a988a`。
-
 
 ### 8.654 第91至92批报告索引
 
@@ -15609,13 +14825,11 @@ actual_primary_sha256 = digest(primary)
 
 合计512份证明，正式新增4个认证、去重508份，零拒绝、零冲突。第92批快照认证7563216、前缀7397822，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `9554433aecbca2cf89a93c680cefbf3255588faaf08238279f59c306ea92de7a`。每批均逐份重新调用 `retry_actions()` 和 `verify_solutions()`，重算证明与伴随日志哈希。
 
-
 ### 8.655 第三次超时验证与第93至94批
 
 第三次真实超时验证为 `work/frontier_scheduler_refresh_third_timeout_verification.json`，SHA-256为 `c6e5a364c79df25e7b15fbc15f08029edb18578c45445aad0d149beb389b604c`，来源报告快照SHA-256为 `ca5ef9ef2e7d6401170db51857b988bb79727c24d64d8cf9f83bda1be7b58b6e`。快照时间9620.866秒，17个编号活动中、1452个完成，未认证deferred为0，认证7566568、前缀7403022。
 
 第93至94批报告为 `work/mid_v75_ninetythird256_production_verification.json` 和 `work/mid_v75_ninetyfourth256_production_verification.json`，SHA-256分别为 `444556b7f06ce66349d654e30c41d5116c62c003b4ef443bd1aff6e0190e6368`、`95469e7d2d00f3f881f63ccbad8db81130dfb2d076386799bd22f5e073cadd5d`。合计512份证明，新增54、去重458，零拒绝、零冲突，第94批快照认证7566673、前缀7403022。更新后的v76清单SHA-256为 `d121042f1990e0162583ea5eeb93a9f674e6d9d64b5fbf09830adfe7f06bafec`，v78清单SHA-256为 `a47a2e1370801e01173a1fff44a485fbc96e764e2185101890add66d3f01630b`，刷新调度清单SHA-256为 `7a5adc63ffefa656edbb2bf28183197068591288ced46b1503d932665bebd50b`。
-
 
 ### 8.656 首缺口7403889与有界曲线恢复
 
@@ -15642,7 +14856,6 @@ assert solutions == []
 ```
 
 随后以主证明执行 `merge_candidates(..., [primary], 16)`，零拒绝、零新增、去重1，并在证据锁内执行 `validate_checkpoint(..., check_source_files=False)`。报告 `work/frontier_7403889_v78_verification.json` 的SHA-256为 `91ef3340cf1e39b3b049ef82b06fa22ff3e7d5cdb1a01b5fc7b27b07b08a5ad4`，快照认证7575446、前缀7411838。更新后的v78清单SHA-256为 `cf08e9a1acab7f40e2495dbe5c64f66d1b4b0ae69237377fe90ad526d2caf53f`。
-
 
 ### 8.657 第95至102批报告与独立审计
 
@@ -15685,8 +14898,6 @@ if not merge['committed']:
 
 随后仍逐份检查完整动作、原式解、证明及日志哈希，并验证当前追加链。手工合并与最终快照之间若由自动汇总提交新段，两个generation分别按各自segment和链校验。八批共2048份，新增35、去重2013，零拒绝、零冲突。第102批快照认证7575665、前缀7411838；更新后的v76清单SHA-256为 `bcd145d755e0441332bed06715860dfd790962dff51f7f8375c48763c270dd92`。
 
-
-
 ### 8.658 第四次收集与超时恢复
 
 收集期间报告为 `work/frontier_scheduler_refresh_fourth_collection_start_verification.json`，SHA-256为 `8196abc0df08d0dae3a09956fe0a873685db1da852489a16cc212073e7bd322a`；恢复报告为 `work/frontier_scheduler_refresh_fourth_timeout_verification.json`，SHA-256为 `1f7a57923fd8da8e8f64ff9ede69a771a0b144e288e8c7e345ba7c51050fcba5`。前者绑定活动报告快照和当时的驱动日志哈希，后者绑定新的活动报告快照、第三次超时报告和收集期间报告。
@@ -15706,7 +14917,6 @@ assert not evidence['conflicts']
 
 收集期间允许 `active_n=[]`，必须同时看到 `collection_active=true` 和存活的收集子进程；恢复后应看到 `collection_active=false`、活动编号增加、完成编号增多。此检查只验证调度恢复，不替代任何数学证明。更新后的v78清单SHA-256为 `64431dcdd5865a11dec7b35ea654dd52f3480fd5f45a8c213c5e6147582c0972`，调度清单SHA-256为 `5715334a18d55931721b7f97b5197e8cea159d49a75c8f817a810092e7e1407a`。
 
-
 ### 8.659 第103至106批报告索引
 
 四批沿用第8.657节的中段256份验收命令，报告分别为 `work/mid_v75_hundredthird256_production_verification.json`、`work/mid_v75_hundredfourth256_production_verification.json`、`work/mid_v75_hundredfifth256_production_verification.json`、`work/mid_v75_hundredsixth256_production_verification.json`。SHA-256依次为：
@@ -15719,8 +14929,6 @@ bef02d0746873d5e1fef1b488f53d9f7bbb65257ac508ea6a48b90d218b37f61
 ```
 
 独立审计为 `work/mid_v75_hundredthird_hundredfourth256_independent_audit.json`、`work/mid_v75_hundredfifth256_independent_audit.json`、`work/mid_v75_hundredsixth256_independent_audit.json`，SHA-256依次为 `ae44fb8c5125eae71c535c1d7934f9117399bace7a16cf51abd00eb73e1dde86`、`1143859d8a5043ad072d1549b2f4e82d9b4515b2bba3ac49c2390d86001be068`、`ee16c96db255e37665e609366087f5b9bfc521a071ef755c0ddc75c3921ad1b7`。合计1024份证明，新增49、去重975，零拒绝、零冲突。第106批快照认证7582076、前缀7414414，非立方好数23个、26组见证；更新后的v76清单SHA-256为 `0e32532d5f96f476bd5bb580d00497f78864cc19a952f65df4656be2b6a658b4`。
-
-
 
 ### 8.660 第107至110批报告索引
 
@@ -15736,8 +14944,6 @@ bef02d0746873d5e1fef1b488f53d9f7bbb65257ac508ea6a48b90d218b37f61
 独立审计为 `work/mid_v75_hundredseventh_hundredeighth256_independent_audit.json`、`work/mid_v75_hundredninth256_independent_audit.json`、`work/mid_v75_hundredtenth256_independent_audit.json`，SHA-256依次为 `b7a9d4663fba8064d9478cc045094b72bfe1bb6d951b5ddbaff10f56dfef4a34`、`4ee8fa5bba68f4cdaf9cf094732ee9e58209e38e5e3f8097db8b553fe09ae9b0`、`bc5bffa81153bcbabcfcf38e1f1d9c31c73896a1df7c41fa012d5ff7a2b0ac05`。每份证明都重新检查恰好一个完整成功动作、原式解回代、证明及伴随日志哈希，并在证据锁内验证追加链，不以验收状态字段代替数学复核。
 
 合计1024份证明，新增31、去重993，零拒绝、零冲突。第110批快照认证7587181、前缀7422784，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `64ac95714dbace9e638495b8827a3d0443a20ac2e0cf95787dd56d9618923aa7`。千万全区间仍未完成。
-
-
 
 ### 8.661 7422785的恢复尝试与正式证明
 
@@ -15757,21 +14963,17 @@ python3 -u experiments/recover_rank_point_curve.py \
 
 报告 `work/frontier_7422785_v78_verification.json` 的SHA-256为 `9864996a33b8d1ade179c29155b9a6d8479e592ad87c353ace0979a1a2a358da`，合并零拒绝、零新增、去重1；快照认证7590830、前缀7426426。更新后的v78清单SHA-256为 `7cde954365784eb58c9da5eba784e989f6ea0e6dcd31bb2d140b9cd8c8071668`。
 
-
 ### 8.662 第111至112批报告索引
 
 两批报告为 `work/mid_v75_hundredeleventh256_production_verification.json` 和 `work/mid_v75_hundredtwelfth256_production_verification.json`，SHA-256分别为 `7b4c807fa773269239356fc2e13c6a4bf5cbc27d687fe1fe4be1c5ab95108522`、`370b9d6229b95886afd7ca8585de0d4cb971f9782fb77cb4ff42a40ccddeead9`。验收命令与第8.657节相同，只更换输出报告路径。
 
 合并独立审计为 `work/mid_v75_hundredeleventh_hundredtwelfth256_independent_audit.json`，SHA-256为 `21d566353baa77b28f97aed70049ca15edca30f63809b5d1829b7cf91ea6304c`。512份证明全部重新检查完整动作、原式解、证明和伴随日志哈希，并验证追加链；新增9、去重503，零拒绝、零冲突。第112批快照认证7590550、前缀7426048；更新后的v76清单SHA-256为 `5d83b2e793a3ed6e18cdcedf71fabdc9d831875d5b864cc9e9e150bfca29b5c9`。
 
-
-
 ### 8.663 第五次收集与超时恢复
 
 收集期间报告为 `work/frontier_scheduler_refresh_fifth_collection_start_verification.json`，SHA-256为 `3107f52f5bde1fd1fc61e6c30c1fb8e456c2eeedd85c6c8db8d9b275944a39d0`；恢复报告为 `work/frontier_scheduler_refresh_fifth_timeout_verification.json`，SHA-256为 `0f1551f54238c116bc39241c9cd353d39c089f4a7c48150cb4574eefeb60ca30`。
 
 复验逻辑与第8.658节相同：按当前认证区间过滤 `unresolved_n`，确认未认证deferred为空、冲突为空；收集结束后必须看到 `collection_active=false`、活动编号和完成编号增加。活动编号为0只可在收集阶段解释，不能单独判定调度器已经停止。恢复报告快照认证7596712、前缀7430064，活动编号13个、完成编号2227个。更新后的v78清单SHA-256为 `48cac3ee4bb43d35e8fcb1f1091ddf9f98be43531f79424d365b6ac177c875bd`，调度清单SHA-256为 `f587cfb6df30720c9dbd3bbb908c10e35007a5fc0ec3fe53f379d55b9f09156c`。
-
 
 ### 8.664 第113至115批报告索引
 
@@ -15784,8 +14986,6 @@ python3 -u experiments/recover_rank_point_curve.py \
 ```
 
 独立审计为 `work/mid_v75_hundredthirteenth_hundredfourteenth256_independent_audit.json` 和 `work/mid_v75_hundredfifteenth256_independent_audit.json`，SHA-256分别为 `1dcfea3b0135d53fd7b9fb779a634b036005eff7de3bc410e4994a00d33664e2`、`c96fffe2ad145d964ef4bb78008d670fc9100a8a5cd8e71698ff1b4c16d3146b`。第113批按无checkpoint变更分支检查，仍逐份执行完整动作、原式解和文件哈希复核。三批合计768份，新增8、去重760，零拒绝、零冲突。第115批快照认证7594117、前缀7427936；更新后的v76清单SHA-256为 `877fa59c3ce13c0306c1572832bd7d2857ec60964e600a564bd739656dead40c`。
-
-
 
 ### 8.665 7434449的两条恢复曲线与正式证明
 
@@ -15805,7 +15005,6 @@ python3 -u experiments/recover_rank_point_curve.py \
 
 验收 `work/frontier_7434449_v78_verification.json` 的SHA-256为 `b1104430a930c95673eb818479a9a21b3d6a0fde33a6fcfad4c13900f2e96839`，合并零拒绝、零新增、去重1；快照认证7602079、前缀7437566。更新后的v78清单SHA-256为 `6c6aee30e2afaeec3498a15949df5408705e78c299d373162ba8f04202b9cf64`。
 
-
 ### 8.666 第116至119批报告索引
 
 四批报告为 `work/mid_v75_hundredsixteenth256_production_verification.json`、`work/mid_v75_hundredseventeenth256_production_verification.json`、`work/mid_v75_hundredeighteenth256_production_verification.json`、`work/mid_v75_hundrednineteenth256_production_verification.json`，SHA-256依次为：
@@ -15818,8 +15017,6 @@ b121dd01ce957aa18c8f3ae1e0dcbc1f44a8e33f15114b78b8db1dbf73fb23ae
 ```
 
 独立审计为 `work/mid_v75_hundredsixteenth_hundredseventeenth256_independent_audit.json`、`work/mid_v75_hundredeighteenth256_independent_audit.json`、`work/mid_v75_hundrednineteenth256_independent_audit.json`，SHA-256依次为 `3819fbba4488b46355eff2355bf5be6da71393367f166f38de3cb21571ac2e28`、`69648a37e6a86ae43fbd6b5cb4aa128f9a588ccf172c2420ac2b37b49fdf2d5c`、`ff5aaec28a5f82225bf141b24fc8438c0c11f90f42ffba64b534231fc44fbcc2`。合计1024份，新增12、去重1012，零拒绝、零冲突；第119批快照认证7599905、前缀7434448。更新后的v76清单SHA-256为 `1bdd8757007af9f1eaf7aa33ca22d19dd2745cb4ad7c8ed861f56df11e2cc293`。
-
-
 
 ### 8.667 第120至123批报告索引
 
@@ -15835,8 +15032,6 @@ f51ad7f79ed03a0a1f9660c6a1ee3c240b0ca92b6f473d9aa14e214fdfdc30ca
 独立审计为 `work/mid_v75_hundredtwentieth_hundredtwentyfirst256_independent_audit.json`、`work/mid_v75_hundredtwentysecond256_independent_audit.json`、`work/mid_v75_hundredtwentythird256_independent_audit.json`，SHA-256依次为 `e49fcb743a26c78d4df1f9b5eb6c769cceed8931894678b25a544f220b14e815`、`5762b91b7e64148ea5fa5bcb82bf94e02968297c85a51fe4b380f8ec5d930aa5`、`1eadd1d017536123e50a6143cfbeb7837f26ea3c511c8da89fde720c35830c3a`。每份均重新检查完整动作、原式解回代和证明及伴随日志哈希，并验证追加链。
 
 合计1024份证明，新增18、去重1006，零拒绝、零冲突。第123批快照认证7605855、前缀7438282，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `1b846c7db136efbbd2a925bfdbd8b731b25dfe3ead539ebe199c391ab3597acd`。千万全区间仍未完成。
-
-
 
 ### 8.668 7438283的高effort实验与正式证明
 
@@ -15854,11 +15049,9 @@ python3 -u experiments/recover_rank_point_curve.py \
 
 正式来源为 `work/inverse_alarm_v4_frontier_reproof/000743/7438283_cuberoot.txt`，主证明为 `work/forward_cuberoot/thue_retries/000743/7438283_fullCuberoot.txt`，SHA-256均为 `8a82b82cb997c9a68171fb9caeb5bd3aae278afd03002dcc6905a6203bc9c533`，日志SHA-256均为 `57e874250a99859feb20f37ba9c94d85b21d73b494ba04a8ebcdcbf1c62be00e`。按第8.656节方式分别检查完整动作、原式解和哈希，再合并主证明并验证追加链。报告 `work/frontier_7438283_v78_verification.json` 的SHA-256为 `6468fe683de8ff8d4fe7942ff4ed24e18ec12ebc625066a52b149b7e7b47baf9`，合并零拒绝、零新增、去重1；快照认证7613278、前缀7448546。更新后的v78清单SHA-256为 `01cad6bde92d3576aa0bfb76c6314e1e4983ccff28f08328b016abd950b6360b`。
 
-
 ### 8.669 第六次收集超时恢复
 
 验证报告为 `work/frontier_scheduler_refresh_sixth_timeout_verification.json`，SHA-256为 `2b9dce61e6f8c3725075da358a4fdc4e205fea5c88c1cd0ec7592605a83ba8fc`。报告绑定第五次超时记录及新的活动报告快照，要求新错误字符串不同、`collection_active=false`、活动编号和完成编号增加、未认证deferred为空，并重新验证当前证据链。恢复快照认证7612184、前缀7447592，活动编号11个、完成编号2631个。刷新调度清单SHA-256为 `917abbae03bc8aaca810ffb6b09c67caab2f3a441c1793c57e8e92e67280aeec`。
-
 
 ### 8.670 第124至126批报告索引
 
@@ -15871,8 +15064,6 @@ bd2343c57cfdaa47b17b796b2e05f4b2929feed549103c18ac5d68de21f91035
 ```
 
 独立审计为 `work/mid_v75_hundredtwentyfourth256_independent_audit.json`、`work/mid_v75_hundredtwentyfifth256_independent_audit.json`、`work/mid_v75_hundredtwentysixth256_independent_audit.json`，SHA-256依次为 `6e24264810d625b83d022368b70955fc87aaf8c0a095ca024563847d84c9d21d`、`5ef0c0d7b9d731ec3e2d87ff13cde2fc2d4491f9e78ceffc96bf18f0764b869e`、`3e49a346312f7a68e07546c272ecd0108014ec56d0d80507ea0e6f3717fe4648`。合计768份，新增24、去重744，零拒绝、零冲突。第126批快照认证7610386、前缀7438282；更新后的v76清单SHA-256为 `de85fdabd4cbb720b059571b559f6391a106f48458fde3cefffec53cc1947ede`。
-
-
 
 ### 8.671 第127至130批报告索引
 
@@ -15889,8 +15080,6 @@ bd2343c57cfdaa47b17b796b2e05f4b2929feed549103c18ac5d68de21f91035
 
 合计新增14、去重1010，零拒绝、零冲突。第130批快照认证7615772、前缀7450742，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `3ed436ed16dc1f6da600c8953f59a83931b18bfaed81eb6f0f72d890739e1966`。千万全区间仍未完成。
 
-
-
 ### 8.672 第131至134批报告索引
 
 四批沿用第8.657节的中段256份验收命令，报告分别为 `work/mid_v75_hundredthirtyfirst256_production_verification.json`、`work/mid_v75_hundredthirtysecond256_production_verification.json`、`work/mid_v75_hundredthirtythird256_production_verification.json`、`work/mid_v75_hundredthirtyfourth256_production_verification.json`，SHA-256依次为：
@@ -15906,12 +15095,9 @@ f001217c998180f6aaef47069577a027f43086371994678e255f467dde902b96
 
 合计新增11、去重1013，零拒绝、零冲突。第134批快照认证7620121、前缀7454536，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `c7f3be825edd327e79752548ad4223069f1ec24893e85589e1d3436906f0a740`。千万全区间仍未完成。
 
-
-
 ### 8.673 第七次收集超时恢复
 
 验证报告为 `work/frontier_scheduler_refresh_seventh_timeout_verification.json`，SHA-256为 `ee319a92e1a3b06e210a1f4d027c885cd5b8b4d774d68607b3eb4d771b4d22c3`。报告绑定第六次超时记录及新的活动报告快照，要求错误字符串不同、`collection_active=false`、活动编号和完成编号增加、未认证deferred为空，并验证追加证据链。恢复快照认证7626773、前缀7460908，活动编号15个、完成编号3018个。更新后的v78清单SHA-256为 `45885fe3d09da03a2a3d16a95608e55c24d06e835cdb162bb6d38c82e9e6b9c7`，调度清单SHA-256为 `ba0c56f77a4a12e0f34206b45e80fafd658a0a1d87cb741be3fdb520d3446238`。
-
 
 ### 8.674 第135至138批报告索引
 
@@ -15928,8 +15114,6 @@ ca40d948285c0fbc4ed3d8b7c1fcb255711be3311c9c3f69d9933fcc742160cf
 
 合计新增11、去重1013，零拒绝、零冲突。第138批快照认证7625673、前缀7456260；更新后的v76清单SHA-256为 `e2c8cf4ed0a1611bc479039f29aa9c790794c4fd58633a90a6c3618aad817e06`。
 
-
-
 ### 8.675 第139至142批报告索引
 
 四批沿用第8.657节的中段256份验收命令，报告分别为 `work/mid_v75_hundredthirtyninth256_production_verification.json`、`work/mid_v75_hundredfortieth256_production_verification.json`、`work/mid_v75_hundredfortyfirst256_production_verification.json`、`work/mid_v75_hundredfortysecond256_production_verification.json`，SHA-256依次为：
@@ -15944,8 +15128,6 @@ fac53c370d2ec8eaa52710a0060f25cd069d49cb16b71fcbc660216537085f44
 独立审计为 `work/mid_v75_hundredthirtyninth_hundredfortieth256_independent_audit.json`、`work/mid_v75_hundredfortyfirst256_independent_audit.json`、`work/mid_v75_hundredfortysecond256_independent_audit.json`，SHA-256依次为 `6dade8eb21d6d70f16f051f648c47f7fbdd7d34a8e7055622b1da0953bad57be`、`666963f90801d789e10d2602fd3982e96f59b1c532a5d5154e3256bfaf911c06`、`06e60a22536f2ab19b027641e69ad3dd22a4205b2fa0697ca2b6eff163e805c4`。全部1024份均重新执行完整动作、原式解回代和文件哈希验证，并在证据锁内检查追加链。
 
 合计新增31、去重993，零拒绝、零冲突。第142批快照认证7630605、前缀7462992，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `73676d301ad6a503b92542e0237f6766711b04b178c906d5dc491197ded62c57`。千万全区间仍未完成。
-
-
 
 ### 8.676 第143至146批报告索引
 
@@ -15962,12 +15144,9 @@ b6bc6a25d5fe4defad6283da256ff6ffc2ed8ca1321c4294e9fdea29cdabffbc
 
 合计新增16、去重1008，零拒绝、零冲突。第146批快照认证7635652、前缀7464448，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `cae054cc3ea15c9d43e9f6f11fd3e4d67cd0f28d8da82c6683a5ec9733037c05`。千万全区间仍未完成。
 
-
-
 ### 8.677 第八次收集超时恢复
 
 验证报告为 `work/frontier_scheduler_refresh_eighth_timeout_verification.json`，SHA-256为 `82d4a24f011ec752c265799828e39948619ae56b9e3fcf022f1499c96a258fa9`。报告绑定第七次超时记录及新的活动报告快照，要求错误字符串不同、`collection_active=false`、活动编号和完成编号增加、未认证deferred为空，并验证追加证据链。恢复快照认证7640614、前缀7472736，活动编号17个、完成编号3373个。更新后的v78清单SHA-256为 `0a49b52622b08cbf6150ea339f439a691fb9252cf6ca42aaf6dd7b43384f8a44`，调度清单SHA-256为 `a06c8dacd2a5b3306b8c5e8e4c2b6c0ce83d073bd38ea21045de1816bbbcff2c`。
-
 
 ### 8.678 第147至150批报告索引
 
@@ -15984,8 +15163,6 @@ c04546492449bd9ff51a2539f7796f76ff03d49c33eae5c63356580732dbd048
 
 合计新增15、去重1009，零拒绝、零冲突。第150批快照认证7639845、前缀7469310；更新后的v76清单SHA-256为 `0d9be6efc5dafc3f5747a2bb67bd510676aeea038d18249af87faac22f63e399`。
 
-
-
 ### 8.679 第151至154批报告索引
 
 四批沿用第8.657节的中段256份验收命令，报告分别为 `work/mid_v75_hundredfiftyfirst256_production_verification.json`、`work/mid_v75_hundredfiftysecond256_production_verification.json`、`work/mid_v75_hundredfiftythird256_production_verification.json`、`work/mid_v75_hundredfiftyfourth256_production_verification.json`，SHA-256依次为：
@@ -16000,8 +15177,6 @@ f56a45dadf7844e1ed97246c4b4d44b0c93267d7cd13303b570ef887ff082d5b
 独立审计为 `work/mid_v75_hundredfiftyfirst_hundredfiftysecond256_independent_audit.json`、`work/mid_v75_hundredfiftythird256_independent_audit.json`、`work/mid_v75_hundredfiftyfourth256_independent_audit.json`，SHA-256依次为 `87d719ac27c0a8f507e57a9e351c01998fc54b26f8114c7e827ec3ca0abbf0bc`、`86c2ebac6bf314e870657e9aceabf881e836f0c5351813490338423de143e768`、`7b0117eba7e18aaab887726f2536a8821c1f507b80d95a2e4b12dc5aff7fc2a2`。全部1024份均重新执行完整动作、原式解回代和文件哈希验证，并在证据锁内检查追加链。
 
 合计新增21、去重1003，零拒绝、零冲突。第154批快照认证7644836、前缀7478392，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `714b8b918ede9fb4307c314a17fb7e36dc053a7b133007712bce1c68c3830795`。千万全区间仍未完成。
-
-
 
 ### 8.680 第155至158批报告索引
 
@@ -16018,12 +15193,9 @@ c461d37fafd5554a836e1a10ae7ca6af8e48809b93346e1b66fdf3fac6976587
 
 合计新增34、去重990，零拒绝、零冲突。第158批快照认证7649487、前缀7482375，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `cd07d6720cca3006fae4355dfe6f8fddf877a1f540f2c989f4f90f07fafe06a1`。千万全区间仍未完成。
 
-
-
 ### 8.681 第九次收集超时恢复
 
 验证报告为 `work/frontier_scheduler_refresh_ninth_timeout_verification.json`，SHA-256为 `d64e96edd76d9c08e9a8356534a57cb1fe1d97cf8c7e4661348e4c7f79a1ea60`。报告绑定第八次超时记录及新的活动报告快照，要求错误字符串不同、`collection_active=false`、活动编号和完成编号增加、未认证deferred为空，并验证追加证据链。恢复快照认证7655682、前缀7485630，活动编号19个、完成编号3743个。更新后的v78清单SHA-256为 `b5ac6066f9c991b1a1981a61ada58236ac19ce4fa21a9140984d91d0da59ccbf`，调度清单SHA-256为 `f1fb21e0c4932bc3aee6582ee6275b045956026b0b95b53f58d5b924d2fc7f97`。
-
 
 ### 8.682 第159至162批报告索引
 
@@ -16040,8 +15212,6 @@ f85d69699a47b9e2b8d6e2feb19c003a6a2883e04bf80c6b75954bd9beb9db9e
 
 合计新增33、去重991，零拒绝、零冲突。第162批快照认证7655685、前缀7485630；更新后的v76清单SHA-256为 `6e5fa0a6a136a491b1732e48afe59f6196efccafb829b69070aca7e8875550b3`。
 
-
-
 ### 8.683 第163至166批报告索引
 
 四批沿用第8.657节的中段256份验收命令，报告分别为 `work/mid_v75_hundredsixtythird256_production_verification.json`、`work/mid_v75_hundredsixtyfourth256_production_verification.json`、`work/mid_v75_hundredsixtyfifth256_production_verification.json`、`work/mid_v75_hundredsixtysixth256_production_verification.json`，SHA-256依次为：
@@ -16057,12 +15227,9 @@ f85d69699a47b9e2b8d6e2feb19c003a6a2883e04bf80c6b75954bd9beb9db9e
 
 合计新增14、去重1010，零拒绝、零冲突。第166批快照认证7660675、前缀7493262，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `a1a6761f32f03784aae323050cabce0a0a24f6746addd785cb1004c943444cff`。千万全区间仍未完成。
 
-
-
 ### 8.684 第十次收集超时恢复
 
 验证报告为 `work/frontier_scheduler_refresh_tenth_timeout_verification.json`，SHA-256为 `891b2201c0ba5ea93281053896cbba9da1e9aeb8630a05d3742a5bf474e5ba12`。报告绑定第九次超时记录及新的活动报告快照，要求错误字符串不同、`collection_active=false`、活动编号和完成编号增加、未认证deferred为空，并验证追加证据链。恢复快照认证7669296、前缀7497600，活动编号19个、完成编号4014个。更新后的v78清单SHA-256为 `c081bb4ba76ff9928caee82a64bdf9a3392e579e3a6021b3518a77c54a667270`，调度清单SHA-256为 `32174ce63a380befed906b12b6fe5242288e89e328ac021d678b2fdbdc4afd93`。
-
 
 ### 8.685 第167至171批报告索引
 
@@ -16080,8 +15247,6 @@ bd495cdf328de726f8fad052b893cb392854f9de4d99c94340e8f18d2e53ce80
 
 合计新增20、去重1260，零拒绝、零冲突。第171批快照认证7666734、前缀7496048；更新后的v76清单SHA-256为 `25846ed63606fe46df4011838889cb86c87d906526cecf0756b1d674d949f341`。
 
-
-
 ### 8.686 第172至175批报告索引
 
 四批沿用第8.657节的中段256份验收命令，报告分别为 `work/mid_v75_hundredseventysecond256_production_verification.json`、`work/mid_v75_hundredseventythird256_production_verification.json`、`work/mid_v75_hundredseventyfourth256_production_verification.json`、`work/mid_v75_hundredseventyfifth256_production_verification.json`，SHA-256依次为：
@@ -16096,8 +15261,6 @@ bd495cdf328de726f8fad052b893cb392854f9de4d99c94340e8f18d2e53ce80
 独立审计为 `work/mid_v75_hundredseventysecond_hundredseventythird256_independent_audit.json`、`work/mid_v75_hundredseventyfourth256_independent_audit.json`、`work/mid_v75_hundredseventyfifth256_independent_audit.json`，SHA-256依次为 `3c99b6f6988689490d871283a0aa30c93e89964d2d6bec23cd302132e5d8f925`、`2472c10f6ed5e570b62e6c914efeaeee070b4a7eb24a612214b4fa5510c0b6a7`、`3f2ba24bf11c59390e4bb18a2e8d6acd40805071f440b20acda5b98baf2d6b26`。全部1024份均重新执行完整动作、原式解回代和文件哈希验证，并在证据锁内检查追加链。
 
 合计新增27、去重997，零拒绝、零冲突。第175批快照认证7673199、前缀7504512，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `ac765ed1e19b71faed7982141ae8876febdf4af01b0ef90444883dd9e282529b`。千万全区间仍未完成。
-
-
 
 ### 8.687 第176至180批报告索引
 
@@ -16115,12 +15278,9 @@ cf1cdb2d21ad0978057b5b49c04f34d19e90fa59bd00955d0cd8e252e896fedd
 
 合计新增20、去重1260，零拒绝、零冲突。第180批快照认证7678514、前缀7508928，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `fc38e951d9ec53fe97f4604b01fe600cfd2dd6994ee0a75ed5d1764c436eb26e`。千万全区间仍未完成。
 
-
-
 ### 8.688 第十一次收集超时恢复
 
 验证报告为 `work/frontier_scheduler_refresh_eleventh_timeout_verification.json`，SHA-256为 `728596ce1a8b5525f859d16a60b0e981bf3c1384cdcc8f290bbf37c4f901c195`。报告绑定第十次超时记录及新的活动报告快照，要求错误字符串不同、`collection_active=false`、活动编号和完成编号增加、未认证deferred为空，并验证追加证据链。恢复快照认证7683460、前缀7511040，活动编号24个、完成编号4361个。更新后的v78清单SHA-256为 `88d80bfa3b0a31a0ff076a296f370b2cf1500ec5a12f25f5edff06d2dc28ea52`，调度清单SHA-256为 `6db7fb39e507db89aaa355421b094a51d92df6b81823c64c537c2fdb0efd07c5`。
-
 
 ### 8.689 第181至184批报告及第184批重启预检
 
@@ -16137,8 +15297,6 @@ d7d60525bcfd50d893e7c9604566cf3a166357930a04bbae6c9660f2a639cb38
 
 独立审计为 `work/mid_v75_hundredeightyfirst_hundredeightysecond256_independent_audit.json`、`work/mid_v75_hundredeightythird256_independent_audit.json`、`work/mid_v75_hundredeightyfourth256_independent_audit.json`，SHA-256依次为 `dbec645f6e948d27c43b43a6454d9fbec2815ae9e4d220be8beed6b62f2fa309`、`714b5054de46ad2c8f662351f5f83ca441af3de54c269039514b659ef3a7db87`、`84e776f32831d11affd1d59b118b7a53dfa4bc733a32b705eb049d1c5a94481f`。全部1024份均重新执行完整动作、原式解回代和文件哈希验证。合计新增6、去重1018，零拒绝、零冲突。第184批快照认证7683501、前缀7511040；更新后的v76清单SHA-256为 `f6b0f0f204b1315cc1eab0d0cee0687fa874adad37134cad9426ad2a255844b0`。
 
-
-
 ### 8.690 第185至188批报告索引
 
 四批沿用第8.657节的中段256份验收命令，报告分别为 `work/mid_v75_hundredeightyfifth256_production_verification.json`、`work/mid_v75_hundredeightysixth256_production_verification.json`、`work/mid_v75_hundredeightyseventh256_production_verification.json`、`work/mid_v75_hundredeightyeighth256_production_verification.json`，SHA-256依次为：
@@ -16153,8 +15311,6 @@ a828c3a9d4690950058c7cf320c5110b0b2e7e19b1b6d2242d7c44076a426329
 独立审计为 `work/mid_v75_hundredeightyfifth_hundredeightysixth256_independent_audit.json` 和 `work/mid_v75_hundredeightyseventh_hundredeightyeighth256_independent_audit.json`，SHA-256分别为 `e95e8e4ed3c58f6f33750497266d60c81fe218084f30b8016325113af6d4ce2e`、`8b38ef307a5fcfc7e1714baf21f2f65409544cf977940c1e34a89615a8fd50ab`。第187批按无checkpoint变更分支复核，全部1024份均重新执行完整动作、原式解回代和文件哈希验证。
 
 合计新增10、去重1014，零拒绝、零冲突。第188批快照认证7687397、前缀7518798，非立方好数23个、26组见证。更新后的v76清单SHA-256为 `a213167d38620dd96050ef8c156f69aeb0f29c6e860c5e5af38d18dcc5d54f52`。千万全区间仍未完成。
-
-
 
 ### 8.691 第189至192批报告索引
 
@@ -17101,7 +16257,6 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 
 第32批中段验收SHA-256为 `44c3533475a6df2e94a3b32804e092d376ed6a34939e140a8cf0b5fef3d7609b`，独立审计SHA-256为 `c6e86ef0ffdb9f36e8d6c6202a4bf7a1aa8be5051dfcffe612c85811edf06bee`，有1组替换、零净新增，GP中位数1.1865秒、总时间2966.250秒，验收墙钟106.125秒。与第31批共享935条路径，新增不同路径89条。审计时清单SHA-256为 `c3ec2696d432ef23d4987cef9ffef7b80c3e532b699b6b0ba351aea2c18f63ae`，快照认证7984391、连续前缀7801878，千万全区间仍未完成。
 
-
 ### 8.731 主搜索第十六批复核索引
 
 第十六批沿用第8.725节的标准验收命令，调度PID3996066、驱动 `work/main_v75_resume_sync_recovery1_driver.log`、输出目录 `work/forward_cuberoot`、v75求解器及 `--count 1024` 均不变，只把验收输出改为 `work/main_v75_resume_sync_recovery1_sixteenth1024_production_verification.json`。该报告SHA-256为 `c6834b63c92b984029a02d7ff4d8efcaa6ccd224dc3e4439be1c4d014b5bedd3`，新增14个认证、去重1010份，无替换、拒绝或冲突。
@@ -17109,7 +16264,6 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 独立审计使用 `work/main_v75_resume_sync_recovery1_sixteenth1024_independent_audit.json` 作为 `--audit`，其余本次参数为 `--task Bash_5_ffea89d9 --wall-seconds 66.083 --scheduler-pid 3996066 --manifest-sha256 c3ec2696d432ef23d4987cef9ffef7b80c3e532b699b6b0ba351aea2c18f63ae --manifest-prefix main_v75_resume_sync_recovery1_sixteenth`，`--verification-sha256` 取上述验收哈希。清单哈希是审计开始前的真实快照，后续复现时若清单已变化必须重新取值，不能机械沿用。
 
 独立审计SHA-256为 `2f3a1769b0d4e8184d89507c046ea81a8219a8973ec3ed8ebc172df09189d068`，审计后的清单SHA-256为 `e80c1849404c44ac752bdb08faf328b36104b48abf916ceb14f9d7eac99d6aea`。GP中位数1.467秒、总时间4195.842秒；审计快照认证7989347、连续前缀7807268，非立方好数23个、26组见证、冲突0。本批与第十五批没有重复路径，全部 `inverted=0`；1024份验收和14个净新增是不同统计口径，千万全区间仍未完成。
-
 
 ### 8.732 中段第三十三批复核索引
 
@@ -17119,7 +16273,6 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 
 独立审计SHA-256为 `f59219535c20adba3cbaab026b92f2f55811d59e65e4015350c5fbd7843a2e0d`，审计后的清单SHA-256为 `ae89377d5cd35512a1ee313940e236bf56aba47bea1b48ff37cd27b93b8b6612`。GP中位数1.202秒、总时间2972.239秒；与第32批共享830条路径、新增194条不同路径。审计快照认证7993427、连续前缀7808832，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.733 主搜索第十七批复核索引
 
 第十七批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_seventeenth1024_production_verification.json`。验收SHA-256为 `a8338ef0508c120c08848077e18a2ac59c7f8810051cadbff9d14068350ae70c`，新增242个认证、去重782份，无替换、拒绝或冲突。
@@ -17127,7 +16280,6 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_seventeenth1024_independent_audit.json`，本次参数为 `--task Bash_32_3ee8fe94 --wall-seconds 220.230 --scheduler-pid 3996066 --manifest-sha256 ae89377d5cd35512a1ee313940e236bf56aba47bea1b48ff37cd27b93b8b6612 --manifest-prefix main_v75_resume_sync_recovery1_seventeenth`，并传入上述验收哈希。清单哈希是本次审计前的真实值，后续复现不得机械沿用已经变化的清单快照。
 
 独立审计SHA-256为 `163d0e6df3704eb5ac156bf8d3d3d3ff2ab287ca6ee1f1ae72cbe7fc37b63427`，审计后的清单SHA-256为 `4cc70953ed14336f67e749f01976e98a0758a0008609eb0852a34b15359a7c04`。GP中位数1.440秒、总时间4479.955秒；审计快照认证7995903、连续前缀7808896，非立方好数23个、26组见证、冲突0。本批与第十六批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.734 中段第三十四批复核索引
 
@@ -17137,7 +16289,6 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 
 独立审计SHA-256为 `b4b163a801524154694372d3367978edc1226fcbf4825d0c0a6ed5c2ecf9bcc2`，审计后的清单SHA-256为 `21b68bc6e6df18a017ef23a94ba63b5faaa5324fc581df06b9cdce512e9ed623`。GP中位数1.196秒、总时间3125.022秒；与第33批共享834条路径、新增190条不同路径。审计快照认证7999156、连续前缀7810290，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.735 主搜索第十八批复核索引
 
 第十八批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_eighteenth1024_production_verification.json`。验收SHA-256为 `7b631262cc22b8080f671432568f2de9473b4c9d2c61db414e4992eba15f4583`，新增115个认证、去重909份，无替换、拒绝或冲突。
@@ -17145,7 +16296,6 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_eighteenth1024_independent_audit.json`，本次参数为 `--task Bash_50_dd39e6f5 --wall-seconds 73.097 --scheduler-pid 3996066 --manifest-sha256 21b68bc6e6df18a017ef23a94ba63b5faaa5324fc581df06b9cdce512e9ed623 --manifest-prefix main_v75_resume_sync_recovery1_eighteenth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `dfaeea5cf77176016b35d2709003dc36ad6c89d084c3028eb2e9c9a5a75953f7`，审计后的清单SHA-256为 `2d697fc43e14d81a00465ed25bed871184b1059916476b2a07017c5313ecb48d`。GP中位数1.387秒、总时间4170.440秒；审计快照认证8001702、连续前缀7810290，非立方好数23个、26组见证、冲突0。本批与第十七批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.736 前缀缺口7810291的双路径复核
 
@@ -17155,7 +16305,6 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 
 闭合报告为 `work/prefix_gap_7810291_closure.json`，SHA-256为 `32a9069922469bd7820c8dc87ad909065aa731ef8b3e1103497631ab2ca9f944`。独立审计为 `work/prefix_gap_7810291_independent_audit.json`，SHA-256为 `40a312238f33c56ea1e68f5c7bec83bc41a8f1082f2e65aaa574a79f1915196f`，其中保存两条完整路径、前沿记录、全局链接和追加链验证。审计快照认证8008832、连续前缀7819836、非立方好数23个、26组见证、冲突0；该编号为坏数，但千万全区间仍为 `complete=false`。
 
-
 ### 8.737 中段第三十五批复核索引
 
 第三十五批沿用第8.726节的中段标准验收命令，调度PID2995895、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/mid_noinvert_v75_thirtyfifth1024_lookup_batch_production_verification.json`。验收SHA-256为 `f2e7391109d618cb20fc623ce9da4c4bee51648c2d2eeb25b23ffdd0daa5ddd1`，有3组替换、认证净增量0，零拒绝、零冲突。
@@ -17163,7 +16312,6 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 独立审计文件为 `work/mid_noinvert_v75_thirtyfifth1024_lookup_batch_independent_audit.json`，本次参数使用 `--task Bash_99_815eedf4 --wall-seconds 214.507 --scheduler-pid 2995895 --manifest-sha256 2d697fc43e14d81a00465ed25bed871184b1059916476b2a07017c5313ecb48d --manifest-prefix mid_noinvert_v75_thirtyfifth`，并传入上述验收哈希。审计前的清单哈希只对应本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `02b8ebbce1a080fb6f19fa838c37389536a398fb80934ae32bc712742fe6ce1c`，审计后的清单SHA-256为 `176784d531ca80c1b3f4cd22fe9ee78e24f161e23438aeebb9a83df5762795c1`。GP中位数1.236秒、总时间3216.057秒；与第34批共享773条路径、新增251条不同路径。审计快照认证8012440、连续前缀7819836，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.738 主搜索第十九批复核索引
 
@@ -17173,7 +16321,6 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 
 独立审计SHA-256为 `163040f1e08bf540ff589f5747d04cb20ee4ac02a296bc9a74c4ef957caf63b9`，审计后的清单SHA-256为 `cd5cb02fb5a6941094efc2ff6847f29f87a7d091b29c407d4570f24d22bd27b2`。GP中位数1.378秒、总时间4102.977秒；审计快照认证8015487、连续前缀7819836，非立方好数23个、26组见证、冲突0。本批与第十八批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.739 主搜索第二十批复核索引
 
 第二十批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_twentieth1024_production_verification.json`。验收SHA-256为 `e735984a73a513d7e4fba116b2725091722da9a635718ad78dd8d55f7ac6d01b`，新增351个认证、去重673份，无替换、拒绝或冲突。
@@ -17181,7 +16328,6 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twentieth1024_independent_audit.json`，本次参数为 `--task Bash_126_1a1c11a5 --wall-seconds 198.088 --scheduler-pid 3996066 --manifest-sha256 cd5cb02fb5a6941094efc2ff6847f29f87a7d091b29c407d4570f24d22bd27b2 --manifest-prefix main_v75_resume_sync_recovery1_twentieth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `c08644c71e86dc3b108e7ebfe2d010f20dca8ca3d345fc4b333dd9172d55bd5d`，审计后的清单SHA-256为 `b5ff5479a82b582cccfa60545a2a557116e72269972861d9dd3093f15d8050f7`。GP中位数1.441秒、总时间4441.208秒；审计快照认证8019385、连续前缀7819836，非立方好数23个、26组见证、冲突0。本批与第十九批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.740 中段第三十六批复核索引
 
@@ -17191,7 +16337,6 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 
 独立审计SHA-256为 `a449afa3b7c8f9fb4516c4348f56620c63ddf2b73a61a2cb3b714bdde457cdb2`，审计后的清单SHA-256为 `2accd901caaa0e8d5d33837a7be380a8ce57ef5fe6b36bef7811da92c268a517`。GP中位数1.201秒、总时间3099.607秒；与第35批共享651条路径、新增373条不同路径。审计快照认证8025218、连续前缀7819836，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.741 主搜索第二十一批复核索引
 
 第二十一批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_twentyfirst1024_production_verification.json`。验收SHA-256为 `5cb3a170e46505d86e8aa845ccddeb56884ab1c1bbe058da64c47cdfb18bc9e7`，新增118个认证、去重906份，无替换、拒绝或冲突。
@@ -17199,7 +16344,6 @@ python3 -u experiments/collect_raw_complete_checkpoint.py \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twentyfirst1024_independent_audit.json`，本次参数为 `--task Bash_167_0f9209aa --wall-seconds 265.914 --scheduler-pid 3996066 --manifest-sha256 2accd901caaa0e8d5d33837a7be380a8ce57ef5fe6b36bef7811da92c268a517 --manifest-prefix main_v75_resume_sync_recovery1_twentyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `12231cd070ba6397134960bba47fa2938c9255e10e2440b1a8af2967f480996c`，审计后的清单SHA-256为 `ecd65aefb18a973c1faec9ae2ed891c2b1afb5a13ff9f47127aaa8479daf2019`。GP中位数1.444秒、总时间5364.151秒；审计快照认证8030115、连续前缀7819836，非立方好数23个、26组见证、冲突0。本批与第二十批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.742 前缀缺口7819837的曲线探索与8192精度复现
 
@@ -17219,7 +16363,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 高努力探索在完整证明采用后取消，记录为 `work/prefix_gap_7819837_effort100_cancellation.json`，SHA-256为 `92925d673f945935c2319f09b4a9a846748a44561e751bfe063555953eea44b7`。中断或只有秩界的文件不属于复现证书；本编号最终为坏数，连续前缀在审计时为7841792，千万全区间仍未完成。
 
-
 ### 8.743 中段第三十七批复核索引
 
 第三十七批沿用第8.726节的中段标准验收命令，调度PID2995895、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/mid_noinvert_v75_thirtyseventh1024_lookup_batch_production_verification.json`。验收SHA-256为 `0dfd73fc22c5c6a355e2c1664f57fd96a480f14e52a111077145dcee532133fd`，有1组替换、认证净增量0，零拒绝、零冲突。
@@ -17227,7 +16370,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_thirtyseventh1024_lookup_batch_independent_audit.json`，本次参数使用 `--task Bash_187_48809bfd --wall-seconds 206.239 --scheduler-pid 2995895 --manifest-sha256 ecd65aefb18a973c1faec9ae2ed891c2b1afb5a13ff9f47127aaa8479daf2019 --manifest-prefix mid_noinvert_v75_thirtyseventh`，并传入上述验收哈希。审计前的清单哈希只对应本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `fafb729966bdd4b1b0ce0dddbb081c354571bca870c0f6f409a9d9373502ed4b`，审计后的清单SHA-256为 `dacbe070d3df2ce7608f30c013c8ba2194b85b27efbd7255901830755c72657b`。GP中位数1.192秒、总时间3321.113秒；与第36批共享713条路径、新增311条不同路径。审计快照认证8038121、连续前缀7843498，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.744 主搜索第二十二批复核索引
 
@@ -17237,7 +16379,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `31d03afbbb3d520bd27bc709d4134adcd6f6faad909fb522cf01c8cce3ff1685`，审计后的清单SHA-256为 `d662bb625edef9ff1d3b85364b5b59cccf69f47a67ce7a27369230e2926e7f29`。GP中位数1.3935秒、总时间3710.700秒；审计快照认证8041946、连续前缀7843498，非立方好数23个、26组见证、冲突0。本批与第二十一批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.745 中段第三十八批复核索引
 
 第三十八批沿用第8.726节的中段标准验收命令，调度PID2995895、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/mid_noinvert_v75_thirtyeighth1024_lookup_batch_production_verification.json`。验收SHA-256为 `5780a22f8b5c302f823e38847d94a92e8f4a6f9c6048aaf0b9f2ba4983c77f0f`，有2组替换、认证净增量0，零拒绝、零冲突。
@@ -17245,7 +16386,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_thirtyeighth1024_lookup_batch_independent_audit.json`，本次参数使用 `--task Bash_205_940680c2 --wall-seconds 81.422 --scheduler-pid 2995895 --manifest-sha256 d662bb625edef9ff1d3b85364b5b59cccf69f47a67ce7a27369230e2926e7f29 --manifest-prefix mid_noinvert_v75_thirtyeighth`，并传入上述验收哈希。审计前的清单哈希只对应本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `5eca33522767b0c71a04bcf20526db9fde41b47b65fc8c98b3fb8bc373c470c8`，审计后的清单SHA-256为 `a9b554984ba53a9db5f555b72e1b28dd351a7275fc2e6115361f834f2da37ad7`。GP中位数1.167秒、总时间3324.125秒；与第37批共享832条路径、新增192条不同路径。审计快照认证8044532、连续前缀7843498，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.746 主搜索第二十三批复核索引
 
@@ -17255,7 +16395,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `a950aaa4bd312a0890106bcde97935d8f81664cb94e52e9136382a8672f41601`，审计后的清单SHA-256为 `1087cfdb29498a04cb66495acef8a3b514aa3877939657e5a94fb516ec457f9f`。GP中位数1.4245秒、总时间4139.377秒；审计快照认证8047126、连续前缀7843498，非立方好数23个、26组见证、冲突0。本批与第二十二批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.747 中段第三十九批复核索引
 
 第三十九批沿用第8.726节的中段标准验收命令，调度PID2995895、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/mid_noinvert_v75_thirtyninth1024_lookup_batch_production_verification.json`。验收SHA-256为 `ab42ec695ea36072239c1a2b4e0509f7280170ad10348fb17b304ee8c29dacaa`，新增1个认证，另有1组替换，零拒绝、零冲突。
@@ -17263,7 +16402,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_thirtyninth1024_lookup_batch_independent_audit.json`，本次参数使用 `--task Bash_223_0aa71512 --wall-seconds 197.273 --scheduler-pid 2995895 --manifest-sha256 1087cfdb29498a04cb66495acef8a3b514aa3877939657e5a94fb516ec457f9f --manifest-prefix mid_noinvert_v75_thirtyninth`，并传入上述验收哈希。审计前的清单哈希只对应本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `142bbd549a36de098fc7670ec9cc3bc0c531058494e77f0c27c62e7bab416685`，审计后的清单SHA-256为 `01e2b14615b5ba90760dbedb16f0a1fc640438b036c2db5ff528a298e54d78fd`。GP中位数1.110秒、总时间3256.781秒；与第38批共享841条路径、新增183条不同路径。追加段成功行2行、替换1组、认证净增量1。审计快照认证8050604、连续前缀7843498，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.748 主搜索第二十四批复核索引
 
@@ -17273,7 +16411,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `0cc78a3266a8010c7f959cbae246d9fcec18fa80f0956aec9f6dba21608380ab`，审计后的清单SHA-256为 `74e573c3b38bcfa95e452aa523fb5771e1a0480f381b498a57c39817b54739cc`。GP中位数1.396秒、总时间4553.679秒；审计快照认证8053433、连续前缀7843498，非立方好数23个、26组见证、冲突0。本批与第二十三批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.749 第四十批与有效重复审计修复的复现
 
 第四十批验收报告为 `work/mid_noinvert_v75_fortieth1024_lookup_batch_production_verification.json`，SHA-256为 `8fa0e9b482b875051007857ae977fcddd7d511aa4b4ded92b8ee8e1f1918d4b1`。其合并结果为无检查点变化，`candidate_files=1`、`accepted_rows=1`、`duplicate_candidates_validated=1`、`skipped_unchanged_certified=1023`、`newly_certified_n=0`，输入候选总数1024。
@@ -17281,7 +16418,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 旧审计器保存为 `work/audit_mid_noinvert_production_before_revalidated_duplicate.py`，SHA-256为 `a25ca921d6436c27a3817adebe5bfc875b516da27d08e25fa8bc7f652465c3f0`。修正版 `experiments/audit_mid_noinvert_production.py` 的SHA-256为 `77d62ceb404f414904cdf5f4d38cecc13a20a814fbfc4d5e026b8db6bde21991`，`validate_unchanged_merge()` 保留全部计数等式，不再把有效重复误当作未变跳过。`scripts/regression.py` 新增 `production_audit_revalidated_duplicates` 检查，源码SHA-256为 `332bbd991755574157583da91e3d33e1a0ba00f368b409d25a5566497e976e71`。
 
 定向报告为 `work/production_audit_revalidated_duplicate_targeted_regression.json`，SHA-256为 `a19921951d2ac492993e2c01130ea6a256af14ff4c21f0ff2f844e7b19de2f3a`。真实批次随后使用原验收哈希、`--task Bash_246_bf3305c6 --wall-seconds 117.275 --scheduler-pid 2995895 --manifest-prefix mid_noinvert_v75_fortieth` 重新审计，审计前清单SHA-256为 `74e573c3b38bcfa95e452aa523fb5771e1a0480f381b498a57c39817b54739cc`。独立审计SHA-256为 `784478976446c8bd678889065b1df663c316b584c79d4424c8820dba83485f54`，审计后的清单SHA-256为 `ad5aeaddbe71a13a14822bb32da19c8aed4edd3e364e00fbb6cf6396c2c4bf36`。第一次断言失败没有生成通过报告，不能将其列为已验收证据。
-
 
 ### 8.750 主搜索第二十五批复核索引
 
@@ -17291,7 +16427,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `54af3fc6f67fbc28750f48dd7fdbbc96b79fc84c81ef89ca5b159c17d22ceb6d`，审计后的清单SHA-256为 `458263589244b47c09c5952a712e4b95e3bf1304f1c87e2a8ef77a6f01139fb4`。GP中位数1.345秒、总时间4093.164秒；审计快照认证8062112、连续前缀7843498，非立方好数23个、26组见证、冲突0。本批与第二十四批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.751 中段第四十一批复核索引
 
 第四十一批沿用第8.726节的中段标准验收命令，调度PID2995895、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/mid_noinvert_v75_fortyfirst1024_lookup_batch_production_verification.json`。验收SHA-256为 `67615c4bb9e6dae042d35af55ce9a22724d381a3c72b8e70265b988b32ae1aa4`，有3组替换、认证净增量0，零拒绝、零冲突。
@@ -17299,7 +16434,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_fortyfirst1024_lookup_batch_independent_audit.json`，本次参数使用 `--task Bash_287_0672263c --wall-seconds 172.820 --scheduler-pid 2995895 --manifest-sha256 458263589244b47c09c5952a712e4b95e3bf1304f1c87e2a8ef77a6f01139fb4 --manifest-prefix mid_noinvert_v75_fortyfirst`，并传入上述验收哈希。审计前的清单哈希只对应本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `67370c34e0ad36584454cda723f4ea10839958d5d7f0d4c24d6b2d97d3b7d0d0`，审计后的清单SHA-256为 `2bd5dbf8d5d15090667f08a4a1a782b96a9836244ca227144ac5e2179a1b5859`。GP中位数1.1765秒、总时间3395.004秒；与第40批共享763条路径、新增261条不同路径。审计快照认证8065164、连续前缀7843498，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.752 主搜索第二十六批复核索引
 
@@ -17309,7 +16443,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `17c6eba726c927d394cb1aad5678804fce85b50c4030ba89dd54cf55b3a0008f`，审计后的清单SHA-256为 `22d7269cd59a3c307c8f0e22da29f07f0f5f6e1cae8a67d7a0f0a4df8012e7b0`。GP中位数1.4825秒、总时间4221.247秒；审计快照认证8068304、连续前缀7843498，非立方好数23个、26组见证、冲突0。本批与第二十五批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.753 中段第四十二批复核索引
 
 第四十二批沿用第8.726节的中段标准验收命令，调度PID2995895、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/mid_noinvert_v75_fortysecond1024_lookup_batch_production_verification.json`。验收SHA-256为 `c4cf237b372f21a63df3a3a00ef0283850e942ec907131961ae37effcf5e2a60`，有3组替换、认证净增量0，零拒绝、零冲突。
@@ -17317,7 +16450,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_fortysecond1024_lookup_batch_independent_audit.json`，本次参数使用 `--task Bash_307_cccd5711 --wall-seconds 56.685 --scheduler-pid 2995895 --manifest-sha256 22d7269cd59a3c307c8f0e22da29f07f0f5f6e1cae8a67d7a0f0a4df8012e7b0 --manifest-prefix mid_noinvert_v75_fortysecond`，并传入上述验收哈希。审计前的清单哈希只对应本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `8d71e8b015a357a8464df130e1afe667aac1a27d447013d8a8ef731d9b0d0126`，审计后的清单SHA-256为 `bd6e82c79c98f555909dcaf54c7e3d2989cd03161b32ef522e2432444992a8a5`。GP中位数1.1835秒、总时间3247.697秒；与第41批共享890条路径、新增134条不同路径。审计快照认证8071123、连续前缀7843498，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.754 主搜索第二十七批复核索引
 
@@ -17327,7 +16459,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `5636e7b60990d16160ebc3474dab14ea539639c0aa280fc47549f5e8af06cba5`，审计后的清单SHA-256为 `307811e0f127540ffba8c84a8ade111691d72dfc6af2713fb5acd43a1d868e0e`。GP中位数1.465秒、总时间4385.183秒；审计快照认证8075049、连续前缀7843498，非立方好数23个、26组见证、冲突0。本批与第二十六批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.755 中段第四十三批复核索引
 
 第四十三批沿用第8.726节的中段标准验收命令，调度PID2995895、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/mid_noinvert_v75_fortythird1024_lookup_batch_production_verification.json`。验收SHA-256为 `00aa7e3475f332ddeb8ca13dc1aec2d1ac71a6778c9917620931ac678519766f`，有1组替换、认证净增量0，零拒绝、零冲突。
@@ -17335,7 +16466,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_fortythird1024_lookup_batch_independent_audit.json`，本次参数使用 `--task Bash_344_4d452aac --wall-seconds 84.702 --scheduler-pid 2995895 --manifest-sha256 307811e0f127540ffba8c84a8ade111691d72dfc6af2713fb5acd43a1d868e0e --manifest-prefix mid_noinvert_v75_fortythird`，并传入上述验收哈希。审计前的清单哈希只对应本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `0cef5b0fe9cd5d96ad53223df3efaf56d2c6d64124dca3017c9f0e4c352b0ef0`，审计后的清单SHA-256为 `80a662b72e034446fea0fed10107388faa85e49db36a96b551ef0b345337af5f`。GP中位数1.210秒、总时间3230.183秒；与第42批共享863条路径、新增161条不同路径。审计快照认证8079249、连续前缀7843498，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.756 主搜索第二十八批复核索引
 
@@ -17345,7 +16475,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `f9fe1413b3401f4fd861a93086b6aa801044285f2a06e68a3b1a7854ad45bba0`，审计后的清单SHA-256为 `b8ca5f9752057ba51f85af5bf7900ce661ef4db930c34bfce97909c0bdcc80e4`。GP中位数1.4055秒、总时间4098.831秒；审计快照认证8081642、连续前缀7843498，非立方好数23个、26组见证、冲突0。本批与第二十七批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.757 中段第四十四批复核索引
 
 第四十四批沿用第8.726节的中段标准验收命令，调度PID2995895、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/mid_noinvert_v75_fortyfourth1024_lookup_batch_production_verification.json`。验收SHA-256为 `003e0c3985e41629f6f11934aae5c5d8992a7b34e2241b7ae66bffd29acde1e0`，有3组替换、认证净增量0，零拒绝、零冲突。
@@ -17353,7 +16482,6 @@ NMIN=7819837 NMAX=7819837 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_fortyfourth1024_lookup_batch_independent_audit.json`，本次参数使用 `--task Bash_362_27ad47d7 --wall-seconds 109.574 --scheduler-pid 2995895 --manifest-sha256 b8ca5f9752057ba51f85af5bf7900ce661ef4db930c34bfce97909c0bdcc80e4 --manifest-prefix mid_noinvert_v75_fortyfourth`，并传入上述验收哈希。审计前的清单哈希只对应本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `e7eabd8d7f0686c276abf806442ec784555f6bb987b28abba4a5a10388c08f2c`，审计后的清单SHA-256为 `7acbf474cc865d847ee625f599e8491fbffb140bae7f1b8b82ac01a200bd22d0`。GP中位数1.2695秒、总时间3214.268秒；与第43批共享813条路径、新增211条不同路径。审计快照认证8083800、连续前缀7859882，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.758 前缀缺口7843499的延长8192精度复现
 
@@ -17371,7 +16499,6 @@ NMIN=7843499 NMAX=7843499 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计 `work/prefix_gap_7843499_independent_audit.json` 的SHA-256为 `0934f6308173d429e069eaebfc31669c6c5ebcd61f5290aaa562e53641115c01`，快照认证8085240、连续前缀7859882、非立方好数23个、26组见证、冲突0。Sage取消记录为 `work/prefix_gap_7843499_sage_gens_retry2_cancellation.json`，SHA-256为 `998f833a6e0c9330e6c639f888e1b88c437f7922a8c638c74e1822ef5c875308`；中断输出不得用于分类。
 
-
 ### 8.759 有效重复修复的完整回归命令与采用
 
 第一次全回归使用3300秒外层上限，超时结果保存在 `work/revalidated_duplicate_regression_result.json`，不得当作通过证据。第二次不删减测试，命令为：
@@ -17388,7 +16515,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 
 采用复核逐项确认回归结果、源码、日志及 `certificates/pari_regression.json` 一致，并检查新增测试记录为 `count=1024`、`valid_duplicates=1`、`unchanged_skips=1023`、`invalid_variants_rejected=5`。采用报告 `work/revalidated_duplicate_regression_adoption.json` 的SHA-256为 `be2993f36ccefddd6e433a3694ad7ff23645c4c063fa0e96dabf26c1a6e98272`。当前审计器源码SHA-256为 `77d62ceb404f414904cdf5f4d38cecc13a20a814fbfc4d5e026b8db6bde21991`，回归源码SHA-256为 `332bbd991755574157583da91e3d33e1a0ba00f368b409d25a5566497e976e71`。
 
-
 ### 8.760 主搜索第二十九批复核索引
 
 第二十九批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_twentyninth1024_production_verification.json`。验收SHA-256为 `2c55aeefc22b6199faad1062fbdf3428a222f9d93bf3ee94fd6c5aa3b9ab5634`，新增218个认证、去重806份，无替换、拒绝或冲突。
@@ -17396,7 +16522,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twentyninth1024_independent_audit.json`，本次参数为 `--task Bash_383_dad97e66 --wall-seconds 124.414 --scheduler-pid 3996066 --manifest-sha256 7acbf474cc865d847ee625f599e8491fbffb140bae7f1b8b82ac01a200bd22d0 --manifest-prefix main_v75_resume_sync_recovery1_twentyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `858affbc149774f6479ebb7c7993ac6750781cb7a9dda62ab0fdeb72e057f556`，审计后的清单SHA-256为 `742b81a7ae1834869c061bf0bc690d27e3390209162e2a3cfcf2884f549fd132`。GP中位数1.4505秒、总时间4107.381秒；审计快照认证8090062、连续前缀7859882，非立方好数23个、26组见证、冲突0。本批与第二十八批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.761 中段第四十五批复核索引
 
@@ -17406,7 +16531,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 
 独立审计SHA-256为 `85a6e3aa5d9c0cff399403581e76b8cb09e0aca84fae2fb46af3f953340efd77`，审计后的清单SHA-256为 `7c6f5fcc0c105450b39a6ef50921f7fe9f46a141b2ec4a5000ece36fb6eb5b55`。GP中位数1.246秒、总时间3152.962秒；与第44批共享721条路径、新增303条不同路径。审计快照认证8093203、连续前缀7859882，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.762 主搜索第三十批复核索引
 
 第三十批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_thirtieth1024_production_verification.json`。验收SHA-256为 `54a274f42e6fbb07966cb7ae65f7b4f593e1de7c344e55131896c4fc0c7f24b4`，新增44个认证、去重980份，无替换、拒绝或冲突。
@@ -17414,7 +16538,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_thirtieth1024_independent_audit.json`，本次参数为 `--task Bash_401_b799e8d8 --wall-seconds 233.462 --scheduler-pid 3996066 --manifest-sha256 7c6f5fcc0c105450b39a6ef50921f7fe9f46a141b2ec4a5000ece36fb6eb5b55 --manifest-prefix main_v75_resume_sync_recovery1_thirtieth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `17bb58d16db301a139c187830d353201ad56553e88bc8faeff05164cc4517b6d`，审计后的清单SHA-256为 `1e8a3fb0958cd2c99943a40c162df427925fc1e26ef44cf4798eb1567781dec0`。GP中位数1.456秒、总时间3782.734秒；审计快照认证8095813、连续前缀7859882，非立方好数23个、26组见证、冲突0。本批与第二十九批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.763 中段第四十六批复核索引
 
@@ -17424,7 +16547,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 
 独立审计SHA-256为 `6d7b79f29a81c66fe50aba08df8de56261e9cbe3a1b73fdea33f7b4ad7448550`，审计后的清单SHA-256为 `7933b1b2ba0cb3032e80b036fe38e3573d37e4f61ba3e8ff5ea7b1bfbf86a992`。GP中位数1.274秒、总时间3285.859秒；与第45批共享856条路径、新增168条不同路径。审计快照认证8098128、连续前缀7859882，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.764 主搜索第三十一批复核索引
 
 第三十一批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_thirtyfirst1024_production_verification.json`。验收SHA-256为 `a85536c523738b76c14a0c2a3cb3869d049c6df962dc489c14c28200b1b6a65a`，新增146个认证、去重878份，无替换、拒绝或冲突。
@@ -17432,7 +16554,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_thirtyfirst1024_independent_audit.json`，本次参数为 `--task Bash_419_6d7a857a --wall-seconds 54.658 --scheduler-pid 3996066 --manifest-sha256 7933b1b2ba0cb3032e80b036fe38e3573d37e4f61ba3e8ff5ea7b1bfbf86a992 --manifest-prefix main_v75_resume_sync_recovery1_thirtyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `41dec9845ddbfb3004ffdb2bda7ca2e1c72b24e238f2d3e308da56f9df465b34`，审计后的清单SHA-256为 `f583fa289c16b3b9030b8d645fb3318193bf29eefe6aeab65508b416ce31db2c`。GP中位数1.285秒、总时间4384.555秒；审计快照认证8100329、连续前缀7859882，非立方好数23个、26组见证、冲突0。本批与第三十批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.765 中段第四十七批复核索引
 
@@ -17442,7 +16563,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 
 独立审计SHA-256为 `e6ed62fcc9f39ae21b600989b4e2b6a3081eb35fbca24f645d9106874e0e2b43`，审计后的清单SHA-256为 `9b238240f59c9be52284f0a60a18c2a6f1673884d6742a8d3509d12160c4472d`。GP中位数1.2675秒、总时间3289.872秒；与第46批共享904条路径、新增120条不同路径。审计快照认证8103088、连续前缀7859882，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.766 主搜索第三十二批复核索引
 
 第三十二批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_thirtysecond1024_production_verification.json`。验收SHA-256为 `4cfeb4b65c0960d3a8918a4b2ff7ed8dc3e8e90a8eee2e51dea5cfefaa2ca37e`，新增166个认证、去重858份，无替换、拒绝或冲突。
@@ -17450,7 +16570,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_thirtysecond1024_independent_audit.json`，本次参数为 `--task Bash_437_2d2b4bde --wall-seconds 155.060 --scheduler-pid 3996066 --manifest-sha256 9b238240f59c9be52284f0a60a18c2a6f1673884d6742a8d3509d12160c4472d --manifest-prefix main_v75_resume_sync_recovery1_thirtysecond`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `f2de0c6d538bbafabea74d498aef0470ba6e2c7a39309428163b73da8bcf0214`，审计后的清单SHA-256为 `666b30c8344389b6c5599285eb7b4964717586f175a88f547ca89beccacfa709`。GP中位数1.3975秒、总时间4137.586秒；审计快照认证8106478、连续前缀7859882，非立方好数23个、26组见证、冲突0。本批与第三十一批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.767 中段第四十八批复核索引
 
@@ -17460,7 +16579,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 
 独立审计SHA-256为 `2ed573f69c6ba6d8a501157e061c47c9be517fe4e9b3a17d0a7ead299695f4fd`，审计后的清单SHA-256为 `393012b78fb48fab2455c900ecd5b57e04cede3f831c28b1a88e046c438c9d1c`。GP中位数1.2415秒、总时间3575.071秒；与第47批共享823条路径、新增201条不同路径。审计快照认证8109952、连续前缀7859882，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.768 主搜索第三十三批复核索引
 
 第三十三批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_thirtythird1024_production_verification.json`。验收SHA-256为 `4501b2acf43e6c4c9071b6e3a446f9b68f84f44a3b18770d248ef64ae2acd39b`，新增392个认证、去重632份，无替换、拒绝或冲突。
@@ -17468,7 +16586,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_thirtythird1024_independent_audit.json`，本次参数为 `--task Bash_455_30be7a41 --wall-seconds 57.258 --scheduler-pid 3996066 --manifest-sha256 393012b78fb48fab2455c900ecd5b57e04cede3f831c28b1a88e046c438c9d1c --manifest-prefix main_v75_resume_sync_recovery1_thirtythird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `7268412d4512aba04605148d5f54e20d956037b063b62d07f23e5e00415f7685`，审计后的清单SHA-256为 `01c838f0d2225d86ec0e8ce09761bbf31d117d571f0b550560f43894b3dbf0a3`。GP中位数1.370秒、总时间4254.099秒；审计快照认证8112741、连续前缀7859882，非立方好数23个、26组见证、冲突0。本批与第三十二批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.769 中段第四十九批复核索引
 
@@ -17478,7 +16595,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 
 独立审计SHA-256为 `b626d142dfa9a0fee0a5883524c861e2fe8ae8bbb20c16c9a4e5a59bf296f84f`，审计后的清单SHA-256为 `557ee204c06d7cd6f3196a5a2f6191b8568575592bb723933944df172614c568`。GP中位数1.198秒、总时间3742.212秒；与第48批共享876条路径、新增148条不同路径。审计快照认证8115593、连续前缀7859882，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.770 主搜索第三十四批复核索引
 
 第三十四批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_thirtyfourth1024_production_verification.json`。验收SHA-256为 `d73f7bb6ebc1c1bd94c474f7da65acaf8ea05e12582ad11b7fa48e87b490e76a`，新增594个认证、去重430份，无替换、拒绝或冲突。
@@ -17486,7 +16602,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_thirtyfourth1024_independent_audit.json`，本次参数为 `--task Bash_473_e1388855 --wall-seconds 57.122 --scheduler-pid 3996066 --manifest-sha256 557ee204c06d7cd6f3196a5a2f6191b8568575592bb723933944df172614c568 --manifest-prefix main_v75_resume_sync_recovery1_thirtyfourth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `89c6f94ea95750b3401d6074743d3ed2d181aa197185152c000f28918947b427`，审计后的清单SHA-256为 `526e6152e18cdfdbaa37d1b68335e491d8ce03622d38267c811276b490a0e7c9`。GP中位数1.521秒、总时间4418.922秒；审计快照认证8117996、连续前缀7859882，非立方好数23个、26组见证、冲突0。本批与第三十三批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.771 中段第五十批复核索引
 
@@ -17496,7 +16611,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 
 独立审计SHA-256为 `50975de15b0cff58413d2abcf6886bcde8ce066f62593c6e93706765c7b44392`，审计后的清单SHA-256为 `745a819f402ab9b9172d62fa8f964b5373c0e6e8050f3fa1328ebeb7f8dfe5d0`。GP中位数1.1855秒、总时间3711.222秒；与第49批共享805条路径、新增219条不同路径。审计快照认证8120576、连续前缀7859882，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.772 主搜索第三十五批复核索引
 
 第三十五批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_thirtyfifth1024_production_verification.json`。验收SHA-256为 `85178b7921257ac833db2178a599ff7331af36b871444ddca5f1465fe8716bbd`，新增529个认证、去重495份，无替换、拒绝或冲突。
@@ -17504,7 +16618,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_thirtyfifth1024_independent_audit.json`，本次参数为 `--task Bash_491_bef0872f --wall-seconds 57.997 --scheduler-pid 3996066 --manifest-sha256 745a819f402ab9b9172d62fa8f964b5373c0e6e8050f3fa1328ebeb7f8dfe5d0 --manifest-prefix main_v75_resume_sync_recovery1_thirtyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `e02e91fcb83f673bd9e7eb746a2bfb2b50e815e0947f65f912447a7857a764f5`，审计后的清单SHA-256为 `e855f78b7fe3091dae94e54a82a4aebdda7b17abf8898beca789f8e46991da2f`。GP中位数1.2745秒、总时间4056.518秒；审计快照认证8123381、连续前缀7859882，非立方好数23个、26组见证、冲突0。本批与第三十四批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.773 中段第五十一批复核索引
 
@@ -17514,7 +16627,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 
 独立审计SHA-256为 `3b8b920892e047a13f3ca1e8b4294d22ed454c9f25dd4b27e0e877e04cdb13a9`，审计后的清单SHA-256为 `7af6d65630e25b8f31cd2b0b8f6a0a3792845ef63aa651d9d99fabd295ebd2b7`。GP中位数1.309秒、总时间3624.393秒；与第50批共享817条路径、新增207条不同路径。审计快照认证8126480、连续前缀7859882，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.774 主搜索第三十六批复核索引
 
 第三十六批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_thirtysixth1024_production_verification.json`。验收SHA-256为 `bd87ceeb5eb98aebb4fc2bbe383c59e433458d602cd9503ce7687a1812816009`，新增328个认证、去重696份，无替换、拒绝或冲突。
@@ -17522,7 +16634,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_thirtysixth1024_independent_audit.json`，本次参数为 `--task Bash_509_ddc25660 --wall-seconds 236.856 --scheduler-pid 3996066 --manifest-sha256 7af6d65630e25b8f31cd2b0b8f6a0a3792845ef63aa651d9d99fabd295ebd2b7 --manifest-prefix main_v75_resume_sync_recovery1_thirtysixth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `d20ef318cabc3712d246bdb6548f09dfdf75449708ce18582eca473bf4c12087`，审计后的清单SHA-256为 `0b476e32d334b7bd41718924b5d5adb2ab4949099ce063335eabf089d0f03b20`。GP中位数1.353秒、总时间3876.971秒；审计快照认证8129243、连续前缀7859882，非立方好数23个、26组见证、冲突0。本批与第三十五批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.775 中段第五十二批复核索引
 
@@ -17532,7 +16643,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 
 独立审计SHA-256为 `6cac1ac1bcce335d36dae513cd2a269eb979bc834d0f32d2eb91c815bac294fd`，审计后的清单SHA-256为 `67c3cf3d696600f82dc7205882e67147dba31fb48c31ff32652efad5f6e69d4c`。GP中位数1.3125秒、总时间3389.633秒；与第51批共享833条路径、新增191条不同路径。审计快照认证8132803、连续前缀7859882，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.776 主搜索第三十七批复核索引
 
 第三十七批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_thirtyseventh1024_production_verification.json`。验收SHA-256为 `c923f6ac2a6115e337fe73c269499f12810699a71a90f02f15375bc4d44b7f97`，新增248个认证、去重776份，无替换、拒绝或冲突。任务 `bash-b9jib92m` 在346.606秒完成，前台转后台只改变等待方式，不影响证明内容。
@@ -17540,7 +16650,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_thirtyseventh1024_independent_audit.json`，本次参数为 `--task bash-b9jib92m --wall-seconds 346.606 --scheduler-pid 3996066 --manifest-sha256 67c3cf3d696600f82dc7205882e67147dba31fb48c31ff32652efad5f6e69d4c --manifest-prefix main_v75_resume_sync_recovery1_thirtyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `5174e5bbef19a22031faa388807509237ec791903e678710c25c20544d2d67f3`，审计后的清单SHA-256为 `bca25315661b4cc3b5e421679d005c6c1735ddbbf75be3e95b2c855cde1ec97a`。GP中位数1.3915秒、总时间3692.116秒；审计快照认证8137155、连续前缀7859882，非立方好数23个、26组见证、冲突0。本批与第三十六批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.777 中段第五十三批复核索引
 
@@ -17550,7 +16659,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 
 独立审计SHA-256为 `5784d94ecda115326fa3a831551c546c19d691025dbe2acc8840ce7d3312f70f`，审计后的清单SHA-256为 `ae8f09959ac10f5cfa8852d4aef992c4866cb47a1edcddb14d307a31df75389e`。GP中位数1.397秒、总时间3236.552秒；与第52批共享772条路径、新增252条不同路径。审计快照认证8140107、连续前缀7859882，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.778 主搜索第三十八批复核索引
 
 第三十八批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_thirtyeighth1024_production_verification.json`。验收SHA-256为 `5949515a52bc2f4b7496d261a4769913b33739b23ef65e68942ed6f7749a52d7`，新增1024个认证、去重0份，无替换、拒绝或冲突。
@@ -17558,7 +16666,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_thirtyeighth1024_independent_audit.json`，本次参数为 `--task Bash_554_dff09b3d --wall-seconds 167.049 --scheduler-pid 3996066 --manifest-sha256 ae8f09959ac10f5cfa8852d4aef992c4866cb47a1edcddb14d307a31df75389e --manifest-prefix main_v75_resume_sync_recovery1_thirtyeighth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `c8cc1f119254e4692d083a4680f65d3833dc2612173c721164baedc293de42e0`，审计后的清单SHA-256为 `2d8aa15156f4627a8d47e794bab91e7001220a504092d3323de9cf772e3bde55`。GP中位数1.393秒、总时间3935.075秒；审计快照认证8141279、连续前缀7859882，非立方好数23个、26组见证、冲突0。本批与第三十七批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.779 中段第五十四批复核索引
 
@@ -17568,7 +16675,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 
 独立审计SHA-256为 `8bbb0f8612e2346ccaeda948e54d944001130e6e70ed48ee6cb6b6dfee8f68a8`，审计后的清单SHA-256为 `3c87b0524ac56e8478bd5271829fac30f41c60025c01f6af332db98161178422`。GP中位数1.333秒、总时间3013.261秒；与第53批共享851条路径、新增173条不同路径。审计快照认证8141303、连续前缀7859882，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.780 主搜索第三十九批复核索引
 
 第三十九批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_thirtyninth1024_production_verification.json`。验收SHA-256为 `8e3d9553301391c834ecbd7fc6353ff1ec1fc84513995926b5166a1cf8c7662e`，新增1024个认证、去重0份，无替换、拒绝或冲突。
@@ -17576,7 +16682,6 @@ python3 -u experiments/run_frontier_full_regression.py --version v75 --timeout 7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_thirtyninth1024_independent_audit.json`，本次参数为 `--task Bash_572_eb3478be --wall-seconds 57.478 --scheduler-pid 3996066 --manifest-sha256 3c87b0524ac56e8478bd5271829fac30f41c60025c01f6af332db98161178422 --manifest-prefix main_v75_resume_sync_recovery1_thirtyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `611fb0f2d11bb250ec4e72b5c9f7a370bb8a47eec89829cc6e20e70b90925227`，审计后的清单SHA-256为 `b9483daa38cec46a85617349d173c58da975567d0a5ef63d7e0e16c8120f6754`。GP中位数1.499秒、总时间4069.471秒；审计快照认证8148252、连续前缀7930158，非立方好数23个、26组见证、冲突0。本批与第三十八批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.781 前缀缺口7859883的8192精度复现
 
@@ -17594,7 +16699,6 @@ NMIN=7859883 NMAX=7859883 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 原始报告 `work/prefix_gap_7859883_crt8192.json` 的SHA-256为 `ad6fe12402fa582926dbaeeef7c8d419c094e07b9b4245e3aaa03e904158427f`，独立审计 `work/prefix_gap_7859883_independent_audit.json` 的SHA-256为 `12ea8d42f97b4585b348b0c6b729ac6cb77a7d09ca79664de514c05e84ce1570`。曲线恢复报告 `work/prefix_gap_7859883_rank_point_recovery.json` 的SHA-256为 `9a133c4c8c70ed075a1bd3aaad9f31d8e633ef2946f4d807dda805c91604ec18`，只记录未决历史，不能用于分类。审计快照认证8149644、连续前缀7930158，千万全区间仍未完成。
 
-
 ### 8.782 中段第五十五批复核索引
 
 第五十五批沿用第8.726节的中段标准验收命令，调度PID2995895、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/mid_noinvert_v75_fiftyfifth1024_lookup_batch_production_verification.json`。验收SHA-256为 `e661452ea75bfd88095c28391b0a13a7055daa153543ce5ce77d06e379be4bce`，有2组替换、认证净增量0，零拒绝、零冲突。
@@ -17602,7 +16706,6 @@ NMIN=7859883 NMAX=7859883 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_fiftyfifth1024_lookup_batch_independent_audit.json`，本次参数使用 `--task Bash_587_51a9fc5b --wall-seconds 69.035 --scheduler-pid 2995895 --manifest-sha256 b9483daa38cec46a85617349d173c58da975567d0a5ef63d7e0e16c8120f6754 --manifest-prefix mid_noinvert_v75_fiftyfifth`，并传入上述验收哈希。审计前的清单哈希只对应本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `e373379036be7c2a96e5a64833ae62c7d22f3f1841a7c7db7cfca2b9bd961299`，审计后的清单SHA-256为 `b0523235dc24b8075b406d51e78f6eca8118d7c2ffc587dc6657fe3baf17ae9c`。GP中位数1.2695秒、总时间2981.730秒；与第54批共享768条路径、新增256条不同路径。审计快照认证8152243、连续前缀7930158，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.783 主搜索第四十批复核索引
 
@@ -17612,7 +16715,6 @@ NMIN=7859883 NMAX=7859883 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `0fe9ee0890153398064e6430eb35d392162064f103d402b03108ca896d02e4fd`，审计后的清单SHA-256为 `867be2e0b2a2d68c7b31285aaf3b2b08bed39c3edaeb59612a38fcefa1ec20e3`。GP中位数1.3895秒、总时间4565.107秒；审计快照认证8154727、连续前缀7930158，非立方好数23个、26组见证、冲突0。本批与第三十九批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.784 中段第五十六批复核索引
 
 第五十六批沿用第8.726节的中段标准验收命令，调度PID2995895、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/mid_noinvert_v75_fiftysixth1024_lookup_batch_production_verification.json`。验收SHA-256为 `58ec3971ef5ad2016e7fa6655346371204db3827c39fad8ad04c5a555c016bd2`，新增12个认证、去重1012份，无替换、拒绝或冲突。
@@ -17620,7 +16722,6 @@ NMIN=7859883 NMAX=7859883 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_fiftysixth1024_lookup_batch_independent_audit.json`，本次参数使用 `--task Bash_605_f071e435 --wall-seconds 61.261 --scheduler-pid 2995895 --manifest-sha256 867be2e0b2a2d68c7b31285aaf3b2b08bed39c3edaeb59612a38fcefa1ec20e3 --manifest-prefix mid_noinvert_v75_fiftysixth`，并传入上述验收哈希。审计前的清单哈希只对应本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `c2809a415b07229f37c6563af8b70c8de584de8d9694667c9417419acbb4366e`，审计后的清单SHA-256为 `39d879800d0f64592b9a91360d0612ae5942d574afe6b2ab5f7da61a61c6a25a`。GP中位数1.214秒、总时间3198.111秒；与第55批共享836条路径、新增188条不同路径。审计快照认证8157365、连续前缀7930158，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.785 主搜索第四十一批复核索引
 
@@ -17630,7 +16731,6 @@ NMIN=7859883 NMAX=7859883 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `2a51a6d36d38a932700a6bc2db90e9424b54c65a6bb25cbbd992477c36fd4a0f`，审计后的清单SHA-256为 `34d62d46009bc5a6c9cb3040989ce0274ee528fc7654db89b081c168e60c1ac4`。GP中位数1.350秒、总时间3996.368秒；审计快照认证8160077、连续前缀7930158，非立方好数23个、26组见证、冲突0。本批与第四十批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.786 中段第五十七批复核索引
 
 第五十七批沿用第8.726节的中段标准验收命令，调度PID2995895、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/mid_noinvert_v75_fiftyseventh1024_lookup_batch_production_verification.json`。验收SHA-256为 `293dce148f61cfbea070ba97cec44f7a264a1f1a8c2611c3b0717340e565321b`，新增8个认证、去重1016份，无替换、拒绝或冲突。
@@ -17638,7 +16738,6 @@ NMIN=7859883 NMAX=7859883 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_fiftyseventh1024_lookup_batch_independent_audit.json`，本次参数使用 `--task Bash_623_bc3f4ceb --wall-seconds 72.805 --scheduler-pid 2995895 --manifest-sha256 34d62d46009bc5a6c9cb3040989ce0274ee528fc7654db89b081c168e60c1ac4 --manifest-prefix mid_noinvert_v75_fiftyseventh`，并传入上述验收哈希。审计前的清单哈希只对应本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `bec9446b94daa5b477b747557d4b237931fec73eeac437cebdee834f03d1e223`，审计后的清单SHA-256为 `b53cc0332b39b869fcb4e5d6b8240df62872e8e6ee6a0e4dc59d1ded9b5e47c2`。GP中位数1.205秒、总时间3569.187秒；与第56批共享771条路径、新增253条不同路径。审计快照认证8162435、连续前缀7930158，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.787 主搜索第四十二批复核索引
 
@@ -17648,7 +16747,6 @@ NMIN=7859883 NMAX=7859883 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `c7b3cad0b309aad223e322678f174ed49ddfd7c742766ec0ba72c04ac1649af4`，审计后的清单SHA-256为 `3fc38179710e3182280125145bf241233e3fd81768b1037338e655d559ace577`。GP中位数1.458秒、总时间4327.030秒；审计快照认证8165177、连续前缀7930158，非立方好数23个、26组见证、冲突0。本批与第四十一批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.788 中段第五十八批复核索引
 
 第五十八批沿用第8.726节的中段标准验收命令，调度PID2995895、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/mid_noinvert_v75_fiftyeighth1024_lookup_batch_production_verification.json`。验收SHA-256为 `fe99797ba9e0e57615ee4147fef1ebe0a84377d0007628aeb526b9eb8fe6cf44`，新增5个认证、去重1019份，无替换、拒绝或冲突。
@@ -17657,7 +16755,6 @@ NMIN=7859883 NMAX=7859883 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `d5236d59d1920d7e942b446d4dd1339a514512226bd1be585ae2d9a76a2fc4d1`，审计后的清单SHA-256为 `72536662a6eefe2de209b139526f4eb80237098cce9165b18703c65f637c063d`。GP中位数1.2565秒、总时间3804.085秒；与第57批共享749条路径、新增275条不同路径。审计快照认证8168082、连续前缀7930158，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.789 中段第五十八批复核索引
 
 第五十八批沿用第8.726节的中段标准验收命令，调度PID2995895、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/mid_noinvert_v75_fiftyeighth1024_lookup_batch_production_verification.json`。验收SHA-256为 `fe99797ba9e0e57615ee4147fef1ebe0a84377d0007628aeb526b9eb8fe6cf44`，新增5个认证、去重1019份，无替换、拒绝或冲突。
@@ -17665,7 +16762,6 @@ NMIN=7859883 NMAX=7859883 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_fiftyeighth1024_lookup_batch_independent_audit.json`，本次参数使用 `--task Bash_641_3a0c5f9a --wall-seconds 70.018 --scheduler-pid 2995895 --manifest-sha256 3fc38179710e3182280125145bf241233e3fd81768b1037338e655d559ace577 --manifest-prefix mid_noinvert_v75_fiftyeighth`，并传入上述验收哈希。审计前的清单哈希只对应本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `d5236d59d1920d7e942b446d4dd1339a514512226bd1be585ae2d9a76a2fc4d1`，审计后的清单SHA-256为 `72536662a6eefe2de209b139526f4eb80237098cce9165b18703c65f637c063d`。GP中位数1.2565秒、总时间3804.085秒；与第57批共享749条路径、新增275条不同路径。审计快照认证8168082、连续前缀7930158，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.790 中段外层超时后的恢复命令
 
@@ -17700,7 +16796,6 @@ python3 -u experiments/watch_search_certified_duplicates.py \
 
 观察器PID323727。恢复过程未改变求解器源码，未把中断输出当作坏数证明；外层任务改用长期运行方式，避免再次受面板一天上限影响。
 
-
 ### 8.791 主搜索第四十三批复核索引
 
 第四十三批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_fortythird1024_production_verification.json`。验收SHA-256为 `03b525d829bb904b5dfc7727620bb372330ece98c28c47dd70ee5624432c0392`，新增315个认证、去重709份，无替换、拒绝或冲突。
@@ -17708,7 +16803,6 @@ python3 -u experiments/watch_search_certified_duplicates.py \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_fortythird1024_independent_audit.json`，本次参数为 `--task Bash_673_7ad34a1a --wall-seconds 194.246 --scheduler-pid 3996066 --manifest-sha256 72536662a6eefe2de209b139526f4eb80237098cce9165b18703c65f637c063d --manifest-prefix main_v75_resume_sync_recovery1_fortythird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `5451d9f8b8c7f37a461cb2cbed3383d33a4fab1d04d1fdb6e112233f8095f1f9`，审计后的清单SHA-256为 `ac4e745cac6c4425c25ba0324812d26d9115e9cd6d60c557f5ec971002242cd7`。GP中位数1.2465秒、总时间4163.879秒；审计快照认证8176523、连续前缀7930158，非立方好数23个、26组见证、冲突0。本批与第四十二批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.792 主搜索第四十四批复核索引
 
@@ -17718,7 +16812,6 @@ python3 -u experiments/watch_search_certified_duplicates.py \
 
 独立审计SHA-256为 `8ae31390244c9d9175adfd97a232f745531b3a7ea3bc9d08e5580518eb4b0d90`，审计后的清单SHA-256为 `4cdc76de271fd988321cf9e2bdbefb30426346626911d5dbb06ab26379241b50`。GP中位数1.282秒、总时间4294.858秒；审计快照认证8181249、连续前缀7930158，非立方好数23个、26组见证、冲突0。本批与第四十三批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.793 主搜索第四十五批复核索引
 
 第四十五批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_fortyfifth1024_production_verification.json`。验收SHA-256为 `2d7359e309e40ef92bfb43eeba8d01f4c6d159dd4fd053c1abecfed705428d70`，新增969个认证、去重55份，无替换、拒绝或冲突。
@@ -17726,7 +16819,6 @@ python3 -u experiments/watch_search_certified_duplicates.py \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_fortyfifth1024_independent_audit.json`，本次参数为 `--task Bash_694_fa42fcb7 --wall-seconds 222.292 --scheduler-pid 3996066 --manifest-sha256 4cdc76de271fd988321cf9e2bdbefb30426346626911d5dbb06ab26379241b50 --manifest-prefix main_v75_resume_sync_recovery1_fortyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `21d6da7c201cc1cc37e6b3375ba3f7ad0962f73526f2ef658f88043a3fab1097`，审计后的清单SHA-256为 `46d497361e24fa962f0c93ae3770ba3f6c301dd6c776b95fbefcba22abe35937`。GP中位数1.384秒、总时间3893.640秒；审计快照认证8182417、连续前缀7930158，非立方好数23个、26组见证、冲突0。本批与第四十四批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.794 主搜索第四十六批复核索引
 
@@ -17736,7 +16828,6 @@ python3 -u experiments/watch_search_certified_duplicates.py \
 
 独立审计SHA-256为 `2dc395368a718480ee5ee02e2faba61c9ec445dde7af681de6c6172be56c7951`，审计后的清单SHA-256为 `88029ca0e087199603b4f06df808a93e0f1e95f73aa73bb34175f67049ce8f99`。GP中位数1.471秒、总时间4427.078秒；审计快照认证8183526、连续前缀7930158，非立方好数23个、26组见证、冲突0。本批与第四十五批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.795 主搜索第四十七批复核索引
 
 第四十七批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_fortyseventh1024_production_verification.json`。验收SHA-256为 `d1f89cc5d9dd72af999b912709b098dd9e09c69fc19e2dc554ecc6ca894a24f3`，新增1024个认证、去重0份，无替换、拒绝或冲突。任务 `bash-85h8mpro` 在335.099秒完成。
@@ -17744,7 +16835,6 @@ python3 -u experiments/watch_search_certified_duplicates.py \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_fortyseventh1024_independent_audit.json`，本次参数为 `--task bash-85h8mpro --wall-seconds 335.099 --scheduler-pid 3996066 --manifest-sha256 88029ca0e087199603b4f06df808a93e0f1e95f73aa73bb34175f67049ce8f99 --manifest-prefix main_v75_resume_sync_recovery1_fortyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `49ddc49048e6af9013d0670feeb4c89502ba09fdb2caa7a530219c1c784ee07f`，审计后的清单SHA-256为 `0be67a03d26b3f5e6e095b571a77785373c688575138f9e864bbb3a96149f754`。GP中位数1.4565秒、总时间4166.710秒；审计快照认证8184623、连续前缀7930158，非立方好数23个、26组见证、冲突0。本批与第四十六批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.796 主搜索第四十八批复核索引
 
@@ -17754,7 +16844,6 @@ python3 -u experiments/watch_search_certified_duplicates.py \
 
 独立审计SHA-256为 `334629e6fd3163ccddb17c52732639a7b9332f49df1b277bee32a54e3c11d794`，审计后的清单SHA-256为 `c4befde62ece4f9f4a555bf6e9aa4cc50c7911900f9dc2ef8cb9f749ea6df6fb`。GP中位数1.524秒、总时间4280.843秒；审计快照认证8185695、连续前缀7930158，非立方好数23个、26组见证、冲突0。本批与第四十七批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.797 主搜索第四十九批复核索引
 
 第四十九批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_fortyninth1024_production_verification.json`。验收SHA-256为 `8af358ff8a5df562a6ab4e6c45bc0f8cfc44b8c183426f8d0c69b3a061aa93d5`，新增1024个认证、去重0份，无替换、拒绝或冲突。
@@ -17762,7 +16851,6 @@ python3 -u experiments/watch_search_certified_duplicates.py \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_fortyninth1024_independent_audit.json`，本次参数为 `--task Bash_736_b98e1b8a --wall-seconds 255.035 --scheduler-pid 3996066 --manifest-sha256 c4befde62ece4f9f4a555bf6e9aa4cc50c7911900f9dc2ef8cb9f749ea6df6fb --manifest-prefix main_v75_resume_sync_recovery1_fortyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `b7f108630783e886f2509cbd4b4a8337e6e23bfd01c61b1230cf6700bc6a1ee9`，审计后的清单SHA-256为 `7bd3a63cf64c9e9720d52d402548501c7005bb2f68d926fc491997d47e8d9d82`。GP中位数1.5565秒、总时间4343.413秒；审计快照认证8186762、连续前缀7930158，非立方好数23个、26组见证、冲突0。本批与第四十八批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.798 主搜索第五十批复核索引
 
@@ -17772,7 +16860,6 @@ python3 -u experiments/watch_search_certified_duplicates.py \
 
 独立审计SHA-256为 `29c27fa9f543c67282a6d752cc87ffb1fa0a092af3c60be1dda56ca2c43ebcaa`，审计后的清单SHA-256为 `13a00f1a0944c66477f015b55dd99cbd34f3c0a7ef67525512a6363616ed84f8`。GP中位数1.3365秒、总时间3975.314秒；审计快照认证8187838、连续前缀7930158，非立方好数23个、26组见证、冲突0。本批与第四十九批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.799 恢复后中段首批256份复核索引
 
 恢复后首批使用新调度PID323043和驱动 `work/mid_noinvert_v75_outer_timeout_recovery1_driver.log`，标准验收命令与第8.726节相同，但 `--count` 取256，输出为 `work/mid_noinvert_v75_fiftyninth256_outer_timeout_recovery1_production_verification.json`。验收SHA-256为 `ada0d06e0c2ffb74d7a94dfa0cd7a89a19943e10fcc37f06696a54b98be66781`，新增2个认证、去重254份，无替换、拒绝或冲突。
@@ -17781,7 +16868,6 @@ python3 -u experiments/watch_search_certified_duplicates.py \
 
 独立审计SHA-256为 `27ae000b4e93368afa734e9cf89877a108b3ad9998d2d473feefbd2511a1383e`，审计后的清单SHA-256为 `4931a75b44ea9a7979411f799bd56f6b93cfcba105542b43f0a8019b0618609d`。GP中位数1.006秒、总时间803.345秒；与恢复前第五十八批无重复路径。审计快照认证8187915、连续前缀7930158，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.800 主搜索第五十一批复核索引
 
 第五十一批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_fiftyfirst1024_production_verification.json`。验收SHA-256为 `fe68d62901af263c225114da01307d5ca1285a5e94ee6ccf10bf96f9bacc128d`，新增1024个认证、去重0份，无替换、拒绝或冲突。
@@ -17789,7 +16875,6 @@ python3 -u experiments/watch_search_certified_duplicates.py \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_fiftyfirst1024_independent_audit.json`，本次参数为 `--task Bash_763_0742ce23 --wall-seconds 59.381 --scheduler-pid 3996066 --manifest-sha256 4931a75b44ea9a7979411f799bd56f6b93cfcba105542b43f0a8019b0618609d --manifest-prefix main_v75_resume_sync_recovery1_fiftyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `25c5a9422df0a47093f6d864c9c07298f6caa4933219cf28b87214ce5d2e5b15`，审计后的清单SHA-256为 `bb9a8671e519e565b3ba3d0155ef14062b1554a3b292c8866436248e733548a5`。GP中位数1.4865秒、总时间4132.788秒；审计快照认证8189010、连续前缀7930158，非立方好数23个、26组见证、冲突0。本批与第五十批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.801 前缀缺口7930159的8192精度复现
 
@@ -17807,7 +16892,6 @@ NMIN=7930159 NMAX=7930159 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 原始报告 `work/prefix_gap_7930159_crt8192.json` 的SHA-256为 `751581020c8d8f695e68692fb55fdc09dd24713f8357885d204490e1d94ea01c`，独立审计 `work/prefix_gap_7930159_independent_audit.json` 的SHA-256为 `e717ff60895676ade7cdfdb43bcb5968c8620d770800b8ea8d0141de4f67c0b6`。审计快照认证8196148、连续前缀7975352，非立方好数23个、26组见证、冲突0，千万全区间仍未完成。
 
-
 ### 8.802 中段第六十批复核索引
 
 第六十批沿用恢复后调度PID323043和驱动 `work/mid_noinvert_v75_outer_timeout_recovery1_driver.log`，`--count 1024`，验收输出为 `work/mid_noinvert_v75_sixtieth1024_outer_timeout_recovery1_production_verification.json`。验收SHA-256为 `8ac8f844313ada1b1c4d518ff849206a8481766988f8e3f44ed13577fee0d9cf`，没有替换、拒绝或冲突，认证净增量0。
@@ -17815,7 +16899,6 @@ NMIN=7930159 NMAX=7930159 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_sixtieth1024_outer_timeout_recovery1_independent_audit.json`，本次参数为 `--task Bash_780_ddec656c --wall-seconds 92.110 --scheduler-pid 323043 --manifest-sha256 bb9a8671e519e565b3ba3d0155ef14062b1554a3b292c8866436248e733548a5 --manifest-prefix mid_noinvert_v75_sixtieth`，并传入上述验收哈希。审计前的清单哈希属于本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `64827cc9b07c8df0936148a64d5a80585bf7ef78ac66e1aca9eb82817153fd86`，审计后的清单SHA-256为 `8af40b1548f22b6ed984e1a823031fe94f1ba5c14695c85225317f7c02cce46c`。GP中位数1.098秒、总时间2762.649秒；与恢复后首批共享256条路径、新增768条不同路径。审计快照认证8196180、连续前缀7975352，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.803 主搜索第五十二批复核索引
 
@@ -17825,7 +16908,6 @@ NMIN=7930159 NMAX=7930159 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `b264a63d0e50aad8016bea91286d2d17e648d1d795440e7c2e5a722a3cf5c55d`，审计后的清单SHA-256为 `5da61283409f829787b5f3dc4e3d983c96410963509f98d42b4588330d96c682`。GP中位数1.5035秒、总时间4426.745秒；审计快照认证8197244、连续前缀7975352，非立方好数23个、26组见证、冲突0。本批与第五十一批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.804 中段第六十一批复核索引
 
 第六十一批沿用恢复后调度PID323043和驱动 `work/mid_noinvert_v75_outer_timeout_recovery1_driver.log`，`--count 1024`，验收输出为 `work/mid_noinvert_v75_sixtyfirst1024_outer_timeout_recovery1_production_verification.json`。验收SHA-256为 `f39db875e370112b124367309335002496f13aefdcd554ca281737ead5b5c050`，没有替换、拒绝或冲突，认证净增量0。
@@ -17833,7 +16915,6 @@ NMIN=7930159 NMAX=7930159 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_sixtyfirst1024_outer_timeout_recovery1_independent_audit.json`，本次参数为 `--task Bash_798_e85beb51 --wall-seconds 100.937 --scheduler-pid 323043 --manifest-sha256 5da61283409f829787b5f3dc4e3d983c96410963509f98d42b4588330d96c682 --manifest-prefix mid_noinvert_v75_sixtyfirst`，并传入上述验收哈希。审计前的清单哈希属于本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `6fadc64a6d55952e78e7e2c4860145df7065df5c98c4ceef1d0050f952f65f6a`，审计后的清单SHA-256为 `feccca99e8a082ba1e75a48cb69d51f903e0226fc2ecb508d5330b525650c0a5`。GP中位数1.0685秒、总时间2653.560秒；与第60批共享846条路径、新增178条不同路径。审计快照认证8197268、连续前缀7975352，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.805 主搜索第五十三批复核索引
 
@@ -17843,7 +16924,6 @@ NMIN=7930159 NMAX=7930159 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `c9447c2e436eab4a43718cd19d11706fc300c26358ed033892b92b8567f7ba91`，审计后的清单SHA-256为 `5804cb79ba2b1cb0304430f5bae56c0f8f336c7d408c52f881059fcecc0ec3ce`。GP中位数1.389秒、总时间4304.267秒；审计快照认证8198324、连续前缀7975352，非立方好数23个、26组见证、冲突0。本批与第五十二批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.806 中段第六十二批复核索引
 
 第六十二批沿用恢复后调度PID323043和驱动 `work/mid_noinvert_v75_outer_timeout_recovery1_driver.log`，`--count 1024`，验收输出为 `work/mid_noinvert_v75_sixtysecond1024_outer_timeout_recovery1_production_verification.json`。验收SHA-256为 `fcf22dcc16b4af85d8318e0fbca60043e328ea22cb928eb9b9dcf8387903843f`，没有替换、拒绝或冲突，认证净增量0。
@@ -17851,7 +16931,6 @@ NMIN=7930159 NMAX=7930159 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_sixtysecond1024_outer_timeout_recovery1_independent_audit.json`，本次参数为 `--task Bash_816_57540410 --wall-seconds 85.787 --scheduler-pid 323043 --manifest-sha256 5804cb79ba2b1cb0304430f5bae56c0f8f336c7d408c52f881059fcecc0ec3ce --manifest-prefix mid_noinvert_v75_sixtysecond`，并传入上述验收哈希。审计前的清单哈希属于本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `161ca85b40ddc7ce4af20452d9dd62230052ea1c4238da8a314223b488a91af3`，审计后的清单SHA-256为 `cd22407e6f99b66e7d3cecbec95866cea67b0e32243d23bc515ca06cb6b22b74`。GP中位数1.029秒、总时间2601.072秒；与第61批共享811条路径、新增213条不同路径。审计快照认证8198376、连续前缀7975352，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.807 主搜索第五十四批复核索引
 
@@ -17861,7 +16940,6 @@ NMIN=7930159 NMAX=7930159 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `605c0cf03131ef78c1711a525a3aacd7fe42ee5803678726e08047690751f851`，审计后的清单SHA-256为 `b96d517b814be6eee95232f8e71499a8499b34a4c2d5b6d0e41cb6874a5dd696`。GP中位数1.3635秒、总时间4219.638秒；审计快照认证8199417、连续前缀7975352，非立方好数23个、26组见证、冲突0。本批与第五十三批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.808 中段第六十三批复核索引
 
 第六十三批沿用恢复后调度PID323043和驱动 `work/mid_noinvert_v75_outer_timeout_recovery1_driver.log`，`--count 1024`，验收输出为 `work/mid_noinvert_v75_sixtythird1024_outer_timeout_recovery1_production_verification.json`。验收SHA-256为 `c089105a154f327740bb3cdc514af1ad669fa4cf67716870d34efb61adafa530`，没有替换、拒绝或冲突，认证净增量0。
@@ -17869,7 +16947,6 @@ NMIN=7930159 NMAX=7930159 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_sixtythird1024_outer_timeout_recovery1_independent_audit.json`，本次参数为 `--task Bash_834_8aeef719 --wall-seconds 52.993 --scheduler-pid 323043 --manifest-sha256 b96d517b814be6eee95232f8e71499a8499b34a4c2d5b6d0e41cb6874a5dd696 --manifest-prefix mid_noinvert_v75_sixtythird`，并传入上述验收哈希。审计前的清单哈希属于本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `5c884a45c4b6282b67be9ca4624ccaa266bfe1be9cb60ed65b3a922fa4e8b776`，审计后的清单SHA-256为 `fdb3e835d082a2096fb69c5ee8c2cdd1a7ff8c2e6e168cd33c3f61800a113f70`。GP中位数1.0515秒、总时间2449.515秒；与第62批共享854条路径、新增170条不同路径。审计快照认证8199465、连续前缀7975352，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.809 主搜索第五十五批复核索引
 
@@ -17879,7 +16956,6 @@ NMIN=7930159 NMAX=7930159 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `fb0ff14d31e8e1a58f8cb98f91b2008974916c6f48222fc8089c99f2bf2a314a`，审计后的清单SHA-256为 `e30e0ceb0a13c59b027c3f80c048fb09b032f097f91fd44cc78fbb3a714d0f9a`。GP中位数1.376秒、总时间3821.386秒；审计快照认证8200514、连续前缀7975352，非立方好数23个、26组见证、冲突0。本批与第五十四批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.810 中段第六十四批复核索引
 
 第六十四批沿用恢复后调度PID323043和驱动 `work/mid_noinvert_v75_outer_timeout_recovery1_driver.log`，`--count 1024`，验收输出为 `work/mid_noinvert_v75_sixtyfourth1024_outer_timeout_recovery1_production_verification.json`。验收SHA-256为 `40b5d728c05a14496e1354ce5d627175ceb217cf2da72977e8cf24df159645b9`，没有替换、拒绝或冲突，认证净增量0。
@@ -17887,7 +16963,6 @@ NMIN=7930159 NMAX=7930159 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_sixtyfourth1024_outer_timeout_recovery1_independent_audit.json`，本次参数为 `--task Bash_856_d13179af --wall-seconds 36.204 --scheduler-pid 323043 --manifest-sha256 e30e0ceb0a13c59b027c3f80c048fb09b032f097f91fd44cc78fbb3a714d0f9a --manifest-prefix mid_noinvert_v75_sixtyfourth`，并传入上述验收哈希。审计前的清单哈希属于本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `b9c27956955b6c53b8b3cca90f50ab731457d82fd70c75f12ff11a2e9b1c98ce`，审计后的清单SHA-256为 `86b74aa9f17ad64f571430db3c88751681747d1856f822ae84aeea97aa9eb6b9`。GP中位数1.0465秒、总时间2293.666秒；与第63批共享790条路径、新增234条不同路径。审计快照认证8200563、连续前缀7975352，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.811 主搜索第五十六批复核索引
 
@@ -17897,7 +16972,6 @@ NMIN=7930159 NMAX=7930159 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `a9936a4441052f2a3bb893ffd82da9c866a1085e5480546b6e8881325ac2094e`，审计后的清单SHA-256为 `4b2fe2df737af913c6eb2c04150594ca3a721f2af1b8b6723e88ab104c7895ce`。GP中位数1.465秒、总时间4065.322秒；审计快照认证8201619、连续前缀7975352，非立方好数23个、26组见证、冲突0。本批与第五十五批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 8.812 中段第六十五批复核索引
 
 第六十五批沿用恢复后调度PID323043和驱动 `work/mid_noinvert_v75_outer_timeout_recovery1_driver.log`，`--count 1024`，验收输出为 `work/mid_noinvert_v75_sixtyfifth1024_outer_timeout_recovery1_production_verification.json`。验收SHA-256为 `5c2acde98f1be7a9155c3519aebc143e10574f8c24bc8e77a7cd43c3b9c9a171`，没有替换、拒绝或冲突，认证净增量0。
@@ -17905,7 +16979,6 @@ NMIN=7930159 NMAX=7930159 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/mid_noinvert_v75_sixtyfifth1024_outer_timeout_recovery1_independent_audit.json`，本次参数为 `--task Bash_874_46c6401f --wall-seconds 32.824 --scheduler-pid 323043 --manifest-sha256 4b2fe2df737af913c6eb2c04150594ca3a721f2af1b8b6723e88ab104c7895ce --manifest-prefix mid_noinvert_v75_sixtyfifth`，并传入上述验收哈希。审计前的清单哈希属于本次快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `371c91c2855c0b8187ccc1cfbe6ed7da4db554322234ad67f741904950d78d60`，审计后的清单SHA-256为 `1c05a82ee2d8838cd4e9994ec0a8bf6f09d42cc8adcecc1ecf5003d505c7530b`。GP中位数1.029秒、总时间2169.244秒；与第64批共享830条路径、新增194条不同路径。审计快照认证8201635、连续前缀7975352，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
-
 
 ### 8.813 前缀缺口7975353的8192精度复现
 
@@ -17923,7 +16996,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 原始报告 `work/prefix_gap_7975353_crt8192.json` 的SHA-256为 `33e87bd99151d893aa0943cbd9f36b18e123ab5c4206e8e62ebb34110fa2ec3e`，独立审计 `work/prefix_gap_7975353_independent_audit.json` 的SHA-256为 `d3d55256ee158720827f1fa62ad1a565a8ef1e4f24a9e0093dd23571d8f65a5c`。审计快照认证8209848、连续前缀7986000，非立方好数23个、26组见证、冲突0，千万全区间仍未完成。
 
-
 ### 8.814 主搜索第五十七批复核索引
 
 第五十七批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_fiftyseventh1024_production_verification.json`。验收SHA-256为 `e25da6cde1cf4acd6c488a016d1e5e2f39cf6304200ad1d91c1f477f0f8b8328`，新增1024个认证、去重0份，无替换、拒绝或冲突。
@@ -17931,7 +17003,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_fiftyseventh1024_independent_audit.json`，本次参数为 `--task Bash_889_acd6f8b0 --wall-seconds 241.076 --scheduler-pid 3996066 --manifest-sha256 1c05a82ee2d8838cd4e9994ec0a8bf6f09d42cc8adcecc1ecf5003d505c7530b --manifest-prefix main_v75_resume_sync_recovery1_fiftyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `b840e6fc6b28c51aed624d8797b5321f2a38d7f0aeb15affa05e128246d93615`，审计后的清单SHA-256为 `29b76d520f31e6cc76fedfd5c54a2e8cab40e531f2c8f679a1b60b3fdb1704f5`。GP中位数1.4995秒、总时间4483.769秒；审计快照认证8210912、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第五十六批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.815 中段第六十六批复核索引
 
@@ -17941,7 +17012,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `66b9963e3f19572e16e79be0f2e007f2dd1fafef78a67c8384df2d94e9b1d304`，审计后的清单SHA-256为 `7a0b8c229836a121aa4178837a5e3387765ee7558023ced4771540bc1bc1d632`。GP中位数1.022秒、总时间2147.379秒；与第65批共享806条路径、新增218条不同路径。审计快照认证8210920、连续前缀7986000，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.816 主搜索第五十八批复核索引
 
 第五十八批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_fiftyeighth1024_production_verification.json`。验收SHA-256为 `1b1ac3b473cfe06d5262d7b9058cfaa0af3d3e19f30d4ffe326f6cc81b13bc11`，新增1024个认证、去重0份，无替换、拒绝或冲突。
@@ -17949,7 +17019,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_fiftyeighth1024_independent_audit.json`，本次参数为 `--task Bash_907_5bdb428b --wall-seconds 153.089 --scheduler-pid 3996066 --manifest-sha256 7a0b8c229836a121aa4178837a5e3387765ee7558023ced4771540bc1bc1d632 --manifest-prefix main_v75_resume_sync_recovery1_fiftyeighth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `6751b82ad49f7679d09816115808255f456f13c0d56307f22b306c550bf15b1b`，审计后的清单SHA-256为 `de817ffa9d8573ffe2f15ea33e9d38675eb9ae9dd976308b891539768e54adb7`。GP中位数1.314秒、总时间4346.957秒；审计快照认证8211984、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第五十七批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.817 中段第六十七批复核索引
 
@@ -17959,7 +17028,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `a704d4a88dae0b28347b37a4931917092afce6e6853f3ffdb0145e0142691d98`，审计后的清单SHA-256为 `66f4c0e82229a0136a6ccce069a8f83af5f3117188c5c014b5e5f186d76e8bc7`。GP中位数1.030秒、总时间2131.947秒；与第66批共享840条路径、新增184条不同路径。审计快照认证8211996、连续前缀7986000，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.818 主搜索第五十九批复核索引
 
 第五十九批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_fiftyninth1024_production_verification.json`。验收SHA-256为 `b316d3db6af785176f0b81d97af29575110f8a3d889cd9e48a48b103c06f81df`，新增1024个认证、去重0份，无替换、拒绝或冲突。
@@ -17967,7 +17035,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_fiftyninth1024_independent_audit.json`，本次参数为 `--task Bash_925_8444ea6c --wall-seconds 286.673 --scheduler-pid 3996066 --manifest-sha256 66f4c0e82229a0136a6ccce069a8f83af5f3117188c5c014b5e5f186d76e8bc7 --manifest-prefix main_v75_resume_sync_recovery1_fiftyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `523404cbeebf5db01fc89625792611608adf84ad1729d6696aca74237c465244`，审计后的清单SHA-256为 `15cdd1802e6a62d39e3fe0371abf0f857ddfc9eacfe5e038a432a07d168ef238`。GP中位数1.3185秒、总时间3983.241秒；审计快照认证8213061、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第五十八批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.819 中段第六十八批复核索引
 
@@ -17977,7 +17044,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `e20d383da11e63b85a55af76de771ce1625fec0d4e4a5b81cdddf131f527b0ae`，审计后的清单SHA-256为 `a2b54a43348cfdaac3ffa246db7df18ce92a6547ee98676c628280ded860f829`。GP中位数0.984秒、总时间2152.154秒；与第67批共享836条路径、新增188条不同路径。审计快照认证8213101、连续前缀7986000，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
 ### 8.820 主搜索第六十批复核索引
 
 第六十批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_sixtieth1024_production_verification.json`。验收SHA-256为 `44036f7cd6f6cafba997ab2ff359dfe0969f9ab1437395e147942ca160fa6a04`，新增1024个认证、去重0份，无替换、拒绝或冲突。
@@ -17985,7 +17051,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_sixtieth1024_independent_audit.json`，本次参数为 `--task Bash_943_90305794 --wall-seconds 70.303 --scheduler-pid 3996066 --manifest-sha256 a2b54a43348cfdaac3ffa246db7df18ce92a6547ee98676c628280ded860f829 --manifest-prefix main_v75_resume_sync_recovery1_sixtieth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `5567918c7f60f439d1e2ad530ec1913396440bea9f4918ab0f1ece73e9248d49`，审计后的清单SHA-256为 `ed3094cfceda788cd2ae6cd0410122d788686220e740495e6d1027402db990f6`。GP中位数1.2275秒、总时间3873.219秒；审计快照认证8214149、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第五十九批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.821 中段第六十九批复核索引
 
@@ -17995,8 +17060,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `3256c067c1b9fc287d72cae0916171a6f86631a0bcef11586496b5395d7d15ba`，审计后的清单SHA-256为 `7c88021610f77777a1ddac512a116fa782aadbc4b69e74e8c68f8f105963c817`。GP中位数0.9655秒、总时间2096.143秒；与第68批共享875条路径、新增149条不同路径。审计快照认证8214181、连续前缀7986000，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
-
 ### 8.822 主搜索第六十一批复核索引
 
 第六十一批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_sixtyfirst1024_production_verification.json`。验收SHA-256为 `eb837ee864481c6f44f64031f33d5ed574a2526f154977ef6ca20cae04da5188`，新增1024个认证、去重0份，无替换、拒绝或冲突。
@@ -18005,8 +17068,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `c08a69b1312a4a570b7543e79095ee3095d91569d5cc649f52e55906046bfec6`，审计后的清单SHA-256为 `62fdc6a96f9fc4145232856dc2bd4ea036a87593e5af2814b3832cfa1a5ff31d`。GP中位数1.356秒、总时间4226.825秒；审计快照认证8215229、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第六十批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.823 主搜索第六十二批复核索引
 
 第六十二批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_sixtysecond1024_production_verification.json`。验收SHA-256为 `86137673e6b66cea865fbc96e96c2cf0568d92685ecc26626c5cb4f7faa604db`，新增1024个认证、去重0份，无替换、拒绝或冲突。
@@ -18014,7 +17075,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_sixtysecond1024_independent_audit.json`，本次参数为 `--task Bash_34_1633830b --wall-seconds 139.679 --scheduler-pid 3996066 --manifest-sha256 62fdc6a96f9fc4145232856dc2bd4ea036a87593e5af2814b3832cfa1a5ff31d --manifest-prefix main_v75_resume_sync_recovery1_sixtysecond`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `3d6d90593194eeae30566f2acc4e8bbf44bda8359ff124f6c714c7d6e4c08f4a`，审计后的清单SHA-256为 `cb15a8c98fd989f560edf3f7061e2e750addb6f25e917293c5b36d2673e1dc12`（调用编号元数据更正后的清单）
-
 
 ### 8.824 中段第七十批复核索引
 
@@ -18025,8 +17085,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计SHA-256为 `9c7581f8fd24a2b015cc3a4c9cefea49088db6f438ea9a25d8cea88260500d12`，审计后的清单SHA-256为 `6a158fe0c5c883b128e1455b800a014686b2afbd5b6673232dc3bed5687fca27`。GP中位数0.936秒、总时间2017.805秒；与第69批共享661条路径、新增363条不同路径。审计快照认证8216365、连续前缀7986000，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 。GP中位数1.5065秒、总时间4664.092秒；审计快照认证8216309、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第六十一批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.825 主搜索第六十三批复核索引
 
 第六十三批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_sixtythird1024_production_verification.json`。验收SHA-256为 `1217c9c0d4d20244b6c3531758e010def0607d5cd09bcc5687eab222068f9e38`，新增1024个认证、去重0份，无替换、拒绝或冲突。
@@ -18034,8 +17092,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_sixtythird1024_independent_audit.json`，本次参数为 `--task Bash_63_e807f1e1 --wall-seconds 165.165 --scheduler-pid 3996066 --manifest-sha256 6a158fe0c5c883b128e1455b800a014686b2afbd5b6673232dc3bed5687fca27 --manifest-prefix main_v75_resume_sync_recovery1_sixtythird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `ee53c9f97c3820b1f6a0e7092a9c4ede04f9c66afa08ac895921d8aa520adc43`，审计后的清单SHA-256为 `a5312f2429a258123db0a4018043311ef38e36510ff553cd541dca9f3d7a7b7b`。GP中位数1.306秒、总时间4133.130秒；审计快照认证8217421、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第六十二批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.826 中段第七十一批复核索引
 
@@ -18045,8 +17101,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `634ce3f4d6ce01d159ad9b41c793d282c50719353737e88ea790366872be5a10`，审计后的清单SHA-256为 `2cd0251e3bccab8aac95c27c876310c3be8fed4fade29f5c2df049a779ddcb99`。GP中位数0.990秒、总时间2053.772秒；与第70批共享830条路径、新增194条不同路径。审计快照认证8217461、连续前缀7986000，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
-
 ### 8.827 主搜索第六十四批复核索引
 
 第六十四批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_sixtyfourth1024_production_verification.json`。验收SHA-256为 `bf13efbfe002e3d90b4c8c315c297624f9b3cda7c7c5870343cf22ef3e5330c1`，新增1024个认证、去重0份，无替换、拒绝或冲突。
@@ -18054,8 +17108,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_sixtyfourth1024_independent_audit.json`，本次参数为 `--task Bash_92_342a08af --wall-seconds 154.333 --scheduler-pid 3996066 --manifest-sha256 2cd0251e3bccab8aac95c27c876310c3be8fed4fade29f5c2df049a779ddcb99 --manifest-prefix main_v75_resume_sync_recovery1_sixtyfourth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `e59b089e0a9c7c2c92395b6a891b4e147f67188eac280095c1a8ff724b350883`，审计后的清单SHA-256为 `0ab74c147a7ef0261db62545ffd3bfd6b5c782ead1e1d7b7f4eb47072cc04b95`。GP中位数1.2445秒、总时间4074.164秒；审计快照认证8218501、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第六十三批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.828 中段第七十二批复核索引
 
@@ -18065,8 +17117,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `923ed491cdf89e564ae7372ce698b4669ec310a552f219b15dd52c8aff2277c7`，审计后的清单SHA-256为 `b4fff9fb47883d8103fe17a2afaf049c95ccbe7bc5ec3e0a8c8d9f986a1abce9`。GP中位数0.992秒、总时间2074.289秒；与第71批共享796条路径、新增228条不同路径。审计快照认证8218517、连续前缀7986000，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
-
 ### 8.829 主搜索第六十五批复核索引
 
 第六十五批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_sixtyfifth1024_production_verification.json`。验收SHA-256为 `2c3bfffd45a71896e2f30ffb53d93e660176bcf9697744cb070e21e1354f389c`，新增1024个认证、去重0份，无替换、拒绝或冲突。
@@ -18074,8 +17124,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_sixtyfifth1024_independent_audit.json`，本次参数为 `--task Bash_116_1b86d021 --wall-seconds 60.030 --scheduler-pid 3996066 --manifest-sha256 b4fff9fb47883d8103fe17a2afaf049c95ccbe7bc5ec3e0a8c8d9f986a1abce9 --manifest-prefix main_v75_resume_sync_recovery1_sixtyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `a6bfbcd2f62e41ef6ca397019e1f2868db6d8427fa470614321d398166f1bde3`，审计后的清单SHA-256为 `1cee17a7e6f6daa1ceed13f293b55992ac4ee37d80694755229cca198337a5fc`。GP中位数1.368秒、总时间4312.484秒；审计快照认证8219557、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第六十四批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.830 主搜索第六十六批复核索引
 
@@ -18085,8 +17133,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `f9f8fbd91ea358661bffa44057093e8d2702c84f82339b39418e8e0a412a4b23`，审计后的清单SHA-256为 `4c98fb6ff452405ab3b1d2aba6ff65c89a48e02005b60525685ff2338603c808`。GP中位数1.4035秒、总时间4435.861秒；审计快照认证8220621、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第六十五批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.831 主搜索第六十七批复核索引
 
 第六十七批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_sixtyseventh1024_production_verification.json`。验收SHA-256为 `09198bdfd68599f7f1ee264e1e869c85718e06be991ce0d777e8694e668a93ff`，新增1024个认证、去重0份，无替换、拒绝或冲突。
@@ -18094,7 +17140,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_sixtyseventh1024_independent_audit.json`，本次参数为 `--task Bash_146_af886815 --wall-seconds 244.433 --scheduler-pid 3996066 --manifest-sha256 8b46cc3a23accc217ed10df470a095d97c39e4e265811377a889fa057817c7a6 --manifest-prefix main_v75_resume_sync_recovery1_sixtyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `81b6b5d04368032dbd205cb681aca0cfe72955c7ac655c7d2d22427040b7b5d7`，审计后的清单SHA-256为 `18e4a5179b66268edea07cadbe35858eb38aedebe0b6148dd6a8855605d62d16`。GP中位数1.4765秒、总时间4450.516秒；审计快照认证8221693、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第六十六批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.832 中段第七十三批复核索引
 
@@ -18104,8 +17149,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `cf55c648c89932f2e59d54510fe4b0cb54bd006707b04458faf03da84c14795d`，审计后的清单SHA-256为 `8b46cc3a23accc217ed10df470a095d97c39e4e265811377a889fa057817c7a6`。GP中位数1.0295秒、总时间2215.749秒；与第72批共享644条路径、新增380条不同路径。审计快照认证8221693、连续前缀7986000，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
-
 ### 8.833 主搜索第六十八批复核索引
 
 第六十八批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录、v75求解器及 `--count 1024` 均不变，验收输出为 `work/main_v75_resume_sync_recovery1_sixtyeighth1024_production_verification.json`。验收SHA-256为 `308e08b37dcadb75539e432b46fcc809633ccd31eb4a1214367b3ed5347b74dc`，新增1024个认证、去重0份，无替换、拒绝或冲突。
@@ -18113,8 +17156,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_sixtyeighth1024_independent_audit.json`，本次参数为 `--task Bash_165_47c9c67e --wall-seconds 141.175 --scheduler-pid 3996066 --manifest-sha256 18e4a5179b66268edea07cadbe35858eb38aedebe0b6148dd6a8855605d62d16 --manifest-prefix main_v75_resume_sync_recovery1_sixtyeighth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `88753732bff36831b8777cf7ba25b3af108cd9385c733a57d1aba646a3bedf65`，审计后的清单SHA-256为 `5a95f464967b51e22c8036d2177cf8a952b941f9f1676ff14e346148facbaf58`。GP中位数1.539秒、总时间4239.014秒；审计快照认证8222749、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第六十七批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.834 中段第七十四批复核索引
 
@@ -18124,8 +17165,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `c424ae3b0b8f4ac212a55b2b841f1ca0f29f3761a2842e6d7945d29f3c4ac055`，审计后的清单SHA-256为 `d674dcf751ffcee2da432f2c844ad128e1794798d3da38c8c32ec4280ebbe23a`。GP中位数1.013秒、总时间2318.722秒；与第73批共享781条路径、新增243条不同路径。审计快照认证8222773、连续前缀7986000，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
-
 ### 8.835 主搜索第六十九批4096份复核索引
 
 第六十九批沿用第8.725节的主搜索标准验收命令，调度PID3996066、驱动、输出目录及v75求解器不变，将 `--count` 改为4096。验收输出为 `work/main_v75_resume_sync_recovery1_sixtyninth4096_production_verification.json`，SHA-256为 `235315db688aa0ed77c7f09a1a29f6c4f691101bc14ad4aef94f01c575d4746c`，新增4096个认证、去重0份，无替换、拒绝或冲突。
@@ -18133,7 +17172,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_sixtyninth4096_independent_audit.json`，本次参数为 `--task Bash_195_3049ec46 --wall-seconds 243.436 --scheduler-pid 3996066 --manifest-sha256 b3a879de5e81e1203353018ca7ea8446f9a97097aa06363074ae026b6d87f3c8 --manifest-prefix main_v75_resume_sync_recovery1_sixtyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `45adc57eaa8bc0860263137705b14651807c40827c1de58af83dea62689aade6`，审计后的清单SHA-256为 `46f2c17fbfc04c6472a6bcacf400886c80ad76078a1a5d4f0a2c563314b9308b`。GP中位数1.4075秒、总时间17224.911秒；审计快照认证8226877、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第六十八批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.836 中段第七十五批4096份复核索引
 
@@ -18143,8 +17181,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `b984887a00dad69bb8d874d2d3c9696e869bbe68b36aa0b4621ea4c6f4732c01`，审计后的清单SHA-256为 `b3a879de5e81e1203353018ca7ea8446f9a97097aa06363074ae026b6d87f3c8`。GP中位数1.0205秒、总时间9198.909秒；与第74批共享1024条路径、新增3072条不同路径。审计快照认证8226877、连续前缀7986000，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
-
 ### 8.837 主搜索第七十批4096份复核索引
 
 第七十批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_seventieth4096_production_verification.json`，SHA-256为 `2db092233a28bec5e46b6f64ccbf2c4eb811f8994c97c6b71a6f95e0c923ffc3`，新增2626个认证、去重1470份，无替换、拒绝或冲突。
@@ -18152,7 +17188,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_seventieth4096_independent_audit.json`，本次参数为 `--task Bash_208_cf49a4fa --wall-seconds 175.135 --scheduler-pid 3996066 --manifest-sha256 680532915056e483da136d6dc2622e4ac27306f52520e0e34cc51f3fa186eaf1 --manifest-prefix main_v75_resume_sync_recovery1_seventieth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `94e91010c6d2c5f24438ea102c808b21d04b0bd887838751365ac1357ef5addc`，审计后的清单SHA-256为 `f2cbae91915424e6f81dafec16feb2b46c04d1e5208b5b43a4bc98be72c71d0f`。GP中位数1.375秒、总时间16753.452秒；审计快照认证8229559、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第六十九批共享1470条路径、新增2626条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.838 中段第七十六批4096份复核索引
 
@@ -18162,8 +17197,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `f8661881d8be74c6d2868704a3bfb2b6c1b1c8465821e0f3f3d995abcbaff983`，调用编号元数据更正后的清单SHA-256为 `680532915056e483da136d6dc2622e4ac27306f52520e0e34cc51f3fa186eaf1`。GP中位数1.018秒、总时间9180.927秒；与第75批共享4019条路径、新增77条不同路径。审计快照认证8229543、连续前缀7986000，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍未完成。
 
-
-
 ### 8.839 主搜索第七十一批4096份复核索引
 
 第七十一批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_seventyfirst4096_production_verification.json`，SHA-256为 `5ff80e27607cff7d43161c8336218f016073495ff6d849cb00ab7cefd4b75e5a`，新增4036个认证、去重60份，无替换、拒绝或冲突。
@@ -18171,8 +17204,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_seventyfirst4096_independent_audit.json`，本次参数为 `--task Bash_227_17664766 --wall-seconds 91.437 --scheduler-pid 3996066 --manifest-sha256 f2cbae91915424e6f81dafec16feb2b46c04d1e5208b5b43a4bc98be72c71d0f --manifest-prefix main_v75_resume_sync_recovery1_seventyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `80757f4ba491548c418e2944e7331ee617c8c65762fc24d5aef189b1c9369337`，审计后的清单SHA-256为 `e76968836a8d025aa778c717ac6b0687e36ca2e6b04281df91761f2b252a6d67`。GP中位数1.399秒、总时间16861.975秒；审计快照认证8233611、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第七十批共享60条路径、新增4036条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.840 主搜索第七十二批4096份复核索引
 
@@ -18182,8 +17213,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `a3fc057752b43dc9f71f70e49820ec9e66199ddafef48e4bf26424995d1fa2fd`，审计后的清单SHA-256为 `baaf2b94fc11815559edd40432adc43d499120bf2d88ad61701fc466cdd50545`。GP中位数1.3615秒、总时间16814.370秒；审计快照认证8236395、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第七十一批共享1336条路径、新增2760条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.841 主搜索第七十三批4096份复核索引
 
 第七十三批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_seventythird4096_production_verification.json`，SHA-256为 `42640be672207fd213dcd100cdebe84d78a664d6b16d947be5d3d9d4a4f2a8ea`，新增2353个认证、去重1743份，无替换、拒绝或冲突。
@@ -18191,8 +17220,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_seventythird4096_independent_audit.json`，本次参数为 `--task Bash_247_25b2f601 --wall-seconds 201.933 --scheduler-pid 3996066 --manifest-sha256 baaf2b94fc11815559edd40432adc43d499120bf2d88ad61701fc466cdd50545 --manifest-prefix main_v75_resume_sync_recovery1_seventythird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `788f0f9595e8b3e8fe088666c5ae5060c98352ee7758046d741932fd3d251a32`，审计后的清单SHA-256为 `00b15d72558ce33c661a6c774448b3f1ba7807f5c4e2f245e50b658b54708247`。GP中位数1.3955秒、总时间16959.830秒；审计快照认证8238772、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第七十二批共享1743条路径、新增2353条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.842 主搜索第七十四批4096份复核索引
 
@@ -18202,8 +17229,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `690be7ec2bda36009a812e434c8deda39756704bbce329e482263b4f4255d3a0`，审计后的清单SHA-256为 `eb38cd00064815401d05f11308a354f752770adfbcb09280dee5b496e9b1592b`。GP中位数1.424秒、总时间16578.008秒；审计快照认证8241454、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第七十三批共享1430条路径、新增2666条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.843 主搜索第七十五批4096份复核索引
 
 第七十五批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_seventyfifth4096_production_verification.json`，SHA-256为 `82e9e58e334db83a0caf112b2acfe2ee715db665ffa2497c91aa46641bd693cd`，新增2853个认证、去重1243份，无替换、拒绝或冲突。
@@ -18211,8 +17236,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_seventyfifth4096_independent_audit.json`，本次参数为 `--task Bash_268_c28522e4 --wall-seconds 242.771 --scheduler-pid 3996066 --manifest-sha256 eb38cd00064815401d05f11308a354f752770adfbcb09280dee5b496e9b1592b --manifest-prefix main_v75_resume_sync_recovery1_seventyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `4f4501566b081e1adaff66ea73d97dbb7f6948cfe2fc4b1c4dd4c6ac4f7c151c`，审计后的清单SHA-256为 `a1a047b66b445cc2916137f249646d47d0cce119d667f378af5f8bb4e87e64b5`。GP中位数1.3865秒、总时间16758.268秒；审计快照认证8244347、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第七十四批共享1243条路径、新增2853条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.844 主搜索第七十六批4096份复核索引
 
@@ -18222,8 +17245,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `fa738b2272e40b26d32d0e7bbb3720836fbaa323c4fbdfcc6edde0bf8d80ab5c`，审计后的清单SHA-256为 `e8553404ee4678ab98a0b6b9766ee67070dbe5683a675231cc83e59e5fecf5b2`。GP中位数1.4735秒、总时间17039.638秒；审计快照认证8247286、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第七十五批共享1173条路径、新增2923条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.845 主搜索第七十七批4096份复核索引
 
 第七十七批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_seventyseventh4096_production_verification.json`，SHA-256为 `00fae75adbedc24935cc51ed008b8f2d928775f518b2ec9c284a3b6bc140a346`，新增2735个认证、去重1361份，无替换、拒绝或冲突。
@@ -18231,8 +17252,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_seventyseventh4096_independent_audit.json`，本次参数为 `--task Bash_294_416c98e9 --wall-seconds 74.295 --scheduler-pid 3996066 --manifest-sha256 e8553404ee4678ab98a0b6b9766ee67070dbe5683a675231cc83e59e5fecf5b2 --manifest-prefix main_v75_resume_sync_recovery1_seventyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `3fdb660818f85343b2dc9ff7efa125c3b3e5905c4d004b66d411651fff62d2e2`，审计后的清单SHA-256为 `cbffa74f955e78010cebbe6e57d7aa67446cd0fab0f5766fdd1351a17435bdcf`。GP中位数1.4265秒、总时间16783.632秒；审计快照认证8250029、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第七十六批共享1361条路径、新增2735条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.846 主搜索第七十八批4096份复核索引
 
@@ -18242,8 +17261,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `70d83ca053961229aa557ae8f3a6ba0ee873c5ac33267f62d3c65e58c47aa893`，审计后的清单SHA-256为 `7d1523f91f7edae2aa050126bef597d65ba1a3b407f25b89f14515045c1c11b7`。GP中位数1.419秒、总时间16768.631秒；审计快照认证8252034、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第七十七批共享2131条路径、新增1965条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.847 主搜索第七十九批4096份复核索引
 
 第七十九批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_seventyninth4096_production_verification.json`，SHA-256为 `18aab053a2ed17e16435e86d3868391d7ff9e2e686ec48c321551ebd66ea3064`，新增2068个认证、去重2028份，无替换、拒绝或冲突。
@@ -18251,8 +17268,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_seventyninth4096_independent_audit.json`，本次参数为 `--task Bash_314_18b83755 --wall-seconds 83.035 --scheduler-pid 3996066 --manifest-sha256 7d1523f91f7edae2aa050126bef597d65ba1a3b407f25b89f14515045c1c11b7 --manifest-prefix main_v75_resume_sync_recovery1_seventyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `e1cbd86c889c02b3658f324ec9a435e3624ca29ae15164b6bffe81cee5c2b4f9`，审计后的清单SHA-256为 `e848205b959c466321e66cc851ac66bba1b7e81f985856fd83911edafe86ce69`。GP中位数1.4185秒、总时间17295.933秒；审计快照认证8254110、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第七十八批共享2028条路径、新增2068条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.848 主搜索第八十批4096份复核索引
 
@@ -18262,8 +17277,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `a37b1275234522bec4234bbec2a7526a74cfecfbd8a95d0c326284135f8d7ace`，审计后的清单SHA-256为 `89b9356832c30ff3319d3fa59f29b11d5d65daf3bcf7652083db1f6d817c6c75`。GP中位数1.395秒、总时间17350.724秒；审计快照认证8256157、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第七十九批共享2065条路径、新增2031条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.849 主搜索第八十一批4096份复核索引
 
 第八十一批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_eightyfirst4096_production_verification.json`，SHA-256为 `d778e10e7abdd2de9b85ce15800124d3d49bd39696489d1e009793a54248a5ac`，新增2187个认证、去重1909份，无替换、拒绝或冲突。
@@ -18271,8 +17284,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_eightyfirst4096_independent_audit.json`，本次参数为 `--task Bash_334_73d22d3e --wall-seconds 169.322 --scheduler-pid 3996066 --manifest-sha256 89b9356832c30ff3319d3fa59f29b11d5d65daf3bcf7652083db1f6d817c6c75 --manifest-prefix main_v75_resume_sync_recovery1_eightyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `b985fc981ded8c07a741d5be044be27765033b9bd5418297e27eec38c034e491`，审计后的清单SHA-256为 `2b59af2df895f9d5ae414a4653e107be7d6dc392506d09d0d38f56ceb5ca990a`。GP中位数1.4165秒、总时间17363.380秒；审计快照认证8258344、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第八十批共享1909条路径、新增2187条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.850 主搜索第八十二批4096份复核索引
 
@@ -18282,8 +17293,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `ed697faa81ae06f5d123cc59e2df459e77a3b7dbca65758f4267e74788d14594`，审计后的清单SHA-256为 `205a7a875fe08556ee3bc0d6e6c7937c8eabd3e4adc756fc1365dcb663c94331`。GP中位数1.4185秒、总时间16852.086秒；审计快照认证8260691、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第八十一批共享1813条路径、新增2283条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.851 主搜索第八十三批4096份复核索引
 
 第八十三批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_eightythird4096_production_verification.json`，SHA-256为 `b5ee4ce1071da4faaecf8e9ca0e7efa9c19538382886796951571e02673ac7a9`，新增1978个认证、去重2118份，无替换、拒绝或冲突。
@@ -18291,8 +17300,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_eightythird4096_independent_audit.json`，本次参数为 `--task Bash_356_3a17f557 --wall-seconds 86.331 --scheduler-pid 3996066 --manifest-sha256 205a7a875fe08556ee3bc0d6e6c7937c8eabd3e4adc756fc1365dcb663c94331 --manifest-prefix main_v75_resume_sync_recovery1_eightythird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `63aa8dd4ab6bc08300a0f1445856183c1c0174c8cadf50a615f75fd7ae27447a`，审计后的清单SHA-256为 `94643928af14895088ba843c4253f94e2b4bfa1056362d8ad913ac579dc03b13`。GP中位数1.406秒、总时间17510.693秒；审计快照认证8262677、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第八十二批共享2118条路径、新增1978条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.852 主搜索第八十四批4096份复核索引
 
@@ -18302,8 +17309,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 
 独立审计SHA-256为 `9287f257fbcba4c5ce72f255f33b3346c5813cea08253843a2119c1576419f85`，审计后的清单SHA-256为 `d7dbca878f5c9501ac0523e38b671b84d33ad9826ad0a52dea22748f9fc448cf`。GP中位数1.4055秒、总时间17728.913秒；审计快照认证8264639、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第八十三批共享2134条路径、新增1962条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.853 主搜索第八十五批4096份复核索引
 
 第八十五批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_eightyfifth4096_production_verification.json`，SHA-256为 `79d444185a72768890998be4e461b1e9e76086b811c1b1926d4041ea9eac1761`，新增2127个认证、去重1969份，无替换、拒绝或冲突。
@@ -18311,7 +17316,6 @@ NMIN=7975353 NMAX=7975353 NUMSPLIT=32 CUBELIMIT=10000000 \
 独立审计文件为 `work/main_v75_resume_sync_recovery1_eightyfifth4096_independent_audit.json`，本次参数为 `--task Bash_377_976a2673 --wall-seconds 95.147 --scheduler-pid 3996066 --manifest-sha256 d7dbca878f5c9501ac0523e38b671b84d33ad9826ad0a52dea22748f9fc448cf --manifest-prefix main_v75_resume_sync_recovery1_eightyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `5d9a1c17aed664d80bd41dfc1fdaba27c300c0a6297e4bf628eacb7dbda4c405`，审计后的清单SHA-256为 `7c7b0cecac946f7acdf8d26c777ab9d5e93ec434d39050844720053e2a24e442`。GP中位数1.4155秒、总时间16968.122秒；审计快照认证8266798、连续前缀7986000，非立方好数23个、26组见证、冲突0。本批与第八十四批共享1969条路径、新增2127条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.854 7986001无外层时限补证命令与旧输出隔离
 
@@ -18342,7 +17346,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 两个任务均不使用外层时限，不覆盖旧文件。最终仍须用 `retry_actions()`、`gp_stderr_is_clean()` 和 `verify_solutions()` 检查完整成功动作、结束行、日志和原式见证，再调用标准合并与独立审计。完整Thue任务已按此流程完成，证明SHA-256为 `ec407123423dcadcfa2fcf3019bbe0b0f866077881bcfb9861255e514f9e8afd`，闭合报告SHA-256为 `e241e0fcc29f81dc182a2c0c6344159d7d6ef61d4fe93d8c533d903580d7b17f`，独立审计SHA-256为 `ebf0e92d1d1322e01839f9917dfeb412c2eb57de7037b1d30642ddf82bb7921e`，7986001已判为坏数。32路v75冗余对照已停止，256路对照仅用于后续加速研究。
 
-
 ### 8.855 主搜索第八十六批4096份复核索引
 
 第八十六批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_eightysixth4096_production_verification.json`，SHA-256为 `e53f987b7e013e6924257e42fdf6075d20cbc762d02fc48e9eebf99dd26aacfa`，新增2838个认证、去重1258份，无替换、拒绝或冲突。
@@ -18350,7 +17353,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_eightysixth4096_independent_audit.json`，本次参数为 `--task Bash_387_24eb9ab7 --wall-seconds 277.010 --scheduler-pid 3996066 --manifest-sha256 7c7b0cecac946f7acdf8d26c777ab9d5e93ec434d39050844720053e2a24e442 --manifest-prefix main_v75_resume_sync_recovery1_eightysixth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `bc296835cc4adad699aa831dc5db983be52cdf41ac48c10420414ac490d6e67f`，审计后的清单SHA-256为 `f1a064c2df4503f8b8e7df6981680e762195a4bad36025f8d785a4f4a8163bb9`。GP中位数1.4325秒、总时间17492.775秒；审计快照认证8269685、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第八十五批共享1258条路径、新增2838条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 8.856 7986001闭合报告和独立审计索引
 
@@ -18360,8 +17362,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计为 `work/prefix_gap_7986001_crt8192long_independent_audit.json`，SHA-256为 `ebf0e92d1d1322e01839f9917dfeb412c2eb57de7037b1d30642ddf82bb7921e`，再次检查完整动作、空解集、日志、文件哈希和追加段原始记录。审计快照认证8276110、连续前缀7993272，非立方好数23个、26组见证、冲突0，千万全区间仍为 `complete=false`。下一缺口7993273已启动同类无时限完整Thue补证，当前未判定。
 
-
-
 ### 8.857 主搜索第八十七批4096份复核索引
 
 第八十七批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_eightyseventh4096_production_verification.json`，SHA-256为 `8c1b9e860c6183e4e323bd2736f637cb6c1cf875ee7c7dff20e8535e5a314b4d`，新增4096个认证、去重0份，无替换、拒绝或冲突。
@@ -18369,8 +17369,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_eightyseventh4096_independent_audit.json`，本次参数为 `--task Bash_426_4a0c60e2 --wall-seconds 194.009 --scheduler-pid 3996066 --manifest-sha256 f1a064c2df4503f8b8e7df6981680e762195a4bad36025f8d785a4f4a8163bb9 --manifest-prefix main_v75_resume_sync_recovery1_eightyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `b382d9e35ce3adfc4f9de83c409aebb614b6e8205d97bf5c7c5dd319787b1fee`，审计后的清单SHA-256为 `ad35934540307d98d922c53096cbadf4dfe68ac38b3952e8a50ec0095ac65559`。GP中位数1.491秒、总时间16807.682秒；审计快照认证8280247、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第八十六批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.858 主搜索第八十八批4096份复核索引
 
@@ -18380,8 +17378,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计SHA-256为 `39f778acc95b0e4e4bd254f8635cd3fe4dace526855192c7df8c7c56cf95e871`，审计后的清单SHA-256为 `78614c406089c89c81fb45d9ea94ea0c930b54b2babf10dc80d82b1db9004a52`。GP中位数1.448秒、总时间16548.214秒；审计快照认证8282558、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第八十七批共享1809条路径、新增2287条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.859 主搜索第八十九批4096份复核索引
 
 第八十九批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_eightyninth4096_production_verification.json`，SHA-256为 `9f1bf20101d7360cd9b167e83e661ce3dfe85b54ec568a1466b0977669c26665`，新增2018个认证、去重2078份，无替换、拒绝或冲突。
@@ -18389,8 +17385,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_eightyninth4096_independent_audit.json`，本次参数为 `--task Bash_450_7edf3933 --wall-seconds 80.532 --scheduler-pid 3996066 --manifest-sha256 78614c406089c89c81fb45d9ea94ea0c930b54b2babf10dc80d82b1db9004a52 --manifest-prefix main_v75_resume_sync_recovery1_eightyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `d7f98d0294a7299828d6c885687997e64927a278136a6749c6993ca6f4c8c8b0`，审计后的清单SHA-256为 `6893434d6e636bcc1c72d21d8458ca3f897747a3c884459d14a960ce0091b707`。GP中位数1.4525秒、总时间16424.956秒；审计快照认证8284600、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第八十八批共享2078条路径、新增2018条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.860 主搜索第九十批4096份复核索引
 
@@ -18400,8 +17394,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计SHA-256为 `3198ece5eeaff63f1959e2d48c55888cd35f0f54f7b7cd75fcd577d27a3805f1`，审计后的清单SHA-256为 `7426899cd5d432e485111a8e6ee7d87f2ee6ac1908d4fddfeed33fdbf51637d5`。GP中位数1.4245秒、总时间16876.401秒；审计快照认证8286725、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第八十九批共享1995条路径、新增2101条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.861 主搜索第九十一批4096份复核索引
 
 第九十一批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_ninetyfirst4096_production_verification.json`，SHA-256为 `168ab73276c3e5f2ae9ded57a47bb16b9cf34422740a93ed85a10b9d7f4c19a1`，新增2228个认证、去重1868份，无替换、拒绝或冲突。
@@ -18409,8 +17401,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_ninetyfirst4096_independent_audit.json`，本次参数为 `--task Bash_470_95a91aaf --wall-seconds 71.203 --scheduler-pid 3996066 --manifest-sha256 7426899cd5d432e485111a8e6ee7d87f2ee6ac1908d4fddfeed33fdbf51637d5 --manifest-prefix main_v75_resume_sync_recovery1_ninetyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `dc0c3091b8b6dfb4cf5bad98cf372d9bede5fd1eefea26b3d153be194132d445`，审计后的清单SHA-256为 `f2f3ceb7d7f0dbac02778389eb8b5b85c63af0eed5fa953c3f1e333e9389738f`。GP中位数1.4175秒、总时间16927.961秒；审计快照认证8288977、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第九十批共享1868条路径、新增2228条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.862 主搜索第九十二批4096份复核索引
 
@@ -18420,8 +17410,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计SHA-256为 `d8a3e6af8c2ca9e0a33f2ca0053f9d1e99e26602ad2b8bb9b18b016d2e2be39c`，审计后的清单SHA-256为 `236cd3ddf84e4023400b1214022544b1a7d4fad2b0389bddfa1d991efb82a4f9`。GP中位数1.408秒、总时间17414.579秒；审计快照认证8290808、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第九十一批共享2297条路径、新增1799条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.863 主搜索第九十三批4096份复核索引
 
 第九十三批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_ninetythird4096_production_verification.json`，SHA-256为 `e5ad0ce67ec35cd0e944cf729f04313c7f42a7c3c1941ac390a569ae22c9782a`，新增2240个认证、去重1856份，无替换、拒绝或冲突。
@@ -18429,8 +17417,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_ninetythird4096_independent_audit.json`，本次参数为 `--task Bash_492_0b08b057 --wall-seconds 72.027 --scheduler-pid 3996066 --manifest-sha256 236cd3ddf84e4023400b1214022544b1a7d4fad2b0389bddfa1d991efb82a4f9 --manifest-prefix main_v75_resume_sync_recovery1_ninetythird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `0c9c65fc0a1e80431f001701b1ec17eda1f39c9d2c2a4c9edd4788b02854a67f`，审计后的清单SHA-256为 `25364d027cffe5ca5b34aeb9f6105e6713581878a51fc0a290c84a7fabe97c1b`。GP中位数1.3755秒、总时间16873.189秒；审计快照认证8293096、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第九十二批共享1856条路径、新增2240条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.864 主搜索第九十四批4096份复核索引
 
@@ -18440,8 +17426,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计SHA-256为 `e37b7721dafb9fe38af06d6395f3a025183013e346acedc563ae4673e2c47c9e`，审计后的清单SHA-256为 `d79ffb19f4ebe2cf85848a571c2057eeb3200acadc0c12b6558d5f2ae80bf5b0`。GP中位数1.3915秒、总时间15762.845秒；审计快照认证8294972、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第九十三批共享2228条路径、新增1868条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.865 主搜索第九十五批4096份复核索引
 
 第九十五批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_ninetyfifth4096_production_verification.json`，SHA-256为 `99eb92754976fe36effab98addef85f419a1a866d615b4fcb023d38e7260d79c`，新增1887个认证、去重2209份，无替换、拒绝或冲突。
@@ -18449,8 +17433,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_ninetyfifth4096_independent_audit.json`，本次参数为 `--task Bash_513_f90da2ac --wall-seconds 79.152 --scheduler-pid 3996066 --manifest-sha256 d79ffb19f4ebe2cf85848a571c2057eeb3200acadc0c12b6558d5f2ae80bf5b0 --manifest-prefix main_v75_resume_sync_recovery1_ninetyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `3d0e07f613e6a6acf8340077d9ef97b6d32e5533348f80407330a3b9f3fedf2b`，审计后的清单SHA-256为 `84a56c2c9f40d187baefd34bd521b68ac7741906dd8574c8f99fb3bffd8eca07`。GP中位数1.4135秒、总时间16104.486秒；审计快照认证8296899、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第九十四批共享2209条路径、新增1887条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.866 主搜索第九十六批4096份复核索引
 
@@ -18460,8 +17442,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计SHA-256为 `34f1fee874467d3bcc08338215db4939ea57f49d4860503e72d42e869131ee12`，审计后的清单SHA-256为 `f3f4f81419fa533cc1f8fd49eb87df84c1a23a634cffde3900787edc220ccbe2`。GP中位数1.418秒、总时间17026.282秒；审计快照认证8298907、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第九十五批共享2104条路径、新增1992条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.867 主搜索第九十七批4096份复核索引
 
 第九十七批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_ninetyseventh4096_production_verification.json`，SHA-256为 `88e86cd59908e20eaaee11d3703d7ad37bb5c2f5c3ad373218dc3b808bbe119f`，新增2332个认证、去重1764份，无替换、拒绝或冲突。
@@ -18469,8 +17449,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_ninetyseventh4096_independent_audit.json`，本次参数为 `--task Bash_539_626b1aed --wall-seconds 88.897 --scheduler-pid 3996066 --manifest-sha256 f3f4f81419fa533cc1f8fd49eb87df84c1a23a634cffde3900787edc220ccbe2 --manifest-prefix main_v75_resume_sync_recovery1_ninetyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `419747e467fe57da2810673dbfe7d573d58991c14dfb0e047bddfef7011cbcd2`，审计后的清单SHA-256为 `cc057fff0630914e89b3ad81d03c7c2a85242ba2d53c6930bec3741d68d924be`。GP中位数1.4265秒、总时间17096.353秒；审计快照认证8301255、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第九十六批共享1764条路径、新增2332条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.868 主搜索第九十八批4096份复核索引
 
@@ -18480,8 +17458,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计SHA-256为 `ac75be0e9c3b4bd71883f77760b59849cdf591f664528e24e7634ee46246f94d`，审计后的清单SHA-256为 `9b21a43405e7a0a0bf051739d6d6e63ecbe4beacefb9a93c8f7a1bcfdcaafbae`。GP中位数1.4115秒、总时间16818.828秒；审计快照认证8303151、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第九十七批共享2224条路径、新增1872条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.869 主搜索第九十九批4096份复核索引
 
 第九十九批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_ninetyninth4096_production_verification.json`，SHA-256为 `35000be3a4bc4ac949e9cc0461c1469be1e62866d09e936335283b455d6437e0`，新增1798个认证、去重2298份，无替换、拒绝或冲突。
@@ -18489,8 +17465,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_ninetyninth4096_independent_audit.json`，本次参数为 `--task Bash_559_99788815 --wall-seconds 187.559 --scheduler-pid 3996066 --manifest-sha256 9b21a43405e7a0a0bf051739d6d6e63ecbe4beacefb9a93c8f7a1bcfdcaafbae --manifest-prefix main_v75_resume_sync_recovery1_ninetyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `59c05dcafe2d63333c83d54e102444662721badcbd4e854427aa112ebe3742c3`，审计后的清单SHA-256为 `83bd1003ab66744e644912c8648bb4b9ec52f5e0edec734a51ed7b1add11e1c9`。GP中位数1.414秒、总时间16636.075秒；审计快照认证8304957、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第九十八批共享2298条路径、新增1798条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.870 主搜索第一百批4096份复核索引
 
@@ -18500,8 +17474,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计SHA-256为 `2206ba581cbd12458fcd85597e163ca53494e0d84a49bd1e982e57165d2cfed6`，审计后的清单SHA-256为 `24e675899956dad293d97a650053e98c73608e99bad61a89d00ab7a35e219d70`。GP中位数1.480秒、总时间17395.960秒；审计快照认证8307197、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第九十九批共享1872条路径、新增2224条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.871 主搜索第101批4096份复核索引
 
 第101批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredfirst4096_production_verification.json`，SHA-256为 `e8b8b89ad1d251f1b6264bd8234de0087edde257b26a0efbc5306187c6e240c1`，新增2454个认证、去重1642份，无替换、拒绝或冲突。
@@ -18509,8 +17481,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredfirst4096_independent_audit.json`，本次参数为 `--task Bash_582_dbaca383 --wall-seconds 292.790 --scheduler-pid 3996066 --manifest-sha256 24e675899956dad293d97a650053e98c73608e99bad61a89d00ab7a35e219d70 --manifest-prefix main_v75_resume_sync_recovery1_hundredfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `161cba3b6ae184d5ad524596d0909fa8a037c32ad2288b0bbedbb872aae3fb65`，审计后的清单SHA-256为 `404576f40dec47b1d2fcda49755bed4bb05c76385eab72c9ae8ec7f29c10aca4`。GP中位数1.4035秒、总时间16899.651秒；审计快照认证8309699、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第一百批共享1642条路径、新增2454条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.872 主搜索第102批4096份复核索引
 
@@ -18520,8 +17490,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计SHA-256为 `ba22f6a39ce663158993156001609e1eb662af16ccf50cfb675e0520174494a5`，审计后的清单SHA-256为 `8e964420ca526990913287110da4fb4e8758745cafeaad576eb345678f479f80`。GP中位数1.428秒、总时间16716.026秒；审计快照认证8312207、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第101批共享1612条路径、新增2484条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.873 主搜索第103批4096份复核索引
 
 第103批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredthird4096_production_verification.json`，SHA-256为 `d431e1e49df1132c7ea42a4b242ad3bad28e0af5674eb46fa1017c5976d44e09`，新增2320个认证、去重1776份，无替换、拒绝或冲突。
@@ -18529,8 +17497,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredthird4096_independent_audit.json`，本次参数为 `--task Bash_605_ddca8bb5 --wall-seconds 88.996 --scheduler-pid 3996066 --manifest-sha256 8e964420ca526990913287110da4fb4e8758745cafeaad576eb345678f479f80 --manifest-prefix main_v75_resume_sync_recovery1_hundredthird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `71fff17bd0bf9f4b467a14283df3447805baed5e099ade39762807cd3baef56f`，审计后的清单SHA-256为 `81a8e3b15b0a5233407c03dc28aa6b60406c687b5e7dceab98b1a124add44c99`。GP中位数1.399秒、总时间16919.489秒；审计快照认证8314543、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第102批共享1776条路径、新增2320条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.874 主搜索第104批4096份复核索引
 
@@ -18540,8 +17506,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计SHA-256为 `010e1fe863d249658cc0d0d15dc73081322038222587939d62c13abfe76319fa`，审计后的清单SHA-256为 `10d3726bf638e8d13bebefcec56a09d82a8d824459b9566763e485ad752f3fc1`。GP中位数1.412秒、总时间17668.067秒；审计快照认证8316659、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第103批共享1988条路径、新增2108条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.875 主搜索第105批4096份复核索引
 
 第105批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredfifth4096_production_verification.json`，SHA-256为 `217225ac9cf11539d3b50f3996179abc5c4270bab6708c0c79376ef2ddf03d94`，新增2109个认证、去重1987份，无替换、拒绝或冲突。
@@ -18549,8 +17513,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredfifth4096_independent_audit.json`，本次参数为 `--task Bash_626_47ee6ec9 --wall-seconds 72.479 --scheduler-pid 3996066 --manifest-sha256 10d3726bf638e8d13bebefcec56a09d82a8d824459b9566763e485ad752f3fc1 --manifest-prefix main_v75_resume_sync_recovery1_hundredfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `814d0fd97ec44532d6390c0928caaa079b423a9559362e8a32f2994a40a581c8`，审计后的清单SHA-256为 `026108cdecd74bc812ac1611656fbd554de041184c25752c1e2327e2060c32d7`。GP中位数1.479秒、总时间18078.119秒；审计快照认证8318776、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第104批共享1987条路径、新增2109条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.876 主搜索第106批4096份复核索引
 
@@ -18560,8 +17522,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计SHA-256为 `f3fc5271e67f7f0518bd2fd2cb10b3d1cc96b5e5c6bd60cb58a892f3ef684c54`，审计后的清单SHA-256为 `d20c1f13397fbdf8888de40abcda3884de9755fd161cb475f9162fc4829e9a6f`。GP中位数1.4275秒、总时间17401.086秒；审计快照认证8320677、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第105批共享2211条路径、新增1885条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.877 主搜索第107批4096份复核索引
 
 第107批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredseventh4096_production_verification.json`，SHA-256为 `e9f6f80af9b55281d41d5c08d1ed26dcafd1171ffbd05286d4528bbafdb790a1`，新增1734个认证、去重2362份，无替换、拒绝或冲突。
@@ -18569,8 +17529,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredseventh4096_independent_audit.json`，本次参数为 `--task Bash_647_43da22a2 --wall-seconds 193.325 --scheduler-pid 3996066 --manifest-sha256 d20c1f13397fbdf8888de40abcda3884de9755fd161cb475f9162fc4829e9a6f --manifest-prefix main_v75_resume_sync_recovery1_hundredseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `97db077fe46a0d9cb5552e6b555363a3864c4c5c840f00cb4864d06d0530711c`，审计后的清单SHA-256为 `cd814d19cf74f240a4793c02fe18beef0f0e42b4674028af807844c61c598c75`。GP中位数1.425秒、总时间17768.720秒；审计快照认证8322443、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第106批共享2362条路径、新增1734条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.878 主搜索第108批4096份复核索引
 
@@ -18580,8 +17538,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计SHA-256为 `8061b6ca3f2d0e2032b358b99315a0f589047c7c03e732976c45d3bc84239471`，审计后的清单SHA-256为 `99d5148ca8bf1eb29271ead9f36dffe1246929d3beb75d0cf3389e022604aec8`。GP中位数1.3875秒、总时间17670.641秒；审计快照认证8324569、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第107批共享1986条路径、新增2110条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.879 主搜索第109批4096份复核索引
 
 第109批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredninth4096_production_verification.json`，SHA-256为 `c2cc2cd1a4998af9f1de86258f3cf7016da92018fa0adfde1b507b57fb638a9c`，新增1897个认证、去重2199份，无替换、拒绝或冲突。
@@ -18589,8 +17545,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredninth4096_independent_audit.json`，本次参数为 `--task Bash_668_3c9f5911 --wall-seconds 154.628 --scheduler-pid 3996066 --manifest-sha256 99d5148ca8bf1eb29271ead9f36dffe1246929d3beb75d0cf3389e022604aec8 --manifest-prefix main_v75_resume_sync_recovery1_hundredninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `3fecdabb764275d412cf543276ae37908e928bd09cd9af443f759373f647dc6f`，审计后的清单SHA-256为 `0e6d6c5c68ee4a70adb16b7450dc933934ca0ac2f519dd5534822253ed4b04ee`。GP中位数1.337秒、总时间17372.088秒；4096条路径对应4095个不同编号，与第108批共享2198条路径、新增1898条。审计快照认证8326522、连续前缀7993272，非立方好数23个、26组见证、冲突0，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.880 主搜索第110批4096份复核索引
 
@@ -18600,8 +17554,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计SHA-256为 `aa8cefc1971bb41b55bc9fd9f59c2587378e344009682c63e40fe0a79fcbefa2`，审计后的清单SHA-256为 `ff434b80e022f5ca4bc29beb5230efd9fa86b30b26cdfa5ecc8f00e788f49b60`。GP中位数1.4535秒、总时间17148.550秒；审计快照认证8330626、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第109批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.881 主搜索第111批4096份复核索引
 
 第111批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredeleventh4096_production_verification.json`，SHA-256为 `12c7dfe492dceb202535bf0ff72857715774df2b9556adab611a7c50c403ce9c`，新增2057个认证、去重2039份，无替换、拒绝或冲突。
@@ -18609,8 +17561,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredeleventh4096_independent_audit.json`，本次参数为 `--task Bash_698_58a84717 --wall-seconds 80.021 --scheduler-pid 3996066 --manifest-sha256 ff434b80e022f5ca4bc29beb5230efd9fa86b30b26cdfa5ecc8f00e788f49b60 --manifest-prefix main_v75_resume_sync_recovery1_hundredeleventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `e199cde7801ba27e914a33b7f0a65cb21e71212e50a629ea99bb777dcf624dcc`，审计后的清单SHA-256为 `d9d79a42e5d970955281024d6522910d8ff6101086ed0032bf078680409cc54b`。GP中位数1.4285秒、总时间17366.281秒；审计快照认证8332691、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第110批共享2039条路径、新增2057条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.882 主搜索第112批4096份复核索引
 
@@ -18620,8 +17570,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计SHA-256为 `3e30965793744480c940b2b9e07bf0e7e01a4851ec8de3259b039caaa92a81b2`，审计后的清单SHA-256为 `fac951179dd0c76cf2be04b20b49f49d88c570f5871f6eab26083dea31cefbd3`。GP中位数1.4505秒、总时间18491.933秒；审计快照认证8336073、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第111批共享722条路径、新增3374条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.883 主搜索第113批4096份复核索引
 
 第113批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredthirteenth4096_production_verification.json`，SHA-256为 `127607084856f1d83d9f5cf243d25574bc7dc211b1950970ddfb7a5c3ec3bf01`，新增2847个认证、去重1249份，无替换、拒绝或冲突。
@@ -18629,8 +17577,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredthirteenth4096_independent_audit.json`，本次参数为 `--task Bash_35_1279e819 --wall-seconds 342.386 --scheduler-pid 3996066 --manifest-sha256 fac951179dd0c76cf2be04b20b49f49d88c570f5871f6eab26083dea31cefbd3 --manifest-prefix main_v75_resume_sync_recovery1_hundredthirteenth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `87822a313933815721331f87316a486c773a3f2c06bb3399647e075a327b9db8`，审计后的清单SHA-256为 `dd82545109f106a80f612e0c3d1e9d84737fb982e2e889d09ab479ee36d74121`。GP中位数1.505秒、总时间18090.702秒；审计快照认证8338968、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第112批共享1249条路径、新增2847条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.884 主搜索第114批4096份复核索引
 
@@ -18640,8 +17586,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计SHA-256为 `d07c5310d2b96066c64ab86efd916c45315afadcd5b16c37cce5636049341ddc`，审计后的清单SHA-256为 `36f04dca3401f3fd80592b7ba7c5666cca45a37de426cc49ceb0f23b4516e2a5`。GP中位数1.467秒、总时间17045.303秒；审计快照认证8342575、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第113批共享505条路径、新增3591条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.885 主搜索第115批4096份复核索引
 
 第115批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredfifteenth4096_production_verification.json`，SHA-256为 `294ad3e60c58bf196f812dc9d00865435ba9fe9db43741d7db77ef302f4ee4fa`。合并时全部编号已有认证，净新增0、去重4096份，无替换、拒绝或冲突。
@@ -18649,8 +17593,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredfifteenth4096_independent_audit.json`，本次参数为 `--task Bash_71_46381f3a --wall-seconds 119.607 --scheduler-pid 3996066 --manifest-sha256 36f04dca3401f3fd80592b7ba7c5666cca45a37de426cc49ceb0f23b4516e2a5 --manifest-prefix main_v75_resume_sync_recovery1_hundredfifteenth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `773eb3da35f6053641a8e9d5073cfae1877dfd6e7d28652a69d6263fffce4a52`，审计后的清单SHA-256为 `95bef9740346b12d96b376fe5680a15e0b32033c8002dcfa01c7a2db4f776dee`。GP中位数1.519秒、总时间18192.254秒；审计快照认证8342623、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第114批共享1861条路径，其余2235条不同路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.886 主搜索第116批4096份复核索引
 
@@ -18660,8 +17602,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 
 独立审计SHA-256为 `33ebd6672852b841c63d379e3630c21f5e1f89c8440dd20c2f5a92974491bfb5`，审计后的清单SHA-256为 `1e13a57659ae6a0d4bf57d1be3c0ea83c8e07c29e7a79057338ef6f145353420`。GP中位数1.4275秒、总时间17334.335秒；审计快照认证8346719、连续前缀7993272，非立方好数23个、26组见证、冲突0。本批与第115批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.887 主搜索第117批4096份复核索引
 
 第117批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredseventeenth4096_production_verification.json`，SHA-256为 `70bf36ebd4d8303f57759a6ce0e42cdb01686d16fb734f4e81714fa06440a963`，新增3327个认证、去重769份，无替换、拒绝或冲突。
@@ -18669,8 +17609,6 @@ CLASSCERTLIB=./build/pari_cubic_class_certify_parallel/858844584d0749ff94dfa5f80
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredseventeenth4096_independent_audit.json`，本次参数为 `--task Bash_102_546a726a --wall-seconds 288.567 --scheduler-pid 3996066 --manifest-sha256 1e13a57659ae6a0d4bf57d1be3c0ea83c8e07c29e7a79057338ef6f145353420 --manifest-prefix main_v75_resume_sync_recovery1_hundredseventeenth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `8ac4e98b2b656dd69d3514ccac171cca26582737e4254a811ef4abaaee1427de`，审计后的清单SHA-256为 `bf590148fc4fccfa75442171ea61c9f0eab34c87945206d2701c38b9cdf9e45c`。GP中位数1.5035秒、总时间17952.857秒；审计快照认证8419843、连续前缀8107312，包含审计期间其他持续汇总结果。非立方好数23个、26组见证、冲突0。本批与第116批共享769条路径、新增3327条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.888 栈一致8192精度补证7993273
 
@@ -18686,15 +17624,11 @@ build/gp_snapshots/c305511fad08ad0bb8cd670deaf0cf3a800fcf8481cdff4bff6cf6ac7c0e7
 
 实际返回码0、墙钟6495.071秒。证明SHA-256为 `4b8eb7232ba5022ed511c43562356b677b6971341109a7570b85713f83979fa7`，日志SHA-256为 `909f85ad26d0257eb9b71b0d400f1ddc2c478293b71e0c26d9d24c83f3cfeb05`。闭合报告及SHA-256分别为 `work/prefix_gap_7993273_crt8192stack8gclean.json`、`774011b6e877f90539440c36bf312486860e5d40415b49e62956d26649dbd94b`；独立审计及SHA-256分别为 `work/prefix_gap_7993273_crt8192stack8gclean_independent_audit.json`、`8f4cef7424081a59865b64f4a6e5f6c4d65313964bf82ce85be181355e49f19a`。审计快照认证8350087、连续前缀8093272，空解集判定7993273为坏数，千万全区间仍未完成。
 
-
-
 ### 8.889 8093273生产证明与冗余任务取消记录
 
 8093273最终由 `work/forward_cuberoot/thue_retries/000809/8093273_fulldescent.txt` 完整判定，证明SHA-256为 `98d4c437f2a684461097ae77c50ee9721d55c29cc782ea8edd2dce2a44906fb9`，日志SHA-256为 `ee3465e58ba04334d89c8847afed84d2987c1ca3d59f26ec12e697e49f4b17c7`，唯一成功动作为 `SEARCH_OK 8093273 base=47 strong=37 ne=62 after=0 inverted=0 time=11451`，空解集经原式检查。
 
 核验该证明及追加段后，取消冗余高精度任务 `bash-28m7froo`，取消墙钟383.510秒。取消输出不含完整成功动作，不是坏数证明；实际判定依据始终是上述生产证明。记录文件 `work/prefix_gap_8093273_production_closure_and_duplicate_cancellation.json` 的SHA-256为 `e69e031d956bc9cf572c92153639ad17264f0574fa97cd166330df1eee3a69d9`。记录快照认证8419974、连续前缀8107312，下一缺口8107313。
-
-
 
 ### 8.890 主搜索第118批4096份复核索引
 
@@ -18704,15 +17638,11 @@ build/gp_snapshots/c305511fad08ad0bb8cd670deaf0cf3a800fcf8481cdff4bff6cf6ac7c0e7
 
 独立审计SHA-256为 `c5047c29ea0d4e89c3385ed2e564fb375c9578744aeb78d7baaa52cbb6a59775`，审计后的清单SHA-256为 `a9df8c79592070f4b59559421132325a381fcaa692a51d202dbe2e51899082d3`。GP中位数1.3745秒、总时间16627.557秒；审计快照认证8424144、连续前缀8107312，非立方好数23个、26组见证、冲突0。本批与第117批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.891 8107313生产证明与冗余任务取消记录
 
 8107313的判定依据为 `work/forward_cuberoot/thue_retries/000810/8107313_fullCuberoot.txt`，证明SHA-256为 `c12962d3d74161c5479b4adaf4f1278130a63f230a9ed71c0cd4f3625dd7ff79`，日志SHA-256为 `3f31693c504cecb05a7314872ef1aeca991c86ba76c4fa190b308d9ebf8fe3ff`，唯一成功动作为 `SEARCH_OK 8107313 base=131 strong=131 ne=349 after=0 inverted=0 time=33635`，空解集经原式检查。
 
 确认证明及追加段匹配后，取消冗余任务 `bash-bgtavnjm`，取消时任务墙钟1656.979秒。取消输出没有完整成功动作，不是坏数证明。闭合及取消记录 `work/prefix_gap_8107313_production_closure_and_duplicate_cancellation.json` 的SHA-256为 `5e6335946a5387c864ba33ed33c9b3e7a5bfaa7a95d8efc3f35daa2cd2dd8a03`，快照认证8424235、连续前缀8110375。下一缺口8110376已有生产进程，复现时不应重复启动相同高精度任务。
-
-
 
 ### 8.892 主搜索第119批4096份复核索引
 
@@ -18722,8 +17652,6 @@ build/gp_snapshots/c305511fad08ad0bb8cd670deaf0cf3a800fcf8481cdff4bff6cf6ac7c0e7
 
 独立审计SHA-256为 `67b2be997eb0707cc2ca17eab727b1a231d8cb22a9399d15bc6fdccb74127bb4`，审计后的清单SHA-256为 `9edd47b9b154c55a72f8a880eb74489351e3f5c6468074fed2feafb66f72d804`。GP中位数1.4505秒、总时间17180.358秒；审计快照认证8428453、连续前缀8112000，非立方好数23个、26组见证、冲突0。本批与第118批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.893 主搜索第120批4096份复核索引
 
 第120批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredtwentieth4096_production_verification.json`，SHA-256为 `a2744f8147bb6b44f49ec25f9c62d80acfed63bac88902821893874e274931bf`，新增2238个认证、去重1858份，无替换、拒绝或冲突。
@@ -18731,8 +17659,6 @@ build/gp_snapshots/c305511fad08ad0bb8cd670deaf0cf3a800fcf8481cdff4bff6cf6ac7c0e7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredtwentieth4096_independent_audit.json`，本次参数为 `--task Bash_178_7c1fe5cc --wall-seconds 143.211 --scheduler-pid 3996066 --manifest-sha256 9edd47b9b154c55a72f8a880eb74489351e3f5c6468074fed2feafb66f72d804 --manifest-prefix main_v75_resume_sync_recovery1_hundredtwentieth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `eba326d6c833ac9dd0e1336ca1b46a8d6ac5912a5fc733d7b36a7def46a31e7c`，审计后的清单SHA-256为 `3dcac5ad0ccb5670673a70eb156f0e50e1bc8dd208a18fbb2d68d5a4dc265e32`。GP中位数1.401秒、总时间16697.946秒；审计快照认证8430772、连续前缀8112000，非立方好数23个、26组见证、冲突0。本批与第119批共享1858条路径、新增2238条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.894 主搜索第121批4096份复核索引
 
@@ -18742,8 +17668,6 @@ build/gp_snapshots/c305511fad08ad0bb8cd670deaf0cf3a800fcf8481cdff4bff6cf6ac7c0e7
 
 独立审计SHA-256为 `bf728ef62c0f1ed00adc6c330ffef494b8278bdb87a7101cf5a1b566b92eafb7`，审计后的清单SHA-256为 `ebea434bd312f273c100a823fff93e7ac29edf2035ccc2211283c4be4cd49cc2`。GP中位数1.3905秒、总时间16759.610秒；审计快照认证8433437、连续前缀8112000，非立方好数23个、26组见证、冲突0。本批与第120批共享1485条路径、新增2611条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.895 主搜索第122批4096份复核索引
 
 第122批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredtwentysecond4096_production_verification.json`，SHA-256为 `d81440f19dc7f411e8a4281d25a8c0895e7d1d7803b598dde39e9ddc668b0908`，新增3705个认证、去重391份，无替换、拒绝或冲突。
@@ -18751,8 +17675,6 @@ build/gp_snapshots/c305511fad08ad0bb8cd670deaf0cf3a800fcf8481cdff4bff6cf6ac7c0e7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredtwentysecond4096_independent_audit.json`，本次参数为 `--task Bash_205_341aab37 --wall-seconds 152.869 --scheduler-pid 3996066 --manifest-sha256 ebea434bd312f273c100a823fff93e7ac29edf2035ccc2211283c4be4cd49cc2 --manifest-prefix main_v75_resume_sync_recovery1_hundredtwentysecond`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `c2b42056ac2ec0254966a78606e9be91ebf80ab0145c4b855511fc3a59317cb0`，审计后的清单SHA-256为 `424bab067ef40097b3d678d80240d32bd22cc2f0b7a1f6f6fcf4c865ed121d8d`。GP中位数1.3805秒、总时间16771.701秒；审计快照认证8437208、连续前缀8112000，非立方好数23个、26组见证、冲突0。本批与第121批共享391条路径、新增3705条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.896 主搜索第123批4096份复核索引
 
@@ -18762,8 +17684,6 @@ build/gp_snapshots/c305511fad08ad0bb8cd670deaf0cf3a800fcf8481cdff4bff6cf6ac7c0e7
 
 独立审计SHA-256为 `c9b4b5a4ec69f00de36c12467731484114049602bccd094785b85e23e48a7cf6`，审计后的清单SHA-256为 `80f4ea41ad25b158870d60b67feca5c17e59d7d9f7b8597aefe56c11aa0019f8`。GP中位数1.4325秒、总时间17407.076秒；审计快照认证8440216、连续前缀8112000，非立方好数23个、26组见证、冲突0。本批与第122批共享1105条路径、新增2991条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.897 主搜索第124批4096份复核索引
 
 第124批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredtwentyfourth4096_production_verification.json`，SHA-256为 `4e2206f5c442586678d796caeda9711d2da8e07a77719f9838a460d7433ff50a`，新增2535个认证、去重1561份，无替换、拒绝或冲突。
@@ -18771,8 +17691,6 @@ build/gp_snapshots/c305511fad08ad0bb8cd670deaf0cf3a800fcf8481cdff4bff6cf6ac7c0e7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredtwentyfourth4096_independent_audit.json`，本次参数为 `--task Bash_231_c071e3a0 --wall-seconds 73.614 --scheduler-pid 3996066 --manifest-sha256 80f4ea41ad25b158870d60b67feca5c17e59d7d9f7b8597aefe56c11aa0019f8 --manifest-prefix main_v75_resume_sync_recovery1_hundredtwentyfourth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `78206cd0644d30f50054ec0694b30867da51156ba77a0d4a249f4096d6bae089`，审计后的清单SHA-256为 `13c5d7c3be0c803adcb9d7659a3d8338c552f2b5b77a7e9fd5ecf27ef71a6df7`。GP中位数1.4365秒、总时间17540.918秒；审计快照认证8442768、连续前缀8112000，非立方好数23个、26组见证、冲突0。本批与第123批共享1561条路径、新增2535条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.898 主搜索第125批4096份复核索引
 
@@ -18782,8 +17700,6 @@ build/gp_snapshots/c305511fad08ad0bb8cd670deaf0cf3a800fcf8481cdff4bff6cf6ac7c0e7
 
 独立审计SHA-256为 `454eb7d515aac7be2368656aee0e10ed59ffcdf72fbe8f6bc8992ef30bbef661`，审计后的清单SHA-256为 `6ab394e55ed57ea3d4f7d9467efed2477d75fe6ea2e21ce9a59f94208d0e7761`。GP中位数1.4315秒、总时间18173.350秒；审计快照认证8445305、连续前缀8112000，非立方好数23个、26组见证、冲突0。本批与第124批共享1591条路径、新增2505条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.899 主搜索第126批4096份复核索引
 
 第126批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredtwentysixth4096_production_verification.json`，SHA-256为 `e95074644ad8f3c7ab92a7ea577853683db80695914fcc591ca13e11b082c3f3`。合并时全部编号已有认证，净新增0、去重4096份，无替换、拒绝或冲突。
@@ -18792,8 +17708,6 @@ build/gp_snapshots/c305511fad08ad0bb8cd670deaf0cf3a800fcf8481cdff4bff6cf6ac7c0e7
 
 独立审计SHA-256为 `e2043f917503abd941721506b9e31b179ad3813b51bc66286e435df3fb72655d`，审计后的清单SHA-256为 `7c2bb9acc7d3798dcfa0c7782c1dcee4756360acf8e69db516fee46250769df0`。GP中位数1.4955秒、总时间18350.366秒；审计快照认证8445313、连续前缀8112000，非立方好数23个、26组见证、冲突0。本批与第125批共享1153条路径，其余2943条不同路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.900 主搜索第127批4096份复核索引
 
 第127批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredtwentyseventh4096_production_verification.json`，SHA-256为 `b2aa0b08adf93616e1ceba0eda86a2b05e1b486d9a126af12745c8a94aa5e7d3`，新增4096个认证、去重0份，无替换、拒绝或冲突。
@@ -18801,8 +17715,6 @@ build/gp_snapshots/c305511fad08ad0bb8cd670deaf0cf3a800fcf8481cdff4bff6cf6ac7c0e7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredtwentyseventh4096_independent_audit.json`，本次参数为 `--task Bash_264_6ac6e26b --wall-seconds 268.146 --scheduler-pid 3996066 --manifest-sha256 7c2bb9acc7d3798dcfa0c7782c1dcee4756360acf8e69db516fee46250769df0 --manifest-prefix main_v75_resume_sync_recovery1_hundredtwentyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `0c40074dd42fbf424b00ac037235a4e176a2d01efa700b7925930dee0c5309e1`，审计后的清单SHA-256为 `3679d2ed44259933f5585d24b3405bf6054e14e1b7732899f18d9447648bd751`。GP中位数1.417秒、总时间17008.746秒；审计快照认证8449457、连续前缀8112000，非立方好数23个、26组见证、冲突0。本批与第126批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.901 栈一致8192精度补证8112001
 
@@ -18820,8 +17732,6 @@ build/gp_snapshots/c305511fad08ad0bb8cd670deaf0cf3a800fcf8481cdff4bff6cf6ac7c0e7
 
 闭合报告及SHA-256分别为 `work/prefix_gap_8112001_crt8192stack8g.json`、`3a6b2e8ce053d4eb4482d1287b07f98548de77bb0e9093429cf94a92a2dc2f28`；独立审计及SHA-256分别为 `work/prefix_gap_8112001_crt8192stack8g_independent_audit.json`、`42f6e27089cdaaff454f8ab52d4d16f842afb6de32f52e13a17776226770da19`。审计快照认证8467747、连续前缀8193530，下一缺口8193531，千万全区间仍未完成。
 
-
-
 ### 8.902 第128批与立方分支审计修复复现
 
 第128批标准验收输出为 `work/main_v75_resume_sync_recovery1_hundredtwentyeighth4096_production_verification.json`，SHA-256为 `76bb9e9f2128ed0bf18447312ef2c1abaa45f27715add73c4acbfe673a3f7e25`，新增4096个认证、去重0份，无替换、拒绝或冲突。
@@ -18832,15 +17742,11 @@ build/gp_snapshots/c305511fad08ad0bb8cd670deaf0cf3a800fcf8481cdff4bff6cf6ac7c0e7
 
 最终审计沿用第一次参数：`--task Bash_292_41a0cc61 --wall-seconds 177.593 --scheduler-pid 3996066 --manifest-sha256 3679d2ed44259933f5585d24b3405bf6054e14e1b7732899f18d9447648bd751 --manifest-prefix main_v75_resume_sync_recovery1_hundredtwentyeighth`，验收哈希不变。最终审计文件为 `work/main_v75_resume_sync_recovery1_hundredtwentyeighth4096_independent_audit.json`，SHA-256为 `f945f834e193f8ffa54c5f811d9fcff5d62f0fae24454c98322d666d2d2c0f10`，审计后的清单SHA-256为 `ddaa487ceda2d6a858921cf1523458f651cca84e2696015a494a2c238fc2f134`。普通证明4095份，GP中位数1.471秒、总时间17858.589秒；独立立方分支1份。审计快照认证8471939、连续前缀8193530，非立方好数23个、26组见证、冲突0，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.903 栈一致8192精度补证8193531
 
 复现命令与第8.901节相同，仅把 `NMIN`、`NMAX` 和输出编号改为8193531，初始栈及脚本最大栈仍均为8000000000。实际返回码0、墙钟1759.631秒，唯一完整成功动作为 `SEARCH_OK 8193531 base=95 strong=45 ne=255 after=1 time=1716373`，空解集判定8193531为坏数。
 
 证明 `work/forward_cuberoot/thue_retries/000819/8193531_fullcrt8192stack8g.txt` 的SHA-256为 `d26a2984b616e02e431eb5f336edd9edb0318aae1f8aee3579865d8d5d88309a`，日志SHA-256为 `909f85ad26d0257eb9b71b0d400f1ddc2c478293b71e0c26d9d24c83f3cfeb05`。闭合报告及SHA-256分别为 `work/prefix_gap_8193531_crt8192stack8g.json`、`fb713733a9f3a84583da22bcef579caff531b3516be3ef92c5f4dc113e0d68e1`；独立审计及SHA-256分别为 `work/prefix_gap_8193531_crt8192stack8g_independent_audit.json`、`57b355e3047288329c3cc103cea6b52366c3252717fdad5aa3043546c8e42293`。审计快照认证8480946、连续前缀8237754，下一缺口8237755，千万全区间仍未完成。
-
-
 
 ### 8.904 主搜索第129批4096份复核索引
 
@@ -18849,8 +17755,6 @@ build/gp_snapshots/c305511fad08ad0bb8cd670deaf0cf3a800fcf8481cdff4bff6cf6ac7c0e7
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredtwentyninth4096_independent_audit.json`，本次参数为 `--task Bash_352_1fc1d3cf --wall-seconds 153.282 --scheduler-pid 3996066 --manifest-sha256 ddaa487ceda2d6a858921cf1523458f651cca84e2696015a494a2c238fc2f134 --manifest-prefix main_v75_resume_sync_recovery1_hundredtwentyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `87391a36c918d5ff65e86c1d1728cca69aff399e0274c2b5b55369ce5e729a7a`，审计后的清单SHA-256为 `15b92cac558d2e2816ead2ad11e3b4c6808a1596ff1af7f074093753802c378b`。GP中位数1.4645秒、总时间17173.571秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8485214、连续前缀8242288，非立方好数23个、26组见证、冲突0。本批与第128批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.905 主搜索第130批4096份复核索引与元数据更正
 
@@ -18862,8 +17766,6 @@ build/gp_snapshots/c305511fad08ad0bb8cd670deaf0cf3a800fcf8481cdff4bff6cf6ac7c0e7
 
 GP中位数1.408秒、总时间16220.627秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8487272、连续前缀8242288，非立方好数23个、26组见证、冲突0。本批与第129批共享2107条路径、新增1989条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.906 主搜索第131批4096份复核索引
 
 第131批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredthirtyfirst4096_production_verification.json`，SHA-256为 `43603831dc23399ef0444027455afe4942fd2a0ceebb0bcc72267fd9787a9d74`，新增2478个认证、去重1618份，无替换、拒绝或冲突。
@@ -18871,8 +17773,6 @@ GP中位数1.408秒、总时间16220.627秒；`timed_count=4096`、`cube_branch_
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredthirtyfirst4096_independent_audit.json`，本次参数为 `--task Bash_377_20573e59 --wall-seconds 87.019 --scheduler-pid 3996066 --manifest-sha256 125889beeed1a6d583d6ea8c1a833c4225a9df62dc67119681e1450dbeb0d2fd --manifest-prefix main_v75_resume_sync_recovery1_hundredthirtyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `e192d623882629fc99e2bee1340601bb91fb092a20a43035e8abca21aaf2caca`，审计后的清单SHA-256为 `f31ee7b236b951b217905a6a7976a411bb83a62a57fe7ed8a0cf668238510625`。GP中位数1.4625秒、总时间18290.455秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8498241、连续前缀8269504，非立方好数23个、26组见证、冲突0。本批与第130批共享13条路径，其余4083条不同路径中有1605条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.907 立方分支审计修复的完整回归复现
 
@@ -18887,8 +17787,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 完整报告 `work/production_audit_cube_branch_full_smoke_v78.json` 的SHA-256为 `4a9d76daf1a46b8246340f7f70a4e99fc1834d7cc90add549ca2a38957952e44`，原始输出日志SHA-256为 `2a4e47a9e0cd7a6dcf1c63ee43d2f48f3a7ec2f2a5b55a82392e24e6e2e9696e`。报告绑定任务 `bash-sy15x3de`、父调用 `Bash_347_8889a257`、审计器及回归脚本哈希，并记录新增立方分支检查与两条实际下降检查的解和整数类计数。
 
-
-
 ### 8.908 主搜索第132批4096份复核索引
 
 第132批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredthirtysecond4096_production_verification.json`，SHA-256为 `dd8079b9777272ecd8d5baa10a8ba678d9d1be169b43211fb806371694d79b21`，新增4096个认证、去重0份，无替换、拒绝或冲突。
@@ -18896,8 +17794,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredthirtysecond4096_independent_audit.json`，本次参数为 `--task Bash_396_8657f29e --wall-seconds 202.497 --scheduler-pid 3996066 --manifest-sha256 f31ee7b236b951b217905a6a7976a411bb83a62a57fe7ed8a0cf668238510625 --manifest-prefix main_v75_resume_sync_recovery1_hundredthirtysecond`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `210e60c21c69afda11868dec69d259a26fd0f9df69074a706421d7f331b85d8c`，审计后的清单SHA-256为 `3ccb1f9966c8787484e488b48df66e28c210e0be9e9e82df4e0a7b98fa242eeb`。GP中位数1.577秒、总时间17763.926秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8502414、连续前缀8269504，非立方好数23个、26组见证、冲突0。本批与第131批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.909 主搜索第133批4096份复核索引
 
@@ -18907,8 +17803,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `2cbe4a95e167c6c0e114c9c823ff7ce8c853de64ebb707831c419289993de439`，审计后的清单SHA-256为 `726b5f7973683e1aa77a9cee3cada9ad87752dd986e3a0a8ba8336900b7d0502`。GP中位数1.484秒、总时间17635.755秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8505183、连续前缀8269504，非立方好数23个、26组见证、冲突0。本批与第132批共享1362条路径、新增2734条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.910 栈一致8192精度补证8269505
 
 复现命令与第8.901节相同，仅把 `NMIN`、`NMAX` 和输出编号改为8269505，初始栈及脚本最大栈仍均为8000000000。实际返回码0、墙钟478.607秒，唯一完整成功动作为 `SEARCH_OK 8269505 base=303 strong=198 ne=4687 after=3 time=468254`，空解集判定8269505为坏数。
@@ -18916,8 +17810,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 证明 `work/forward_cuberoot/thue_retries/000826/8269505_fullcrt8192stack8g.txt` 的SHA-256为 `2f2177d0b407d61108babf55b32cb690c85ebb716b94d8df66d1ff487df23985`，日志SHA-256为 `909f85ad26d0257eb9b71b0d400f1ddc2c478293b71e0c26d9d24c83f3cfeb05`。闭合报告及SHA-256分别为 `work/prefix_gap_8269505_crt8192stack8g.json`、`010ea612296b8fce46f71e1f36e440541e59e57041229a177453615af047c484`；独立审计及SHA-256分别为 `work/prefix_gap_8269505_crt8192stack8g_independent_audit.json`、`e86fbecce287f821d348cd4f0799a339b8395587b78dedf4ac29238c768018ca`。
 
 第一次标准合并实际净新增1条认证，一次性脚本因预设净新增必须为0而停止，未生成报告。修正流程断言允许0或1后，第二次复核合并未再改变检查点，不重复计数。追加段 `work/segments/c102eae959c84e73ae729b8b035bbc81.tsv` 的SHA-256为 `79f538e994a2c31e95162f460f2b932ef182d3ec0bc260cd81e4e44ffca0985a`。独立审计快照认证8509652、连续前缀8281392，下一缺口8281393，千万全区间仍未完成。
-
-
 
 ### 8.911 主搜索第134批4096份复核索引
 
@@ -18927,8 +17819,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `4cde66ebe1ff482cb859633409aefaf7f0a9f9f5156a6b100555550e5ff0ab51`，审计后的清单SHA-256为 `d4a36e0398965752174a7629770b470800c84395274a29313cfc875aa7c8c83a`。GP中位数1.416秒、总时间18195.168秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8513816、连续前缀8281392，非立方好数23个、26组见证、冲突0。本批与第133批无重复路径，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.912 主搜索第135批4096份复核索引
 
 第135批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredthirtyfifth4096_production_verification.json`，SHA-256为 `80b0860751a48ca4e209360ac571654aaadcb4741bc5289a8e85b65ceb425369`，新增3326个认证、去重770份，无替换、拒绝或冲突。
@@ -18936,8 +17826,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredthirtyfifth4096_independent_audit.json`，本次参数为 `--task Bash_446_0a200789 --wall-seconds 89.701 --scheduler-pid 3996066 --manifest-sha256 d4a36e0398965752174a7629770b470800c84395274a29313cfc875aa7c8c83a --manifest-prefix main_v75_resume_sync_recovery1_hundredthirtyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `abb312b212ac4d5c1ca742b8ef1f4fd9fc22e6686ee349f12e3f0a6e85fdb718`，审计后的清单SHA-256为 `e63a2eb39612c3b37973069d00b9272264fcca56c10ecb8ed531d076fa82a065`。GP中位数1.4485秒、总时间17846.009秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8517185、连续前缀8281392，非立方好数23个、26组见证、冲突0。本批与第134批共享770条路径、新增3326条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.913 主搜索第136批4096份复核索引
 
@@ -18947,8 +17835,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `7ef72f30ad4312a8369bd66f469b53a9821a571d96a337af552b3f898b5f849d`，审计后的清单SHA-256为 `8640f7741906ada78855671226db365f947dd87a0fcb9d36ec87321589344a54`。GP中位数1.4115秒、总时间17099.224秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8519957、连续前缀8281392，非立方好数23个、26组见证、冲突0。本批与第135批共享1344条路径、新增2752条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.914 主搜索第137批4096份复核索引
 
 第137批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredthirtyseventh4096_production_verification.json`，SHA-256为 `99f2128ba5d1dfab67c1035750f44af4ac72a8d6602d159966229addd834c697`，新增2500个认证、去重1596份，无替换、拒绝或冲突。
@@ -18956,8 +17842,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredthirtyseventh4096_independent_audit.json`，本次参数为 `--task Bash_470_daad6523 --wall-seconds 72.045 --scheduler-pid 3996066 --manifest-sha256 8640f7741906ada78855671226db365f947dd87a0fcb9d36ec87321589344a54 --manifest-prefix main_v75_resume_sync_recovery1_hundredthirtyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `0057b7bf7562c3d82ff20c6cc2cf5b7928ca39bdf108550e0b9be61013e06dab`，审计后的清单SHA-256为 `5ed53daf01770fb1270462cb652538235bab1927fb82a44eb86bd9b6d3d443d5`。GP中位数1.4965秒、总时间17853.537秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8522506、连续前缀8281392，非立方好数23个、26组见证、冲突0。本批与第136批共享1596条路径、新增2500条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.915 主搜索第138批4096份复核索引
 
@@ -18967,8 +17851,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `480499fb245980669986ae8b856280e9933d71beb40915f95d509a492e819050`，审计后的清单SHA-256为 `f99eede74391749f60481b00dfba8cdb5cbbd91be0c613d6def2bfee364e8d9a`。GP中位数1.510秒、总时间17872.846秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8525722、连续前缀8281392，非立方好数23个、26组见证、冲突0。本批与第137批共享949条路径、新增3147条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.916 主搜索第139批4096份复核索引
 
 第139批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredthirtyninth4096_production_verification.json`，SHA-256为 `c0a8212d0e0f975c868a59d48e40e6db9cdcc09862a2be5572f024c689c372be`，新增2575个认证、去重1521份，无替换、拒绝或冲突。
@@ -18976,8 +17858,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredthirtyninth4096_independent_audit.json`，本次参数为 `--task Bash_493_f1d69d30 --wall-seconds 223.036 --scheduler-pid 3996066 --manifest-sha256 f99eede74391749f60481b00dfba8cdb5cbbd91be0c613d6def2bfee364e8d9a --manifest-prefix main_v75_resume_sync_recovery1_hundredthirtyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `07ecda4fba64e4baa57aed06ad054090ecb6b17f096773d68ce2fa2e823cb589`，审计后的清单SHA-256为 `3a8e3881c32fe2281797a28f0dac2da5188a5610b75796430bba5cdcd0684661`。GP中位数1.471秒、总时间18145.399秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8528343、连续前缀8281392，非立方好数23个、26组见证、冲突0。本批与第138批共享1521条路径、新增2575条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.917 主搜索第140批4096份复核索引
 
@@ -18987,8 +17867,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `4f1d22fbd86075989ea600f0252e3ccadde36a944fdaf139b510ecf8b0be89dc`，审计后的清单SHA-256为 `44d4d22c1b3315c92fd964a66d8e4505df3d9ebe2a84b55416e1ebbe140238d6`。GP中位数1.3755秒、总时间16961.464秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8531455、连续前缀8281392，非立方好数23个、26组见证、冲突0。本批与第139批共享1040条路径、新增3056条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.918 主搜索第141批4096份复核索引
 
 第141批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredfortyfirst4096_production_verification.json`，SHA-256为 `099d8f3b8a0e429ca2b51121a927b31a35e84a32ab1678957fe6f39a441fd9b8`，新增2972个认证、去重1124份，无替换、拒绝或冲突。
@@ -18996,8 +17874,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredfortyfirst4096_independent_audit.json`，本次参数为 `--task Bash_520_9a3c2243 --wall-seconds 169.185 --scheduler-pid 3996066 --manifest-sha256 44d4d22c1b3315c92fd964a66d8e4505df3d9ebe2a84b55416e1ebbe140238d6 --manifest-prefix main_v75_resume_sync_recovery1_hundredfortyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `944238fbf33e63a076a233493209d48cf0aba65a5876065ca549bdd841565906`，审计后的清单SHA-256为 `f1665cd864e31b1d1f0290046ee4f2aefe675a082b67175c7909d2847385eea5`。GP中位数1.4495秒、总时间17960.984秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8534451、连续前缀8281392，非立方好数23个、26组见证、冲突0。本批与第140批共享1124条路径、新增2972条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.919 主搜索第142批4096份复核索引
 
@@ -19007,8 +17883,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `19bcf1d93b10e5228aa58fa96d973434614fb6c24a2c3d5c267f0ce5c03c07bc`，审计后的清单SHA-256为 `3711ecb47e206b3b98d074da8952493a0230b6f14009f297bf6c2afbeee165a3`。GP中位数1.460秒、总时间17906.382秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8537511、连续前缀8281392，非立方好数23个、26组见证、冲突0。本批与第141批共享1061条路径、新增3035条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.920 主搜索第143批4096份复核索引
 
 第143批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredfortythird4096_production_verification.json`，SHA-256为 `c82100639c7c02498fe9d04fbb5e1254208051cecf4138eedf02a3f926fb4667`，新增2733个认证、去重1363份，无替换、拒绝或冲突。
@@ -19016,8 +17890,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredfortythird4096_independent_audit.json`，本次参数为 `--task Bash_545_afdc4c0c --wall-seconds 133.813 --scheduler-pid 3996066 --manifest-sha256 3711ecb47e206b3b98d074da8952493a0230b6f14009f297bf6c2afbeee165a3 --manifest-prefix main_v75_resume_sync_recovery1_hundredfortythird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `963c9d9bfa5a136b03926ff8bc193fd5fd78cf36760fa480522eab93e4b50f97`，审计后的清单SHA-256为 `00b4d3fa7e722415d1da7bb17154bd6cae76bc7ddaa0c714cf6a41c89ee5fcc2`。GP中位数1.4415秒、总时间17731.738秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8540291、连续前缀8281392，非立方好数23个、26组见证、冲突0。本批与第142批共享1363条路径、新增2733条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.921 主搜索第144批4096份复核索引
 
@@ -19027,8 +17899,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `8e89731110d2a5ca63169b51e70059717c116c4f4fa5818e8cb31adca11cf607`，审计后的清单SHA-256为 `3c4bc9aae0de8ad2f50f4a11a70b160c5d78aba4c547119da9b3ca4c2773cbea`。GP中位数1.4315秒、总时间17576.151秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8543089、连续前缀8281392，非立方好数23个、26组见证、冲突0。本批与第143批共享1336条路径、新增2760条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.922 主搜索第145批4096份复核索引
 
 第145批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredfortyfifth4096_production_verification.json`，SHA-256为 `7d1cbd1e460f35ede2ae100d2d36e58dde8aa2d8429c7c074780f3f1e6a283ef`，新增3322个认证、去重774份，无替换、拒绝或冲突。
@@ -19036,8 +17906,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredfortyfifth4096_independent_audit.json`，本次参数为 `--task Bash_572_50aebadd --wall-seconds 85.969 --scheduler-pid 3996066 --manifest-sha256 3c4bc9aae0de8ad2f50f4a11a70b160c5d78aba4c547119da9b3ca4c2773cbea --manifest-prefix main_v75_resume_sync_recovery1_hundredfortyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `7ead71878b54c03549a54b36e98a69630bd8facb5a5a491859b55ce0f22e2425`，审计后的清单SHA-256为 `4a4c53465f1d743ce066944d4a77adf4d624cb1a0eb3eeb40ed568e2d9f0b39e`。GP中位数1.4975秒、总时间17879.060秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8546444、连续前缀8281392，非立方好数23个、26组见证、冲突0。本批与第144批共享774条路径、新增3322条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.923 主搜索第146批4096份复核索引
 
@@ -19047,8 +17915,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `29f201475a6f234d3fd2a88efac2d3253ff36ab206ec17c28385c52a05dd3050`，审计后的清单SHA-256为 `21a1d3dbdd2f555d613ce5003fc4faeb2a1f36175fdef0c5e37513230596e4f7`。GP中位数1.454秒、总时间17406.515秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8549320、连续前缀8281392，非立方好数23个、26组见证、冲突0。本批与第145批共享1266条路径、新增2830条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.924 主搜索第147批4096份复核索引
 
 第147批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredfortyseventh4096_production_verification.json`，SHA-256为 `644ced988f6c7f77b17642884bba4b873d5248e1133f03fca469828f77c318cf`，新增2668个认证、去重1428份，无替换、拒绝或冲突。
@@ -19056,8 +17922,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredfortyseventh4096_independent_audit.json`，本次参数为 `--task Bash_594_de78b7c7 --wall-seconds 249.661 --scheduler-pid 3996066 --manifest-sha256 21a1d3dbdd2f555d613ce5003fc4faeb2a1f36175fdef0c5e37513230596e4f7 --manifest-prefix main_v75_resume_sync_recovery1_hundredfortyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `a98a861766b3e9c27f041435a76c422d1d73356612e217c954ffe4969f272600`，审计后的清单SHA-256为 `c322e7ab90b2d6c006a0cd0a5736fbee9a9432fcc4943c4b8782a9168107e802`。GP中位数1.4175秒、总时间17282.860秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8552028、连续前缀8281392，非立方好数23个、26组见证、冲突0。本批与第146批共享1428条路径、新增2668条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.925 主搜索第148批4096份复核索引
 
@@ -19067,8 +17931,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `a559f5b9d629d5d6d26306093f0ba98d0ab0087e9f70eec9399dc4a680dc1b0f`，审计后的清单SHA-256为 `3640cf69af0e70a7bff8b964b25a613570fc0e2b32fd7c18c4222d68294dee9d`。GP中位数1.496秒、总时间18049.238秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8555405、连续前缀8281392，非立方好数23个、26组见证、冲突0。本批与第147批共享799条路径、新增3297条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.926 栈一致8192精度补证8281393
 
 复现命令与第8.901节相同，仅把 `NMIN`、`NMAX` 和输出编号改为8281393，初始栈及脚本最大栈仍均为8000000000。实际返回码0、墙钟12282.744秒，唯一完整成功动作为 `SEARCH_OK 8281393 base=221 strong=140 ne=923 after=3 time=3908326`，空解集判定8281393为坏数。
@@ -19076,8 +17938,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 证明 `work/forward_cuberoot/thue_retries/000828/8281393_fullcrt8192stack8g.txt` 的SHA-256为 `548bf8451910e5c48198920fa64f405ffcd0cefebc72211adf65584b875b6a54`，日志SHA-256为 `909f85ad26d0257eb9b71b0d400f1ddc2c478293b71e0c26d9d24c83f3cfeb05`。闭合报告及SHA-256分别为 `work/prefix_gap_8281393_crt8192stack8g.json`、`98f453f829733c17bd64740d0c0219cd9a8f939049f00a4ac3c0ceea0b8bc6ed`；独立审计及SHA-256分别为 `work/prefix_gap_8281393_crt8192stack8g_independent_audit.json`、`322068fb5e14a806f4871ce4cf7178927e00724e11afb576bb014b6c0df6cddf`。
 
 持续汇总器已收编该证明，复核合并未再改变检查点。追加段 `work/segments/f7c679d28e604e87a7eb5306c4f27f49.tsv` 的SHA-256为 `f18f9b7d8215ef5d40650d7ed3597e15b09a52b9167c15c570968e6a6d01c1d3`。闭合与独立审计均使用检查点锁保证快照代际一致。审计快照认证8564998、连续前缀8417218，下一缺口8417219，千万全区间仍未完成。
-
-
 
 ### 8.927 主搜索第149批4096份复核索引
 
@@ -19087,8 +17947,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `0dbd1f858d94da62dc60398bc1c00694d542da38076b9d17b136ecf78ad82d05`，审计后的清单SHA-256为 `342b30614b730ed857579e147f912bd1ad059185ba43411745f7ae41dc72e4af`。GP中位数1.504秒、总时间18367.348秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8565545、连续前缀8417218，非立方好数23个、26组见证、冲突0。本批与第148批共享942条路径、新增3154条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.928 主搜索第150批4096份复核索引
 
 第150批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredfiftieth4096_production_verification.json`，SHA-256为 `0ff0ca4337366a6b493e1b86cb2c26640a972af5b53b35bf289b8a9e5028215b`。合并时全部编号已有认证，净新增0、去重4096份，无替换、拒绝或冲突。
@@ -19096,8 +17954,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredfiftieth4096_independent_audit.json`，本次参数为 `--task Bash_644_25286d7b --wall-seconds 44.483 --scheduler-pid 3996066 --manifest-sha256 342b30614b730ed857579e147f912bd1ad059185ba43411745f7ae41dc72e4af --manifest-prefix main_v75_resume_sync_recovery1_hundredfiftieth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `a3b214ca25852d93e94fc34c79bdb699a3dcf763c8e58e63e39020b47a7e27ca`，审计后的清单SHA-256为 `e4f9992ba1f246eaf24ccaf346f56e0dbe838e4e4fb8ff8e183f61444c49ca11`。GP中位数1.4865秒、总时间17809.969秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8570127、连续前缀8417218，非立方好数23个、26组见证、冲突0。本批与第149批无重复路径，但全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.929 主搜索第151批4096份复核索引
 
@@ -19107,8 +17963,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `b3afab5041d8828bcfa742cb6481e1f4fa15289596dc5c42b0f29809c74cf43e`，审计后的清单SHA-256为 `603876e71310f9c665a8914a9535cfb28b90c1c23f2fd520c83e95dd05d0f4fe`。GP中位数1.467秒、总时间17973.744秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8574517、连续前缀8417218，非立方好数23个、26组见证、冲突0。本批与第150批共享1002条路径、新增3094条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.930 主搜索第152批4096份复核索引
 
 第152批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredfiftysecond4096_production_verification.json`，SHA-256为 `b73bc580e85f121de7de53a6aff389c3e8e021d024cf0250681b78b3903e6561`，新增202个认证、去重3894份，无替换、拒绝或冲突。
@@ -19116,8 +17970,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredfiftysecond4096_independent_audit.json`，本次参数为 `--task Bash_21_974e9d26 --wall-seconds 65.752 --scheduler-pid 3996066 --manifest-sha256 603876e71310f9c665a8914a9535cfb28b90c1c23f2fd520c83e95dd05d0f4fe --manifest-prefix main_v75_resume_sync_recovery1_hundredfiftysecond`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `4a01fb5f23ccfbdfa176ca09be5192c200c6cef7f647644bad6692fcb9a90fcf`，审计后的清单SHA-256为 `7bc787d38a3593636bd37829b98ca5ee2dc07f9d93a17fad54ca4d7b4481b43c`。GP中位数1.4225秒、总时间17281.899秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8577351、连续前缀8417218，非立方好数23个、26组见证、冲突0。本批与第151批共享937条路径、新增3159条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.931 栈一致8192精度补证8417219
 
@@ -19127,8 +17979,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 持续汇总器已收编该证明，复核合并未再改变检查点。追加段 `work/segments/025bde59a8a1455aad76138678f0f618.tsv` 的SHA-256为 `7fbf3a9d49e6258e87e085159ee860b6530d72d5fce30ad788e4a6c36a131b6b`。闭合与独立审计均使用检查点锁保证快照代际一致。审计快照认证8581804、连续前缀8428880，下一缺口8428881，千万全区间仍未完成。
 
-
-
 ### 8.932 主搜索第153批4096份复核索引
 
 第153批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredfiftythird4096_production_verification.json`，SHA-256为 `69d6cadf5be61a49b83362e3a5dd02c19b168dc705bd9ff78175ab6b40372ade`。合并时全部编号已有认证，净新增0、去重4096份，无替换、拒绝或冲突。
@@ -19136,8 +17986,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredfiftythird4096_independent_audit.json`，本次参数为 `--task Bash_38_de64113a --wall-seconds 66.328 --scheduler-pid 3996066 --manifest-sha256 7bc787d38a3593636bd37829b98ca5ee2dc07f9d93a17fad54ca4d7b4481b43c --manifest-prefix main_v75_resume_sync_recovery1_hundredfiftythird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `9340f76dfcca51ee82b2088261c0ece48c377117e92ccd90211eea236b740105`，审计后的清单SHA-256为 `adc0f8ad72c7c0c14f131b056e78efa729e4b23ea9aae7d1b9e3d17f28c75f6e`。GP中位数1.458秒、总时间16964.536秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8580770、连续前缀8428880，非立方好数23个、26组见证、冲突0。本批与第152批共享1538条路径、新增2558条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.933 主搜索第154批4096份复核索引
 
@@ -19147,8 +17995,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `443232c49ec95f51285ef14aaa5751012e6090a995b926ac548a4f161e03c6a0`，审计后的清单SHA-256为 `06ddde34d4fe1f0892bc275cb56f72521c43038aebbb2d207904b1076e4067a1`。GP中位数1.472秒、总时间17044.593秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8585790、连续前缀8428880，非立方好数23个、26组见证、冲突0。本批与第153批无重复路径，新增4096条路径，其中3929条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.934 主搜索第155批4096份复核索引
 
 第155批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredfiftyfifth4096_production_verification.json`，SHA-256为 `86eae82c5bdbd5e278474e62d2bf6da93cd4e1f829cb14702745ccbf223ff6b0`，新增72个认证、去重4024份，无替换、拒绝或冲突。
@@ -19156,8 +18002,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredfiftyfifth4096_independent_audit.json`，本次参数为 `--task Bash_78_54ca5843 --wall-seconds 61.836 --scheduler-pid 3996066 --manifest-sha256 06ddde34d4fe1f0892bc275cb56f72521c43038aebbb2d207904b1076e4067a1 --manifest-prefix main_v75_resume_sync_recovery1_hundredfiftyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `2d9b31ecb0e2f723afba6c31df464730c14b50cc36c5acd07d9601c86e573c41`，审计后的清单SHA-256为 `0bf406aef658e6e1897f54201d044a4ac083d9ef694666b079c5868ee2e95f19`。GP中位数1.4175秒、总时间17030.734秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8588795、连续前缀8428880，非立方好数23个、26组见证、冲突0。本批与第154批共享173条路径、新增3923条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.935 主搜索第156批4096份复核索引
 
@@ -19167,8 +18011,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `52bf975090bbdee1f6fb56800911dd1e129f0ffc74a52570a22c6f9113984584`，审计后的清单SHA-256为 `0fff63a2a497f6c60d32fe2dad1c79520141e5bf062cc26f6b1f76e0958061fc`。GP中位数1.4275秒、总时间17494.303秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8591838、连续前缀8428880，非立方好数23个、26组见证、冲突0。本批与第155批共享1571条路径、新增2525条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.936 栈一致8192精度补证8428881
 
 复现命令与第8.901节相同，仅把 `NMIN`、`NMAX` 和输出编号改为8428881，初始栈及脚本最大栈仍均为8000000000。实际返回码0、墙钟2895.419秒，唯一完整成功动作为 `SEARCH_OK 8428881 base=166 strong=95 ne=1016 after=3 time=1329310`，空解集判定8428881为坏数。
@@ -19176,8 +18018,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 证明 `work/forward_cuberoot/thue_retries/000842/8428881_fullcrt8192stack8g.txt` 的SHA-256为 `56f6038e94785755c6e8f56fa6ffe0b1c459d69337400d9c8ab7eecdd0bbb290`，日志SHA-256为 `909f85ad26d0257eb9b71b0d400f1ddc2c478293b71e0c26d9d24c83f3cfeb05`。闭合报告及SHA-256分别为 `work/prefix_gap_8428881_crt8192stack8g.json`、`1405930e83a703c99885884a782a0ea1efe64615ec32b91152093392cb177f5d`；独立审计及SHA-256分别为 `work/prefix_gap_8428881_crt8192stack8g_independent_audit.json`、`8c9a8a186dca9ecd1a345dc86529b72c10808394f0d1236626c88917582389d8`。
 
 持续汇总器已收编该证明，复核合并未再改变检查点。追加段 `work/segments/92a4800c4a3c4c49b16785711a568cec.tsv` 的SHA-256为 `55dda91158e0eb91490ee18892f1cb05219d35107d16e14d7571c7084f7af157`。闭合与独立审计均使用检查点锁保证快照代际一致。审计快照认证8595666、连续前缀8463182，下一缺口8463183，千万全区间仍未完成。
-
-
 
 ### 8.937 主搜索第157批4096份复核索引
 
@@ -19187,8 +18027,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `7905c0657b520da1c2e21046b2e4c2a170693a7dc151842e94aebecc56b12ca7`，审计后的清单SHA-256为 `f3b2af1131e5e272dea3ff6c8a4141e0bdbfae3c4a15987ccefe3aeb6ac1e38e`。GP中位数1.4285秒、总时间16098.061秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8599389、连续前缀8463182，非立方好数23个、26组见证、冲突0。本批与第156批无重复路径，新增4096条路径，其中4094条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.938 主搜索第158批4096份复核索引
 
 第158批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredfiftyeighth4096_production_verification.json`，SHA-256为 `8d483a98c1008fe76ad1676421c990c747c4898d31744de84586f6b5cf8d504a`，新增237个认证、去重3859份，无替换、拒绝或冲突。
@@ -19196,8 +18034,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredfiftyeighth4096_independent_audit.json`，本次参数为 `--task Bash_156_58dbd53c --wall-seconds 134.265 --scheduler-pid 3996066 --manifest-sha256 f3b2af1131e5e272dea3ff6c8a4141e0bdbfae3c4a15987ccefe3aeb6ac1e38e --manifest-prefix main_v75_resume_sync_recovery1_hundredfiftyeighth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `aed320f3a435f44397e0e8825dac0a7f42074b3eaa3013bce521aa6531ac54b3`，审计后的清单SHA-256为 `a0265b9ac79c210d371a34911aa11dd3e85fa5da1b5727eea0f0ebbbe388a9de`。GP中位数1.533秒、总时间18109.986秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8604001、连续前缀8463182，非立方好数23个、26组见证、冲突0。本批与第157批无重复路径，新增4096条路径，其中3859条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.939 主搜索第159批4096份复核索引
 
@@ -19207,8 +18043,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `eb9042c614c83c2cd1229af3bfceb3e50d3646f69816e690f9608bc8fc480d05`，审计后的清单SHA-256为 `25487c9d9030426398e2891351158585ea16681a600bbc429582ec6c2b680d1d`。GP中位数1.428秒、总时间17229.345秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8608321、连续前缀8463182，非立方好数23个、26组见证、冲突0。本批与第158批共享1090条路径、新增3006条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.940 主搜索第160批4096份复核索引
 
 第160批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredsixtieth4096_production_verification.json`，SHA-256为 `92f5728419490c635e63c087d7f6a6e1d89cb280ad1bf2426599ebf5b1e18987`，新增273个认证、去重3823份，无替换、拒绝或冲突。
@@ -19216,8 +18050,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredsixtieth4096_independent_audit.json`，本次参数为 `--task Bash_193_e52a7d05 --wall-seconds 201.379 --scheduler-pid 3996066 --manifest-sha256 25487c9d9030426398e2891351158585ea16681a600bbc429582ec6c2b680d1d --manifest-prefix main_v75_resume_sync_recovery1_hundredsixtieth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `86a03878a43bb7de79b3e3a1c08ba47275268263694f1ac63d7d08b1adf5009f`，审计后的清单SHA-256为 `a5102a9603d54a98c96d0feb3fd8e623ec09f44018258a7743385a0c0956fd50`。4095份普通计时证明的GP中位数1.562秒、总时间18390.475秒；`timed_count=4095`、`cube_branch_count=1`。专用分支 $`n=8489664=204^3`$ 的完整有限扫描经独立重执行为空解集，不计入普通GP计时。审计快照认证8612275、连续前缀8463182，非立方好数23个、26组见证、冲突0。本批与第159批无重复路径，新增4096条路径，其中3823条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.941 主搜索第161批4096份复核索引
 
@@ -19227,8 +18059,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `46602c86af5f5afac0092ccb24ac54fe56938c7931b38bef2f9061d5a354d094`，审计后的清单SHA-256为 `fdc3a576b98055c0fe1a6a51b4727527e82e6af0f9db754081fe3c278c169a2e`。GP中位数1.416秒、总时间16937.438秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8616325、连续前缀8463182，非立方好数23个、26组见证、冲突0。本批与第160批无重复路径，新增4096条路径，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.942 主搜索第162批4096份复核索引
 
 第162批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredsixtysecond4096_production_verification.json`，SHA-256为 `357f666656333dd438492db28652fe2ec9d5aade420c74a45b3bb5d517bf317b`，新增216个认证、去重3880份，无替换、拒绝或冲突。
@@ -19236,8 +18066,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredsixtysecond4096_independent_audit.json`，本次参数为 `--task Bash_219_c6f9305e --wall-seconds 72.425 --scheduler-pid 3996066 --manifest-sha256 fdc3a576b98055c0fe1a6a51b4727527e82e6af0f9db754081fe3c278c169a2e --manifest-prefix main_v75_resume_sync_recovery1_hundredsixtysecond`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `bf9a83d294dff06b11ab5580ba8e67737266974f2c84ef86457a74c01b95dffb`，审计后的清单SHA-256为 `8ddee05ba19cd3c01f29fa72e48e5e254f0f38ce1cce8d8d6e1552c45c838ffb`。GP中位数1.425秒、总时间17595.029秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8618866、连续前缀8463182，非立方好数23个、26组见证、冲突0。本批与第161批共享1064条路径、新增3032条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.943 主搜索第163批4096份复核索引
 
@@ -19247,8 +18075,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `2bac9022ceaabf7ae579b429c35441553b4ceca16015621dcde25f7e0c160092`，审计后的清单SHA-256为 `97bb6909e1fcf1b1624c0cd68e74f4f669104e7a75f83884423c1dd3064447fe`。GP中位数1.474秒、总时间18119.232秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8622231、连续前缀8463182，非立方好数23个、26组见证、冲突0。本批与第162批共享1288条路径、新增2808条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.944 主搜索第164批4096份复核索引
 
 第164批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredsixtyfourth4096_production_verification.json`，SHA-256为 `494f90ebe887810980b1086b252dc508e7284b41411d1f83e186769b73e9e778`，新增383个认证、去重3713份，无替换、拒绝或冲突。
@@ -19256,8 +18082,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredsixtyfourth4096_independent_audit.json`，本次参数为 `--task Bash_244_401bc478 --wall-seconds 88.379 --scheduler-pid 3996066 --manifest-sha256 97bb6909e1fcf1b1624c0cd68e74f4f669104e7a75f83884423c1dd3064447fe --manifest-prefix main_v75_resume_sync_recovery1_hundredsixtyfourth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `567061d8b1a5408712e0189d7e9fbb1b83cc05747e0068cb4f350b252b8e4520`，审计后的清单SHA-256为 `202dac8502d9c6bf54afbc4990492cc2a1f88e5e31e323883b10babb6da1aa0e`。GP中位数1.4495秒、总时间18205.090秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8625108、连续前缀8463182，非立方好数23个、26组见证、冲突0。本批与第163批共享1210条路径、新增2886条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.945 主搜索第165批4096份复核索引
 
@@ -19267,8 +18091,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `18676172db92f813b52d6041e9a21bee87044283fc5412081ed06e4e1a050e7f`，审计后的清单SHA-256为 `325a97cdd353c5a81c7111e88717325fb5b0e589e1426149a8a9966415ec3bae`。GP中位数1.4145秒、总时间17486.271秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8627476、连续前缀8463182，非立方好数23个、26组见证、冲突0。本批与第164批共享1740条路径、新增2356条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.946 主搜索第166批4096份复核索引
 
 第166批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredsixtysixth4096_production_verification.json`，SHA-256为 `0ed6f3b18ad529ec405234802bda814f94be4d41a1d3d9b861ef3af07df144f8`，新增318个认证、去重3778份，无替换、拒绝或冲突。
@@ -19276,8 +18098,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredsixtysixth4096_independent_audit.json`，本次参数为 `--task Bash_269_4b5c91e7 --wall-seconds 75.202 --scheduler-pid 3996066 --manifest-sha256 325a97cdd353c5a81c7111e88717325fb5b0e589e1426149a8a9966415ec3bae --manifest-prefix main_v75_resume_sync_recovery1_hundredsixtysixth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `5714442efe826d2f6500dd8738b29c627ab58906718d788abe65b71dc5c33bb0`，审计后的清单SHA-256为 `a3121acac21196dae1be7e81404a8f5426a7628399024609829c7173e367f19f`。GP中位数1.433秒、总时间17417.310秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8631038、连续前缀8463182，非立方好数23个、26组见证、冲突0。本批与第165批共享772条路径、新增3324条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.947 栈一致8192精度补证8463183
 
@@ -19287,8 +18107,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 持续汇总器已收编该证明，复核合并未再改变检查点。追加段 `work/segments/019928049e354cc1ac88231ef7dd1a8a.tsv` 的SHA-256为 `4b767fbf5c6fa29d8ca185a15671b4ae40d50a848c25c0f8aa9cabe344353613`。闭合与独立审计均使用检查点锁保证快照代际一致。审计快照认证8635141、连续前缀8470114，下一缺口8470115，千万全区间仍未完成。
 
-
-
 ### 8.948 主搜索第167批4096份复核索引
 
 第167批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredsixtyseventh4096_production_verification.json`，SHA-256为 `873a1947a4e90862898e06fdb58381754c1c841400d4899bcf01c8103c13a473`，新增210个认证、去重3886份，无替换、拒绝或冲突。
@@ -19296,8 +18114,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredsixtyseventh4096_independent_audit.json`，本次参数为 `--task Bash_286_99a7a214 --wall-seconds 436.629 --scheduler-pid 3996066 --manifest-sha256 a3121acac21196dae1be7e81404a8f5426a7628399024609829c7173e367f19f --manifest-prefix main_v75_resume_sync_recovery1_hundredsixtyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `6777e0ea37719919ef4b48bc0381eabfc30cd088833ef8e26e71e4f7a1a02b6d`，审计后的清单SHA-256为 `24835d823fe9d70ec81963b22ab2c1182b850833f62e568daeab596fece0b094`。GP中位数1.4045秒、总时间16554.163秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8639499、连续前缀8487934，非立方好数23个、26组见证、冲突0。本批与第166批无重复路径，新增4096条路径，其中3886条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.949 栈一致8192精度补证8470115
 
@@ -19307,8 +18123,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 持续汇总器已收编该证明，复核合并未再改变检查点。追加段 `work/segments/bde057820f57475eb0abba7ce8cff3c0.tsv` 的SHA-256为 `d8ca0848b1f005fe6b0cae658d3b2a5f339bfb2d1a17f8b4e8d7e2b767bc936b`。闭合与独立审计均使用检查点锁保证快照代际一致。审计快照认证8640151、连续前缀8487934，下一缺口8487935，千万全区间仍未完成。
 
-
-
 ### 8.950 主搜索第168批4096份复核索引
 
 第168批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredsixtyeighth4096_production_verification.json`，SHA-256为 `923b2054fece4488c359241434eb3b5407d3047263508f580c5c07f7750593de`，新增259个认证、去重3837份，无替换、拒绝或冲突。
@@ -19316,8 +18130,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredsixtyeighth4096_independent_audit.json`，本次参数为 `--task Bash_313_4d77ba9d --wall-seconds 216.044 --scheduler-pid 3996066 --manifest-sha256 24835d823fe9d70ec81963b22ab2c1182b850833f62e568daeab596fece0b094 --manifest-prefix main_v75_resume_sync_recovery1_hundredsixtyeighth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `b1cd6027b5d0ae53d4a0c69eb9bdabb59b0b877a6ae83a11236b2bf930b83b94`，审计后的清单SHA-256为 `e74828f5558d68b473f9dd57a166ba4b8287e5c3ab408eb092782f5240502ff7`。GP中位数1.4925秒、总时间18260.899秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8644951、连续前缀8487934，非立方好数23个、26组见证、冲突0。本批与第167批无重复路径，新增4096条路径，其中3837条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.951 主搜索第169批4096份复核索引
 
@@ -19327,8 +18139,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `a2c4b548b274eca4a4fd074c58f101ed0b5900cc65dd942b3b4536d80ffeec97`，审计后的清单SHA-256为 `2e0f2704c3a333d6105af64ebaf1993099b98258b5a5ec2924c9fca58b952b1e`。GP中位数1.4935秒、总时间18361.408秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8647397、连续前缀8487934，非立方好数23个、26组见证、冲突0。本批与第168批共享1611条路径、新增2485条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.952 主搜索第170批4096份复核索引
 
 第170批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredseventieth4096_production_verification.json`，SHA-256为 `14a5270e8e15b54ad0a2bc6f489a36fce7177aba7ae31b4f06da7c3fadc26bf7`。合并时全部编号已有认证，净新增0、去重4096份，无替换、拒绝或冲突。
@@ -19336,8 +18146,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredseventieth4096_independent_audit.json`，本次参数为 `--task Bash_338_fccf23d4 --wall-seconds 89.063 --scheduler-pid 3996066 --manifest-sha256 2e0f2704c3a333d6105af64ebaf1993099b98258b5a5ec2924c9fca58b952b1e --manifest-prefix main_v75_resume_sync_recovery1_hundredseventieth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `bb50ae29176f2e424068533d9d889d56d4428a9ab65ce842e8e7a92cebd294dc`，审计后的清单SHA-256为 `2b1bf52f5417577fd26b00a5399f4bcc262c3fb23d2e97c90467c7a4dfe08f7a`。GP中位数1.4845秒、总时间17538.648秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8650260、连续前缀8487934，非立方好数23个、26组见证、冲突0。本批与第169批共享1149条路径、新增2947条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.953 主搜索第171批4096份复核索引
 
@@ -19347,8 +18155,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `99450fd48340497930b1b924b7b655ff1018adf92803d2d38d9fb11d85fafb4a`，审计后的清单SHA-256为 `864495b4012e2fbae1aeb73a57ee152a22ae558d5b65b98b3edc5c0918614878`。GP中位数1.416秒、总时间17530.296秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8653579、连续前缀8487934，非立方好数23个、26组见证、冲突0。本批与第170批共享743条路径、新增3353条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.954 主搜索第172批4096份复核索引
 
 第172批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredseventysecond4096_production_verification.json`，SHA-256为 `8c4ff27cdb02e83867a5036fd23905df3aa03f0a12fe845e7ad053308c8f6723`，新增187个认证、去重3909份，无替换、拒绝或冲突。
@@ -19356,8 +18162,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredseventysecond4096_independent_audit.json`，本次参数为 `--task Bash_363_5c136485 --wall-seconds 113.286 --scheduler-pid 3996066 --manifest-sha256 864495b4012e2fbae1aeb73a57ee152a22ae558d5b65b98b3edc5c0918614878 --manifest-prefix main_v75_resume_sync_recovery1_hundredseventysecond`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `9573d5ec2f3ac5db2110ab62175e4c6eff789724ecb03d2d74eab20b98464ed0`，审计后的清单SHA-256为 `952fd53dbe7dec4123af31f8ca6ce57488bbad60b7273f23719861ba6823e222`。GP中位数1.451秒、总时间16942.197秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8657285、连续前缀8487934，非立方好数23个、26组见证、冲突0。本批与第171批共享629条路径、新增3467条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.955 主搜索第173批4096份复核索引
 
@@ -19367,8 +18171,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `6b75b4a03c6b420efdd5e30bb37ebd834bc18102d7b6436cae471373a08562d2`，审计后的清单SHA-256为 `f170ac052a66990cff67c9bdbe06642f83e0dbeb2ee63a064b47d9c52ffb8460`。GP中位数1.448秒、总时间17775.258秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8662304、连续前缀8534104，非立方好数23个、26组见证、冲突0。本批与第172批共享664条路径、新增3432条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.956 栈一致8192精度补证8487935
 
 复现命令与第8.901节相同，仅把 `NMIN`、`NMAX` 和输出编号改为8487935，初始栈及脚本最大栈仍均为8000000000。实际返回码0、墙钟5108.688秒，唯一完整成功动作为 `SEARCH_OK 8487935 base=909 strong=289 ne=40555 after=5 time=4744833`，空解集判定8487935为坏数。
@@ -19376,8 +18178,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 证明 `work/forward_cuberoot/thue_retries/000848/8487935_fullcrt8192stack8g.txt` 的SHA-256为 `7b39544195b05d7a0867dd02b944ef7f928023dcc789b788cd84f111d9f1c268`，日志SHA-256为 `909f85ad26d0257eb9b71b0d400f1ddc2c478293b71e0c26d9d24c83f3cfeb05`。闭合报告及SHA-256分别为 `work/prefix_gap_8487935_crt8192stack8g.json`、`aeac7bc70c3eb8a48f77f95f1bf16173a60a13891de129955c43c118de33b4e0`；独立审计及SHA-256分别为 `work/prefix_gap_8487935_crt8192stack8g_independent_audit.json`、`b7e759a1e5b8948c1adf5df06afd8afc92d4e31e34625f9f74c27e5bf0ef3893`。
 
 持续汇总器已收编该证明，复核合并未再改变检查点。追加段 `work/segments/779ae3c9cce349ca99a5d68f49458b56.tsv` 的SHA-256为 `e9042b9eb63683c024ed9e1283495a04ef84704b86b45e0eafc70272224e84ee`。闭合与独立审计均使用检查点锁保证快照代际一致。审计快照认证8663259、连续前缀8534104，下一缺口8534105，千万全区间仍未完成。
-
-
 
 ### 8.957 主搜索第174批4096份复核索引
 
@@ -19387,8 +18187,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `859cc8cadc7a973a8216a75679d5b5c662e0f636f7a3e60475c9fd19d52ca06d`，审计后的清单SHA-256为 `c4451a02fbb5fe014ca1c38f63641dc6a7ac87aef675ca8ff1e60c2b72807bc0`。GP中位数1.455秒、总时间17791.424秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8667851、连续前缀8534104，非立方好数23个、26组见证、冲突0。本批与第173批无重复路径，新增4096条路径，其中4046条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.958 主搜索第175批4096份复核索引
 
 第175批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredseventyfifth4096_production_verification.json`，SHA-256为 `0ea148ff2c60124aaded5cfc9bf5562ac58f33152b0cc28c15b2ad9a9c252d20`，新增181个认证、去重3915份，无替换、拒绝或冲突。
@@ -19397,15 +18195,11 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `9e9d3d13491a6cbfb615166e39007a6d3e26b9722724a382c9387bee203121b6`，审计后的清单SHA-256为 `a464effd0766d42b8311d9cf75a9602bcc27dfca080556681fa5dd6eb5238f7d`。GP中位数1.377秒、总时间18410.817秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8671418、连续前缀8546186，非立方好数23个、26组见证、冲突0。本批与第174批共享1348条路径、新增2748条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.959 生产完整证明独立复核8534105
 
 生产证明 `work/forward_cuberoot/thue_retries/000853/8534105_fullCuberoot.txt` 的SHA-256为 `450a75bd88bd30128d9673cdf617795bca67770125f214a1c228b5b8884150ad`，日志SHA-256为 `28d6d26fdc42b1821a46ba06c6cdc0c31bd4906f647ce19c20329dff4b07a3d2`。完整成功动作为 `SEARCH_OK 8534105 base=229 strong=176 ne=5586 after=0 inverted=0 time=382024`，文件末尾为 `CHUNK_FINISHED 8534105 8534105`，空解集判定其为坏数。
 
 独立审计 `work/prefix_gap_8534105_production_independent_audit.json` 的SHA-256为 `8c13c111e35984187210b48dee5ac57be03f15878fab10a9b32895a45f175df1`。追加段 `work/segments/076694e0164f45ec9a01d3b2ae0eb7a6.tsv` 的SHA-256为 `cf4d7d3dfdd2d9da40fb54787222f6b0c2546c728819460134cd4fd7332c769e`。审计使用检查点锁保证快照代际一致，快照认证8672458、连续前缀8546448，下一缺口8546449，千万全区间仍未完成。
-
-
 
 ### 8.960 主搜索第176批4096份复核索引
 
@@ -19415,8 +18209,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `288434b9088e0d2b1b136f7e8ce24815b1aaee6a9d21d16bdaf870c40d86c3ca`，审计后的清单SHA-256为 `6b4d0a05af86cfb2ebe5c4eb9c9cd5b53df403565a11010f80c4e9995e3a611a`。GP中位数1.482秒、总时间17263.229秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8677661、连续前缀8548761，非立方好数23个、26组见证、冲突0。本批与第175批无重复路径，新增4096条路径，其中4011条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.961 主搜索第177批4096份复核索引
 
 第177批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredseventyseventh4096_production_verification.json`，SHA-256为 `b30df289007d0d8bc15701100f3e1b1b877c9d0de3aa119d90a2e3ca2b1b8b6c`，新增130个认证、去重3966份，无替换、拒绝或冲突。
@@ -19425,15 +18217,11 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `c9240d49521ae34d35e08bf49f4c14c263f9638f76def4a22f53673bbe4bff69`，审计后的清单SHA-256为 `2da1b1e83671e51679223e595727ae8d0012d2017302d620249968e2a905444f`。GP中位数1.524秒、总时间18033.853秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8682522、连续前缀8550990，非立方好数23个、26组见证、冲突0。本批与第176批共享459条路径、新增3637条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.962 生产完整证明独立复核8548762
 
 生产证明 `work/forward_cuberoot/thue_retries/000854/8548762_fullCuberoot.txt` 的SHA-256为 `dd8dcd44cc9652deb189dd9dd5fc9c57354f80b6eaef93c34ad4aed952b77e89`，日志SHA-256为 `7e86988a143e92850034518ff479b66734ed5576b28ae9a53fbcd40710e9da53`。完整成功动作为 `SEARCH_OK 8548762 base=40 strong=30 ne=205 after=0 inverted=0 time=21440`，文件末尾为 `CHUNK_FINISHED 8548762 8548762`，空解集判定其为坏数。
 
 独立审计 `work/prefix_gap_8548762_production_independent_audit.json` 的SHA-256为 `3423f2cd18bf0d24c5830b9e6eaa38d9161da884ee6c918c26c7362984d7ec0f`。追加段 `work/segments/a86b86c2cb9145f2b12a991b0f3a7627.tsv` 的SHA-256为 `ee859776f9493b5a55793e13bc6fe194bc3c367aa6c023805666fd26bc11680c`。审计使用检查点锁保证快照代际一致，快照认证8682758、连续前缀8550990，下一缺口8550991，千万全区间仍未完成。
-
-
 
 ### 8.963 主搜索第178批4096份复核索引
 
@@ -19443,8 +18231,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `2bbb054fe2bba577bd396262b4967da8cf2fb64a9dce7088cce4237d96cebc1a`，审计后的清单SHA-256为 `9ccf26172034ce04fd40e4dc9e3baa840b6f33850320531eef5842c1941c2f06`。GP中位数1.4575秒、总时间17113.609秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8686971、连续前缀8560990，非立方好数23个、26组见证、冲突0。本批与第177批无重复路径，新增4096条路径，其中4094条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.964 主搜索第179批4096份复核索引
 
 第179批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredseventyninth4096_production_verification.json`，SHA-256为 `5338337564f8f14655192f0a5ceede3a73ee4b83f443bdd8413f94563de9fe63`。合并时全部编号已有认证，净新增0、去重4096份，无替换、拒绝或冲突。
@@ -19452,8 +18238,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredseventyninth4096_independent_audit.json`，本次参数为 `--task Bash_474_bed38bc6 --wall-seconds 87.928 --scheduler-pid 3996066 --manifest-sha256 9ccf26172034ce04fd40e4dc9e3baa840b6f33850320531eef5842c1941c2f06 --manifest-prefix main_v75_resume_sync_recovery1_hundredseventyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `7802d7a98e8bd4ab723a94464864afe38209e0e0db0e5ac8150a558178cbd7b5`，审计后的清单SHA-256为 `b48f7617f5a30eb028e26fc71f7ab25ee5b1d5781c8ec6a3494fffb34d76c760`。GP中位数1.4995秒、总时间16923.845秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8691341、连续前缀8563402，非立方好数23个、26组见证、冲突0。本批与第178批共享200条路径、新增3896条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.965 主搜索第180批4096份复核索引
 
@@ -19463,8 +18247,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `f8605b6c7bbe254524a818ac0cabfad61e8b39eb11bb98019802389d0f838d7b`，审计后的清单SHA-256为 `e8fc8f5b086afcee70c11782b1134e4a9534b75fe6d375c5e0ac685c1e04e27e`。GP中位数1.4725秒、总时间16991.114秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8693936、连续前缀8564400，非立方好数23个、26组见证、冲突0。本批与第179批共享589条路径、新增3507条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.966 主搜索第181批4096份复核索引
 
 第181批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredeightyfirst4096_production_verification.json`，SHA-256为 `dfb22924a06e606df77f2bc655a4dc4316236d4e0ee1f0eadfc37bdb1624d68d`。合并时全部编号已有认证，净新增0、去重4096份，无替换、拒绝或冲突。
@@ -19472,8 +18254,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredeightyfirst4096_independent_audit.json`，本次参数为 `--task Bash_501_cf69dffb --wall-seconds 82.978 --scheduler-pid 3996066 --manifest-sha256 e8fc8f5b086afcee70c11782b1134e4a9534b75fe6d375c5e0ac685c1e04e27e --manifest-prefix main_v75_resume_sync_recovery1_hundredeightyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `bdcad26f7d1b82ac3296b1b05a43cd4c1056e223ca62c61391c193ec57196304`，审计后的清单SHA-256为 `a017d95fc58177e1244d3d461c79cc3e863cb3958f8f4bcb269ec9d28757a737`。GP中位数1.458秒、总时间16958.596秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8698254、连续前缀8572750，非立方好数23个、26组见证、冲突0。本批与第180批共享368条路径、新增3728条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.967 主搜索第182批4096份复核索引
 
@@ -19483,8 +18263,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `6913aebad9bcfc2d87c587bef6fac8b4a6925d1191b769e05f8fe83cc22ae9ad`，审计后的清单SHA-256为 `0556fa3cdbf487da6debf620e372690f7558656f74e8eee3747849343165f35e`。GP中位数1.4955秒、总时间17038.882秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8701673、连续前缀8574928，非立方好数23个、26组见证、冲突0。本批与第181批共享665条路径、新增3431条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.968 主搜索第183批4096份复核索引
 
 第183批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredeightythird4096_production_verification.json`，SHA-256为 `4fc65da620f6f3a17f62bcac63dd1bb2ca347f49f63511f1f49e240c11f0f549`。合并时全部编号已有认证，净新增0、去重4096份，无替换、拒绝或冲突。
@@ -19492,8 +18270,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredeightythird4096_independent_audit.json`，本次参数为 `--task Bash_527_640ffdae --wall-seconds 41.568 --scheduler-pid 3996066 --manifest-sha256 0556fa3cdbf487da6debf620e372690f7558656f74e8eee3747849343165f35e --manifest-prefix main_v75_resume_sync_recovery1_hundredeightythird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `a473856c40cfa7a22141f1a5b90cf3ad536c10f3f76e9e278e0be528c12e4088`，审计后的清单SHA-256为 `c9bfc440a4c469559e0a643139bb59dca7d37e5cac505fd03065d0f282e2e8bb`。GP中位数1.5145秒、总时间17598.570秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8705215、连续前缀8574928，非立方好数23个、26组见证、冲突0。本批与第182批共享1005条路径、新增3091条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.969 主搜索第184批4096份复核索引
 
@@ -19503,8 +18279,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `da5d700cf260a7b10a165eab7f2257a160debbf556756ffe0fd16f016ffa4851`，审计后的清单SHA-256为 `52ee943276aff804a532bf58a6d26097a6471d73e4e55308ee2dafe0c6297cc3`。GP中位数1.425秒、总时间17689.038秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8708481、连续前缀8577616，非立方好数23个、26组见证、冲突0。本批与第183批共享819条路径、新增3277条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.970 主搜索第185批4096份复核索引
 
 第185批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredeightyfifth4096_production_verification.json`，SHA-256为 `21ab9372ba0ab7869cbd26c0abccadfeeeebebb9e4b79743ada93efdc85cc20b`。合并时全部编号已有认证，净新增0、去重4096份，无替换、拒绝或冲突。
@@ -19512,8 +18286,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredeightyfifth4096_independent_audit.json`，本次参数为 `--task Bash_553_210f23ca --wall-seconds 211.441 --scheduler-pid 3996066 --manifest-sha256 52ee943276aff804a532bf58a6d26097a6471d73e4e55308ee2dafe0c6297cc3 --manifest-prefix main_v75_resume_sync_recovery1_hundredeightyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `bb0938263333177ab010b21a3f2244295fcee098b2ba6625d7db1da84ee54a3b`，审计后的清单SHA-256为 `ffddc571d3a80dd3675780fe9f6d614d6df26c709b62eda2c662f843906fc144`。GP中位数1.3935秒、总时间17867.187秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8711710、连续前缀8583246，非立方好数23个、26组见证、冲突0。本批与第184批共享1463条路径、新增2633条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.971 主搜索第186批4096份复核索引
 
@@ -19523,8 +18295,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `3d9b8c4c7c2e5c0ebbb8da85e726691f150378539824379504206f09aff50f58`，审计后的清单SHA-256为 `c891dc47679b0b33a57b2d6b83d4fe7a1f3d592e8a58c7530ddb38f50cf2df07`。GP中位数1.496秒、总时间17593.853秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8715318、连续前缀8588734，非立方好数23个、26组见证、冲突0。本批与第185批无重复路径，新增4096条路径，其中3801条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.972 主搜索第187批4096份复核索引
 
 第187批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredeightyseventh4096_production_verification.json`，SHA-256为 `00b6941857e8f83125011e9c40a0de1ccd79aac506a8643631aa5fafe6c2f05c`，新增5个认证、去重4091份，无替换、拒绝或冲突。
@@ -19532,8 +18302,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredeightyseventh4096_independent_audit.json`，本次参数为 `--task Bash_579_be4eb1e0 --wall-seconds 141.131 --scheduler-pid 3996066 --manifest-sha256 c891dc47679b0b33a57b2d6b83d4fe7a1f3d592e8a58c7530ddb38f50cf2df07 --manifest-prefix main_v75_resume_sync_recovery1_hundredeightyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `66ba31dba88565df75ce193e890f1398bdefae4cd7a273c481ad9c2d57a6b5ee`，审计后的清单SHA-256为 `b25437f7ce90e015c646297f25608757aec4ef2281f6dff7d8c5ac1c5702aa22`。GP中位数1.437秒、总时间16970.040秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8718576、连续前缀8590288，非立方好数23个、26组见证、冲突0。本批与第186批共享1118条路径、新增2978条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.973 主搜索第188批4096份复核索引
 
@@ -19543,8 +18311,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `b06c5188760b44ee5d8c85beaf61cca2bbb45a2dcd829cc9c7d0dc5368f26d8a`，审计后的清单SHA-256为 `f68569d2701cfc915a2220d53d3471a9b657b910c0f7ac9ed3447847a051ebfc`。GP中位数1.441秒、总时间17087.136秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8722616、连续前缀8597262，非立方好数23个、26组见证、冲突0。本批与第187批共享41条路径、新增4055条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.974 主搜索第189批4096份复核索引
 
 第189批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredeightyninth4096_production_verification.json`，SHA-256为 `e12f21290813700554fc1f78b013d62647950e8d53c1f9ef997aaa8a0d0e8151`，新增491个认证、去重3605份，无替换、拒绝或冲突。
@@ -19552,8 +18318,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredeightyninth4096_independent_audit.json`，本次参数为 `--task Bash_605_0ab5ed29 --wall-seconds 231.022 --scheduler-pid 3996066 --manifest-sha256 f68569d2701cfc915a2220d53d3471a9b657b910c0f7ac9ed3447847a051ebfc --manifest-prefix main_v75_resume_sync_recovery1_hundredeightyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `1a55c822b8c97cf9c1d664e0d54e35926521234a18e5c1049d39d2daec3e9460`，审计后的清单SHA-256为 `b2c81ebf89bf95b4cdfad09f6f7992430253815bdb6b5874e5209257d2578314`。GP中位数1.4495秒、总时间17022.427秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8725957、连续前缀8600986，非立方好数23个、26组见证、冲突0。本批与第188批共享1396条路径、新增2700条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.975 主搜索第190批4096份复核索引
 
@@ -19563,8 +18327,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `f5cab44a52a2e2b56b976536c02b095cbc0f8eac7b1a093636d8d2e490c63345`，审计后的清单SHA-256为 `888af197f507caa5015929cf59b48a1adf951954fe7f700e31cdfe748aee2e73`。GP中位数1.467秒、总时间17914.200秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8728666、连续前缀8602760，非立方好数23个、26组见证、冲突0。本批与第189批共享420条路径、新增3676条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.976 主搜索第191批4096份复核索引
 
 第191批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredninetyfirst4096_production_verification.json`，SHA-256为 `ac12cdda77ff766d5cded0378ec042c967de2fe2645d796de3a7402ef60dd5b0`，新增408个认证、去重3688份，无替换、拒绝或冲突。
@@ -19572,8 +18334,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredninetyfirst4096_independent_audit.json`，本次参数为 `--task Bash_629_f8be489a --wall-seconds 257.138 --scheduler-pid 3996066 --manifest-sha256 888af197f507caa5015929cf59b48a1adf951954fe7f700e31cdfe748aee2e73 --manifest-prefix main_v75_resume_sync_recovery1_hundredninetyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `259956f02662e4fce22b91861615f2b1e086bd0426a587174f7fdebb84b0b2c9`，审计后的清单SHA-256为 `0f7158316792ab0bb1dfa379578b39d8b83e7f1d7bff9782d6f21a3d6cbce5e1`。GP中位数1.406秒、总时间17255.300秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8731803、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第190批共享1493条路径、新增2603条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.977 主搜索第192批4096份复核索引
 
@@ -19583,8 +18343,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `21d9256b42da55c44e7ac7c54ad311436d2941a1d538719bfbe5382e81bca0fa`，审计后的清单SHA-256为 `ef90b81710a00e18f917e6c05b9ededf354b5cf6d95b021719c60d0034a9fb69`。GP中位数1.4005秒、总时间17449.036秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8735435、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第191批共享691条路径、新增3405条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.978 主搜索第193批4096份复核索引
 
 第193批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredninetythird4096_production_verification.json`，SHA-256为 `1a69667a48ca0fdec96d6f46fe497f3e17c017bbaf09b8cab4c64801fa0f6dc2`，新增525个认证、去重3571份，无替换、拒绝或冲突。
@@ -19592,8 +18350,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredninetythird4096_independent_audit.json`，本次参数为 `--task Bash_655_68f299b7 --wall-seconds 256.805 --scheduler-pid 3996066 --manifest-sha256 ef90b81710a00e18f917e6c05b9ededf354b5cf6d95b021719c60d0034a9fb69 --manifest-prefix main_v75_resume_sync_recovery1_hundredninetythird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `eb99ae8de602f1df8b94f735fa2ebb89dc506cf2a6965e3e190a13bb31ecf981`，审计后的清单SHA-256为 `bab150d9e07d86db2a694bfd6d757f3e5599787fae01f610284a489e48a70c37`。4095份普通计时证明的GP中位数1.434秒、总时间17323.090秒；`timed_count=4095`、`cube_branch_count=1`。专用分支 $`n=8615125=205^3`$ 的完整有限扫描经独立重执行，见证为 $`(n,k,y)=(8615125,290028534,60343207140)`$，满足 $`S(n,k)=y^3`$，不计入普通GP计时。审计快照认证8739120、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第192批共享1052条路径、新增3044条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.979 主搜索第194批4096份复核索引
 
@@ -19603,8 +18359,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `ad1fed70d395ce4f8c6efd4954f50f27dbc06d1c98f36e25d44abfd6c20d878b`，审计后的清单SHA-256为 `a328a4c19918d3018bce32648220a49d880ef607c0702d61bbd60da9807c4cc5`。GP中位数1.4305秒、总时间18194.288秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8743685、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第193批无重复路径，新增4096条路径，其中3493条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.980 主搜索第195批4096份复核索引
 
 第195批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredninetyfifth4096_production_verification.json`，SHA-256为 `834ff38204c18052dc9ecba0da3c6b3dadad2f6666c6a84d23f566325f3c7489`，新增165个认证、去重3931份，无替换、拒绝或冲突。
@@ -19612,8 +18366,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredninetyfifth4096_independent_audit.json`，本次参数为 `--task Bash_685_8913a8a1 --wall-seconds 77.360 --scheduler-pid 3996066 --manifest-sha256 a328a4c19918d3018bce32648220a49d880ef607c0702d61bbd60da9807c4cc5 --manifest-prefix main_v75_resume_sync_recovery1_hundredninetyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `e60a0da312b99288a8d4231580bd804eacca5bc430859ccd19c3b2e3c7212fa1`，审计后的清单SHA-256为 `659f318389c29e48525f619ed4b813e077dd5f2a65f455e4ccd193a9c4bd34e5`。GP中位数1.456秒、总时间17658.304秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8746936、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第194批共享337条路径、新增3759条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.981 主搜索第196批4096份复核索引
 
@@ -19623,8 +18375,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `8317ca235327358068165cc33f2a7d523bfad149cf06bad2ae240f32efb3d437`，审计后的清单SHA-256为 `c826106a41f7c024ea7e04545bbc163d136687482c747a844859cdb4af45e0b9`。GP中位数1.433秒、总时间17002.429秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8750621、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第195批共享1027条路径、新增3069条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.982 主搜索第197批4096份复核索引
 
 第197批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredninetyseventh4096_production_verification.json`，SHA-256为 `465ce68d3ecf8f89320f343d7a9b69c47fe4608f6ae498924730f2383880c143`，新增129个认证、去重3967份，无替换、拒绝或冲突。
@@ -19632,8 +18382,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredninetyseventh4096_independent_audit.json`，本次参数为 `--task Bash_710_32c3800d --wall-seconds 65.342 --scheduler-pid 3996066 --manifest-sha256 c826106a41f7c024ea7e04545bbc163d136687482c747a844859cdb4af45e0b9 --manifest-prefix main_v75_resume_sync_recovery1_hundredninetyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `ff87311a3538bc41a48d621b237184f9f37915ad41680e0d407a7aad14388330`，审计后的清单SHA-256为 `356f1252ad52aaaa25b05577ede5698b4e93332f01c5aac5679db23d8cc00b1a`。GP中位数1.4575秒、总时间17370.765秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8753903、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第196批共享182条路径、新增3914条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.983 主搜索第198批4096份复核索引
 
@@ -19643,8 +18391,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `e727c3d98f7f7f1ddf38060aac41dee9d2ec0c783277f11fa125dbae60b0f534`，审计后的清单SHA-256为 `22117115c9d108dbf5b80f21e0a747430677573c45c04dc13cf2dc16ca7dc95f`。GP中位数1.498秒、总时间17664.140秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8757098、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第197批共享1275条路径、新增2821条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.984 主搜索第199批4096份复核索引
 
 第199批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_hundredninetyninth4096_production_verification.json`，SHA-256为 `abd7a5c4a499624b5d3ace61a8bf7a7acd24a3060a9c2c329907f64e093d4b7a`，新增51个认证、去重4045份，无替换、拒绝或冲突。
@@ -19652,8 +18398,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_hundredninetyninth4096_independent_audit.json`，本次参数为 `--task Bash_736_126cc1a9 --wall-seconds 175.893 --scheduler-pid 3996066 --manifest-sha256 22117115c9d108dbf5b80f21e0a747430677573c45c04dc13cf2dc16ca7dc95f --manifest-prefix main_v75_resume_sync_recovery1_hundredninetyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `cf9bbb6e5b2cb1da73bafd63a850216697ef86bcd5d9d3671a6f47e8c178f7de`，审计后的清单SHA-256为 `d1e7b824ebcf057565355e9c250526758754ef891e6b689af95cab2a09b070e3`。GP中位数1.526秒、总时间18089.085秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8760193、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第198批共享1379条路径、新增2717条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.985 主搜索第200批4096份复核索引
 
@@ -19663,8 +18407,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `e650919d7cc02509305578c0511daf1933a7ce455364fcfc0b5b7b7615c6d6b5`，审计后的清单SHA-256为 `46d0d4c7737c3ea7cac9981c4d68641765d0b555239aa25ec18c9725885cf354`。GP中位数1.521秒、总时间18253.453秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8764140、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第199批共享698条路径、新增3398条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.986 主搜索第201批4096份复核索引
 
 第201批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredfirst4096_production_verification.json`，SHA-256为 `83d13228224ba37ab26f2777173c04721ce579334b9358dc1d99f936b3805ee1`，新增328个认证、去重3768份，无替换、拒绝或冲突。
@@ -19672,8 +18414,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredfirst4096_independent_audit.json`，本次参数为 `--task Bash_762_715d7179 --wall-seconds 202.864 --scheduler-pid 3996066 --manifest-sha256 46d0d4c7737c3ea7cac9981c4d68641765d0b555239aa25ec18c9725885cf354 --manifest-prefix main_v75_resume_sync_recovery1_twohundredfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `b71d74fda2f2d8d7f920eee8758b2857d2bb1ca798897d2305cfac07c8233508`，审计后的清单SHA-256为 `ab57f7c77840a81a5dfec78309a12be335e2f723688bd0a15184959e941bf1c8`。GP中位数1.4865秒、总时间18040.334秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8766748、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第200批共享788条路径、新增3308条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.987 主搜索第202批4096份复核索引
 
@@ -19683,8 +18423,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `934173c97383cdc113dc55ab51ae916c6ede806f2c2966b26ef5f4faaee482dd`，审计后的清单SHA-256为 `f899513c67a7fbdf70de9ba79ce4764efaf481d79fd64f5dfec9054d6c9c3265`。GP中位数1.448秒、总时间17892.644秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8770169、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第201批共享706条路径、新增3390条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.988 主搜索第203批4096份复核索引
 
 第203批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredthird4096_production_verification.json`，SHA-256为 `429d7e8d2867fd1a65a47659d91a5233e1dd13917d62f1e713e10a49fc735723`，新增197个认证、去重3899份，无替换、拒绝或冲突。
@@ -19692,8 +18430,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredthird4096_independent_audit.json`，本次参数为 `--task Bash_786_277cd203 --wall-seconds 69.785 --scheduler-pid 3996066 --manifest-sha256 f899513c67a7fbdf70de9ba79ce4764efaf481d79fd64f5dfec9054d6c9c3265 --manifest-prefix main_v75_resume_sync_recovery1_twohundredthird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `0f00a983b47116d6ef92b8495a09981f6680ef924b6fbbe5518431fa594eb397`，审计后的清单SHA-256为 `e08a4b6aad617ce97ebd903ffff37b7e65269a08471119c04ce144a55d82ea9e`。GP中位数1.451秒、总时间18348.610秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8773306、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第202批共享1218条路径、新增2878条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.989 主搜索第204批4096份复核索引
 
@@ -19703,8 +18439,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `97d222e58e28fca7b65dd94751c1971e14142d1bd44d5f397219372bb86d8d6a`，审计后的清单SHA-256为 `15fb80cd31f2a8600edf08bb9619aff98347df8c4f13396ed4310e9e6788d597`。GP中位数1.4495秒、总时间16903.055秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8775603、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第203批共享1581条路径、新增2515条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.990 主搜索第205批4096份复核索引
 
 第205批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredfifth4096_production_verification.json`，SHA-256为 `7dec57ee0821a4dff6c68c68ddf0860940c0f241f10651eba13a660912e3e937`，新增229个认证、去重3867份，无替换、拒绝或冲突。
@@ -19712,8 +18446,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredfifth4096_independent_audit.json`，本次参数为 `--task Bash_810_b2dcc180 --wall-seconds 271.491 --scheduler-pid 3996066 --manifest-sha256 15fb80cd31f2a8600edf08bb9619aff98347df8c4f13396ed4310e9e6788d597 --manifest-prefix main_v75_resume_sync_recovery1_twohundredfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `ef248caf11a26b3015c23d817c2b4ab46895b5eecde43a7280de3847760dc26d`，审计后的清单SHA-256为 `3a9b49e09e768ef1beadf4b68780685241209ec87cb4830f85447d7279d4a934`。GP中位数1.4695秒、总时间16519.654秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8778889、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第204批共享929条路径、新增3167条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.991 主搜索第206批4096份复核索引
 
@@ -19723,8 +18455,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `4c5feb941c3f9fdeab2d48f6b79ee832b663e08d1c9016000d98294e87f1f922`，审计后的清单SHA-256为 `4ba20d5c598ceee7afedc1509931aa15dcfd89f311da6e52671f23ba60cc6cb3`。GP中位数1.501秒、总时间18327.997秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8782512、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第205批共享602条路径、新增3494条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.992 主搜索第207批4096份复核索引
 
 第207批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredseventh4096_production_verification.json`，SHA-256为 `a26a48f8f80c6afb85750bef8819e64c9901708a727e42c8bb47bbe5f54853a3`，新增322个认证、去重3774份，无替换、拒绝或冲突。
@@ -19732,8 +18462,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredseventh4096_independent_audit.json`，本次参数为 `--task Bash_834_f03b6423 --wall-seconds 71.664 --scheduler-pid 3996066 --manifest-sha256 4ba20d5c598ceee7afedc1509931aa15dcfd89f311da6e52671f23ba60cc6cb3 --manifest-prefix main_v75_resume_sync_recovery1_twohundredseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `4379c482d120ac6e8c3e280e15f407f7af6bec3a85d2e8b04b630082b2dfd028`，审计后的清单SHA-256为 `e7497b855c4877a8b111a2deba723b48cba3bf217b8314d43b3be7b4d16b5277`。GP中位数1.433秒、总时间18261.314秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8785000、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第206批共享1335条路径、新增2761条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.993 主搜索第208批4096份复核索引
 
@@ -19743,8 +18471,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `7e6f092e68e00db2c805dba0746bee47d176feb5a051a5a217beebd314aea5fa`，审计后的清单SHA-256为 `d179813b7a55e188a811ecbd652725a4397bfe0a6d5156ec6fa0a4cb7460d2b5`。GP中位数1.400秒、总时间17123.932秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8788092、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第207批共享1440条路径、新增2656条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.994 主搜索第209批4096份复核索引
 
 第209批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredninth4096_production_verification.json`，SHA-256为 `29bc9c82a98422a8ab02076c2e907a43b1ebf58db94487e9fc6fab6184a4a44d`，新增247个认证、去重3849份，无替换、拒绝或冲突。
@@ -19752,8 +18478,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredninth4096_independent_audit.json`，本次参数为 `--task Bash_872_939ed362 --wall-seconds 249.685 --scheduler-pid 3996066 --manifest-sha256 d179813b7a55e188a811ecbd652725a4397bfe0a6d5156ec6fa0a4cb7460d2b5 --manifest-prefix main_v75_resume_sync_recovery1_twohundredninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `f5389f70a99c98494390b4a789b8c2abc56a71e89082c23a8772962437f1b64e`，审计后的清单SHA-256为 `0b113a81a6bdc03ba7a65c28208b9591365a11efb42cc8028a1a0911cd2f2a72`。GP中位数1.456秒、总时间17064.741秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8793190、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第208批无重复路径，新增4096条路径，其中3849条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.995 主搜索第210批4096份复核索引
 
@@ -19763,8 +18487,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `2a80086c1b9a9d82937e39a2c9657c4469db243fd666a8f82034eca5f3e3f971`，审计后的清单SHA-256为 `128db91c143f94705d3d66e94ef74955d4d23cded41b243d9cf3225e3dde48b7`。GP中位数1.4975秒、总时间17167.146秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8796618、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第209批共享938条路径、新增3158条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.996 主搜索第211批4096份复核索引
 
 第211批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredeleventh4096_production_verification.json`，SHA-256为 `33a13bb7a18213d5237d11967a1f374d3c652e9fb56dd93c08c33f975ec4acaf`，新增66个认证、去重4030份，无替换、拒绝或冲突。
@@ -19772,8 +18494,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredeleventh4096_independent_audit.json`，本次参数为 `--task Bash_899_e922402d --wall-seconds 62.613 --scheduler-pid 3996066 --manifest-sha256 128db91c143f94705d3d66e94ef74955d4d23cded41b243d9cf3225e3dde48b7 --manifest-prefix main_v75_resume_sync_recovery1_twohundredeleventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `618dab041df632eaa5b774b4a2b1f0b853f87fa43811f9350579f757793b7630`，审计后的清单SHA-256为 `b926361abb236886e3d2ccf54e7072718d4836778841e21d0ea665c6cff905c7`。GP中位数1.4615秒、总时间16947.540秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8798744、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第210批共享1298条路径、新增2798条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 8.997 主搜索第212批4096份复核索引
 
@@ -19783,8 +18503,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `f683d9b3dbe09683d56b398efb7ea408646ce92188fb66cf7d7f82c02a6de64f`，审计后的清单SHA-256为 `d2fd6355514c91687733727e1619d92d19f98a5b6815288e36747627776525af`。GP中位数1.478秒、总时间17394.248秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8801411、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第211批共享1487条路径、新增2609条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.998 主搜索第213批4096份复核索引
 
 第213批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredthirteenth4096_production_verification.json`，SHA-256为 `77e79e29a6c6f8e7c33ce752644a874b4af721ef50c4b1fc87ac3dfcc4f2e6af`，新增260个认证、去重3836份，无替换、拒绝或冲突。
@@ -19793,15 +18511,11 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `edaa812bbcd923ee856fccdbcb169545b0a3a073a32245b863049fa56e49c87e`，审计后的清单SHA-256为 `80ec529d79ea761a3edbeb9b5cd348e3482deb78e2240941de3b548d48a0dd52`。GP中位数1.562秒、总时间16764.550秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8805120、连续前缀8604414，非立方好数23个、26组见证、冲突0。本批与第212批共享1678条路径、新增2418条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 8.999 观察器退出竞态修复、回归与恢复
 
 `experiments/watch_certified_duplicates.py` 在进程组已经退出时不再因 `ProcessLookupError` 退出，而是记录 `PROCESS_GROUP_ALREADY_EXITED`。修复版本SHA-256为 `8376528e02f110539cf095a85bfc6412a8c8b8a4553c8bd9eb7cf7ce8a440f29`，回归脚本SHA-256为 `c7c3383bb4eeab0c5928ab93ad057d73db048d04d6f12b6e380c3ee70417a3e5`，回归新增 `already_exited_group_no_throw` 用例。
 
 标准复现命令为 `REGRESSION_JOINT_MANIFEST=certificates/joint_descent_v78_solver.json make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta`，实际结果 `ALL_PARI_REGRESSIONS_PASSED`、耗时3219.751秒。验证记录 `work/certified_duplicate_watch_exit_race_regression.json` 的SHA-256为 `c8ba66a628db31b728430048ccedb1d9881d877dfaa08a0a70b309de461e4761`。恢复任务 `bash-x82gc9p1` 使用同一修复版本和调度PID3110924，已实际完成观察轮次，且只在独立完整证明通过后停止重复组。
-
-
 
 ### 9.000 主搜索第214批4096份复核索引
 
@@ -19811,8 +18525,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `6a5a51a03cd10a2dedb1e0b5ee3633ced19dc7db7bdf968de1b7b094aaabdb74`，审计后的清单SHA-256为 `42c062595a4089c088b45e52666d6c8e99abc796a508ba7d78741570e84c650f`。GP中位数1.4735秒、总时间17668.937秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8811836、连续前缀8611356，非立方好数23个、26组见证、冲突0。本批与第213批无重复路径，新增4096条路径，其中3679条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.001 栈一致8192精度补证8604415
 
 复现命令与第8.901节相同，仅把 `NMIN`、`NMAX` 和输出编号改为8604415，初始栈及脚本最大栈仍均为8000000000。实际返回码0、命令墙钟15710.392秒，唯一完整成功动作为 `SEARCH_OK 8604415 base=5459 strong=1440 ne=338357 after=3 time=15024610`，空解集判定8604415为坏数。
@@ -19820,8 +18532,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 证明 `work/forward_cuberoot/thue_retries/000860/8604415_fullcrt8192stack8g.txt` 的SHA-256为 `e5f0b4d9b1b7d722170ffbbaa4e1c63df878d7b60c3b44c43d08eb9076fa3f7c`，日志SHA-256为 `909f85ad26d0257eb9b71b0d400f1ddc2c478293b71e0c26d9d24c83f3cfeb05`。闭合报告及SHA-256分别为 `work/prefix_gap_8604415_crt8192stack8g.json`、`b9c44209c52acd48aba12c42c7ea19276a916dc8fa3cd0e14b5a66d7392ba8b3`；独立审计及SHA-256分别为 `work/prefix_gap_8604415_crt8192stack8g_independent_audit.json`、`3b77b224be9ab683a51a69d193c8a8e68b9c3febc301f06733053ce69d63bcd6`。
 
 持续汇总器已收编该证明，复核合并未再改变检查点。证据段 `work/segments/162c49b9345f4aaaad8145b463f2b69a.tsv` 的SHA-256为 `6c4fcdd54d0b5e468906d953ed1116a1d92215c224db8a84fd1a82e07541b71b`。闭合与独立审计均使用检查点锁保证快照代际一致。审计快照认证8810133、连续前缀8611356，下一缺口8611357，千万全区间仍未完成。
-
-
 
 ### 9.002 主搜索第215批4096份复核索引
 
@@ -19831,8 +18541,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `55ca2c962d5431beead6f7e851f98eb7ef8b1622cf14eb6c7127aaec9bb9ad7b`，审计后的清单SHA-256为 `2fc553ff9ee432c77e6baf2f52acd97a3ac43b06ebfcb55eae45718964ef3c82`。GP中位数1.4615秒、总时间16810.356秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8815103、连续前缀8611356，非立方好数23个、26组见证、冲突0。本批与第214批无重复路径，新增4096条路径，其中3939条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.003 主搜索第216批4096份复核索引
 
 第216批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredsixteenth4096_production_verification.json`，SHA-256为 `9fde630f8b14f2ffdca8f8e152260d31351823880a7fa96911c32180fe33a8fe`，新增279个认证、去重3817份，无替换、拒绝或冲突。
@@ -19840,8 +18548,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredsixteenth4096_independent_audit.json`，本次参数为 `--task Bash_45_cf224ffd --wall-seconds 79.684 --scheduler-pid 3996066 --manifest-sha256 2fc553ff9ee432c77e6baf2f52acd97a3ac43b06ebfcb55eae45718964ef3c82 --manifest-prefix main_v75_resume_sync_recovery1_twohundredsixteenth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `cda629b1603c90ec042a0d652de62a9bf70d494b0f6de0dccac645cd605bc196`，审计后的清单SHA-256为 `233bdd8462e6f62cc0af4d07270b61fd59fe2c3739b2a0f2939907d05187b546`。GP中位数1.4685秒、总时间16486.600秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8818571、连续前缀8611356，非立方好数23个、26组见证、冲突0。本批与第215批共享836条路径、新增3260条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.004 主搜索第217批4096份复核索引
 
@@ -19851,8 +18557,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `5f0809aae487dba3e7984b03cc6662f8bb96f1d2fd8c2d98695c51c6a567971c`，审计后的清单SHA-256为 `7117a93f5db294330193c1c414c1e5d30df2a7a847e1bb99829ecb5bcc646650`。GP中位数1.569秒、总时间18179.701秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8820204、连续前缀8611356，非立方好数23个、26组见证、冲突0。本批与第216批共享1498条路径、新增2598条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.005 主搜索第218批4096份复核索引
 
 第218批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredeighteenth4096_production_verification.json`，SHA-256为 `03c47848dfdf2cec706d0c47ee65b984a3713591d7265f03c72346ebdf42f09c`，新增456个认证、去重3640份，无替换、拒绝或冲突。
@@ -19860,8 +18564,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredeighteenth4096_independent_audit.json`，本次参数为 `--task Bash_70_aa09cc20 --wall-seconds 70.778 --scheduler-pid 3996066 --manifest-sha256 7117a93f5db294330193c1c414c1e5d30df2a7a847e1bb99829ecb5bcc646650 --manifest-prefix main_v75_resume_sync_recovery1_twohundredeighteenth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `3e3fb7acd3f8c0498c592a651d929301d1c4d0080abf125e61dd71e7f0bf7448`，审计后的清单SHA-256为 `8bb0cf72c8376e7a9dccd35e1dfc6ce8b4ca22ced7e7453e876bb52916576626`。GP中位数1.552秒、总时间18903.561秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8823141、连续前缀8611356，非立方好数23个、26组见证、冲突0。本批与第217批共享2021条路径、新增2075条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.006 主搜索第219批4096份复核索引
 
@@ -19871,8 +18573,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `0c08edcfb42e6f66dfd2e924ce22d7939df35578fad2c49f8b2315942a2a0485`，审计后的清单SHA-256为 `8f527488ece04cfc93b5007a3dd5be70efa3b0259f92189ad3bfbf99e97e3523`。GP中位数1.4565秒、总时间17758.847秒；`timed_count=4096`、`cube_branch_count=0`。审计快照认证8827401、连续前缀8634864，非立方好数23个、26组见证、冲突0。本批与第218批共享1557条路径、新增2539条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.007 栈一致8192精度补证8611357
 
 复现命令与第8.901节相同，仅把 `NMIN`、`NMAX` 和输出编号改为8611357，初始栈及脚本最大栈仍均为8000000000。实际返回码0、命令墙钟3509.274秒，唯一完整成功动作为 `SEARCH_OK 8611357 base=117 strong=48 ne=468 after=1 time=1533476`，空解集判定8611357为坏数。
@@ -19880,8 +18580,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 证明 `work/forward_cuberoot/thue_retries/000861/8611357_fullcrt8192stack8g.txt` 的SHA-256为 `b5eb7c68fe0b42d82249cc77f138a3c140251b2f708dad6055ba7a8ea6e8f69c`，日志SHA-256为 `909f85ad26d0257eb9b71b0d400f1ddc2c478293b71e0c26d9d24c83f3cfeb05`。闭合报告及SHA-256分别为 `work/prefix_gap_8611357_crt8192stack8g.json`、`3f4f72c4351c020c4027248a9b3bdab3da7d5adf2c7aab0ec060a17f1c6ee3fe`；独立审计及SHA-256分别为 `work/prefix_gap_8611357_crt8192stack8g_independent_audit.json`、`a33c99252c4dd4f158ed29232efaab1255e91fc6bd5d09c51f4a14e2afa29a63`。
 
 持续汇总器已收编该证明，复核合并未再改变检查点。证据段 `work/segments/cf204756364a4e558660bd6dcc51f339.tsv` 的SHA-256为 `9b605c197323bb7817a11877a136d6515f06df9fbf61bc16657b06bff8094507`。闭合与独立审计均使用检查点锁保证快照代际一致。审计快照认证8827401、连续前缀8634864，下一缺口8634865，千万全区间仍未完成。
-
-
 
 ### 9.008 主搜索第220批4096份复核索引
 
@@ -19891,8 +18589,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `f3f19c5b2b3ef041ab90d045d970441942de680eabd6b1a5bd0f20176f4aa491`，审计后的清单SHA-256为 `f0cc1efc7e73b41a3030ae0ca28e5418e7a3f4529e4ab3d729d161f325e7a148`。GP中位数1.4865秒、总时间17734.822秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4095`。编号8701923的两份不同路径证明 `8701923_fulldescent.txt` 和 `8701923_fulldescent16.txt` 均为空解集，独立审计确认见证一致。审计快照认证8830904、连续前缀8634864，非立方好数23个、26组见证、冲突0。本批与第219批共享935条路径、新增3161条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.009 主搜索第221批4096份复核索引
 
 第221批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredtwentyfirst4096_production_verification.json`，SHA-256为 `9ef9f79dcc54d5b4ab9b74f312fb6ad0ac29cd5331b48f847125db27cfbfd0bf`，新增267个认证、去重3829份，无替换、拒绝或冲突。
@@ -19900,8 +18596,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredtwentyfirst4096_independent_audit.json`，本次参数为 `--task Bash_110_65c88d9c --wall-seconds 77.768 --scheduler-pid 3996066 --manifest-sha256 f0cc1efc7e73b41a3030ae0ca28e5418e7a3f4529e4ab3d729d161f325e7a148 --manifest-prefix main_v75_resume_sync_recovery1_twohundredtwentyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `491fcf5ad8922d01206319eb69ecac494cedc5581c43ac0321c437ee01a891f2`，审计后的清单SHA-256为 `12c6fbec7d2ed034d9a81d0c69e67d20c3d98e999aa9c5997f5e1ba714f98e35`。GP中位数1.4615秒、总时间17852.581秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8833912、连续前缀8634864，非立方好数23个、26组见证、冲突0。本批与第220批共享524条路径、新增3572条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.010 主搜索第222批4096份复核索引
 
@@ -19911,8 +18605,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `1d79370c5225ad44f34e1dfddf918d1d9f3ae18201e6a41d5fb21e02c268a2f5`，审计后的清单SHA-256为 `6db4b4da307bba15bb513e9da47966f73dd60e0ae7055e6cc566daa69dc78e71`。GP中位数1.5035秒、总时间18608.087秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8836906、连续前缀8683008，非立方好数23个、26组见证、冲突0。本批与第221批共享2250条路径、新增1846条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.011 栈一致8192精度补证8634865
 
 复现命令与第8.901节相同，仅把 `NMIN`、`NMAX` 和输出编号改为8634865，初始栈及脚本最大栈仍均为8000000000。实际返回码0、命令墙钟2369.300秒，唯一完整成功动作为 `SEARCH_OK 8634865 base=1369 strong=453 ne=1604 after=3 time=2195517`，空解集判定8634865为坏数。
@@ -19920,8 +18612,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 证明 `work/forward_cuberoot/thue_retries/000863/8634865_fullcrt8192stack8g.txt` 的SHA-256为 `2e9a4624882504033259805d62885f1f80d419abd56fefb26d1ea391e037f9a3`，日志SHA-256为 `909f85ad26d0257eb9b71b0d400f1ddc2c478293b71e0c26d9d24c83f3cfeb05`。闭合报告及SHA-256分别为 `work/prefix_gap_8634865_crt8192stack8g.json`、`1d4f1d5a15d5cf7535fd220ca36fba91573fc67a336607f364ee3dd43bbf1a28`；独立审计及SHA-256分别为 `work/prefix_gap_8634865_crt8192stack8g_independent_audit.json`、`5e4237f34c40b2a572454f007a11a2fcb8771de0dc043922a585cbb9ef367d4d`。
 
 持续汇总器已收编该证明，复核合并未再改变检查点。证据段 `work/segments/b45371de3a6a4a52820dcf3f69b3a316.tsv` 的SHA-256为 `e3233732aa4bf7fbddc9057db55fa027dcfb5bc68e36fc0a9e6a5b2825c9e321`。闭合与独立审计均使用检查点锁保证快照代际一致。审计快照认证8838640、连续前缀8683008，下一缺口8683009，千万全区间仍未完成。
-
-
 
 ### 9.012 主搜索第223批4096份复核索引
 
@@ -19931,8 +18621,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `0693c3479f3ae0a49dfea3379c06fa4b9efd97245d6d5e9af1c4ae7a1b45ba3e`，审计后的清单SHA-256为 `f02ecbc0c860bbddc8e760b98a0d145be86ad18aa3e41dd797de07d0a2974b31`。GP中位数1.4135秒、总时间16855.059秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8841801、连续前缀8683008，非立方好数23个、26组见证、冲突0。本批与第222批无重复路径，新增4096条路径，其中3870条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.013 主搜索第224批4096份复核索引
 
 第224批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredtwentyfourth4096_production_verification.json`，SHA-256为 `8226441d4906d1a7acdcad854bbaef533355a1f7c5accbb7d352c3c17a630d7e`，新增308个认证、去重3788份，无替换、拒绝或冲突。
@@ -19940,8 +18628,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredtwentyfourth4096_independent_audit.json`，本次参数为 `--task Bash_159_8ab6e1a3 --wall-seconds 150.565 --scheduler-pid 3996066 --manifest-sha256 f02ecbc0c860bbddc8e760b98a0d145be86ad18aa3e41dd797de07d0a2974b31 --manifest-prefix main_v75_resume_sync_recovery1_twohundredtwentyfourth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `43220f5cb7e8a2c230db160dd9ed576babebc63ee01f094c496e689c8cdc536d`，审计后的清单SHA-256为 `b77ebba98a4d1d3bc44b53baa9f0a65a758fd80de499b0189291d40d120a1e02`。GP中位数1.4255秒、总时间17576.736秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8844509、连续前缀8683008，非立方好数23个、26组见证、冲突0。本批与第223批无重复路径，新增4096条路径，其中3788条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.014 主搜索第225批4096份复核索引
 
@@ -19951,8 +18637,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `ecbb67ac7d1054d9f7e4a1d8e99159a065a6f56f31d47f7fd8e5d018e56dbab5`，审计后的清单SHA-256为 `24b49f44154a8ba931fe4d1ec06a732148f9282062de3336a6571534d118ed53`。GP中位数1.486秒、总时间17211.262秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8846971、连续前缀8683008，非立方好数23个、26组见证、冲突0。本批与第224批共享1445条路径、新增2651条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.015 主搜索第226批4096份复核索引
 
 第226批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredtwentysixth4096_production_verification.json`，SHA-256为 `302c56c7a05a45cf8edf62199c100485a6fa94d88f6f8bffbef08e70c2434b2e`，新增330个认证、去重3766份，无替换、拒绝或冲突。
@@ -19960,8 +18644,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredtwentysixth4096_independent_audit.json`，本次参数为 `--task Bash_183_16a302b1 --wall-seconds 75.441 --scheduler-pid 3996066 --manifest-sha256 24b49f44154a8ba931fe4d1ec06a732148f9282062de3336a6571534d118ed53 --manifest-prefix main_v75_resume_sync_recovery1_twohundredtwentysixth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `d9b616d084364a42aed31d455f5f759764c0eb0a7fa4f57ea4de0473dcd23f65`，审计后的清单SHA-256为 `1c75319bd4643670ae7f6d288a7f238be009ee477bb3b301450110dfbd33699d`。GP中位数1.4825秒、总时间16638.171秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8850403、连续前缀8719898，非立方好数23个、26组见证、冲突0。本批与第225批共享2383条路径、新增1713条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.016 栈一致8192精度补证8683009
 
@@ -19971,8 +18653,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 持续汇总器已收编该证明，复核合并未再改变检查点。证据段 `work/segments/73c1f1052a1a4cfba8fe5a8a1acc3859.tsv` 的SHA-256为 `a42779a3d705fe5be62816516f437bdf55a98cdff22483e68dce90f14cf83ca6`。闭合与独立审计均使用检查点锁保证快照代际一致。审计快照认证8850010、连续前缀8719898，下一缺口8719899，千万全区间仍未完成。
 
-
-
 ### 9.017 主搜索第227批4096份复核索引
 
 第227批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredtwentyseventh4096_production_verification.json`，SHA-256为 `9f8ff7c31631e5a55a62479e6f0ba25f8b515db437714d9d35ac4fc3ba7bee03`，新增77个认证、去重4019份，无替换、拒绝或冲突。
@@ -19980,8 +18660,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredtwentyseventh4096_independent_audit.json`，本次参数为 `--task Bash_198_5a9784d6 --wall-seconds 67.433 --scheduler-pid 3996066 --manifest-sha256 1c75319bd4643670ae7f6d288a7f238be009ee477bb3b301450110dfbd33699d --manifest-prefix main_v75_resume_sync_recovery1_twohundredtwentyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `b0fcb87ed42f4200c3894290419bc3e173034a013e94e4430d29d78c7c793916`，审计后的清单SHA-256为 `60be9274273a3ca37912f4d3b5591e90322f10fc68c1af18ca36c3635ea4feab`。GP中位数1.515秒、总时间17901.136秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8853614、连续前缀8721200，非立方好数23个、26组见证、冲突0。本批与第226批共享1037条路径、新增3059条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.018 主搜索第228批4096份复核索引
 
@@ -19991,8 +18669,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `08b9186fae728035e42aa28513f4005c818be2461902a544f72589abc434dd0d`，审计后的清单SHA-256为 `456657264d02f904bab09e33d8d97e13296d81b3dab14304b59397cc97d2afff`。GP中位数1.5715秒、总时间18758.465秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8856202、连续前缀8728690，非立方好数23个、26组见证、冲突0。本批与第227批共享1358条路径、新增2738条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.019 主搜索第229批4096份复核索引
 
 第229批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredtwentyninth4096_production_verification.json`，SHA-256为 `d6877a0910ba78e8c518fff958119e7a06cc151eef351b8000693738a42c686d`，新增15个认证、去重4081份，无替换、拒绝或冲突。
@@ -20000,8 +18676,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredtwentyninth4096_independent_audit.json`，本次参数为 `--task Bash_228_7f2a7c50 --wall-seconds 63.642 --scheduler-pid 3996066 --manifest-sha256 456657264d02f904bab09e33d8d97e13296d81b3dab14304b59397cc97d2afff --manifest-prefix main_v75_resume_sync_recovery1_twohundredtwentyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `8a97a06fb123f3077da1ab873df6fe58087b8f98baabc4db29c3087a4a9edc70`，审计后的清单SHA-256为 `199b555cc380360d386e3d60658194e654bb1365e9641983f6e21b5e647793d8`。GP中位数1.483秒、总时间18446.859秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8858844、连续前缀8730696，非立方好数23个、26组见证、冲突0。本批与第228批共享418条路径、新增3678条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.020 主搜索第230批4096份复核索引
 
@@ -20011,8 +18685,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `7662394545721718eea00f5f9f401a4c73b12cf3e2d3460a5cc84e2feef2b34c`，审计后的清单SHA-256为 `d00e62b8d2d1cecc99c971852d52642241a3573f3afb1b65faf39dfe36e24834`。GP中位数1.5305秒、总时间17749.738秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8861609、连续前缀8732486，非立方好数23个、26组见证、冲突0。本批与第229批共享2036条路径、新增2060条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.021 主搜索第231批4096份复核索引
 
 第231批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredthirtyfirst4096_production_verification.json`，SHA-256为 `e2cace3926e1cc47619e74aabc714576e1a9e23e9101b73a110c9fd421dcf723`，新增474个认证、去重3622份，无替换、拒绝或冲突。
@@ -20020,8 +18692,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredthirtyfirst4096_independent_audit.json`，本次参数为 `--task Bash_259_fa9dd3db --wall-seconds 82.269 --scheduler-pid 3996066 --manifest-sha256 d00e62b8d2d1cecc99c971852d52642241a3573f3afb1b65faf39dfe36e24834 --manifest-prefix main_v75_resume_sync_recovery1_twohundredthirtyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `009e48abc1072588e3471b6d621802d606f6ba2241d5fd2b62b9176dfec1e13f`，审计后的清单SHA-256为 `7b9964db47158c211350e2edb07db20cc9a6d715adf8f0431f56d285fd70009d`。GP中位数1.5455秒、总时间17668.759秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8864318、连续前缀8734360，非立方好数23个、26组见证、冲突0。本批与第230批共享769条路径、新增3327条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.022 主搜索第232批4096份复核索引
 
@@ -20031,8 +18701,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `a7679766771d1d09a1dccc8f39492254c165e5bf8817e9ffc4041d290baa43c6`，审计后的清单SHA-256为 `6fd06159801a0fcec9b220e4c654555a211069b2f32e83dd01ee42930a9b1b4a`。GP中位数1.4995秒、总时间17747.976秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8866220、连续前缀8736820，非立方好数23个、26组见证、冲突0。本批与第231批共享2039条路径、新增2057条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.023 主搜索第233批4096份复核索引
 
 第233批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredthirtythird4096_production_verification.json`，SHA-256为 `aea35d76e855276e4c1e2b95ce3c5be9992a181bd9667c2f0dfe48a43cc8dc06`，新增615个认证、去重3481份，无替换、拒绝或冲突。
@@ -20040,8 +18708,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredthirtythird4096_independent_audit.json`，本次参数为 `--task Bash_283_3e2e77d8 --wall-seconds 78.815 --scheduler-pid 3996066 --manifest-sha256 6fd06159801a0fcec9b220e4c654555a211069b2f32e83dd01ee42930a9b1b4a --manifest-prefix main_v75_resume_sync_recovery1_twohundredthirtythird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `194f56877232eaf27edb6cc9c4fea14816e1159682352c9ac0d257ad9e794b75`，审计后的清单SHA-256为 `d3f1588fa47833b43f4e475771bcd480d4a9b4dea3515930784fe97f36f86f7d`。普通证明GP中位数1.439秒、总时间17434.960秒；`timed_count=4095`、`cube_branch_count=1`、`distinct_n=4096`。立方分支 $`8741816=206^3`$ 的见证为 $`(8741816,295750630,61829407530)`$，独立完整扫描通过。审计快照认证8869311、连续前缀8737792，非立方好数23个、26组见证、冲突0。本批与第232批共享1415条路径、新增2681条，其余路径对应编号已由其他搜索或持续汇总器覆盖，普通证明全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.024 主搜索第234批4096份复核索引
 
@@ -20051,8 +18717,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `227242245ef1ee76507ae35fef202087e8cf934ec9c675a89829c542c08393b4`，审计后的清单SHA-256为 `79672fc1e23b7f4b24edc1c699d67f9fc8b73814b5d460e279ad715eff0dd0dd`。GP中位数1.4495秒、总时间16770.790秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8871645、连续前缀8741248，非立方好数23个、26组见证、冲突0。本批与第233批共享2204条路径、新增1892条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.025 主搜索第235批4096份复核索引
 
 第235批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredthirtyfifth4096_production_verification.json`，SHA-256为 `2ae08e0b246cca2230266d596b530c79754cd6d79cab76e6b101590154ce6cd5`，新增56个认证、去重4040份，无替换、拒绝或冲突。
@@ -20060,8 +18724,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredthirtyfifth4096_independent_audit.json`，本次参数为 `--task Bash_311_cdb2da42 --wall-seconds 81.340 --scheduler-pid 3996066 --manifest-sha256 79672fc1e23b7f4b24edc1c699d67f9fc8b73814b5d460e279ad715eff0dd0dd --manifest-prefix main_v75_resume_sync_recovery1_twohundredthirtyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `c058772ed0a7e0bd1e64f3192c56985d9d5433507076a81fd0464408de91d78b`，审计后的清单SHA-256为 `d54730ad64951f936564a418fd79704e3889aab02726ef2ba9df5e68cab9f05b`。GP中位数1.469秒、总时间17138.970秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8874848、连续前缀8746542，非立方好数23个、26组见证、冲突0。本批与第234批共享595条路径、新增3501条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.026 主搜索第236批4096份复核索引
 
@@ -20071,8 +18733,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `e7ea29b6d9de8d3705c4f79e24b10c180b28cc6c4b4ace4df913f7f31dd31cde`，审计后的清单SHA-256为 `e20e1df1564a0f7020b2e8f5875722b253136887b692d93646850777c668ac58`。GP中位数1.505秒、总时间17580.704秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8877171、连续前缀8747690，非立方好数23个、26组见证、冲突0。本批与第235批共享1213条路径、新增2883条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.027 主搜索第237批4096份复核索引
 
 第237批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredthirtyseventh4096_production_verification.json`，SHA-256为 `9e8de63c64b4b76457f4d8c4cc7c01133f6d6e3165a875a193ff84a872c11fe0`，新增369个认证、去重3727份，无替换、拒绝或冲突。
@@ -20080,8 +18740,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredthirtyseventh4096_independent_audit.json`，本次参数为 `--task Bash_335_7a1ba73d --wall-seconds 77.476 --scheduler-pid 3996066 --manifest-sha256 e20e1df1564a0f7020b2e8f5875722b253136887b692d93646850777c668ac58 --manifest-prefix main_v75_resume_sync_recovery1_twohundredthirtyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `a0653aa6a4655e644ae6323bd4b9739db7a9c3f5bad7bbbf1ad428e0f89659e7`，审计后的清单SHA-256为 `2e20387765deed26c128ed90acd7a1f81055baad890517c23133caa7f870e78f`。GP中位数1.478秒、总时间17362.947秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8880049、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第236批共享1761条路径、新增2335条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.028 主搜索第238批4096份复核索引
 
@@ -20091,8 +18749,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `eff57e410a2c39965139db4a75396c0d49c5e9fb1c8320d42219f06fe5eb443c`，审计后的清单SHA-256为 `c1cf03819aecc4a2aa97ce25ad243216c2c677c827d05dd8afba3666f9018de2`。GP中位数1.4255秒、总时间16206.302秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8882931、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第237批共享1275条路径、新增2821条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.029 主搜索第239批4096份复核索引
 
 第239批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredthirtyninth4096_production_verification.json`，SHA-256为 `675f939422d4beb8515ae5044e291e8da7b9c6980985fd6db0f32f44841ce3a0`，净新增认证为0、去重4096份，无替换、拒绝或冲突。
@@ -20100,8 +18756,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredthirtyninth4096_independent_audit.json`，本次参数为 `--task Bash_359_a8b2f9f3 --wall-seconds 137.022 --scheduler-pid 3996066 --manifest-sha256 c1cf03819aecc4a2aa97ce25ad243216c2c677c827d05dd8afba3666f9018de2 --manifest-prefix main_v75_resume_sync_recovery1_twohundredthirtyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `2d6164a642d88455a145ae958849ac848512eabefe5b8aebc15d2623c857c989`，审计后的清单SHA-256为 `5db0d352ad683d4f8a5d31c0a94b24ae40be80092ea53b718d386a11bf14e768`。GP中位数1.4305秒、总时间16825.048秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8885816、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第238批共享1643条路径、新增2453条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.030 主搜索第240批4096份复核索引
 
@@ -20111,8 +18765,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `b7bb2a9eb3e1d28325da7df20e80a7b9a3ba91fb6779fd78b3530dd85896bb84`，审计后的清单SHA-256为 `8cb4cd3cd264c19cd3ea95d98e3841ce33a7ac74ceb9b7ab73e32f3d21e524a1`。GP中位数1.454秒、总时间17333.941秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8888917、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第239批共享533条路径、新增3563条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.031 主搜索第241批4096份复核索引
 
 第241批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredfortyfirst4096_production_verification.json`，SHA-256为 `707eb6ec9809d3cb448dfeaf3907d3f483c4a9070f789ecfa77b5d1addec75eb`，新增289个认证、去重3807份，无替换、拒绝或冲突。
@@ -20120,8 +18772,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredfortyfirst4096_independent_audit.json`，本次参数为 `--task Bash_384_c1ec96da --wall-seconds 70.987 --scheduler-pid 3996066 --manifest-sha256 8cb4cd3cd264c19cd3ea95d98e3841ce33a7ac74ceb9b7ab73e32f3d21e524a1 --manifest-prefix main_v75_resume_sync_recovery1_twohundredfortyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `563d245a65d71756e0392ab79c81ac4e8bc2de7826f43fbb578560796c9a948b`，审计后的清单SHA-256为 `84a7cded0aa19bc2679a677ff97cb56e8a327e1f9aa538f46bcc32008932e76d`。GP中位数1.4355秒、总时间17085.797秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8891684、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第240批共享1647条路径、新增2449条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.032 主搜索第242批4096份复核索引
 
@@ -20131,8 +18781,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `b2a8fca05ab4f58fe9254fc28ebe91bfb621ecf9e25e515ff2414d6f135b8e80`，审计后的清单SHA-256为 `3d4ded32340f6567169e573fecd47085ba365c4c3ad7546214813ff470a61d4c`。GP中位数1.4045秒、总时间17276.714秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8894281、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第241批共享1867条路径、新增2229条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.033 主搜索第243批4096份复核索引
 
 第243批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredfortythird4096_production_verification.json`，SHA-256为 `3809e62e71fe0c94217749f88f7cfc27a6f0167bc64758ff55aae58693fa0d9e`，新增409个认证、去重3687份，无替换、拒绝或冲突。
@@ -20140,8 +18788,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredfortythird4096_independent_audit.json`，本次参数为 `--task Bash_409_abb1192f --wall-seconds 75.731 --scheduler-pid 3996066 --manifest-sha256 3d4ded32340f6567169e573fecd47085ba365c4c3ad7546214813ff470a61d4c --manifest-prefix main_v75_resume_sync_recovery1_twohundredfortythird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `e1b9cce028ea1bad737f0bbd9bc01c736efccab711616e8f4ae7ba2e8bcd8f1f`，审计后的清单SHA-256为 `cc2199149d65cb799ff0e008af09a9124f1e19cdddc3be249c0e7132269ea1a4`。GP中位数1.453秒、总时间17572.829秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8897050、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第242批共享1338条路径、新增2758条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.034 主搜索第244批4096份复核索引
 
@@ -20151,8 +18797,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `c854a205d49bc3f06e8b495c9e4cc21cb3077775b07599334b08db392f043ff3`，审计后的清单SHA-256为 `209b6884865f0a4063855efd4d4d52501f2657b7bc78c861a6e74e63479257bd`。GP中位数1.4675秒、总时间17406.153秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8899724、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第243批共享1411条路径、新增2685条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.035 主搜索第245批4096份复核索引
 
 第245批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredfortyfifth4096_production_verification.json`，SHA-256为 `17b1b4078ac4eac42191846c7b498f36cbaccc99c2a2ece4b191280c6079f8fc`，新增46个认证、去重4050份，无替换、拒绝或冲突。
@@ -20160,8 +18804,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredfortyfifth4096_independent_audit.json`，本次参数为 `--task Bash_431_46030b09 --wall-seconds 82.190 --scheduler-pid 3996066 --manifest-sha256 209b6884865f0a4063855efd4d4d52501f2657b7bc78c861a6e74e63479257bd --manifest-prefix main_v75_resume_sync_recovery1_twohundredfortyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `1738e8844b44a892612d9710108b7f148113e5769895c00c8b9aa6c2e5230aab`，审计后的清单SHA-256为 `473d91eb5a3e1d138e2e99c319f6dd885958e09898ef72cbc3b9e093ee1e8d6b`。GP中位数1.4295秒、总时间16514.598秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8902630、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第244批共享1412条路径、新增2684条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.036 主搜索第246批4096份复核索引
 
@@ -20171,8 +18813,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `765be4ef90bbb6c9c447d4afe712d775818224069b344d6947c349e720856cb2`，审计后的清单SHA-256为 `d6d6698bc662decd24ce774aad43f576f279de28ac4185295e4f326085ae6950`。GP中位数1.4815秒、总时间17008.002秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8904881、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第245批共享1465条路径、新增2631条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.037 主搜索第247批4096份复核索引
 
 第247批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredfortyseventh4096_production_verification.json`，SHA-256为 `1ed542969865fbfc0643597c4355591fb587189235f3a6fdf5c9b69a4301cc09`，新增41个认证、去重4055份，无替换、拒绝或冲突。
@@ -20180,8 +18820,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredfortyseventh4096_independent_audit.json`，本次参数为 `--task Bash_455_4cc61a28 --wall-seconds 75.987 --scheduler-pid 3996066 --manifest-sha256 d6d6698bc662decd24ce774aad43f576f279de28ac4185295e4f326085ae6950 --manifest-prefix main_v75_resume_sync_recovery1_twohundredfortyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `80de295f0604fc77725b43d0cdcfb847ac7e506ec614654ea6c8f6c1ecbd9b93`，审计后的清单SHA-256为 `a03b3ddbf685dcecf2eb55f99bdbfb32f7a6d32235c9e3be8c1ee93779f2ee3e`。GP中位数1.5185秒、总时间18072.260秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8907852、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第246批共享1370条路径、新增2726条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.038 主搜索第248批4096份复核索引
 
@@ -20191,8 +18829,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `6ede06bddca22710ee14a827f2178b5b8ad80c59f32fff68b8e6f3242bc3bd05`，审计后的清单SHA-256为 `258dccdbcdb6ad1a5962e1f438a65c014d78170822e16c3e607c73a139bcc6ce`。GP中位数1.4935秒、总时间16929.448秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8909875、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第247批共享1980条路径、新增2116条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.039 主搜索第249批4096份复核索引
 
 第249批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredfortyninth4096_production_verification.json`，SHA-256为 `72d6c2620bd2db2b7516d9e4da4e64f1bf89ee86dfcb06c4546676a1194bb737`，新增165个认证、去重3931份，无替换、拒绝或冲突。
@@ -20200,8 +18836,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredfortyninth4096_independent_audit.json`，本次参数为 `--task Bash_478_1eeeec01 --wall-seconds 75.343 --scheduler-pid 3996066 --manifest-sha256 258dccdbcdb6ad1a5962e1f438a65c014d78170822e16c3e607c73a139bcc6ce --manifest-prefix main_v75_resume_sync_recovery1_twohundredfortyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `86486aaa64825f21f27533730014b6a4f858717035d12b347db502c6fbd1cf3a`，审计后的清单SHA-256为 `d46c0048296ca7d7f7efd2f6e2b755ef1c79b20e16bad2ff20f9cb9311bb848b`。GP中位数1.48秒、总时间16899.257秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8912788、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第248批共享1267条路径、新增2829条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.040 主搜索第250批4096份复核索引
 
@@ -20211,8 +18845,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `2f0b819e3716bb2bbb1b3770ac116782f9ee066adec40507c89440ba05fdfc0d`，审计后的清单SHA-256为 `085eb9eb28cf8cfa0fc23e13a1216f8b399cf992b24fc8ee50e34d517e55a3a2`。GP中位数1.526秒、总时间17295.024秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8915603、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第249批共享1640条路径、新增2456条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.041 主搜索第251批4096份复核索引
 
 第251批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredfiftyfirst4096_production_verification.json`，SHA-256为 `89fe7b9cb06269aa2de25d5f510d1a69f6cb62ea223c647c89d1fe4a99f8cd90`，净新增认证为0、去重4096份，无替换、拒绝或冲突。
@@ -20220,8 +18852,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredfiftyfirst4096_independent_audit.json`，本次参数为 `--task Bash_500_34541911 --wall-seconds 90.967 --scheduler-pid 3996066 --manifest-sha256 085eb9eb28cf8cfa0fc23e13a1216f8b399cf992b24fc8ee50e34d517e55a3a2 --manifest-prefix main_v75_resume_sync_recovery1_twohundredfiftyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `4632687224e13a44202ff12249be72d7d3984fefafde10848c640a905c5756b3`，审计后的清单SHA-256为 `d6fd0e30a21270545673fe7ee00fd37b147923a688277c0d92e83d03bb8b5c22`。GP中位数1.5985秒、总时间18886.605秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8918163、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第250批共享1387条路径、新增2709条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.042 主搜索第252批4096份复核索引
 
@@ -20231,8 +18861,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `1efbb1ae9d66761debf6285146992313ced83a9164fc5ffcf34a13e376bd749a`，审计后的清单SHA-256为 `da21c6de6df2303e4c25eae0007b3390646883e94f88bd36556c7200ce0f0be1`。GP中位数1.486秒、总时间19417.431秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8921014、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第251批共享1345条路径、新增2751条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.043 主搜索第253批4096份复核索引
 
 第253批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredfiftythird4096_production_verification.json`，SHA-256为 `12fda2f2402404df695c4ff9d52caaf1d30f654bb88999b2d9f1776f009cf0b8`，新增145个认证、去重3951份，无替换、拒绝或冲突。
@@ -20240,8 +18868,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredfiftythird4096_independent_audit.json`，本次参数为 `--task Bash_523_231fc9b7 --wall-seconds 148.298 --scheduler-pid 3996066 --manifest-sha256 da21c6de6df2303e4c25eae0007b3390646883e94f88bd36556c7200ce0f0be1 --manifest-prefix main_v75_resume_sync_recovery1_twohundredfiftythird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `07b0c543b2be6d1f319d8d1f59c311e5bc01e105f945fc9af0b31d1c52838aa8`，审计后的清单SHA-256为 `d47c2569fe6ac450c3f404c211fba7199f69aadceb27b4ff50066b01e2a8ebb9`。GP中位数1.462秒、总时间17100.148秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8924272、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第252批共享1022条路径、新增3074条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.044 主搜索第254批4096份复核索引
 
@@ -20251,8 +18877,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `3946970daed96ad7cc7dcf358b45db07bcd1b72b6776b11330b6e7af12b2f401`，审计后的清单SHA-256为 `2016c3448067b7b85eb233555e55056b9cb48856501afcd9502a5e262b5c6fa5`。GP中位数1.46秒、总时间17194.984秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8926559、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第253批共享1565条路径、新增2531条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.045 主搜索第255批4096份复核索引
 
 第255批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredfiftyfifth4096_production_verification.json`，SHA-256为 `8710cbe05284e2e339a72f234f89b9d96764e821bd0d09ad1e2ea9540507e677`，新增144个认证、去重3952份，无替换、拒绝或冲突。
@@ -20260,8 +18884,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredfiftyfifth4096_independent_audit.json`，本次参数为 `--task Bash_546_fe146198 --wall-seconds 79.469 --scheduler-pid 3996066 --manifest-sha256 2016c3448067b7b85eb233555e55056b9cb48856501afcd9502a5e262b5c6fa5 --manifest-prefix main_v75_resume_sync_recovery1_twohundredfiftyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `f855611696a169143b45f454cf2491af4776f6680f38f0211b704c7a43982424`，审计后的清单SHA-256为 `a0e7a26d8476d1667b1257709b65a8f0672c8b0ff5711e1966596fb610c18c1c`。GP中位数1.507秒、总时间16785.695秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8929534、连续前缀8752656，非立方好数23个、26组见证、冲突0。本批与第254批共享1440条路径、新增2656条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.046 主搜索第256批4096份复核索引
 
@@ -20271,8 +18893,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `1e9f2332a4aae6884eaa130c14b82d331a5803b73fa13c2c81a4646c50340c15`，审计后的清单SHA-256为 `cec13852810701c3f9c3359be0621b6929f14ec45561f4698ade651694dc99e5`。GP中位数1.547秒、总时间17071.317秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8933634、连续前缀8797908，非立方好数23个、26组见证、冲突0。本批与第255批共享1499条路径、新增2597条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.047 栈一致8192精度补证8752657
 
 复现命令与第8.901节相同，仅把 `NMIN`、`NMAX` 和输出编号改为8752657，初始栈及脚本最大栈仍均为8000000000。实际返回码0、命令墙钟11990.920秒，唯一完整成功动作为 `SEARCH_OK 8752657 base=81 strong=47 ne=49 after=3 time=3298515`，空解集判定8752657为坏数。
@@ -20280,8 +18900,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 证明 `work/forward_cuberoot/thue_retries/000875/8752657_fullcrt8192stack8g.txt` 的SHA-256为 `5db8f006ef8f06068e328708fdd47d1f9572c05e54e114de0f3b85e908d9c361`，日志SHA-256为 `909f85ad26d0257eb9b71b0d400f1ddc2c478293b71e0c26d9d24c83f3cfeb05`。闭合报告及SHA-256分别为 `work/prefix_gap_8752657_crt8192stack8g.json`、`bac5a36a4aa5e8dcc05e19d022adf749c5ca59e1a42fc27a370196944719b2f7`；独立审计及SHA-256分别为 `work/prefix_gap_8752657_crt8192stack8g_independent_audit.json`、`2fb331bd1e39c0d63fc0277748997c970bff55958d7d7c63a2c3d8f6856023ec`。
 
 持续汇总器已收编该证明，复核合并未再改变检查点。证据段 `work/segments/d1bc75f3cba0478eb91f764e126e4326.tsv` 的SHA-256为 `24786d2833e2b87a09e013f1d8d5f67f55ff032a30c206e7ff04e855a1d1ab94`。闭合与独立审计均使用检查点锁保证快照代际一致。审计快照认证8933420、连续前缀8797908，下一缺口8797909，千万全区间仍未完成。
-
-
 
 ### 9.048 主搜索第257批4096份复核索引
 
@@ -20291,8 +18909,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `de0d39f870f5f4db25335f85ff58830ade1c185f83e6ac2b0970285c4211f87e`，审计后的清单SHA-256为 `f7c770b6e09bebdc5ef740628e4554ae51acdc82919c46be46e97d9bbcdde2ea`。GP中位数1.551秒、总时间17776.117秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8936789、连续前缀8797908，非立方好数23个、26组见证、冲突0。本批与第256批共享1008条路径、新增3088条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.049 主搜索第258批4096份复核索引
 
 第258批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredfiftyeighth4096_production_verification.json`，SHA-256为 `37ae9dd4646d949e06a26ddd380227d2b5d062bf8a8464734a45b74cf4abac12`，净新增认证为0、去重4096份，无替换、拒绝或冲突。
@@ -20300,8 +18916,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredfiftyeighth4096_independent_audit.json`，本次参数为 `--task Bash_586_ae92ff80 --wall-seconds 39.407 --scheduler-pid 3996066 --manifest-sha256 f7c770b6e09bebdc5ef740628e4554ae51acdc82919c46be46e97d9bbcdde2ea --manifest-prefix main_v75_resume_sync_recovery1_twohundredfiftyeighth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `6fcd52158e98da321c111beafb4bb14aba7dbcb4b2f87134fc39285d5e19b628`，审计后的清单SHA-256为 `3a71e30e5abd92b42a108b179889e583aea9b6ea0510456a2029ff33cd7f232d`。GP中位数1.4265秒、总时间17258.682秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8939315、连续前缀8797908，非立方好数23个、26组见证、冲突0。本批与第257批仅共享48条路径、新增4048条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.050 主搜索第259批4096份复核索引
 
@@ -20311,8 +18925,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `ba79979cc7579bfa242ebfb4fb152502296eed900f52883c542ed5ee7ef87e4b`，审计后的清单SHA-256为 `e60afb70f176e5e53de5ec41a76570506280a0455feb08d79b3e1fe5bf78b68c`。GP中位数1.4385秒、总时间15889.099秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8941669、连续前缀8797908，非立方好数23个、26组见证、冲突0。本批与第258批共享1997条路径、新增2099条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.051 主搜索第260批4096份复核索引
 
 第260批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredsixtieth4096_production_verification.json`，SHA-256为 `dc19c8ac2788ec7f200a07a2e55ea1468404b3b016130110d8d2f44585ffe1e3`，新增278个认证、去重3818份，无替换、拒绝或冲突。
@@ -20320,8 +18932,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredsixtieth4096_independent_audit.json`，本次参数为 `--task Bash_609_fb017954 --wall-seconds 82.458 --scheduler-pid 3996066 --manifest-sha256 e60afb70f176e5e53de5ec41a76570506280a0455feb08d79b3e1fe5bf78b68c --manifest-prefix main_v75_resume_sync_recovery1_twohundredsixtieth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `1462f1a1a1ad19961eb4a420e59cbe54426280df44c572a7a78d4298496db4db`，审计后的清单SHA-256为 `3b3a7a5943413ff6c6ee389b049f954bbdf783811b8d83e3ce98e017a06e6fa8`。GP中位数1.4715秒、总时间16797.125秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8944097、连续前缀8797908，非立方好数23个、26组见证、冲突0。本批与第259批共享1879条路径、新增2217条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.052 主搜索第261批4096份复核索引
 
@@ -20331,8 +18941,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `af548e003689713a676169fbcc8d57d151c8b7c48d84b7dcbaa0cce882901a63`，审计后的清单SHA-256为 `858738d861f476aeb6bf70139dc3ec670332a8de0e2e5e75a90999544454968d`。GP中位数1.5295秒、总时间17765.094秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8946914、连续前缀8797908，非立方好数23个、26组见证、冲突0。本批与第260批共享1423条路径、新增2673条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.053 主搜索第262批4096份复核索引
 
 第262批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredsixtysecond4096_production_verification.json`，SHA-256为 `2b9868371a1681fe99360ebe55501fb16dd6564259513711db473a74a7407d30`，新增57个认证、去重4039份，无替换、拒绝或冲突。
@@ -20340,8 +18948,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredsixtysecond4096_independent_audit.json`，本次参数为 `--task Bash_634_5b95d6a1 --wall-seconds 82.313 --scheduler-pid 3996066 --manifest-sha256 858738d861f476aeb6bf70139dc3ec670332a8de0e2e5e75a90999544454968d --manifest-prefix main_v75_resume_sync_recovery1_twohundredsixtysecond`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `6567f3edb8ce8a0708eebd2372aa5e653835300716ef9874c75279113586a521`，审计后的清单SHA-256为 `32546830262d71f39c4a71b1986f22ead196cbb51a631cc039f3677d760e5e84`。GP中位数1.5135秒、总时间17741.398秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8948675、连续前缀8797908，非立方好数23个、26组见证、冲突0。本批与第261批共享1624条路径、新增2472条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.054 主搜索第263批4096份复核索引
 
@@ -20351,8 +18957,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `ebc7b572606fcbfc45e1dede9e2a9253f5d452e7f954d6ba2f04779b53868c34`，审计后的清单SHA-256为 `0337f23f5be531ec8f5df6b89229f87421915114f54e53cdc7c2547bbcd45d08`。GP中位数1.473秒、总时间16643.383秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8952136、连续前缀8797908，非立方好数23个、26组见证、冲突0。本批与第262批共享1433条路径、新增2663条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.055 主搜索第264批4096份复核索引
 
 第264批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredsixtyfourth4096_production_verification.json`，SHA-256为 `1d7ce972851defb910527b165b3fd2c985c810fcf6079c4acf262d854c2421ba`，新增35个认证、去重4061份，无替换、拒绝或冲突。
@@ -20360,8 +18964,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredsixtyfourth4096_independent_audit.json`，本次参数为 `--task Bash_657_76d03583 --wall-seconds 86.294 --scheduler-pid 3996066 --manifest-sha256 0337f23f5be531ec8f5df6b89229f87421915114f54e53cdc7c2547bbcd45d08 --manifest-prefix main_v75_resume_sync_recovery1_twohundredsixtyfourth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `460ef342c14d1a26107fe461d854ad044012c514a8a1cb1d5a6ffe16e9e7e69c`，审计后的清单SHA-256为 `000831ba4a19a3bf57d5fbd4585f032da0a1971694cd32dac11a4e5cf334d30b`。GP中位数1.4835秒、总时间17400.849秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8954822、连续前缀8797908，非立方好数23个、26组见证、冲突0。本批与第263批共享1219条路径、新增2877条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.056 主搜索第265批4096份复核索引
 
@@ -20371,8 +18973,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `c8baa590bed113ffd428e29f00a1cf567388e9f033a0734daf25449b586c2e13`，审计后的清单SHA-256为 `9f6d53d6a2769a79d5f13b392139b40228b8cf1b0becabfbba5e1abdff49ba89`。GP中位数1.4505秒、总时间16848.637秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8957656、连续前缀8797908，非立方好数23个、26组见证、冲突0。本批与第264批共享1806条路径、新增2290条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.057 主搜索第266批4096份复核索引
 
 第266批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredsixtysixth4096_production_verification.json`，SHA-256为 `e2ee2624059cbf55b6a254e7691c87c5809be6803e25d533a3480e70d72dcba4`，新增10个认证、去重4086份，无替换、拒绝或冲突。
@@ -20380,8 +18980,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredsixtysixth4096_independent_audit.json`，本次参数为 `--task Bash_679_70d09cdc --wall-seconds 72.335 --scheduler-pid 3996066 --manifest-sha256 9f6d53d6a2769a79d5f13b392139b40228b8cf1b0becabfbba5e1abdff49ba89 --manifest-prefix main_v75_resume_sync_recovery1_twohundredsixtysixth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `f2d0829a47283a8ee2342133746fe6f2016ddb177683fd84d05dc37446218f6c`，审计后的清单SHA-256为 `7c53377a25480cd16f3f954f1c2ff3e20aa75b6318a12c70d7d9019bfe758d7b`。GP中位数1.4385秒、总时间16946.818秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8959866、连续前缀8797908，非立方好数23个、26组见证、冲突0。本批与第265批共享1668条路径、新增2428条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.058 主搜索第267批4096份复核索引
 
@@ -20391,8 +18989,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `5308562a6172f42a1e5fcb2a4861870109a14f950a8c5b1e536e2af15be3cb28`，审计后的清单SHA-256为 `5aac410ed19ad595e5257e859a1e434003d1f112bb3f036e151cf0ca65d77254`。GP中位数1.4235秒、总时间16975.495秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8962915、连续前缀8797908，非立方好数23个、26组见证、冲突0。本批与第266批共享1527条路径、新增2569条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.059 主搜索第268批4096份复核索引
 
 第268批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredsixtyeighth4096_production_verification.json`，SHA-256为 `781526cb06656f0dd71071eec9e7f8b1f95cbe807594362e19c13e55be68a882`，新增99个认证、去重3997份，无替换、拒绝或冲突。
@@ -20400,8 +18996,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredsixtyeighth4096_independent_audit.json`，本次参数为 `--task Bash_702_ab5b9ef3 --wall-seconds 72.430 --scheduler-pid 3996066 --manifest-sha256 5aac410ed19ad595e5257e859a1e434003d1f112bb3f036e151cf0ca65d77254 --manifest-prefix main_v75_resume_sync_recovery1_twohundredsixtyeighth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `9b9ef74d0098797c3ae20fbebec609c1d2be9a60855490df0ca18bd1ec313e10`，审计后的清单SHA-256为 `b135d06f78a1f1177eb52d682319115433f43fb90f6ea056df469a427e4e4582`。GP中位数1.4975秒、总时间17346.599秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8966736、连续前缀8839048，非立方好数23个、26组见证、冲突0。本批与第267批共享1617条路径、新增2479条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.060 栈一致8192精度补证8797909
 
@@ -20411,8 +19005,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 持续汇总器已收编该证明，复核合并未再改变检查点。证据段 `work/segments/8d6f1e0cc4524517b55042afbfbdee3c.tsv` 的SHA-256为 `35a2fb654f393dabb0f4ea5e3b0c07f4b133fbcd296a906929a88df5fa934e0d`。闭合与独立审计均使用检查点锁保证快照代际一致。审计快照认证8966736、连续前缀8839048，下一缺口8839049，千万全区间仍未完成。
 
-
-
 ### 9.061 主搜索第269批4096份复核索引
 
 第269批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredsixtyninth4096_production_verification.json`，SHA-256为 `f54fbf5b409a18b05a40d2cffb1dda765ed2b0b6a0cd4a665098acb0a0a4f860`，新增310个认证、去重3786份，无替换、拒绝或冲突。
@@ -20420,8 +19012,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredsixtyninth4096_independent_audit.json`，本次参数为 `--task Bash_716_1ece8b0d --wall-seconds 74.537 --scheduler-pid 3996066 --manifest-sha256 b135d06f78a1f1177eb52d682319115433f43fb90f6ea056df469a427e4e4582 --manifest-prefix main_v75_resume_sync_recovery1_twohundredsixtyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `b191be00c9ce3f4099d937c9d06e11a1cdfb983e0443ed97c51cc1553e0cf735`，审计后的清单SHA-256为 `4b6dabe408e61a95aebc670517c765a3acfe676ede48ac02e20bc0afdce7567d`。GP中位数1.5175秒、总时间16629.155秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8970581、连续前缀8841796，非立方好数23个、26组见证、冲突0。本批与第268批共享414条路径、新增3682条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.062 主搜索第270批4096份复核索引
 
@@ -20431,8 +19021,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `1bccae4da7e9ad17e8a047317a82ae4a1c05b350ea7c023215054474aeef5619`，审计后的清单SHA-256为 `0c25a5a16c7b4b8df0dc1c80f247d351c5f25147bd51391da60d35b96811e172`。GP中位数1.5145秒、总时间17854.581秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8973378、连续前缀8842624，非立方好数23个、26组见证、冲突0。本批与第269批无重复路径，新增4096条路径，其中3757条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.063 主搜索第271批4096份复核索引
 
 第271批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredseventyfirst4096_production_verification.json`，SHA-256为 `4469e5ee9b3323ff0bcae98a921b103b6819faec29817a20a64d1c8aafa4f331`，新增789个认证、去重3307份，无替换、拒绝或冲突。
@@ -20440,8 +19028,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredseventyfirst4096_independent_audit.json`，本次参数为 `--task Bash_742_bf5416d8 --wall-seconds 70.322 --scheduler-pid 3996066 --manifest-sha256 0c25a5a16c7b4b8df0dc1c80f247d351c5f25147bd51391da60d35b96811e172 --manifest-prefix main_v75_resume_sync_recovery1_twohundredseventyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `fd74f8c01f6f9cdf081c7299f7436bb99d6d070e82654be7363b9eed17b75667`，审计后的清单SHA-256为 `7ac497e6ca7c644f0aee412716a8f4d078eb5d7e8c5bc7b2de8aee5c587d31e4`。GP中位数1.479秒、总时间18220.478秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8975707、连续前缀8842624，非立方好数23个、26组见证、冲突0。本批与第270批共享1571条路径、新增2525条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.064 主搜索第272批4096份复核索引
 
@@ -20451,8 +19037,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `804e92ac57fa0fd15d2a49092b7a413b51a6c8a8c3999a3b238b15666cea6a65`，审计后的清单SHA-256为 `0b1926984fd067a68f2f2f143ad9a3b813f664e40c0b1b42397c8eec879d1b32`。GP中位数1.4125秒、总时间17790.672秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8978667、连续前缀8850816，非立方好数23个、26组见证、冲突0。本批与第271批共享1243条路径、新增2853条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.065 主搜索第273批4096份复核索引
 
 第273批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredseventythird4096_production_verification.json`，SHA-256为 `ef04f3defe5ef1297083f4e6cab79a03b3d0465e69be9d91415736827fd34f0a`，新增30个认证、去重4066份，无替换、拒绝或冲突。
@@ -20460,8 +19044,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredseventythird4096_independent_audit.json`，本次参数为 `--task Bash_764_a25a4118 --wall-seconds 78.356 --scheduler-pid 3996066 --manifest-sha256 0b1926984fd067a68f2f2f143ad9a3b813f664e40c0b1b42397c8eec879d1b32 --manifest-prefix main_v75_resume_sync_recovery1_twohundredseventythird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `b781c09d140463af0a49df615040718b95d6af0adef97aaad9a732eff36249d9`，审计后的清单SHA-256为 `ac6f05498bd737cca4791fdadad1965aa3dc9dd8f8c8a5810f61ec4df7b45733`。GP中位数1.4325秒、总时间16766.462秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8981954、连续前缀8854426，非立方好数23个、26组见证、冲突0。本批与第272批共享1248条路径、新增2848条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.066 主搜索第274批4096份复核索引
 
@@ -20471,8 +19053,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `da038ea695002a2641b125b7ff457110d175059fd3f43eb61604e4db622c53a7`，审计后的清单SHA-256为 `ae1bf610a45861f2cbc9751f38c8308ff6436ea471fdb1de8bd79d34f2314a33`。GP中位数1.483秒、总时间16969.131秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8985290、连续前缀8855936，非立方好数23个、26组见证、冲突0。本批与第273批共享854条路径、新增3242条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.067 主搜索第275批4096份复核索引
 
 第275批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredseventyfifth4096_production_verification.json`，SHA-256为 `32f7388dda96058fb48009b15cd8a822e2150d1d005b8e9b59eb2798ac3e41a5`，新增225个认证、去重3871份，无替换、拒绝或冲突。
@@ -20480,8 +19060,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredseventyfifth4096_independent_audit.json`，本次参数为 `--task Bash_787_a62777f7 --wall-seconds 79.399 --scheduler-pid 3996066 --manifest-sha256 ae1bf610a45861f2cbc9751f38c8308ff6436ea471fdb1de8bd79d34f2314a33 --manifest-prefix main_v75_resume_sync_recovery1_twohundredseventyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `92e2c8a4f6a6253080f9c3324db5d36c12feb70a36ec7c9fe4119f447c692c75`，审计后的清单SHA-256为 `9cab2ad7141773e17768b9792bd751dc957816502dd1366a8948bfebb4ced007`。GP中位数1.5075秒、总时间17771.198秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8987806、连续前缀8857912，非立方好数23个、26组见证、冲突0。本批与第274批共享1511条路径、新增2585条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.068 主搜索第276批4096份复核索引
 
@@ -20491,8 +19069,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `9df7779882bfa4906d916310bdb8c2a96fe4515338d51d3a2dc1bbc19f52e99a`，审计后的清单SHA-256为 `f457e2a792d65607045c1559c68d412525243941b0f6c817d94bf8ee89964f29`。GP中位数1.471秒、总时间17188.951秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8990357、连续前缀8863052，非立方好数23个、26组见证、冲突0。本批与第275批共享1446条路径、新增2650条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.069 主搜索第277批4096份复核索引
 
 第277批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredseventyseventh4096_production_verification.json`，SHA-256为 `b2e44092eb03ab15743f9ad5f9861d536a8a14cf7fb35a05ab3db748c38c563a`，新增132个认证、去重3964份，无替换、拒绝或冲突。
@@ -20500,8 +19076,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredseventyseventh4096_independent_audit.json`，本次参数为 `--task Bash_810_8d6d32d6 --wall-seconds 77.531 --scheduler-pid 3996066 --manifest-sha256 f457e2a792d65607045c1559c68d412525243941b0f6c817d94bf8ee89964f29 --manifest-prefix main_v75_resume_sync_recovery1_twohundredseventyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `aabcbd46160efecf3dd3f5788ac4055fce72e271041eda758a40537633cf0c59`，审计后的清单SHA-256为 `ffcfa1437e7c5c65f5178fbbfa29b4f696722fcd3c73970162314b0d91a730f4`。GP中位数1.4775秒、总时间16601.333秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证8992601、连续前缀8864500，非立方好数23个、26组见证、冲突0。本批与第276批共享1956条路径、新增2140条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.070 主搜索第278批4096份复核索引
 
@@ -20511,8 +19085,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `8ccf4c96c1b1b3589197e8ab9049621c65a55fea5f5085efdd03fb125070c1ca`，审计后的清单SHA-256为 `414c7dce7071420a4cd52bb1309a51054b078d8512ececb8c3e07c9fc3fdb054`。普通证明GP中位数1.548秒、总时间17326.918秒；`timed_count=4095`、`cube_branch_count=1`、`distinct_n=4095`。编号8867505的两份不同路径证明 `8867505_fulldescent.txt` 和 `8867505_fulldescent16.txt` 均为空解集，独立审计确认见证一致。立方分支 $`8869743=207^3`$ 的独立完备枚举为空，故判为坏数；这里的 `SEARCH_OK` 表示分类完成而不是找到解。审计快照认证8996076、连续前缀8867122，非立方好数23个、26组见证、冲突0。本批与第277批共享1227条路径、新增2869条，其余路径对应编号已由其他搜索或持续汇总器覆盖，普通证明全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.071 主搜索第279批4096份复核索引
 
 第279批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredseventyninth4096_production_verification.json`，SHA-256为 `56e6c8e45bb3ebad1886e9ef28ab6ac94c94274d7cfee71e5b72134bf1dab4e1`，新增698个认证、去重3398份，无替换、拒绝或冲突。
@@ -20520,8 +19092,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredseventyninth4096_independent_audit.json`，本次参数为 `--task Bash_835_d12710c9 --wall-seconds 78.042 --scheduler-pid 3996066 --manifest-sha256 414c7dce7071420a4cd52bb1309a51054b078d8512ececb8c3e07c9fc3fdb054 --manifest-prefix main_v75_resume_sync_recovery1_twohundredseventyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `1039436b43525a32f75dc7392bac77614a2337d4ce8a46fa42865a3eb6b82198`，审计后的清单SHA-256为 `c5653c9c009012669330cb5602627f9113a0bfc53b95b30541106924fa547db0`。普通证明GP中位数1.575秒、总时间17855.791秒；`timed_count=4095`、`cube_branch_count=1`、`distinct_n=4096`。立方分支仍为 $`8869743=207^3`$ 的完备空解集，分类为坏数。审计快照认证8999960、连续前缀8869782，非立方好数23个、26组见证、冲突0。本批与第278批共享1457条路径、新增2639条，其余路径对应编号已由其他搜索或持续汇总器覆盖，普通证明全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.072 主搜索第280批4096份复核索引
 
@@ -20531,8 +19101,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `8013ec66af5ddc8bc93996ca4996c888c283f62ef72530e773a2960c254e7d9e`，审计后的清单SHA-256为 `e5df0059e090eec5d0a260e113927b67cb7f307de3d21cafd9f306561c496181`。GP中位数1.4495秒、总时间16972.651秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证9003949、连续前缀8871870，非立方好数23个、26组见证、冲突0。本批与第279批无重复路径，新增4096条路径，其中3632条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.073 主搜索第281批4096份复核索引
 
 第281批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredeightyfirst4096_production_verification.json`，SHA-256为 `dff1fcc10848cb86ce5ccd035ca041cf03219840cc1b83d9dff4ef6bd79fb678`，新增419个认证、去重3677份，无替换、拒绝或冲突。
@@ -20540,8 +19108,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredeightyfirst4096_independent_audit.json`，本次参数为 `--task Bash_867_9cfc5fef --wall-seconds 159.162 --scheduler-pid 3996066 --manifest-sha256 e5df0059e090eec5d0a260e113927b67cb7f307de3d21cafd9f306561c496181 --manifest-prefix main_v75_resume_sync_recovery1_twohundredeightyfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `3ac01f4b2ac408a72c0ae5bc8951e8fa8997b55919e1aa0e867f4ec805893aa0`，审计后的清单SHA-256为 `b4e93b21406cb811193f250e5baf32d704547af1e7f9c5eb7e97137d81e72a2c`。GP中位数1.4595秒、总时间17730.886秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证9006980、连续前缀8878030，非立方好数23个、26组见证、冲突0。本批与第280批共享748条路径、新增3348条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.074 主搜索第282批4096份复核索引
 
@@ -20551,8 +19117,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `c7251aa4e79e085a10b00a0739288188e5fa481266d0eace33c9dabd026f8a60`，审计后的清单SHA-256为 `044801e705105b81a58ac6420697c9a0d4d9e42af59a36268480a4112adb0b40`。GP中位数1.5015秒、总时间18203.546秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证9009722、连续前缀8879598，非立方好数23个、26组见证、冲突0。本批与第281批共享1209条路径、新增2887条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.075 主搜索第283批4096份复核索引
 
 第283批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredeightythird4096_production_verification.json`，SHA-256为 `1b282bd0516145c43246ce8e4eb0efb9013af8df92058dabe7cd0d2b85158b08`，净新增认证为0、去重4096份，无替换、拒绝或冲突。
@@ -20560,8 +19124,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredeightythird4096_independent_audit.json`，本次参数为 `--task Bash_891_e4a4a8b7 --wall-seconds 43.509 --scheduler-pid 3996066 --manifest-sha256 044801e705105b81a58ac6420697c9a0d4d9e42af59a36268480a4112adb0b40 --manifest-prefix main_v75_resume_sync_recovery1_twohundredeightythird`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `beb43481fde640fbf59f2b447a9ea4b43f55a8d581d1c92b0a049eac275a88ca`，审计后的清单SHA-256为 `0646b0e0021b70ff01abe2dc131a2bd1e1c5f5fa8fab9ca491658f6da2093b69`。GP中位数1.458秒、总时间17071.406秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证9013080、连续前缀8880270，非立方好数23个、26组见证、冲突0。本批与第282批共享1280条路径、新增2816条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.076 主搜索第284批4096份复核索引
 
@@ -20571,8 +19133,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `415490a90caa9827d282051d177c4f06e40c0bd14218a3063adda1d7d82fe660`，审计后的清单SHA-256为 `1e34aac8bacda5e5ed773b840e572dcf116c9ff7f916e720a662f603109fcc9b`。GP中位数1.537秒、总时间17484.778秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证9015618、连续前缀8880270，非立方好数23个、26组见证、冲突0。本批与第283批共享1481条路径、新增2615条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.077 主搜索第285批4096份复核索引
 
 第285批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredeightyfifth4096_production_verification.json`，SHA-256为 `46f5f24ba9ec4af362c892f493417a262556a3f7e3b2504336acff99400fdf78`，新增74个认证、去重4022份，无替换、拒绝或冲突。
@@ -20580,8 +19140,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredeightyfifth4096_independent_audit.json`，本次参数为 `--task Bash_914_fe059e98 --wall-seconds 81.250 --scheduler-pid 3996066 --manifest-sha256 1e34aac8bacda5e5ed773b840e572dcf116c9ff7f916e720a662f603109fcc9b --manifest-prefix main_v75_resume_sync_recovery1_twohundredeightyfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `228b4ee50bc5e2d16a4e5c1c382c1d001e9abbf56db824c2f48443853c1d898d`，审计后的清单SHA-256为 `a74368a6a018682cb5beb47456c44e494fa0b3d9d56e41ce34610430e9f65942`。GP中位数1.609秒、总时间17776.888秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证9018021、连续前缀8883376，非立方好数23个、26组见证、冲突0。本批与第284批共享1891条路径、新增2205条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.078 主搜索第286批4096份复核索引
 
@@ -20591,8 +19149,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `4fcda92941a6339d8726a3cd7e9bbac953cc03ab60adf0309083ae7664740f50`，审计后的清单SHA-256为 `249aed76e307f0105bcf4856d5647fc40e492c265b6a1b570986e94129e49cc3`。GP中位数1.562秒、总时间16979.427秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证9020689、连续前缀8883376，非立方好数23个、26组见证、冲突0。本批与第285批共享1735条路径、新增2361条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.079 主搜索第287批4096份复核索引
 
 第287批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredeightyseventh4096_production_verification.json`，SHA-256为 `e84afb73a527f1c4f2d317a45ddda9987bf37707c69b792b5bc5423c2b4e465b`，新增103个认证、去重3993份，无替换、拒绝或冲突。
@@ -20600,8 +19156,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredeightyseventh4096_independent_audit.json`，本次参数为 `--task Bash_936_64e20fad --wall-seconds 70.535 --scheduler-pid 3996066 --manifest-sha256 249aed76e307f0105bcf4856d5647fc40e492c265b6a1b570986e94129e49cc3 --manifest-prefix main_v75_resume_sync_recovery1_twohundredeightyseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `031dffc34aedbc47063b6512cfc02e160589420fc309f4abc16a249749f01333`，审计后的清单SHA-256为 `1411e04c968a3213a10ece3a3c4205baf2aa507d990039aea967574425267c80`。GP中位数1.468秒、总时间17123.325秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证9023521、连续前缀8883376，非立方好数23个、26组见证、冲突0。本批与第286批共享1395条路径、新增2701条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.080 主搜索第288批4096份复核索引
 
@@ -20611,8 +19165,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `6585e36272be361f13fd73240f7e85909e19620923ddb59af3dd8b13234ac66c`，审计后的清单SHA-256为 `b9d235c34c51c15977000e9a4e0649dbd32286165d0bca8cd23078c4b1003179`。GP中位数1.4525秒、总时间17374.261秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证9025880、连续前缀8883376，非立方好数23个、26组见证、冲突0。本批与第287批共享1620条路径、新增2476条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.081 主搜索第289批4096份复核索引
 
 第289批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredeightyninth4096_production_verification.json`，SHA-256为 `239b87cba2f14a963545ce62367d14ee77c298a6a6f78c20b11959eccdd96282`，新增68个认证、去重4028份，无替换、拒绝或冲突。
@@ -20620,8 +19172,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredeightyninth4096_independent_audit.json`，本次参数为 `--task Bash_959_ae4dbdaa --wall-seconds 68.067 --scheduler-pid 3996066 --manifest-sha256 b9d235c34c51c15977000e9a4e0649dbd32286165d0bca8cd23078c4b1003179 --manifest-prefix main_v75_resume_sync_recovery1_twohundredeightyninth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `cbe4e17e35dcc70e4d17f11706913eba171264e4a59c179f708fc341ab11175e`，审计后的清单SHA-256为 `1860e72f6b26024bfbcf58f4285d1ff46875083fd7b3c454ea783905beace11f`。GP中位数1.574秒、总时间17831.521秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证9028851、连续前缀8883376，非立方好数23个、26组见证、冲突0。本批与第288批共享1341条路径、新增2755条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.082 主搜索第290批4096份复核索引
 
@@ -20631,8 +19181,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `fda34f271b21c4b101610ab1205380e36138cc6e64f410c841d99a03783427a8`，审计后的清单SHA-256为 `6d169a9fa67ccc6d9a2c2933835dd63797e96ef04115ff2b4f52add490acc106`。GP中位数1.534秒、总时间17420.259秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证9032078、连续前缀8883376，非立方好数23个、26组见证、冲突0。本批与第289批共享992条路径、新增3104条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.083 主搜索第291批4096份复核索引
 
 第291批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredninetryfirst4096_production_verification.json`，SHA-256为 `71f2e0dd693deb9f485187994baa63cec2c9357308ccb5ea3580e4395a733eaf`，新增168个认证、去重3928份，无替换、拒绝或冲突。
@@ -20640,8 +19188,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredninetryfirst4096_independent_audit.json`，本次参数为 `--task Bash_984_ca9dc409 --wall-seconds 71.926 --scheduler-pid 3996066 --manifest-sha256 6d169a9fa67ccc6d9a2c2933835dd63797e96ef04115ff2b4f52add490acc106 --manifest-prefix main_v75_resume_sync_recovery1_twohundredninetryfirst`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `cca3f1bc5043f45c802daa85919ed0b3d4332ef14fd5cb20533fe2f102b5929a`，审计后的清单SHA-256为 `5cd63f2e1e91e0c365c7e3a1255a5adc3a0aed55a55a605cb1d4cef1b3d8b37e`。GP中位数1.476秒、总时间16967.801秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证9034881、连续前缀8899632，非立方好数23个、26组见证、冲突0。本批与第290批共享1313条路径、新增2783条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.084 栈一致8192精度补证8883377
 
@@ -20651,8 +19197,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 持续汇总器已收编该证明，复核合并未再改变检查点。证据段 `work/segments/2a7e09046c604934b8b07273df1ccb2f.tsv` 的SHA-256为 `4afbaca0bdb69cae21cb70d33b985d4fccb907a3bc8c16e987bb6815bf8da169`。闭合与独立审计均使用检查点锁保证快照代际一致。审计快照认证9036906、连续前缀8899632，下一缺口8899633，千万全区间仍未完成。
 
-
-
 ### 9.085 主搜索第292批4096份复核索引
 
 第292批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredninetrysecond4096_production_verification.json`，SHA-256为 `a0e66e733a05e48ca97f15068c678ca9376bcf1d1d86e3ddae8cb63d0aa8b189`，新增629个认证、去重3467份，无替换、拒绝或冲突。
@@ -20660,8 +19204,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredninetrysecond4096_independent_audit.json`，本次参数为 `--task Bash_996_273a57f5 --wall-seconds 78.047 --scheduler-pid 3996066 --manifest-sha256 5cd63f2e1e91e0c365c7e3a1255a5adc3a0aed55a55a605cb1d4cef1b3d8b37e --manifest-prefix main_v75_resume_sync_recovery1_twohundredninetrysecond`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `46d559e104dc098642ff79eaba1fae392f73994adf8299401b82c9b3654da430`，审计后的清单SHA-256为 `ee868cf741019d872135f790c8735329e05571ba94b7e79320adb18b7fa685f7`。GP中位数1.4905秒、总时间16926.284秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证9037878、连续前缀8907022，非立方好数23个、26组见证、冲突0。本批与第291批共享1817条路径、新增2279条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.086 主搜索第293批4096份复核索引
 
@@ -20671,8 +19213,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `be988aa55cd74724524e09709481d791590594b9778eb222aef4a072b625979f`，审计后的清单SHA-256为 `01f9f9eece3940a264f635b418044e216c082ff3a31e403147e348c729516339`。GP中位数1.5035秒、总时间18252.418秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证9042493、连续前缀8909390，非立方好数23个、26组见证、冲突0。本批与第292批无重复路径，新增4096条路径，其中4043条对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.087 主搜索第294批4096份复核索引
 
 第294批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredninetryfourth4096_production_verification.json`，SHA-256为 `1eb296d14b8fbaa7c61a602b83d79279ba31b77ec695018d0a8b28b7f3246186`，新增625个认证、去重3471份，无替换、拒绝或冲突。
@@ -20680,8 +19220,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredninetryfourth4096_independent_audit.json`，本次参数为 `--task Bash_1020_c7aec9ab --wall-seconds 86.097 --scheduler-pid 3996066 --manifest-sha256 01f9f9eece3940a264f635b418044e216c082ff3a31e403147e348c729516339 --manifest-prefix main_v75_resume_sync_recovery1_twohundredninetryfourth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `c3a251261634704838602faef4f5eec3df83bc1c12535b94928381c7ae3ce8a1`，审计后的清单SHA-256为 `e3bf06ba8e3f5b6b81b33158dafe697bac75ab4c75ed86027304e425e6c5efb2`。GP中位数1.443秒、总时间17418.251秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。审计快照认证9045020、连续前缀8914750，非立方好数23个、26组见证、冲突0。本批与第293批共享1635条路径、新增2461条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.088 主搜索第295批4096份复核索引
 
@@ -20691,8 +19229,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `626602e43854cd302e99f4c149d729f5843580abc9a684767fcbb14d36366663`，审计后的清单SHA-256为 `7cb243b25af055729e6edc2d9671e736e2c10ece2d657abf27de51433304a4d2`。GP中位数1.449秒、总时间17311.136秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收快照认证9046063，独立审计实时快照认证9049105、连续前缀8917623，非立方好数23个、26组见证、冲突0。本批与第294批共享1750条路径、新增2346条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.089 主搜索第296批4096份复核索引
 
 第296批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredninetrysixth4096_production_verification.json`，SHA-256为 `6056980b61faf48d7d28bf38d1c99130bb2eabe65aed559093976d7503cc9094`，新增26个认证、去重4070份，无替换、拒绝或冲突。
@@ -20700,8 +19236,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredninetrysixth4096_independent_audit.json`，本次参数为 `--task Bash_13_23d30360 --wall-seconds 73.183 --scheduler-pid 3996066 --manifest-sha256 7cb243b25af055729e6edc2d9671e736e2c10ece2d657abf27de51433304a4d2 --manifest-prefix main_v75_resume_sync_recovery1_twohundredninetrysixth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `2193475e05412869c79358abbcf2960fd69baad8d03c57014f4a0fb5b46a6c61`，审计后的清单SHA-256为 `f09ebda471006283b87d0b83be09b83454fbf5e39fb346cea3e7192836247d2a`。GP中位数1.4855秒、总时间16848.389秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收快照认证9049795，独立审计实时快照认证9050784、连续前缀8917623，非立方好数23个、26组见证、冲突0。本批与第295批共享456条路径、新增3640条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.090 主搜索第297批4096份复核索引
 
@@ -20711,8 +19245,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `98438a96d681ee1a2752e8bf1ff52914045aa91be6e4dba691797f44f286afb8`，审计后的清单SHA-256为 `151e924f993fc85285316419872e1e81481bcde8c6920eed8e58d0492796255d`。GP中位数1.486秒、总时间18121.758秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收快照认证9051472，独立审计实时快照认证9054210、连续前缀8922730，非立方好数23个、26组见证、冲突0。本批与第296批共享2439条路径、新增1657条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.091 主搜索第298批4096份复核索引
 
 第298批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_twohundredninetryeighth4096_production_verification.json`，SHA-256为 `074e0fc2f5c398b4b9448b4c8feff1cebedba6a995287fa58c14ee9365777826`，新增399个认证、去重3697份，无替换、拒绝或冲突。
@@ -20720,8 +19252,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_twohundredninetryeighth4096_independent_audit.json`，本次参数为 `--task Bash_40_4a723995 --wall-seconds 196.314 --scheduler-pid 3996066 --manifest-sha256 151e924f993fc85285316419872e1e81481bcde8c6920eed8e58d0492796255d --manifest-prefix main_v75_resume_sync_recovery1_twohundredninetryeighth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `f79716b9fe7289fc651ff15cd910586440fd98d9ebf4ad3d2061c9fb6c77c988`，审计后的清单SHA-256为 `f85de3ead220f89420a60539326e02dcf638d5e972969f1e33c94a163be0b054`。GP中位数1.5305秒、总时间17890.816秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收快照认证9054992，独立审计实时快照认证9057430、连续前缀8923080，非立方好数23个、26组见证、冲突0。本批与第297批共享702条路径、新增3394条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.092 主搜索第299批4096份复核索引
 
@@ -20731,8 +19261,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `e82f84e46bf6ded420008bf3efa5b00556623382aa551fa457e7b41ee8164f7f`，审计后的清单SHA-256为 `869a9491c513a8ac20dad7ad0333f01a8018c3d8073ddb5538f3feb975935846`。GP中位数1.472秒、总时间17593.490秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收快照认证9058211，独立审计实时快照认证9060118、连续前缀8930250，非立方好数23个、26组见证、冲突0。本批与第298批共享953条路径、新增3143条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.093 主搜索第300批4096份复核索引
 
 第300批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_threehundredth4096_production_verification.json`，SHA-256为 `5058fbb4d3a91114593e9ef3a502ff309875289236b18c9cae28982fa43003ba`，新增102个认证、去重3994份，无替换、拒绝或冲突。
@@ -20740,8 +19268,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_threehundredth4096_independent_audit.json`，本次参数为 `--task Bash_79_2ea8306d --wall-seconds 74.479 --scheduler-pid 3996066 --manifest-sha256 869a9491c513a8ac20dad7ad0333f01a8018c3d8073ddb5538f3feb975935846 --manifest-prefix main_v75_resume_sync_recovery1_threehundredth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `019391e08753e7fe04dca4bda2b45dba3ccbd48eb6ae16cd6175d7ff4f6636d6`，审计后的清单SHA-256为 `de0e2cafe6910e9d8a73530321cd92d9177c9fdccd04984e6a0e4b71652e6414`。GP中位数1.4625秒、总时间17197.525秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收与独立审计快照认证9061481、连续前缀8932406，非立方好数23个、26组见证、冲突0。本批与第299批共享946条路径、新增3150条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.094 主搜索第301批4096份复核索引
 
@@ -20751,8 +19277,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `03cd988cf6ee57290057a69b2c6176d0f6dc0ac7e885648b8a5e09d8d7b03053`，审计后的清单SHA-256为 `a87df3573b812b56e520a0ba4ce851cbc53d8eed99c199d8d49a9b058e08f1b4`。GP中位数1.492秒、总时间17968.537秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收快照认证9062689，独立审计实时快照认证9064427、连续前缀8932620，非立方好数23个、26组见证、冲突0。本批与第300批共享2947条路径、新增1149条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.095 主搜索第302批4096份复核索引
 
 第302批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_threehundredsecond4096_production_verification.json`，SHA-256为 `579e9a264820b0c7cbb853b951b87399efc031a7da008cc22e868d1cc332789c`，新增389个认证、去重3707份，无替换、拒绝或冲突。
@@ -20760,8 +19284,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_threehundredsecond4096_independent_audit.json`，本次参数为 `--task Bash_96_dae953b5 --wall-seconds 217.059 --scheduler-pid 3996066 --manifest-sha256 a87df3573b812b56e520a0ba4ce851cbc53d8eed99c199d8d49a9b058e08f1b4 --manifest-prefix main_v75_resume_sync_recovery1_threehundredsecond`，并传入上述验收哈希。该任务依次执行第301批审计与第302批验收，217.059秒是两者合计墙钟，不是单独验收时间。审计附加字段 `task_wall_scope=COMBINED_INDEPENDENT_AUDIT_301_AND_ACCEPTANCE_302_WRAPPER`、`isolated_acceptance_wall_seconds=null` 显式记录这一口径，清单哈希属于审计前快照。
 
 独立审计SHA-256为 `2379e21d25af3079542020a2f164e6f5cd1d50372e78e28cc156d470c74cb969`，审计后的清单SHA-256为 `862d83d2ea2fb9fb79508f6309d5c64351f613b8435a0bc356623f28e8aa155b`。GP中位数1.520秒、总时间17481.778秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收快照认证9065064，独立审计实时快照认证9067476、连续前缀8932620，非立方好数23个、26组见证、冲突0。本批与第301批共享1754条路径、新增2342条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.096 主搜索第303批4096份复核索引
 
@@ -20771,8 +19293,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `5e394048b44c6096adaeaf9fe1488b3e231a9bad03a936dc2cf244f028201db1`，审计后的清单SHA-256为 `9f0b641358ab8d3837c5021bf015b1f8c755f9739aac94482ce8f5ced12b215c`。GP中位数1.477秒、总时间16822.627秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收快照认证9068433，独立审计实时快照认证9070380、连续前缀8932620，非立方好数23个、26组见证、冲突0。本批与第302批共享834条路径、新增3262条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.097 主搜索第304批4096份复核索引
 
 第304批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_threehundredfourth4096_production_verification.json`，SHA-256为 `35bce4a9501d370d5093f3b295006db194296beed61c57430faecad4c1d6ddbc`，新增12个认证、去重4084份，无替换、拒绝或冲突。
@@ -20780,8 +19300,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_threehundredfourth4096_independent_audit.json`，本次参数为 `--task Bash_127_e76a0509 --wall-seconds 64.401 --scheduler-pid 3996066 --manifest-sha256 9f0b641358ab8d3837c5021bf015b1f8c755f9739aac94482ce8f5ced12b215c --manifest-prefix main_v75_resume_sync_recovery1_threehundredfourth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `52b5f7e2ef14b2aa2733d844a76a3817585c17535a53f5696dd0bbd6743f0aae`，审计后的清单SHA-256为 `00baa881573c32a8df6c3340f0296814a9108854d79790f256c768f7ce66aedc`。GP中位数1.464秒、总时间18165.441秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收快照认证9071658，独立审计实时快照认证9078415、连续前缀8932620，非立方好数23个、26组见证、冲突0。本批与第303批共享1012条路径、新增3084条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.098 栈一致8192精度补证8919665及重复证据审计
 
@@ -20791,8 +19309,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 持续汇总器已收编另一路径 `work/forward_cuberoot/thue_retries/000891/8919665_fullCuberoot.txt`，所以本证明合并未改变检查点。审计按编号定位全局证据段，重新检查原路径的完整成功动作、日志和空解集，并明确 `supplemental_proof_not_appended_reason=N_ALREADY_CERTIFIED_BY_ANOTHER_COMPLETE_SEARCH`，不要求重复证明必须另占一行。证据段 `work/segments/b408ec1a733743c5aa088b77e0d65625.tsv` 的SHA-256为 `1c98f105f12a5e34cd6ae928b11052b989ed597fa40c7e2e067baf7cec695165`。闭合与独立审计均使用检查点锁保证快照代际一致。审计快照认证9082201、连续前缀8932620，下一缺口8932621，千万全区间仍未完成。
 
-
-
 ### 9.099 主搜索第305批4096份复核索引
 
 第305批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_threehundredfifth4096_production_verification.json`，SHA-256为 `55c59bed55e8550911888d667c4e5f980dc8b417826f92aae52c80ca03bceb41`，净新增认证为0、去重4096份，无替换、拒绝或冲突。
@@ -20800,8 +19316,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_threehundredfifth4096_independent_audit.json`，本次参数为 `--task Bash_149_7bb2ade0 --wall-seconds 60.245 --scheduler-pid 3996066 --manifest-sha256 00baa881573c32a8df6c3340f0296814a9108854d79790f256c768f7ce66aedc --manifest-prefix main_v75_resume_sync_recovery1_threehundredfifth`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `0e33ee05252f8f2cd74db59626dea1639ce1f249e298d6c5d457ba2339d47cf1`，审计后的清单SHA-256为 `d8b19f3e2e7f599b940d5242a094fea1f4202dffed4991ade1f422393cf2d66c`。GP中位数1.490秒、总时间18003.035秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收快照认证9079365，独立审计实时快照认证9082201、连续前缀8932620，非立方好数23个、26组见证、冲突0。本批与第304批无重复路径，新增4096条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.100 主搜索第306批4096份复核索引
 
@@ -20811,8 +19325,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `efcc12aa6fc2ac8f77a0c0b7bdae33f61856b7c63c84c8b2920ede786deee176`，审计后的清单SHA-256为 `8e9674ab9a96a6df13d59b966fb1421f6737486e84ded394e84f33262607f069`。GP中位数1.5225秒、总时间18975.809秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收快照认证9083048，独立审计实时快照认证9086157、连续前缀8932620，非立方好数23个、26组见证、冲突0。本批与第305批共享475条路径、新增3621条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.101 主搜索第307批4096份复核索引
 
 第307批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_threehundredseventh4096_production_verification.json`，SHA-256为 `9d9ea38ed36172bf218606062f989233fcf658b4f5a5755f90d747452d7aeef3`，新增304个认证、去重3792份，无替换、拒绝或冲突。
@@ -20820,8 +19332,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_threehundredseventh4096_independent_audit.json`，本次参数为 `--task Bash_174_4a4f401c --wall-seconds 76.593 --scheduler-pid 3996066 --manifest-sha256 8e9674ab9a96a6df13d59b966fb1421f6737486e84ded394e84f33262607f069 --manifest-prefix main_v75_resume_sync_recovery1_threehundredseventh`，并传入上述验收哈希。清单哈希属于本次审计前快照，后续复现必须重新取值。
 
 独立审计SHA-256为 `d83b49fcab9f83f246b3d37beb49ad49e19ac1c11751025267fecc2959bd876c`，审计后的清单SHA-256为 `8d8bebc076c43f29743138d546e0216aaa1f6b04719688465df8cf4e0b23c4ab`。GP中位数1.512秒、总时间19077.450秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收快照认证9087142，独立审计实时快照认证9087777、连续前缀8932620，非立方好数23个、26组见证、冲突0。本批与第306批共享136条路径、新增3960条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.102 主搜索第308批4096份复核索引
 
@@ -20831,8 +19341,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `fab7dcffdeb8928a7c3ee3edf6fa434fbff32318b314cecf6e3c45013a28f19f`，审计后的清单SHA-256为 `50c1427d239300371a0fd9648b60318c4bb2cfa1ef2d975df60441cb1a659bb4`。GP中位数1.5525秒、总时间19163.411秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收快照认证9089793，独立审计实时快照认证9091705、连续前缀8932620，非立方好数23个、26组见证、冲突0。本批与第307批共享1492条路径、新增2604条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.103 主搜索第309批4096份复核索引及流水线恢复
 
 第309批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_threehundredninth4096_production_verification.json`，SHA-256为 `874a60859c1801d42e6903c4ba9ccf45fe1c5a14b34ff1c0f7d2238dc8dd59db`，新增351个认证、去重3745份，无替换、拒绝或冲突。
@@ -20840,8 +19348,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 首次流水线任务 `bash-knvvaplf` 完成验收后在写日志前因 `CompletedProcess` 没有 `pid` 属性而退出，未执行独立审计。恢复时重新运行审计，参数为 `--task bash-knvvaplf --wall-seconds 72.412 --scheduler-pid 3996066 --manifest-sha256 50c1427d239300371a0fd9648b60318c4bb2cfa1ef2d975df60441cb1a659bb4 --manifest-prefix main_v75_resume_sync_recovery1_threehundredninth`，并传入上述验收哈希。恢复日志为 `work/main_v75_resume_sync_recovery1_threehundredninth4096_recovery_independent_audit.log`。辅助模块导入需先将 `experiments` 加入 `sys.path`；这一恢复封装的导入错误没有重跑或覆盖已成功的审计。
 
 72.412秒是包含验收的首次外层任务墙钟，不是独立验收墙钟。审计附加字段 `task_wall_scope=FAILED_AUTO_WRAPPER_CONTAINING_ACCEPTANCE_309`、`isolated_acceptance_wall_seconds=null` 和 `pipeline_failure` 记录该口径。审计后的清单SHA-256为 `54f078f9268e08c8fcedfbf44b086e6c358bb267b4e8f7b0ce6d1765c5d86bd3`，附加口径后的独立审计SHA-256为 `eb16f82da6eee54a7331904c30eb810021865903daf97b3b9bd34dacf68d3f40`。GP中位数1.517秒、总时间18055.385秒；审计快照认证9094364、连续前缀8932620，非立方好数23个、26组见证、冲突0。本批与第308批共享1156条路径、新增2940条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.104 主搜索第310批4096份复核索引及自动计时
 
@@ -20851,8 +19357,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 
 独立审计SHA-256为 `135772170a7f3ece542e69c4d3cc12023a865d648d1dd3e65dfb947c620e5a43`，审计后的清单SHA-256为 `902503726c676e0f2a4295ca35ade1e3ef80dcacdf31ffc6df4d028e786c2a48`。GP中位数1.5965秒、总时间18732.186秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收快照认证9096483，独立审计实时快照认证9096831、连续前缀8932620，非立方好数23个、26组见证、冲突0。本批与第309批共享985条路径、新增3111条，全部路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.105 主搜索第311批4096份复核索引
 
 第311批沿用第8.835节的主搜索4096份验收命令，调度PID3996066、驱动、输出目录及v75求解器不变。验收输出为 `work/main_v75_resume_sync_recovery1_threehundredeleventh4096_production_verification.json`，SHA-256为 `cccdba6dedcd25dd7a247314cb9a06cfb58edb0d8a656f7144bfbfbe8eca25c0`，新增225个认证、去重3871份，无替换、拒绝或冲突。验收任务标签 `AUTO_THREEHUNDREDELEVENTH_PID3016562`，独立验收墙钟64.896秒，原始日志为 `work/main_v75_resume_sync_recovery1_threehundredeleventh4096_auto_acceptance.log`。
@@ -20860,8 +19364,6 @@ make smoke GP=../pari-2.19.0-gmp/Olinux-x86_64/gp-sta
 独立审计文件为 `work/main_v75_resume_sync_recovery1_threehundredeleventh4096_independent_audit.json`，使用上述实测验收墙钟、`--scheduler-pid 3996066 --manifest-sha256 902503726c676e0f2a4295ca35ade1e3ef80dcacdf31ffc6df4d028e786c2a48 --manifest-prefix main_v75_resume_sync_recovery1_threehundredeleventh`，并传入验收哈希。审计PID3021414、墙钟38.753秒，日志为 `work/main_v75_resume_sync_recovery1_threehundredeleventh4096_auto_independent_audit.log`。独立审计SHA-256为 `40509dd014197a73c0d347fbb4433eca58c0eec90ee7e23a25dc7360695428a9`，审计后的清单SHA-256为 `6b8bdf17eb72202a5f14eb697c0d2bf8ad6591db91a4ef932e00ee4038671740`。
 
 GP中位数1.504秒、总时间18266.175秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收快照认证9098581，独立审计实时快照认证9098592、连续前缀8932620，非立方好数23个、26组见证、冲突0。本批与第310批共享1630条路径、新增2466条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.106 主搜索第312批4096份复核索引
 
@@ -20871,19 +19373,13 @@ GP中位数1.504秒、总时间18266.175秒；`timed_count=4096`、`cube_branch_
 
 GP中位数1.528秒、总时间18660.904秒；`timed_count=4096`、`cube_branch_count=0`、`distinct_n=4096`。验收与独立审计快照认证9098960、连续前缀8932620，非立方好数23个、26组见证、冲突0。本批与第311批共享3738条路径、新增358条，其余路径对应编号已由其他搜索或持续汇总器覆盖，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.107 主搜索第313批4096份复核索引
 
 第313批沿用第8.835节的主搜索验收命令。验收 `work/main_v75_resume_sync_recovery1_threehundredthirteenth4096_production_verification.json` 的SHA-256为 `9ac0754cf8c89ac9188ef7328cad6caf3cf6e53984debea171779d851e6cd938`，净新增0、去重4096份，无替换、拒绝或冲突。验收标签 `AUTO_THREEHUNDREDTHIRTEENTH_PID3065688`，实测墙钟50.031秒；审计PID3069634、墙钟60.422秒，输入清单SHA-256为 `0a8275a91fbfd5907e1aa7df654e02b0955292b43ad421db593a715b0b2aab76`。审计 `work/main_v75_resume_sync_recovery1_threehundredthirteenth4096_independent_audit.json` 的SHA-256为 `c40c330362d2e52e5e47ba188e1236f8879410636a9f08ea5dbcfa3f51a08d6a`，审计后的清单SHA-256为 `d8ea19829dce6a992f1d553a671ec759830645e6abc0fd05b2ab159a97ae8b8a`。GP中位数1.490秒、总时间18749.737秒；审计快照认证9101066、连续前缀8932620，非立方好数23个、26组见证、冲突0。本批与第312批共享2059条路径、新增2037条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.108 主搜索第314批4096份复核索引
 
 第314批沿用第8.835节的主搜索验收命令。验收 `work/main_v75_resume_sync_recovery1_threehundredfourteenth4096_production_verification.json` 的SHA-256为 `34f8ff29e52031ac13ad7ea042b13b3858d47124857530e3a637a135ecece4e9`，新增180个认证、去重3916份，无替换、拒绝或冲突。验收标签 `AUTO_THREEHUNDREDFOURTEENTH_PID3073995`，实测墙钟86.131秒；审计PID3080296、墙钟32.135秒，输入清单SHA-256为 `d8ea19829dce6a992f1d553a671ec759830645e6abc0fd05b2ab159a97ae8b8a`。审计 `work/main_v75_resume_sync_recovery1_threehundredfourteenth4096_independent_audit.json` 的SHA-256为 `0a29dd23d655bcff62324df8339815840e1cfb1f324bfce760b9d75c2e83cb6c`，审计后的清单SHA-256为 `d16b5fac39decfb0018000c00b5337a43d39504906a6b2ca1573f36ec4a5574d`。GP中位数1.5075秒、总时间19180.030秒；审计快照认证9101659、连续前缀8932620，非立方好数23个、26组见证、冲突0。本批与第313批共享3717条路径、新增379条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.109 栈一致补证8932621及局部CRT筛选实验
 
@@ -20891,87 +19387,59 @@ GP中位数1.528秒、总时间18660.904秒；`timed_count=4096`、`cube_branch_
 
 局部筛选实验在上述命令环境中追加 `DLIST='[57,190,285,148877]' NESELECT=1 COUNTONLY=1`，输出 `work/8932621_small_ne_crt_filter_countonly.txt`，任务 `bash-kyuc1kkf`、墙钟907.760秒。输出仅允许 `FILTER_OK 8932621 base=4 strong=4 ne=11 after=1 time=876881` 和末尾 `CHUNK_FINISHED` 作为局部统计，不进入全局认证。前三个 $`D`$ 的各3个候选被必要同余条件全部排除，$`D=148877`$ 保留1个候选。独立实验审计 `work/8932621_small_ne_crt_filter_countonly_audit.json` 的SHA-256为 `54acc60a3813339143017d147e21c7be4ab113044aec1d1dbb40e978745c6391`，明确 `classification_claimed=false`。不得以局部筛选或 `COUNTONLY` 输出替代第775节的完整证明。
 
-
-
 ### 9.110 NESELECT=1全分支复跑8932621的独立审计
 
 全分支复跑沿用第9.109节的栈一致命令，但不设 `DLIST` 或 `COUNTONLY`，改设 `NESELECT=1`，输出 `work/forward_cuberoot/thue_retries/000893/8932621_fullcrt8192stack8gne1.txt`。任务 `bash-f11vf5kq`、`Bash_255_400394d6`，返回码0、墙钟2068.370秒，唯一完整成功动作 `SEARCH_OK 8932621 base=41 strong=17 ne=92 after=1 time=1956583`，空解集与默认路径一致。证明SHA-256为 `dae1e862e64db87ca3edc7545912b218b4837ee26fb1811f0f3975f022dcd3fc`。
 
 独立交叉审计 `work/neselect1_8932621_full_independent_audit.json` 的SHA-256为 `aed431c4639d271cedfac6269b2e6b3502cd4132c56280cf30a08d4723541001`，逐项核对求解器、8192精度、一致栈、干净日志、末尾完成标记、两条完整路径和真实入链记录。墙钟比值2.268763，GP内部计时比值1.013218；报告保留负载变化警告。合并未改变检查点、净新增0，快照认证9114408、连续前缀8939264，千万全区间仍未完成。
 
-
-
 ### 9.111 主搜索第315批4096份复核索引
 
 第315批验收 `work/main_v75_resume_sync_recovery1_threehundredfifteenth4096_production_verification.json` 的SHA-256为 `5c21c6526e7132ccc92fa7dc89ddfec0e45ab6ca155f122279d03969b827d083`，新增382个认证、去重3714份。验收PID3124480、墙钟77.144秒，审计PID3130179、墙钟88.037秒，输入清单SHA-256为 `d16b5fac39decfb0018000c00b5337a43d39504906a6b2ca1573f36ec4a5574d`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfifteenth4096_independent_audit.json` 的SHA-256为 `db59996d52151323861ef7736d1007884c23d4ca8cd1aba42d4306e7bead9bc5`，审计后的清单SHA-256为 `a7d7aa4663c591a713a095168a2b62d27a5ab5ea57fdced75c5a177d8ccf7e5e`。GP中位数1.510秒、总时间18974.552秒；快照认证9104361、连续前缀8939264。与第314批共享1270条路径、新增2826条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.112 主搜索第316批4096份复核索引
 
 第316批验收 `work/main_v75_resume_sync_recovery1_threehundredsixteenth4096_production_verification.json` 的SHA-256为 `998bf112747a67d2c8be101d775f880e3b6dc45de5c2c1709cd1b092d1bf70c2`，新增68个认证、去重4028份。验收PID3135718、墙钟84.606秒，审计PID3142059、墙钟41.561秒，输入清单SHA-256为 `a7d7aa4663c591a713a095168a2b62d27a5ab5ea57fdced75c5a177d8ccf7e5e`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredsixteenth4096_independent_audit.json` 的SHA-256为 `69b736e5a0cbe8b9e832bd76e4378f2bc91954e96419a3f30eeeb8e3dcc7d911`，审计后的清单SHA-256为 `b69089da9dbc4f23862ad7156ddfb457339e7ec9a0b449b0d40449cb3daeede2`。GP中位数1.510秒、总时间18392.805秒；快照认证9104914、连续前缀8939264。与第315批共享3526条路径、新增570条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.113 主搜索第317批4096份复核索引
 
 第317批验收 `work/main_v75_resume_sync_recovery1_threehundredseventeenth4096_production_verification.json` 的SHA-256为 `c2ec78cec3ac64031867afbf036ff4d957586dc6bc84f2668a49dd99074df3ac`，新增243个认证、去重3853份。验收PID3183283、墙钟163.002秒，审计PID3192437、墙钟75.363秒，输入清单SHA-256为 `b69089da9dbc4f23862ad7156ddfb457339e7ec9a0b449b0d40449cb3daeede2`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredseventeenth4096_independent_audit.json` 的SHA-256为 `e92389bd065337b33e4d56c636be79d30b7d77a12f9d345dac748cad66f3d77a`，审计后的清单SHA-256为 `4bf9fb3a32cfe08d0535b4a4b736dcef08f7758290015ec48a501d9cffdc1de7`。GP中位数1.511秒、总时间17846.296秒；审计快照认证9108068、连续前缀8939264。与第316批共享1425条路径、新增2671条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.114 主搜索第318批4096份复核索引
 
 第318批验收 `work/main_v75_resume_sync_recovery1_threehundredeighteenth4096_production_verification.json` 的SHA-256为 `b0ed00418863e6d2225086f0f5d97109c484236980c70a39f238ef0a28ad099d`，新增382个认证、去重3714份。验收PID3196948、墙钟175.581秒，审计PID3207924、墙钟59.679秒，输入清单SHA-256为 `4bf9fb3a32cfe08d0535b4a4b736dcef08f7758290015ec48a501d9cffdc1de7`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredeighteenth4096_independent_audit.json` 的SHA-256为 `c4e9df21838dcefa730d1da6ba38d8abc134ef873d17ce4f9ac387699dd95fa3`，审计后的清单SHA-256为 `561f61914c1344ccb1fe1ed381338a29b2592b953213c9c58b249f0baa1806d6`。GP中位数1.4765秒、总时间17632.291秒；快照认证9108553、连续前缀8939264。与第317批共享3311条路径、新增785条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.115 主搜索第319批4096份复核索引
 
 第319批验收 `work/main_v75_resume_sync_recovery1_threehundrednineteenth4096_production_verification.json` 的SHA-256为 `abd6535c61c726520ae080cb8f0c4e4210fcbf397e6d9d8647900e6e8b82ff32`，新增271个认证、去重3825份。验收PID3229751、墙钟123.945秒，审计PID3238071、墙钟31.204秒，输入清单SHA-256为 `561f61914c1344ccb1fe1ed381338a29b2592b953213c9c58b249f0baa1806d6`。独立审计 `work/main_v75_resume_sync_recovery1_threehundrednineteenth4096_independent_audit.json` 的SHA-256为 `46284ccba830712d86d9f0be57e8e5b653511bd0df4db00275a1d84ec59ebed1`，审计后的清单SHA-256为 `54e0bf43c156a68aec1291ebd13105fa26540890b6635e4d660dc552f2118fe7`。GP中位数1.4355秒、总时间17135.856秒；快照认证9110606、连续前缀8939264。与第318批共享2184条路径、新增1912条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.116 主搜索第320批4096份复核索引
 
 第320批验收 `work/main_v75_resume_sync_recovery1_threehundredtwentieth4096_production_verification.json` 的SHA-256为 `1bd04404f042ab63654d40aa5be171f6dc631513c2f2893cf4354e71def1be3d`，新增276个认证、去重3820份。验收PID3239836、墙钟72.499秒，审计PID3244502、墙钟167.685秒，输入清单SHA-256为 `54e0bf43c156a68aec1291ebd13105fa26540890b6635e4d660dc552f2118fe7`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredtwentieth4096_independent_audit.json` 的SHA-256为 `2980de8eee7f674bb0088b217c3fab15b75bcf5fe3f532a983818f70dd95a98f`，审计后的清单SHA-256为 `886535907959f11a05c8e62328f669bda38071c39c48b2b8c24db897edcfdcbb`。GP中位数1.482秒、总时间17717.086秒；审计快照认证9111061、连续前缀8939264。与第319批共享3651条路径、新增445条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.117 主搜索第321批4096份复核索引
 
 第321批验收 `work/main_v75_resume_sync_recovery1_threehundredtwentyfirst4096_production_verification.json` 的SHA-256为 `b4a3d00906df184da6c09e1aab91c32249fe6a0bffe2e1fb1759f08cb3266322`，新增111个认证、去重3985份。验收PID3298985、墙钟249.689秒，审计PID3313526、墙钟34.290秒，输入清单SHA-256为 `886535907959f11a05c8e62328f669bda38071c39c48b2b8c24db897edcfdcbb`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredtwentyfirst4096_independent_audit.json` 的SHA-256为 `56f52d1a75f57f7b3453955c63f97f9f0504d3d471033f7eb8c213ef93293671`，审计后的清单SHA-256为 `1f7199b88879a73e2b88e0b22c7f333aca1a5894f999587a5929145c7a7e3f77`。GP中位数1.5765秒、总时间18401.387秒；审计快照认证9114412、连续前缀8939264。与第320批共享968条路径、新增3128条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.118 主搜索第322批4096份复核索引
 
 第322批验收 `work/main_v75_resume_sync_recovery1_threehundredtwentysecond4096_production_verification.json` 的SHA-256为 `2f13010c783d94d8ac21c264cb35663bc34f2715e99ad64cf495c19977831a90`，新增699个认证、去重3397份。验收PID3316841、墙钟177.367秒，审计PID3328373、墙钟33.240秒，输入清单SHA-256为 `1f7199b88879a73e2b88e0b22c7f333aca1a5894f999587a5929145c7a7e3f77`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredtwentysecond4096_independent_audit.json` 的SHA-256为 `e880ad9ded8200ce2803761bb9e4c38c2ffa5ff820d421eac8d91f63c5082f62`，审计后的清单SHA-256为 `dddf897ec02fe49e933b62f38d9f05e0fbf2c7cc58d562280ab45903c272f26e`。GP中位数1.5685秒、总时间18204.426秒；审计快照认证9115685、连续前缀8939264。与第321批共享3146条路径、新增950条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.119 主搜索第323批4096份复核索引
 
 第323批验收 `work/main_v75_resume_sync_recovery1_threehundredtwentythird4096_production_verification.json` 的SHA-256为 `536b5b13011cfe13a5da59b2d7ff6754477a07028db4aed8f146e6948e32d671`，新增51个认证、去重4045份。验收PID3427499、墙钟220.220秒，审计PID3440892、墙钟42.373秒，输入清单SHA-256为 `dddf897ec02fe49e933b62f38d9f05e0fbf2c7cc58d562280ab45903c272f26e`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredtwentythird4096_independent_audit.json` 的SHA-256为 `75de2ce743f26d0b3d16ab5bed7bca092aea7b78f9524d997652870e360c45c9`，审计后的清单SHA-256为 `f8c157fc7708058750cea59f128b953abbf1286b20f3e9642b9c340fc3a8da6c`。GP中位数1.540秒、总时间18185.532秒；审计快照认证9121859、连续前缀8939264。与第322批无重复路径、新增4096条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.120 主搜索第324批4096份复核索引
 
 第324批验收 `work/main_v75_resume_sync_recovery1_threehundredtwentyfourth4096_production_verification.json` 的SHA-256为 `ff73058ce85dcd766b580acd6c44ec68e9ce28ca059324f4d31e23f995bf00ff`，新增469个认证、去重3627份。验收PID3444467、墙钟107.924秒，审计PID3451065、墙钟43.996秒，输入清单SHA-256为 `f8c157fc7708058750cea59f128b953abbf1286b20f3e9642b9c340fc3a8da6c`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredtwentyfourth4096_independent_audit.json` 的SHA-256为 `619fe0cf96e9b0ccb44fd5adcc884679574d316d5250ddad44413f0fe2476200`，审计后的清单SHA-256为 `c793122421bfc21d4fdff9f83a22f8a2c993d10e5231ec743ae6d9b9923ad438`。GP中位数1.5175秒、总时间17926.700秒；审计快照认证9122581、连续前缀8939264。与第323批共享3185条路径、新增911条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.121 主搜索第325批4096份复核索引
 
 第325批验收 `work/main_v75_resume_sync_recovery1_threehundredtwentyfifth4096_production_verification.json` 的SHA-256为 `66f094309de65ec14be179a46b7a48cb79cf91342e6818612446dd1ea04ade16`，新增391个认证、去重3705份。验收PID3478823、墙钟72.884秒，审计PID3483944、墙钟104.361秒，输入清单SHA-256为 `c793122421bfc21d4fdff9f83a22f8a2c993d10e5231ec743ae6d9b9923ad438`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredtwentyfifth4096_independent_audit.json` 的SHA-256为 `8fed9f8c72c4840fb9ab4fd7e4a551a9c0c0fee8e0da9b68f196b59c2c6c8db7`，审计后的清单SHA-256为 `c6b25137e738474f4cd78ab3a73f481290e38a9320bec6d3d46448ccd4fd83f0`。GP中位数1.5315秒、总时间17739.544秒；快照认证9124287、连续前缀8984248。与第324批共享2279条路径、新增1817条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.122 主搜索第326批4096份复核索引
 
 第326批验收 `work/main_v75_resume_sync_recovery1_threehundredtwentysixth4096_production_verification.json` 的SHA-256为 `d903131c41a5fde5479cbda63004b669c04cdca8485906a83d99bb022120e2a3`，新增503个认证、去重3593份。验收PID3489266、墙钟199.501秒，审计PID3502547、墙钟119.127秒，输入清单SHA-256为 `c6b25137e738474f4cd78ab3a73f481290e38a9320bec6d3d46448ccd4fd83f0`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredtwentysixth4096_independent_audit.json` 的SHA-256为 `d593696d4c4867373cfa1e47303e80f3a8f7c568a5a933849a06e63968bf139f`，审计后的清单SHA-256为 `6d5aad9ffc7c25b7c0530cf4c2be5cd3bfe0ccb51c68d76c37e81c21d617f8bc`。GP中位数1.5845秒、总时间18155.089秒；审计快照认证9125486、连续前缀8984248。与第325批共享3525条路径、新增571条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.123 NESELECT=1栈一致补证8939265
 
@@ -20979,15 +19447,11 @@ GP中位数1.528秒、总时间18660.904秒；`timed_count=4096`、`cube_branch_
 
 闭合报告 `work/prefix_gap_8939265_crt8192stack8gne1.json` 的SHA-256为 `85a4a505dc830cd37f34c5d7b1e250d55604a023ad45e928310023bf988dd8d7`，独立审计 `work/prefix_gap_8939265_crt8192stack8gne1_independent_audit.json` 的SHA-256为 `3a87394d93148803a42c2d9bb2c9fb31c12cb3e98c1efb0369afd14e5a76082d`。证据段 `work/segments/e413ac129e674f1b9479ddc98a7af587.tsv` 的SHA-256为 `aeaa168ed298ada28daceb639fce1d0c10c14e38e106aa374896ad8bfbcd1ffa`。持续汇总器先行收编，合并未再改变检查点。审计快照认证9126012、连续前缀8984248，下一缺口8984249，千万全区间仍未完成。
 
-
-
 ### 9.124 主搜索第327批4096份复核索引及立方类好数
 
 第327批验收 `work/main_v75_resume_sync_recovery1_threehundredtwentyseventh4096_production_verification.json` 的SHA-256为 `6c363c4bd4f34720e7912b2bba821e1e1fddf9622c27c6b92631fdbf7b88371f`，净新增0、去重4096份，无替换、拒绝或冲突。验收PID3542102、墙钟105.307秒，审计PID3548167、墙钟143.939秒，输入清单SHA-256为 `6d5aad9ffc7c25b7c0530cf4c2be5cd3bfe0ccb51c68d76c37e81c21d617f8bc`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredtwentyseventh4096_independent_audit.json` 的SHA-256为 `cdfbddfb42e75e7ff7365c3e6406aa719692dc7ab1d0968b26782241a13c62c4`，审计后的清单SHA-256为 `3799a9db043dbf4dfd146ad7d951188036533dc197506f006a8cf2e29d6e9427`。GP中位数1.608秒、总时间18399.888秒；`timed_count=4095`、`cube_branch_count=1`、`distinct_n=4096`。
 
 立方专用分支独立枚举 $`8998912=208^3`$，得到 $`(n,k,y)=(8998912,307448406,64889654544)`$。独立回代使用 $`A=k+n-1`$、$`B=k-1`$ 和 $`S=(A(A+1)/2)^2-(B(B+1)/2)^2`$，验证 $`S=y^3`$，故8998912为立方类好数。全局链接记录为 `work/forward_cuberoot/thue_retries/000899/8998912_fulldescent16.txt` 和 `work/segments/e2ee8442918f47d1ad7de4e3a63ddb2f.tsv`。审计快照认证9126531、连续前缀8984248，非立方好数23个、26组见证，冲突0。与第326批共享1351条路径、新增2745条，普通证明全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.125 主搜索第328批4096份复核索引及立方见证复核
 
@@ -20995,103 +19459,69 @@ GP中位数1.528秒、总时间18660.904秒；`timed_count=4096`、`cube_branch_
 
 本批再次完备枚举 $`8998912=208^3`$，见证仍为 $`(8998912,307448406,64889654544)`$，与第327批一致，不重复计数，也不增加非立方好数。审计快照认证9127364、连续前缀8984248，非立方好数23个、26组见证，冲突0。与第327批共享3358条路径、新增738条，普通证明全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.126 主搜索第329批4096份复核索引
 
 第329批验收 `work/main_v75_resume_sync_recovery1_threehundredtwentyninth4096_production_verification.json` 的SHA-256为 `95e23472f7f90ec4f45ef9738c7c38885420d394af10264d82a699b5e13b221c`，新增375个认证、去重3721份。验收PID3647186、墙钟223.415秒，审计PID3660436、墙钟53.093秒，输入清单SHA-256为 `068b95b45193059890485f37c30d77abc1021946ba4ff6d86105b12a672a746b`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredtwentyninth4096_independent_audit.json` 的SHA-256为 `e5502dd098e469d6886286d72375d0c87120f9570bb350fc1831bdeaf95f7db4`，审计后的清单SHA-256为 `be2cadadc248e92e0324c03fa4e73ef39fa7124fe43f465c9c05d19a7b8fc914`。GP中位数1.478秒、总时间17778.502秒；快照认证9132402、连续前缀8984248。与第328批无重复路径、新增4096条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.127 主搜索第330批4096份复核索引
 
 第330批验收 `work/main_v75_resume_sync_recovery1_threehundredthirtieth4096_production_verification.json` 的SHA-256为 `d79712ee76f709f9a8b9266c701a1ca48c0aff73a28efbf0873fc9f796abab06`，新增147个认证、去重3949份。验收PID3663493、墙钟81.010秒，审计PID3669547、墙钟37.702秒，输入清单SHA-256为 `be2cadadc248e92e0324c03fa4e73ef39fa7124fe43f465c9c05d19a7b8fc914`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredthirtieth4096_independent_audit.json` 的SHA-256为 `a01200eec97a96eb74c1836745436a41cec4993f862d796432c7d162b778a38c`，审计后的清单SHA-256为 `a2e3ff89442ef137573eff9cbfbea92223fecc9ba08bedcd646330042efa05c6`。GP中位数1.4995秒、总时间17486.660秒；快照认证9133087、连续前缀8984248。与第329批共享3164条路径、新增932条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.128 主搜索第331批4096份复核索引
 
 第331批验收 `work/main_v75_resume_sync_recovery1_threehundredthirtyfirst4096_production_verification.json` 的SHA-256为 `903db323216bb7b90a6c5106817aa6dd4b0ef57944887c09173296edddd97b06`，新增420个认证、去重3676份。验收PID3711348、墙钟67.994秒，审计PID3716411、墙钟32.175秒，输入清单SHA-256为 `a2e3ff89442ef137573eff9cbfbea92223fecc9ba08bedcd646330042efa05c6`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredthirtyfirst4096_independent_audit.json` 的SHA-256为 `14759339218e8013d96d5857cf26a270687235163f9c4b8df9717cae44256407`，审计后的清单SHA-256为 `bf6e252cc289aa21cbca9f726b6219e16baa0413e335d5a59f8745e1e2c20c59`。GP中位数1.5155秒、总时间18979.267秒；快照认证9135785、连续前缀8984248。与第330批共享1566条路径、新增2530条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.129 主搜索第332批4096份复核索引
 
 第332批验收 `work/main_v75_resume_sync_recovery1_threehundredthirtysecond4096_production_verification.json` 的SHA-256为 `64c6648d09c8b52706e17065e2ca71e873fa9581fced90cac9bba3dbd1000594`，新增260个认证、去重3836份。验收PID3718109、墙钟125.944秒，审计PID3726535、墙钟106.537秒，输入清单SHA-256为 `bf6e252cc289aa21cbca9f726b6219e16baa0413e335d5a59f8745e1e2c20c59`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredthirtysecond4096_independent_audit.json` 的SHA-256为 `3d1bc60b87ed7caf9dbf34e236e3de8367365f3c0e9321c1fa142be98a087390`，审计后的清单SHA-256为 `40842c5a8754e6472f31e541d931a0689e3783ffd046092ae3ceb09066c37062`。GP中位数1.5285秒、总时间18909.611秒；审计快照认证9136314、连续前缀8984248。与第331批共享3790条路径、新增306条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.130 主搜索第333批4096份复核索引
 
 第333批验收 `work/main_v75_resume_sync_recovery1_threehundredthirtythird4096_production_verification.json` 的SHA-256为 `fdfbe064f9ce0f16a79a49bc568516e127b2030676502848e80d842655099467`，新增257个认证、去重3839份。验收PID3762626、墙钟125.060秒，审计PID3772218、墙钟63.000秒，输入清单SHA-256为 `40842c5a8754e6472f31e541d931a0689e3783ffd046092ae3ceb09066c37062`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredthirtythird4096_independent_audit.json` 的SHA-256为 `2be78bb20538cd5284134d990b24301c97a4a1b6fdd2963a8470204057203965`，审计后的清单SHA-256为 `3a6b1de3368d1a81e0102a250381791cf0cfa63ebab5b458e32e3026b05ebf4e`。GP中位数1.4825秒、总时间17660.611秒；快照认证9138856、连续前缀8984248。与第332批共享1581条路径、新增2515条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.131 主搜索第334批4096份复核索引
 
 第334批验收 `work/main_v75_resume_sync_recovery1_threehundredthirtyfourth4096_production_verification.json` 的SHA-256为 `227db7576d3a973c323f1a4014adc89e8badbed403f5df1e9f2365072798756a`，新增137个认证、去重3959份。验收PID3775925、墙钟202.290秒，审计PID3789458、墙钟43.442秒，输入清单SHA-256为 `3a6b1de3368d1a81e0102a250381791cf0cfa63ebab5b458e32e3026b05ebf4e`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredthirtyfourth4096_independent_audit.json` 的SHA-256为 `8f949c5dc2473678868735cb559d3c7904e12df4918590cfad12dae7c8dcb0cc`，审计后的清单SHA-256为 `34cb66023369ccb3d895b38cef5e2b2c54df1e4ddcd1429c14126e89032a6531`。GP中位数1.493秒、总时间16997.983秒；快照认证9139780、连续前缀8984248。与第333批共享3409条路径、新增687条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.132 主搜索第335批4096份复核索引
 
 第335批验收 `work/main_v75_resume_sync_recovery1_threehundredthirtyfifth4096_production_verification.json` 的SHA-256为 `77b4b611299e325b2933180d1d549894f9cdda0f1f1bd5113782c68d88025605`，新增94个认证、去重4002份。验收PID3844626、墙钟97.050秒，审计PID3851578、墙钟37.455秒，输入清单SHA-256为 `34cb66023369ccb3d895b38cef5e2b2c54df1e4ddcd1429c14126e89032a6531`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredthirtyfifth4096_independent_audit.json` 的SHA-256为 `4bafbd2afd702de7e548a5c3c5c0850ccb4e6b054e9f4a24d648c5c68362f6d6`，审计后的清单SHA-256为 `2a006067b70ca2e9fad91f01814d66179d06e1ee4ede47a6f0c5a88b065dc579`。GP中位数1.512秒、总时间18052.512秒；审计快照认证9143537、连续前缀8984248。与第334批共享319条路径、新增3777条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.133 主搜索第336批4096份复核索引
 
 第336批验收 `work/main_v75_resume_sync_recovery1_threehundredthirtysixth4096_production_verification.json` 的SHA-256为 `92a34bcc279e66d4ea88ee6a66138d228f72d80c0f52a7b86f7d58a23018f158`，新增139个认证、去重3957份。验收PID3854164、墙钟76.617秒，审计PID3859614、墙钟50.813秒，输入清单SHA-256为 `2a006067b70ca2e9fad91f01814d66179d06e1ee4ede47a6f0c5a88b065dc579`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredthirtysixth4096_independent_audit.json` 的SHA-256为 `f92b181d28c11454fd570ca45bc36ed2cdd9a34933b5447c2c5663295edc870c`，审计后的清单SHA-256为 `e9a8b31ff772fa9ababeb8bf2237b5262e1ccd289b122318cef49f3dfc0b081c`。GP中位数1.4925秒、总时间18004.945秒；审计快照认证9143941、连续前缀8984248。与第335批共享3654条路径、新增442条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.134 主搜索第337批4096份复核索引
 
 第337批验收 `work/main_v75_resume_sync_recovery1_threehundredthirtyseventh4096_production_verification.json` 的SHA-256为 `0a36a2a4ac83865b4ec08894633a63fd587b0b9ab8f0d636e9cc0a70b84e0772`，新增260个认证、去重3836份。验收PID3885669、墙钟74.907秒，审计PID3890832、墙钟36.630秒，输入清单SHA-256为 `e9a8b31ff772fa9ababeb8bf2237b5262e1ccd289b122318cef49f3dfc0b081c`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredthirtyseventh4096_independent_audit.json` 的SHA-256为 `6c497cd3aa0cbfa5235ea3000688a23a4ed3be9bbd7bb2293514d788bac4ca1d`，审计后的清单SHA-256为 `212ab52b1d31f724861404f43d5040575528c071c6be1664a0a3cf90711d0433`。GP中位数1.4845秒、总时间18114.170秒；审计快照认证9145788、连续前缀8984248。与第336批共享2300条路径、新增1796条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.135 主搜索第338批4096份复核索引
 
 第338批验收 `work/main_v75_resume_sync_recovery1_threehundredthirtyeighth4096_production_verification.json` 的SHA-256为 `6beabf7a4299ad318f8ba0e920ba2554d83a7474a4dde5c2ea3588319b250973`，新增213个认证、去重3883份。验收PID3895149、墙钟188.013秒，审计PID3906323、墙钟59.373秒，输入清单SHA-256为 `212ab52b1d31f724861404f43d5040575528c071c6be1664a0a3cf90711d0433`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredthirtyeighth4096_independent_audit.json` 的SHA-256为 `1b93021cb04a186c636709c4264cf22db094d3d0dd98327c98239bc989a661ee`，审计后的清单SHA-256为 `686d12530d877f7677357b0f4e64bac72eb98a4e20fc23a0a39f6fcf4bf65869`。GP中位数1.487秒、总时间18202.357秒；审计快照认证9146546、连续前缀8984248。与第337批共享3649条路径、新增447条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.136 主搜索第339批4096份复核索引
 
 第339批验收 `work/main_v75_resume_sync_recovery1_threehundredthirtyninth4096_production_verification.json` 的SHA-256为 `5e80e465cad4c6232cd078504432306bccd2d9c2f7939d3d8b7c09cd58f2e94e`，新增469个认证、去重3627份。验收PID3953337、墙钟231.718秒，审计PID3967579、墙钟38.466秒，输入清单SHA-256为 `686d12530d877f7677357b0f4e64bac72eb98a4e20fc23a0a39f6fcf4bf65869`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredthirtyninth4096_independent_audit.json` 的SHA-256为 `5c462ffefd02804d8a2538374368f99d2b7ee4b8374717e25b11d7322a365374`，审计后的清单SHA-256为 `28e044954245c349c8e0edad4abd3438425c9d0d4d818e6ef07ac1b0572e5a50`。GP中位数1.4875秒、总时间18042.288秒；审计快照认证9149858、连续前缀8984248。与第338批共享798条路径、新增3298条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.137 主搜索第340批4096份复核索引
 
 第340批验收 `work/main_v75_resume_sync_recovery1_threehundredfortieth4096_production_verification.json` 的SHA-256为 `257beb499d1833895d5b914457ea877cf5d061714c5813ef31fbc206064fb98a`，新增464个认证、去重3632份。验收PID3970773、墙钟271.553秒，审计PID3986843、墙钟53.657秒，输入清单SHA-256为 `28e044954245c349c8e0edad4abd3438425c9d0d4d818e6ef07ac1b0572e5a50`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfortieth4096_independent_audit.json` 的SHA-256为 `433fc2fc3dd436dd0290d3b8ebe04f39d401310ea8864ee0ddb1137a72a1bee0`，审计后的清单SHA-256为 `73fd5b7da7d5f8df81ee56479d476af54141fa0b1f0fc02c753e55903ea33ee6`。GP中位数1.4655秒、总时间17357.457秒；审计快照认证9151051、连续前缀8984248。与第339批共享3174条路径、新增922条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.138 主搜索第341批4096份复核索引
 
 第341批验收 `work/main_v75_resume_sync_recovery1_threehundredfortyfirst4096_production_verification.json` 的SHA-256为 `b8b448fce050835cfd84a54d4a45e87e9b7c7fe2282767afe74993387bab7039`，新增40个认证、去重4056份。验收PID4016892、墙钟68.445秒，审计PID4021633、墙钟35.023秒，输入清单SHA-256为 `73fd5b7da7d5f8df81ee56479d476af54141fa0b1f0fc02c753e55903ea33ee6`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfortyfirst4096_independent_audit.json` 的SHA-256为 `dce873f33f89ecfa5f7e5c4bde1d2faf7b765fb009d12492e58ea18aeb16663f`，审计后的清单SHA-256为 `0f287266a1d113c54e7968f13f1efd8eb03ca08bc75c8282324c2c8d9420f45f`。GP中位数1.424秒、总时间16924.802秒；审计快照认证9152926、连续前缀8984248。与第340批共享1750条路径、新增2346条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.139 主搜索第342批4096份复核索引
 
 第342批验收 `work/main_v75_resume_sync_recovery1_threehundredfortysecond4096_production_verification.json` 的SHA-256为 `d4f1f6421361bef6fbfaa880ee37044c2756a0508520b450ae5cd75f70b9fdca`，新增149个认证、去重3947份。验收PID4024246、墙钟71.772秒，审计PID4029805、墙钟192.093秒，输入清单SHA-256为 `0f287266a1d113c54e7968f13f1efd8eb03ca08bc75c8282324c2c8d9420f45f`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfortysecond4096_independent_audit.json` 的SHA-256为 `5e0ffe6c0e9f63791ac8cbe3c9b949dfd066b89190fb22172e59d32e07b015d4`，审计后的清单SHA-256为 `7919bb2d5cd1855fdcd2358fe0a7ec75d56a0168e4de4b0c71b967216c1eeb61`。GP中位数1.441秒、总时间17176.696秒；快照认证9153190、连续前缀8984248。与第341批共享3760条路径、新增336条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.140 主搜索第343批4096份复核索引
 
 第343批验收 `work/main_v75_resume_sync_recovery1_threehundredfortythird4096_production_verification.json` 的SHA-256为 `5ea47a0304d774704eaf027551c0b944cf591ea75f8a456a4a3a871daa658e77`，新增130个认证、去重3966份。验收PID4083863、墙钟77.912秒，审计PID4090341、墙钟35.080秒，输入清单SHA-256为 `7919bb2d5cd1855fdcd2358fe0a7ec75d56a0168e4de4b0c71b967216c1eeb61`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfortythird4096_independent_audit.json` 的SHA-256为 `98a34f102128dab3a47f18a82b009c1d940b240c4d221791d66f8355097c39c3`，审计后的清单SHA-256为 `93713ad5a06449f470e5d59e97c4fcb660c6fcda569dfa87742eb217177b6302`。GP中位数1.541秒、总时间16736.327秒；快照认证9156442、连续前缀8984248。与第342批共享954条路径、新增3142条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.141 主搜索第344批4096份复核索引
 
 第344批验收 `work/main_v75_resume_sync_recovery1_threehundredfortyfourth4096_production_verification.json` 的SHA-256为 `4f05056025811536745bc33a57d9f8d59331a8b0609e19e8ac36c54b4807a46b`，新增49个认证、去重4047份。验收PID4092531、墙钟79.224秒，审计PID4098407、墙钟80.373秒，输入清单SHA-256为 `93713ad5a06449f470e5d59e97c4fcb660c6fcda569dfa87742eb217177b6302`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfortyfourth4096_independent_audit.json` 的SHA-256为 `15f6efeb4a8e93d1edd3f7985c343abfeee9ec8f3d5bba449ac794507e11ee13`，审计后的清单SHA-256为 `a28d892e62fdcc550bd306f3b48acf6689a8f8a8e2133e4a74c85874ca3555a1`。GP中位数1.5025秒、总时间16406.179秒；审计快照认证9156976、连续前缀8984248。与第343批共享3700条路径、新增396条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.142 8984249精度未决、alarm纠错与CRT256局部复现
 
@@ -21101,356 +19531,241 @@ GP中位数1.528秒、总时间18660.904秒；`timed_count=4096`、`cube_branch_
 
 局部实验追加 `DLIST='[27,125,1331,3375,35937,166375]' NUMSPLIT=256 NESELECT=1 COUNTONLY=1 THUEQUICK=-1`，输出 `work/8984249_crt256_ne1_countonly.txt`，任务 `bash-x4jwp74y`、墙钟1036.598秒。输出为 `FILTER_OK 8984249 base=6 strong=6 ne=28 after=6 time=546752`，六个分支各保留1个候选。审计 `work/8984249_crt256_ne1_countonly_audit.json` 的SHA-256为 `520a7b7d2fb5d19965da9ceda71811749fb60746402defd8d73757481ab953cb`，明确 `classification_claimed=false`；不得以该局部筛选代替完整证明。
 
-
-
 ### 9.143 主搜索第345批4096份复核索引
 
 第345批验收 `work/main_v75_resume_sync_recovery1_threehundredfortyfifth4096_production_verification.json` 的SHA-256为 `48f9fb708eb7a9add7e9df6a235cbe9f65a3a766614a321cc65c76d9ec577351`，新增405个认证、去重3691份，无替换、拒绝或冲突。验收PID4157591、墙钟286.141秒，审计PID4173117、墙钟87.229秒，输入清单SHA-256为 `a28d892e62fdcc550bd306f3b48acf6689a8f8a8e2133e4a74c85874ca3555a1`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfortyfifth4096_independent_audit.json` 的SHA-256为 `35501fb78116556a730c5761426394aba34fe5c1383d3d6623d53365227a1bd0`，审计后的清单SHA-256为 `37ed658296b65719b358aff182802621370c3f87fc4c6440d0ff1ebc76edd220`。GP中位数1.536秒、总时间18304.219秒；审计快照认证9161240、连续前缀8984248。与第344批共享305条路径、新增3791条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.144 主搜索第346批恢复后的4096份复核索引
 
 第346批在外层期限中止后重新验收，输出 `work/main_v75_resume_sync_recovery1_threehundredfortysixth4096_production_verification.json`，SHA-256为 `c8cae8b5626ffcb58a3470a56c958611a72841c997deb315dfe08ef54403b426`，新增25个认证、去重4071份，无替换、拒绝或冲突。恢复任务 `bash-bnue41ks` 取消外层期限，验收PID38097、墙钟74.373秒，审计PID42750、墙钟31.765秒，输入清单SHA-256为 `37ed658296b65719b358aff182802621370c3f87fc4c6440d0ff1ebc76edd220`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfortysixth4096_independent_audit.json` 的SHA-256为 `60a1535ae81836d0901e65237c3774cc349c5bba3b65525da0c8609c6002100d`，审计后的清单SHA-256为 `95ecbc57920a1ee59c729ac03cb9a275a56759fdfd13087d10cef3092eca054e`。GP中位数1.447秒、总时间17331.647秒；快照认证9164832、连续前缀8984248。与第345批共享36条路径、新增4060条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.145 主搜索第347批4096份复核索引
 
 第347批验收 `work/main_v75_resume_sync_recovery1_threehundredfortyseventh4096_production_verification.json` 的SHA-256为 `4f937278ab481b5dad01b9b6d37698c24f35ace5203f713031df5da281bce715`，新增331个认证、去重3765份。验收PID44804、墙钟283.098秒，审计PID62065、墙钟86.566秒，输入清单SHA-256为 `95ecbc57920a1ee59c729ac03cb9a275a56759fdfd13087d10cef3092eca054e`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfortyseventh4096_independent_audit.json` 的SHA-256为 `0b275c10058e2f4a5b8f823c68dfecc9c9b8fa2d50c359c1594557f0e6cf4e36`，审计后的清单SHA-256为 `a4b8c309d04c409ac179e73a27d05c6b17cd551151d7cbf123dd8b963a02baa0`。GP中位数1.453秒、总时间17280.971秒；审计快照认证9165872、连续前缀8984248。与第346批共享3765条路径、新增331条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.146 主搜索第348批4096份复核索引
 
 第348批验收 `work/main_v75_resume_sync_recovery1_threehundredfortyeighth4096_production_verification.json` 的SHA-256为 `69cb1c715ff72bebed54f535f2cabdbfe3c7dcfc4befef3039bdf3350943b353`，新增486个认证、去重3610份。验收PID88031、墙钟209.944秒，审计PID101049、墙钟129.684秒，输入清单SHA-256为 `a4b8c309d04c409ac179e73a27d05c6b17cd551151d7cbf123dd8b963a02baa0`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfortyeighth4096_independent_audit.json` 的SHA-256为 `6bb13ea5b145f4ece78e6135cd8315c3a158dfc45b6f374f8f18a5d2671ba925`，审计后的清单SHA-256为 `09d4f34dfb2d41f92da26b4c043a9ff6d8fe0ed8434e81701f8671a80fd2d2e2`。GP中位数1.5005秒、总时间17332.493秒；审计快照认证9168039、连续前缀8984248。与第347批共享1774条路径、新增2322条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.147 主搜索第349批4096份复核索引
 
 第349批验收 `work/main_v75_resume_sync_recovery1_threehundredfortyninth4096_production_verification.json` 的SHA-256为 `12227758865502f709d21c860394d30c8759a4de4ce98d43ebf33b40f46ce256`，新增696个认证、去重3400份。验收PID108318、墙钟77.932秒，审计PID115400、墙钟47.503秒，输入清单SHA-256为 `09d4f34dfb2d41f92da26b4c043a9ff6d8fe0ed8434e81701f8671a80fd2d2e2`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfortyninth4096_independent_audit.json` 的SHA-256为 `039ac1d42e3373e7b5e05f9a06eaffc6a1b1dd94cec7de3caa9cfd202de69639`，审计后的清单SHA-256为 `6d26e61c5d290256610f812457a54b08662bb34376ebfbb9383ae5700be3b886`。GP中位数1.5085秒、总时间17242.775秒；快照认证9168780、连续前缀8984248。与第348批共享2958条路径、新增1138条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.148 主搜索第350批4096份复核索引
 
 第350批验收 `work/main_v75_resume_sync_recovery1_threehundredfiftieth4096_production_verification.json` 的SHA-256为 `472cd507b9ce1a4230d717e9ce921c25eaf5fde4770e5bfc80b9e383d5af9b3d`，新增397个认证、去重3699份。验收PID138921、墙钟72.215秒，审计PID144623、墙钟39.389秒，输入清单SHA-256为 `6d26e61c5d290256610f812457a54b08662bb34376ebfbb9383ae5700be3b886`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfiftieth4096_independent_audit.json` 的SHA-256为 `faa825dc96d7174f1914c6bd38a3fec0d8a4fe1d665c5838afe6610d39643109`，审计后的清单SHA-256为 `828d7a016dc607fa39815347252f6e9ccb2745dad9f304240d7b0ce609e32390`。GP中位数1.5095秒、总时间16865.199秒；快照认证9170504、连续前缀8984248。与第349批共享2486条路径、新增1610条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.149 主搜索第351批4096份复核索引
 
 第351批验收 `work/main_v75_resume_sync_recovery1_threehundredfiftyfirst4096_production_verification.json` 的SHA-256为 `e4312aea3a60c4bfd64f9b9990facaf451bc6555e9e08f5b662dde0d8d9b7775`，新增282个认证、去重3814份。验收PID146807、墙钟77.216秒，审计PID151842、墙钟39.824秒，输入清单SHA-256为 `828d7a016dc607fa39815347252f6e9ccb2745dad9f304240d7b0ce609e32390`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfiftyfirst4096_independent_audit.json` 的SHA-256为 `7209496153710b7584c5c27b421b3e33a89ede37d684e22506c37d03c130f29d`，审计后的清单SHA-256为 `ce8e8ccad5c91bf0b7a6208ec13131ad60dd053fc78685a4fdae477e83295a34`。GP中位数1.5155秒、总时间16801.947秒；审计快照认证9171026、连续前缀8984248。与第350批共享3727条路径、新增369条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.150 主搜索第352批4096份复核索引
 
 第352批验收 `work/main_v75_resume_sync_recovery1_threehundredfiftysecond4096_production_verification.json` 的SHA-256为 `59531f79609778f6e9eebc615afc2c0772154eccb0328ea19be2144a54e644e0`，新增656个认证、去重3440份。验收PID197383、墙钟272.045秒，审计PID212284、墙钟128.897秒，输入清单SHA-256为 `ce8e8ccad5c91bf0b7a6208ec13131ad60dd053fc78685a4fdae477e83295a34`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfiftysecond4096_independent_audit.json` 的SHA-256为 `f6b2063f98aa4e5caac2e55965ce4ff7af75d6b199e935df498567cef8e91cc8`，审计后的清单SHA-256为 `3dc6e79ef69950fc2f1f699b612a157dff45808c1b5b5a8e19748f3dd574c2e7`。GP中位数1.508秒、总时间17753.655秒；审计快照认证9174321、连续前缀8984248。与第351批共享1147条路径、新增2949条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.151 主搜索第353批4096份复核索引
 
 第353批验收 `work/main_v75_resume_sync_recovery1_threehundredfiftythird4096_production_verification.json` 的SHA-256为 `2f11f79e7525eebdc0385abbfddea63c0524f91c605d7fb337a3cde2c385130d`，新增702个认证、去重3394份。验收PID219319、墙钟80.552秒，审计PID225206、墙钟58.462秒，输入清单SHA-256为 `3dc6e79ef69950fc2f1f699b612a157dff45808c1b5b5a8e19748f3dd574c2e7`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfiftythird4096_independent_audit.json` 的SHA-256为 `5ae9299acf1112e92b229ae0241d4db63b17bb9529c27a9edd8ca56eb2cd645a`，审计后的清单SHA-256为 `1c6df4e8eb153b9fbd92008dde2c13ecd8044cb0e311ac2bae8eb19a8ce13b93`。GP中位数1.519秒、总时间17699.231秒；快照认证9175035、连续前缀8984248。与第352批共享2901条路径、新增1195条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.152 主搜索第354批4096份复核索引
 
 第354批验收 `work/main_v75_resume_sync_recovery1_threehundredfiftyfourth4096_production_verification.json` 的SHA-256为 `e49d59fa1b0881df3f10690fe052b9f37e59e1acd1d455dd7f3aa1bf72d9d5a8`，新增20个认证、去重4076份。验收PID246878、墙钟100.650秒，审计PID253153、墙钟40.302秒，输入清单SHA-256为 `1c6df4e8eb153b9fbd92008dde2c13ecd8044cb0e311ac2bae8eb19a8ce13b93`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfiftyfourth4096_independent_audit.json` 的SHA-256为 `d4097e62ccce85517df9be913960c9d49d6e0e6782f90a2ac21ea8e314bef184`，审计后的清单SHA-256为 `aa4222bc893b09c12fa0487f13fed8a197ced53fdd315aafdbeb1ea1ff56c5a4`。GP中位数1.5255秒、总时间18073.188秒；审计快照认证9176725、连续前缀8984248。与第353批共享2795条路径、新增1301条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.153 主搜索第355批4096份复核索引
 
 第355批验收 `work/main_v75_resume_sync_recovery1_threehundredfiftyfifth4096_production_verification.json` 的SHA-256为 `f8df1d6d078b09b8048761dd522eae18627fbfaf4847eb054b7f70bc10955b1c`，新增156个认证、去重3940份。验收PID256052、墙钟231.116秒，审计PID271418、墙钟111.025秒，输入清单SHA-256为 `aa4222bc893b09c12fa0487f13fed8a197ced53fdd315aafdbeb1ea1ff56c5a4`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfiftyfifth4096_independent_audit.json` 的SHA-256为 `3358d3675bfb540719a9ae199f44d6215754b44f1449aa82667d6e7214b9346a`，审计后的清单SHA-256为 `be89c36550785c193e2ed9984767ca2d78cd71bb885db8cd79051c59b08fa57f`。GP中位数1.542秒、总时间18123.212秒；审计快照认证9177530、连续前缀8984248。与第354批共享3644条路径、新增452条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.154 主搜索第356批4096份复核索引
 
 第356批验收 `work/main_v75_resume_sync_recovery1_threehundredfiftysixth4096_production_verification.json` 的SHA-256为 `bd9b6c5d8859c3c0df7dce42f094d13df35d2866b3c0825a917a8844a149a579`，新增55个认证、去重4041份。验收PID291257、墙钟155.224秒，审计PID300557、墙钟69.831秒，输入清单SHA-256为 `be89c36550785c193e2ed9984767ca2d78cd71bb885db8cd79051c59b08fa57f`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfiftysixth4096_independent_audit.json` 的SHA-256为 `686a39483c59025b4440f00547d46c562d8a7210d4ad501cc783c038587d8727`，审计后的清单SHA-256为 `2066033cd32a0c9067fff368698a48c3984561b51e3a82c9b189d23aa8a9f964`。GP中位数1.5055秒、总时间17741.733秒；审计快照认证9179187、连续前缀8984248。与第355批共享2228条路径、新增1868条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.155 主搜索第357批4096份复核索引
 
 第357批验收 `work/main_v75_resume_sync_recovery1_threehundredfiftyseventh4096_production_verification.json` 的SHA-256为 `330eb21943e115d4e7f600167df75d8e026740f0752354b796eff2cc01a15262`，新增414个认证、去重3682份。验收PID305398、墙钟63.043秒，审计PID310923、墙钟33.746秒，输入清单SHA-256为 `2066033cd32a0c9067fff368698a48c3984561b51e3a82c9b189d23aa8a9f964`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfiftyseventh4096_independent_audit.json` 的SHA-256为 `f7f8fc8b44aa79b8f2659cb29f6798330575a6d06c4cbd3fba6d4718aa71ae30`，审计后的清单SHA-256为 `93de01b469279613121bc244a4099189039e11f75023cea48037483b11f215eb`。GP中位数1.4745秒、总时间17309.726秒；快照认证9179701、连续前缀8984248。与第356批共享3336条路径、新增760条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.156 主搜索第358批4096份复核索引
 
 第358批验收 `work/main_v75_resume_sync_recovery1_threehundredfiftyeighth4096_production_verification.json` 的SHA-256为 `426c1fa7090eceae06b33af40481f2b951dcb1527adbc3198f4f97602c4233d8`，新增172个认证、去重3924份。验收PID355590、墙钟76.185秒，审计PID361876、墙钟40.433秒，输入清单SHA-256为 `93de01b469279613121bc244a4099189039e11f75023cea48037483b11f215eb`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfiftyeighth4096_independent_audit.json` 的SHA-256为 `c9c1b41df66b861163d5a67990dfdcc39eda398c8f0bd2bbdb4546cf8b7db5d1`，审计后的清单SHA-256为 `51478b081330021541a906f8704f65b7ea95959d866709a70cb016af05ee1448`。GP中位数1.464秒、总时间17036.078秒；快照认证9182342、连续前缀8984248。与第357批共享1496条路径、新增2600条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.157 主搜索第359批4096份复核索引
 
 第359批验收 `work/main_v75_resume_sync_recovery1_threehundredfiftyninth4096_production_verification.json` 的SHA-256为 `261ccd80dba5ab37e893c85187360647f42e92b6317c6dbec042398fcad0f867`，新增128个认证、去重3968份。验收PID364179、墙钟78.711秒，审计PID370109、墙钟118.740秒，输入清单SHA-256为 `51478b081330021541a906f8704f65b7ea95959d866709a70cb016af05ee1448`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredfiftyninth4096_independent_audit.json` 的SHA-256为 `26bc6e7f67d1d5f895b1b8b6f6873c78790c85008cbef8b793f1915b3f3de4e2`，审计后的清单SHA-256为 `b0b63734737d71a54677fdae03e6cb346b7dd789d0266e73e22f1ca2a13c86bb`。GP中位数1.477秒、总时间17047.442秒；审计快照认证9182960、连续前缀8984248。与第358批共享3688条路径、新增408条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.158 主搜索第360批4096份复核索引
 
 第360批验收 `work/main_v75_resume_sync_recovery1_threehundredsixtieth4096_production_verification.json` 的SHA-256为 `2c27e25dc115f237f6c77d751014686f6fb4ae408d5a94bb03253acf5cc81d6c`，新增85个认证、去重4011份。验收PID422905、墙钟81.779秒，审计PID428951、墙钟39.911秒，输入清单SHA-256为 `b0b63734737d71a54677fdae03e6cb346b7dd789d0266e73e22f1ca2a13c86bb`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredsixtieth4096_independent_audit.json` 的SHA-256为 `a70ffa1f962cfb9e8825f6efe072dc49d65e20d62357fa6401a04d7bad322244`，审计后的清单SHA-256为 `2000738b027e4d6e47ef7cfb608f43e00cb6784d1aced34e4fb86b3bb1286817`。GP中位数1.461秒、总时间16587.590秒；快照认证9185995、连续前缀8984248。与第359批共享883条路径、新增3213条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.159 主搜索第361批4096份复核索引
 
 第361批验收 `work/main_v75_resume_sync_recovery1_threehundredsixtyfirst4096_production_verification.json` 的SHA-256为 `bc93f6f9ae57b2eb18657ba5816d58573c528f78fb04673296a9481909388ab8`，新增418个认证、去重3678份。验收PID431276、墙钟76.936秒，审计PID436545、墙钟34.340秒，输入清单SHA-256为 `2000738b027e4d6e47ef7cfb608f43e00cb6784d1aced34e4fb86b3bb1286817`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredsixtyfirst4096_independent_audit.json` 的SHA-256为 `3f6c58f343580c01b3e17f6f1234caae41efc792835c2f4c212190cc9e99482d`，审计后的清单SHA-256为 `48f8cc3af7ed5195c6ef4805b8d958379fa68625d4217af705542b3ce7f1efc9`。GP中位数1.449秒、总时间16953.427秒；快照认证9186514、连续前缀8984248。与第360批共享3678条路径、新增418条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.160 主搜索第362批4096份复核索引
 
 第362批验收 `work/main_v75_resume_sync_recovery1_threehundredsixtysecond4096_production_verification.json` 的SHA-256为 `0281e96801c96e95d0100563600e0e4fafd733efea90c945042488fc4efb379c`，新增44个认证、去重4052份。验收PID475118、墙钟64.317秒，审计PID479497、墙钟111.981秒，输入清单SHA-256为 `48f8cc3af7ed5195c6ef4805b8d958379fa68625d4217af705542b3ce7f1efc9`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredsixtysecond4096_independent_audit.json` 的SHA-256为 `f8406f79b1757f36785007065aa36c2f726e6c2d88f163506fd32ef7059c74f9`，审计后的清单SHA-256为 `c97b79a405229505b68f290e8077e8058075ad2b3b3db9ac564f1014622fd4ff`。GP中位数1.477秒、总时间17576.265秒；审计快照认证9188912、连续前缀8984248。与第361批共享1837条路径、新增2259条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.161 主搜索第363批4096份复核索引
 
 第363批验收 `work/main_v75_resume_sync_recovery1_threehundredsixtythird4096_production_verification.json` 的SHA-256为 `4d1186b5825ca58a25a25f9e07fb02ff61caf8e7d379460ed4ebf8c77600b413`，新增117个认证、去重3979份。验收PID486607、墙钟187.425秒，审计PID498780、墙钟83.415秒，输入清单SHA-256为 `c97b79a405229505b68f290e8077e8058075ad2b3b3db9ac564f1014622fd4ff`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredsixtythird4096_independent_audit.json` 的SHA-256为 `225ebef403027d74fc7ed57bf9da2eeab4479552f194b73a698efbd396f7c336`，审计后的清单SHA-256为 `bc2f7d2c6e86c181d601a51abbcc37c0dc3da52f6f011cf1857d5b17ac643b2f`。GP中位数1.5105秒、总时间18117.249秒；审计快照认证9189711、连续前缀8984248。与第362批共享3599条路径、新增497条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.162 主搜索第364批4096份复核索引
 
 第364批验收 `work/main_v75_resume_sync_recovery1_threehundredsixtyfourth4096_production_verification.json` 的SHA-256为 `9e5da872225e68ac0b8c961682b352d7f324069e5b0576712f5d999ce6cac57b`，新增130个认证、去重3966份。验收PID538076、墙钟224.215秒，审计PID550887、墙钟42.925秒，输入清单SHA-256为 `bc2f7d2c6e86c181d601a51abbcc37c0dc3da52f6f011cf1857d5b17ac643b2f`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredsixtyfourth4096_independent_audit.json` 的SHA-256为 `5d43efa06a193c0e12104e7708db28807865751c71ab7ee136fa85322bf73923`，审计后的清单SHA-256为 `a91e4a170b1ef7e31005cfc88dcf493875d0039654a9ef250d8f1d5826bcfb9f`。GP中位数1.537秒、总时间18093.975秒；审计快照认证9192166、连续前缀8984248。与第363批共享1611条路径、新增2485条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.163 主搜索第365批4096份复核索引
 
 第365批验收 `work/main_v75_resume_sync_recovery1_threehundredsixtyfifth4096_production_verification.json` 的SHA-256为 `e11b91a75b042d78236e99bfbc13a86456db0ce0ace28cbb6dd9340e29c10c4b`，新增583个认证、去重3513份。验收PID555585、墙钟68.933秒，审计PID561401、墙钟78.940秒，输入清单SHA-256为 `a91e4a170b1ef7e31005cfc88dcf493875d0039654a9ef250d8f1d5826bcfb9f`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredsixtyfifth4096_independent_audit.json` 的SHA-256为 `e89d8bd3c3655e863e49003743d1f765af42763b2de9deca4c254245027823e3`，审计后的清单SHA-256为 `0f86274f3379f11ff935cbe3dac27bea65693b1ef32c3ddec9c5599ca3bf7aa7`。GP中位数1.5125秒、总时间17959.599秒；快照认证9192859、连续前缀8984248。与第364批共享3241条路径、新增855条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.164 主搜索第366批4096份复核索引
 
 第366批验收 `work/main_v75_resume_sync_recovery1_threehundredsixtysixth4096_production_verification.json` 的SHA-256为 `0f810d66f635f143ff7281ec2e8d8cf176296ef72aed8ef1bc166720abaad12b`，新增195个认证、去重3901份。验收PID596645、墙钟74.470秒，审计PID602367、墙钟80.707秒，输入清单SHA-256为 `0f86274f3379f11ff935cbe3dac27bea65693b1ef32c3ddec9c5599ca3bf7aa7`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredsixtysixth4096_independent_audit.json` 的SHA-256为 `3c51df5a3c770284f7a36205ad71d0a2a6cf08be7b8ef14d1ff2fbac38afea6b`，审计后的清单SHA-256为 `4cfb67ce3eafb7ee6d13febe531ea3e05c0e1e28e4d60ceda9e4b94d242c261e`。GP中位数1.442秒、总时间16504.800秒；快照认证9194922、连续前缀8984248。与第365批共享2052条路径、新增2044条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.165 主搜索第367批4096份复核索引
 
 第367批验收 `work/main_v75_resume_sync_recovery1_threehundredsixtyseventh4096_production_verification.json` 的SHA-256为 `bede1ce01a76b521bb49ab524eccec474bac70327c91cc66689db32e1a599f95`，新增414个认证、去重3682份。验收PID606590、墙钟239.552秒，审计PID622671、墙钟36.854秒，输入清单SHA-256为 `4cfb67ce3eafb7ee6d13febe531ea3e05c0e1e28e4d60ceda9e4b94d242c261e`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredsixtyseventh4096_independent_audit.json` 的SHA-256为 `9813797a2182270fc01aca4bcee8861d94ca2a8d29a80fe4ddfde6cbc78291a6`，审计后的清单SHA-256为 `567b37e73b26e37f530eb41aa41a4cd197e2877342ffba8c60b0ff951c07dc8a`。GP中位数1.468秒、总时间16252.087秒；审计快照认证9195461、连续前缀8984248。与第366批共享3577条路径、新增519条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.166 主搜索第368批4096份复核索引
 
 第368批验收 `work/main_v75_resume_sync_recovery1_threehundredsixtyeighth4096_production_verification.json` 的SHA-256为 `530a6e601ddab98b08546bad22e47ad5bb74863ccf85478f970194bf745df0ef`，新增2940个认证、去重1156份，无替换、拒绝或冲突。验收PID658035、墙钟82.046秒，审计PID663107、墙钟37.191秒，输入清单SHA-256为 `567b37e73b26e37f530eb41aa41a4cd197e2877342ffba8c60b0ff951c07dc8a`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredsixtyeighth4096_independent_audit.json` 的SHA-256为 `79d0f1b8db57475cff5bf0959cec42ba122c16bb72be64cd0a50ce7a2c23ae44`，审计后的清单SHA-256为 `9ba5cee9fb173f94c90abbb5e70b1fa92337b3c2e8d38d8ab08c7229e4729da9`。GP中位数1.562秒、总时间16385.797秒；快照认证9198427、连续前缀8984248。与第367批共享1139条路径、新增2957条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.167 主搜索第369批4096份复核索引
 
 第369批验收 `work/main_v75_resume_sync_recovery1_threehundredsixtyninth4096_production_verification.json` 的SHA-256为 `24194f5b690b14074b2c97bf71ac6098cde6b1d045d6b2f83829e63e33b1c22a`，新增411个认证、去重3685份。验收PID665268、墙钟70.834秒，审计PID669767、墙钟34.668秒，输入清单SHA-256为 `9ba5cee9fb173f94c90abbb5e70b1fa92337b3c2e8d38d8ab08c7229e4729da9`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredsixtyninth4096_independent_audit.json` 的SHA-256为 `9801e39d91dd44d52258fff21e6b969b4d78ddd8b020f50e3d8baf2f301483e8`，审计后的清单SHA-256为 `24d969a6e5ff7ea5b21cf53939c776f4839dc11b447ea11ded696058fc5d3c6a`。GP中位数1.580秒、总时间16406.285秒；快照认证9198838、连续前缀8984248。与第368批共享3685条路径、新增411条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.168 主搜索第370批4096份复核索引
 
 第370批验收 `work/main_v75_resume_sync_recovery1_threehundredseventieth4096_production_verification.json` 的SHA-256为 `37f6949c4aa4744ecd731df30385c50b8807ff188d58084eda1b09a5b7401a1a`，新增2325个认证、去重1771份，无替换、拒绝或冲突。验收PID704015、墙钟79.655秒，审计PID708749、墙钟98.499秒，输入清单SHA-256为 `24d969a6e5ff7ea5b21cf53939c776f4839dc11b447ea11ded696058fc5d3c6a`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredseventieth4096_independent_audit.json` 的SHA-256为 `470058e0b316fe4f50edaea7ad9298dd7f4164d946906a67905745caf2a78714`，审计后的清单SHA-256为 `6716eaa0dabcad8ef81ae8094ba1f0a2e3da3fe7413a1610f24e0ee7be245c14`。GP中位数1.518秒、总时间17213.792秒；快照认证9201235、连续前缀8984248。与第369批共享1771条路径、新增2325条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.169 主搜索第371批4096份复核索引
 
 第371批验收 `work/main_v75_resume_sync_recovery1_threehundredseventyfirst4096_production_verification.json` 的SHA-256为 `9d7abf5b3c007636ea2075e1d9a63a38e5f0d510005fabfcee9bf91b6f0cb887`，新增528个认证、去重3568份。验收PID713507、墙钟90.204秒，审计PID719242、墙钟90.945秒，输入清单SHA-256为 `6716eaa0dabcad8ef81ae8094ba1f0a2e3da3fe7413a1610f24e0ee7be245c14`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredseventyfirst4096_independent_audit.json` 的SHA-256为 `ba0d40c177e2d794707e454750f5e9840b5131deef3e20c4e1113355a09979a4`，审计后的清单SHA-256为 `3787d34a69fe3cb437ee7f405007a4529b2efc76f8e8aef5b9a99b88710860ea`。GP中位数1.5195秒、总时间17466.225秒；快照认证9201812、连续前缀8984248。与第370批共享3568条路径、新增528条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.170 主搜索第372批4096份复核索引
 
 第372批验收 `work/main_v75_resume_sync_recovery1_threehundredseventysecond4096_production_verification.json` 的SHA-256为 `baa78f67f51256ec07963a3e73406a777de777af4de21e3137915a667668c292`，新增1969个认证、去重2127份。验收PID747596、墙钟82.150秒，审计PID752516、墙钟32.765秒，输入清单SHA-256为 `3787d34a69fe3cb437ee7f405007a4529b2efc76f8e8aef5b9a99b88710860ea`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredseventysecond4096_independent_audit.json` 的SHA-256为 `240a8e6a48e293189d9dca76eeff09df09106fed7ba2a9c8000e6009e91f06b4`，审计后的清单SHA-256为 `ca502a19a1a1632826a14a68794e82744aa95daf299dc8bc835e95e3ea6cca22`。GP中位数1.448秒、总时间16948.457秒；审计快照认证9203866、连续前缀8984248。与第371批共享2127条路径、新增1969条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.171 主搜索第373批4096份复核索引
 
 第373批验收 `work/main_v75_resume_sync_recovery1_threehundredseventythird4096_production_verification.json` 的SHA-256为 `37e2f79efd042dddfee584e943e06eaadc9daf29e9c9028f75fbeeedb74e1903`，新增351个认证、去重3745份。验收PID755131、墙钟155.138秒，审计PID763896、墙钟40.577秒，输入清单SHA-256为 `ca502a19a1a1632826a14a68794e82744aa95daf299dc8bc835e95e3ea6cca22`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredseventythird4096_independent_audit.json` 的SHA-256为 `b963c0b254693b6a27026aed0e6b1a0189687e7a7639be5d9f7029d5053b1d6f`，审计后的清单SHA-256为 `1b30881940dcd33e93b9662ccdc5add01ee13e50261c9e345c3150d66192e83e`。GP中位数1.4435秒、总时间16823.424秒；快照认证9204217、连续前缀8984248。与第372批共享3745条路径、新增351条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.172 主搜索第374批4096份复核索引
 
 第374批验收 `work/main_v75_resume_sync_recovery1_threehundredseventyfourth4096_production_verification.json` 的SHA-256为 `4ef61fd5c8da51da0377307faee8eeeb2bb9eae632c4e0a7cd98cc2e01495226`，新增2497个认证、去重1599份，无替换、拒绝或冲突。验收PID796239、墙钟176.311秒，审计PID807401、墙钟99.581秒，输入清单SHA-256为 `1b30881940dcd33e93b9662ccdc5add01ee13e50261c9e345c3150d66192e83e`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredseventyfourth4096_independent_audit.json` 的SHA-256为 `1f93900a75a4d0f19f90d246bdd293ec70b2ab13e4f87ba2ef2762b377ec186f`，审计后的清单SHA-256为 `a15db12a80f84931741ced0b7e59f6ce2c028c33d22e3206c32e15d6ac9e2221`。GP中位数1.3935秒、总时间17594.103秒；快照认证9206807、连续前缀8984248。与第373批共享1594条路径、新增2502条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.173 主搜索第375批4096份复核索引
 
 第375批验收 `work/main_v75_resume_sync_recovery1_threehundredseventyfifth4096_production_verification.json` 的SHA-256为 `d5c5b9f26d8ee4ae2a86964aa675dec84cd28fbf10c197dd4fa62867b732befe`，新增949个认证、去重3147份。验收PID812426、墙钟78.773秒，审计PID817644、墙钟97.947秒，输入清单SHA-256为 `a15db12a80f84931741ced0b7e59f6ce2c028c33d22e3206c32e15d6ac9e2221`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredseventyfifth4096_independent_audit.json` 的SHA-256为 `3fa8753e7b335c466f27a0f7b7412335a6574b5917f097e23ebf89c1a0641a53`，审计后的清单SHA-256为 `e4e8d7c0b7cf2bd887d4b3c1d77edb989587bda10ad5c2001efeb172df301330`。GP中位数1.4145秒、总时间17462.975秒；审计快照认证9207776、连续前缀8984248。与第374批共享3147条路径、新增949条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.174 主搜索第376批4096份复核索引
 
 第376批验收 `work/main_v75_resume_sync_recovery1_threehundredseventysixth4096_production_verification.json` 的SHA-256为 `6ddbb344dd40f9e998bf36f3b76b7ee5ad6e9b6b476c855e4dcf6ed693305ef7`，新增2229个认证、去重1867份，无替换、拒绝或冲突。验收PID848841、墙钟259.461秒，审计PID862244、墙钟52.035秒，输入清单SHA-256为 `e4e8d7c0b7cf2bd887d4b3c1d77edb989587bda10ad5c2001efeb172df301330`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredseventysixth4096_independent_audit.json` 的SHA-256为 `ce9ccf65b9a524447793b4fe2636d86ed3ffb3b2a3a24c473408344b55dd2c7a`，审计后的清单SHA-256为 `73d462e69a46c69fa5c912c95fcc040dfccf10e3c6ad623639afbb3c32c20d89`。GP中位数1.594秒、总时间17788.556秒；快照认证9210048、连续前缀8984248。与第375批共享1867条路径、新增2229条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.175 主搜索第377批4096份复核索引
 
 第377批验收 `work/main_v75_resume_sync_recovery1_threehundredseventyseventh4096_production_verification.json` 的SHA-256为 `4ce280cbbb37baba21e6ed9df77400ebbf93229ccddf438579f81a89cc5b9bd0`，新增1078个认证、去重3018份。验收PID864866、墙钟91.160秒，审计PID871533、墙钟44.484秒，输入清单SHA-256为 `73d462e69a46c69fa5c912c95fcc040dfccf10e3c6ad623639afbb3c32c20d89`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredseventyseventh4096_independent_audit.json` 的SHA-256为 `9d51a28a110f02a7d43c925ac26f8cb87a50af3b41d4512fa6476f7295ea7e7c`，审计后的清单SHA-256为 `fe171fc5da457ea93cb13bfd2abe842ee087f17f81c2d97b5b213d4fe5e09506`。GP中位数1.594秒、总时间17632.947秒；快照认证9211154、连续前缀8984248。与第376批共享3018条路径、新增1078条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.176 主搜索第378批4096份复核索引
 
 第378批验收 `work/main_v75_resume_sync_recovery1_threehundredseventyeighth4096_production_verification.json` 的SHA-256为 `6fc2462d4709aa51f3ade53c00c4c7234dd887d4b70d6e65e32339aeb9616471`，新增2630个认证、去重1466份，无替换、拒绝或冲突。验收PID906658、墙钟307.161秒，审计PID923020、墙钟38.525秒，输入清单SHA-256为 `fe171fc5da457ea93cb13bfd2abe842ee087f17f81c2d97b5b213d4fe5e09506`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredseventyeighth4096_independent_audit.json` 的SHA-256为 `8efb932664eabfedf870190ce7f54e6ec1c66272bf3911d717187bab5d78a34d`，审计后的清单SHA-256为 `e77b30d3be4f83aba8002713eb8a3e3e07252ae994d8331b24bc52772d251a96`。GP中位数1.4925秒、总时间18156.445秒；快照认证9213832、连续前缀8984248。与第377批共享1466条路径、新增2630条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.177 主搜索第379批4096份复核索引
 
 第379批验收 `work/main_v75_resume_sync_recovery1_threehundredseventyninth4096_production_verification.json` 的SHA-256为 `1b26807a0d3db4a2a36ae37a7647ddd49773363e1c8bf48a63dec4b3fed58660`，新增1018个认证、去重3078份。验收PID925012、墙钟72.903秒，审计PID929280、墙钟90.827秒，输入清单SHA-256为 `e77b30d3be4f83aba8002713eb8a3e3e07252ae994d8331b24bc52772d251a96`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredseventyninth4096_independent_audit.json` 的SHA-256为 `6678af8fc713b39f1510bb40f2614e3413fabffc48897f7053eb4aa1831080f4`，审计后的清单SHA-256为 `d00dd97e78ec5fdb8b2151f4a70681bb58837f19b9678e4cc31cabee4a832a75`。GP中位数1.481秒、总时间17785.066秒；快照认证9214850、连续前缀8984248。与第378批共享3078条路径、新增1018条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.178 主搜索第380批4096份复核索引
 
 第380批验收 `work/main_v75_resume_sync_recovery1_threehundredeightieth4096_production_verification.json` 的SHA-256为 `62eb79530b6aa45847f565c68b6f87c53d3004b66dca26c0f1ca33f435dd6fa3`，新增2283个认证、去重1813份，无替换、拒绝或冲突。验收PID964579、墙钟144.585秒，审计PID972903、墙钟142.001秒，输入清单SHA-256为 `d00dd97e78ec5fdb8b2151f4a70681bb58837f19b9678e4cc31cabee4a832a75`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredeightieth4096_independent_audit.json` 的SHA-256为 `9079d8ba325c09b64b701671ffbe9606bb97ca33a8f0d2e0261e32bb86fea54f`，审计后的清单SHA-256为 `302c055b074bef0a74711b5cf6ef8d2f3510b9c26f5414db6c1741b6c1ad19ff`。GP中位数1.506秒、总时间17712.853秒；快照认证9217267、连续前缀8984248。与第379批共享1813条路径、新增2283条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.179 主搜索第381批4096份复核索引
 
 第381批验收 `work/main_v75_resume_sync_recovery1_threehundredeightyfirst4096_production_verification.json` 的SHA-256为 `1921508aa9374a73b4c4322d59b1363c3395a0fdc6e7a1681941ef600108608e`，新增894个认证、去重3202份。验收PID979865、墙钟67.197秒，审计PID984732、墙钟80.459秒，输入清单SHA-256为 `302c055b074bef0a74711b5cf6ef8d2f3510b9c26f5414db6c1741b6c1ad19ff`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredeightyfirst4096_independent_audit.json` 的SHA-256为 `d3439bcddd424bb1010526661902d4c28027db7fe68297da6fe67d3bafb6ffd2`，审计后的清单SHA-256为 `9752e29f4391b88794874a820f2ea15a0ecaad9aea7c8024bbfeb90fed9ccb98`。GP中位数1.494秒、总时间17588.819秒；审计快照认证9218193、连续前缀8984248。与第380批共享3202条路径、新增894条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.180 主搜索第382批4096份复核索引
 
 第382批验收 `work/main_v75_resume_sync_recovery1_threehundredeightysecond4096_production_verification.json` 的SHA-256为 `a1b41c3d76eb2340a6661b40df149ccb6faeff717eafe443d60d7249ff99a5fa`，新增1880个认证、去重2216份，无替换、拒绝或冲突。验收PID1012648、墙钟310.325秒，审计PID1028412、墙钟39.969秒，输入清单SHA-256为 `9752e29f4391b88794874a820f2ea15a0ecaad9aea7c8024bbfeb90fed9ccb98`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredeightysecond4096_independent_audit.json` 的SHA-256为 `8a1a2a0edccc3a9dc59987eab8fdc50bb25bc4ad6a1a55b432e8b9130badfd09`，审计后的清单SHA-256为 `ecd10cc89dabc4ba85e6ee30241733588e42e207d49fb66f1ff71485ef13c3b3`。GP中位数1.4905秒、总时间17143.458秒；审计快照认证9220137、连续前缀8984248。与第381批共享2216条路径、新增1880条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.181 主搜索第383批4096份复核索引
 
 第383批验收 `work/main_v75_resume_sync_recovery1_threehundredeightythird4096_production_verification.json` 的SHA-256为 `89464bcd0e6048b85654603fe9ba7f7bb47294cafada37cf5f225d9e65b4e531`，新增1120个认证、去重2976份。验收PID1031451、墙钟75.035秒，审计PID1036377、墙钟35.052秒，输入清单SHA-256为 `ecd10cc89dabc4ba85e6ee30241733588e42e207d49fb66f1ff71485ef13c3b3`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredeightythird4096_independent_audit.json` 的SHA-256为 `133ae8aa7186aabfe42389ce7a6e100b99fc2e908142a96d6378f8608dd29c6c`，审计后的清单SHA-256为 `17f05883a21bf17952d16845466368bac91487a07a86e8e5b294416d566ca2de`。GP中位数1.5155秒、总时间17813.377秒；快照认证9221257、连续前缀8984248。与第382批共享2976条路径、新增1120条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.182 主搜索第384批4096份复核索引
 
 第384批验收 `work/main_v75_resume_sync_recovery1_threehundredeightyfourth4096_production_verification.json` 的SHA-256为 `70cdd9498ed40bb9118726b502860b958957c6ac4be76a099b270e7e4328d15e`，新增1953个认证、去重2143份，无替换、拒绝或冲突。验收PID1061300、墙钟81.869秒，审计PID1066166、墙钟36.818秒，输入清单SHA-256为 `17f05883a21bf17952d16845466368bac91487a07a86e8e5b294416d566ca2de`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredeightyfourth4096_independent_audit.json` 的SHA-256为 `edd0523d4ed500552e99b8e233f50f17b09df249efc6585fbd327b27a82f9828`，审计后的清单SHA-256为 `cd99ffec789ec10fab6f4de4d6e2225bfa1ae9d55aa17f7d92a4957480697fcb`。GP中位数1.560秒、总时间18093.337秒；快照认证9223221、连续前缀8984248。与第383批共享2143条路径、新增1953条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.183 主搜索第385批4096份复核索引
 
 第385批验收 `work/main_v75_resume_sync_recovery1_threehundredeightyfifth4096_production_verification.json` 的SHA-256为 `3433a91e620c5cc49a1ed9235932ac70482e1a449c750e02de27330fb76fd687`，新增399个认证、去重3697份。验收PID1068065、墙钟163.246秒，审计PID1077285、墙钟40.469秒，输入清单SHA-256为 `cd99ffec789ec10fab6f4de4d6e2225bfa1ae9d55aa17f7d92a4957480697fcb`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredeightyfifth4096_independent_audit.json` 的SHA-256为 `84efc16b40b656cc8edc0203b9fe52cfb1272cb6bafddbf8cf2065a095dceb2e`，审计后的清单SHA-256为 `e6197f531e1820b9729216ddef34821a15165fd0a082bf8736133a28283e4e96`。GP中位数1.5435秒、总时间18129.993秒；快照认证9223629、连续前缀8984248。与第384批共享3697条路径、新增399条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.184 主搜索第386批4096份复核索引
 
 第386批验收 `work/main_v75_resume_sync_recovery1_threehundredeightysixth4096_production_verification.json` 的SHA-256为 `71fe0d4daea12ed10637298f68d1ff69f7e229665fbaef901d4d5fadede51ee9`，新增3055个认证、去重1041份，无替换、拒绝或冲突。验收PID1115336、墙钟77.046秒，审计PID1120213、墙钟49.176秒，输入清单SHA-256为 `e6197f531e1820b9729216ddef34821a15165fd0a082bf8736133a28283e4e96`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredeightysixth4096_independent_audit.json` 的SHA-256为 `87f8679d89bb6663e3099859aacfeb5daf5804cfe51431ff307258a2af4ce49e`，审计后的清单SHA-256为 `33ee1c15620c8102e35c4c4f8fff471555aeaf39a18f63a2f59a77f6dd46b9b0`。GP中位数1.527秒、总时间18530.796秒；快照认证9226730、连续前缀8984248。与第385批共享1041条路径、新增3055条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.185 主搜索第387批4096份复核索引
 
 第387批验收 `work/main_v75_resume_sync_recovery1_threehundredeightyseventh4096_production_verification.json` 的SHA-256为 `a4b4d6d3da76878c794c8631ce89bd240ddbf63531c6e7c5184ab006e78acfc3`，新增366个认证、去重3730份。验收PID1122526、墙钟73.817秒，审计PID1126882、墙钟70.687秒，输入清单SHA-256为 `33ee1c15620c8102e35c4c4f8fff471555aeaf39a18f63a2f59a77f6dd46b9b0`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredeightyseventh4096_independent_audit.json` 的SHA-256为 `48de9c4240c0da12fdb5005311ad5d5ae3295675796790746bffec901dbb3a35`，审计后的清单SHA-256为 `4185f2e88136b95dfaa832715c393c14012ebabb29717804c17fccf05a52585a`。GP中位数1.5235秒、总时间18526.790秒；快照认证9227096、连续前缀8984248。与第386批共享3730条路径、新增366条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.186 主搜索第388批4096份复核索引
 
 第388批验收 `work/main_v75_resume_sync_recovery1_threehundredeightyeighth4096_production_verification.json` 的SHA-256为 `b032d8e5653246af70a15a653f90ffb00c0f59041f740073ae6080c36b14424d`，新增2226个认证、去重1870份，无替换、拒绝或冲突。验收PID1159777、墙钟235.707秒，审计PID1172152、墙钟101.759秒，输入清单SHA-256为 `4185f2e88136b95dfaa832715c393c14012ebabb29717804c17fccf05a52585a`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredeightyeighth4096_independent_audit.json` 的SHA-256为 `fcc194aa7f7085ff851c5d2f6146372bb967941695ae06bbda9e11cc48a1cb7b`，审计后的清单SHA-256为 `d63d58e2b0e58ba0a0bdf7d608a1954e27bb4bce76c34f92b6ff290a0c2a8303`。GP中位数1.5135秒、总时间19915.310秒；审计快照认证9229417、连续前缀8984248。与第387批共享1870条路径、新增2226条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.187 主搜索第389批4096份复核索引
 
 第389批验收 `work/main_v75_resume_sync_recovery1_threehundredeightyninth4096_production_verification.json` 的SHA-256为 `51d5322618be0276f1421a306dbf02680cb6c123f28529ec4ce301a172e1997f`，新增1077个认证、去重3019份。验收PID1177483、墙钟69.356秒，审计PID1182894、墙钟120.227秒，输入清单SHA-256为 `d63d58e2b0e58ba0a0bdf7d608a1954e27bb4bce76c34f92b6ff290a0c2a8303`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredeightyninth4096_independent_audit.json` 的SHA-256为 `1a13c9cccd0eaf4af9518a346a6e0f8d14d9f449f284e1ec9d3c94d73b418422`，审计后的清单SHA-256为 `6677ce8b1d4a4369c4c4bfb7ee6f8ce0169014a479006d9949d285036e804ed9`。GP中位数1.4785秒、总时间19440.925秒；快照认证9230531、连续前缀8984248。与第388批共享3019条路径、新增1077条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.188 主搜索第390批4096份复核索引
 
 第390批验收 `work/main_v75_resume_sync_recovery1_threehundredninetieth4096_production_verification.json` 的SHA-256为 `a32224c623ebee4b84b571a103b4b5155da804f829668e2086363b1604bfa1c8`，新增1564个认证、去重2532份，无替换、拒绝或冲突。验收PID1204055、墙钟67.132秒，审计PID1208381、墙钟130.791秒，输入清单SHA-256为 `6677ce8b1d4a4369c4c4bfb7ee6f8ce0169014a479006d9949d285036e804ed9`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredninetieth4096_independent_audit.json` 的SHA-256为 `33c1d4ac5d07a130cb92ad96244e5da1b6951f450c21c2621d02072cd89c6662`，审计后的清单SHA-256为 `d6f1cb54ffc4f60e41f360624ef24d8daa3d7643a6cbfe0537fb503de471c797`。GP中位数1.4975秒、总时间18297.148秒；快照认证9232117、连续前缀8984248。与第389批共享2532条路径、新增1564条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.189 主搜索第391批4096份复核索引
 
 第391批验收 `work/main_v75_resume_sync_recovery1_threehundredninetryfirst4096_production_verification.json` 的SHA-256为 `4c8529c89872511025ec150ff48753f4cac5bdd2d297f4dd3f6f6fa84705e6da`，新增616个认证、去重3480份。验收PID1214552、墙钟192.794秒，审计PID1224532、墙钟44.697秒，输入清单SHA-256为 `d6f1cb54ffc4f60e41f360624ef24d8daa3d7643a6cbfe0537fb503de471c797`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredninetryfirst4096_independent_audit.json` 的SHA-256为 `d2305cd77ec9f6b0c8ff2f580759a191bfc48afa5d9bf5e69440807bb650c90b`，审计后的清单SHA-256为 `8ca762252b2b3a2e64fdfa46311686ca3efb0760079219269c1692c9b2aa97ce`。GP中位数1.5245秒、总时间17789.000秒；审计快照认证9232756、连续前缀8984248。与第390批共享3480条路径、新增616条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.190 主搜索第392批4096份复核索引
 
 第392批验收 `work/main_v75_resume_sync_recovery1_threehundredninetrysecond4096_production_verification.json` 的SHA-256为 `6b4d93cfffe377b0287173a97883d3009b4c8683b70c1332795b988d32c3f3ad`，新增2103个认证、去重1993份，无替换、拒绝或冲突。验收PID1249103、墙钟72.955秒，审计PID1254734、墙钟38.771秒，输入清单SHA-256为 `8ca762252b2b3a2e64fdfa46311686ca3efb0760079219269c1692c9b2aa97ce`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredninetrysecond4096_independent_audit.json` 的SHA-256为 `5a4f66564e0b98c9ebe90c2c56a1d5ae07f01c0e2f7cfa415baf95ff7e6c688b`，审计后的清单SHA-256为 `12cadd4d70d41203131024f53a62dbf040b92877b4a47d6e1df78e4cc221fd8e`。GP中位数1.642秒、总时间17976.190秒；快照认证9234926、连续前缀8984248。与第391批共享1993条路径、新增2103条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.191 主搜索第393批4096份复核索引
 
 第393批验收 `work/main_v75_resume_sync_recovery1_threehundredninetrythird4096_production_verification.json` 的SHA-256为 `02425aee1233234e5ee6abd79f269e529611df6f6359e319ce34fc8c1bc87415`，新增368个认证、去重3728份。验收PID1256948、墙钟65.294秒，审计PID1261032、墙钟117.440秒，输入清单SHA-256为 `12cadd4d70d41203131024f53a62dbf040b92877b4a47d6e1df78e4cc221fd8e`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredninetrythird4096_independent_audit.json` 的SHA-256为 `345e62da1f9fefb7ed9affd24287db9beae3f143e3d632f6ecfb087ae1de0cdd`，审计后的清单SHA-256为 `293885e519631193dc10915c17b2b58005c898d09379513a669acaacb0ad8ddf`。GP中位数1.596秒、总时间17558.200秒；快照认证9235294、连续前缀8984248。与第392批共享3728条路径、新增368条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.192 主搜索第394批4096份复核索引
 
 第394批验收 `work/main_v75_resume_sync_recovery1_threehundredninetryfourth4096_production_verification.json` 的SHA-256为 `781d1ddd43ce5766a56c7a302d78edd26c0418e8367db5d051def368033fa704`，新增671个认证、去重3425份，无替换、拒绝或冲突。验收PID1293711、墙钟81.338秒，审计PID1299122、墙钟42.193秒，输入清单SHA-256为 `293885e519631193dc10915c17b2b58005c898d09379513a669acaacb0ad8ddf`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredninetryfourth4096_independent_audit.json` 的SHA-256为 `cc83652882335dcf0a44d5e8fef9806fcaeddb97cca984b2007c994763717ebd`，审计后的清单SHA-256为 `93121481ac4ead8f14dc4a4eda581b4b23f4f3dee05ad55e635803631e51b437`。GP中位数1.5555秒、总时间16730.681秒；快照认证9236008、连续前缀8984248。与第393批共享2316条路径、新增1780条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.193 主搜索第395批4096份复核索引
 
 第395批验收 `work/main_v75_resume_sync_recovery1_threehundredninetryfifth4096_production_verification.json` 的SHA-256为 `96ff47d88314eef06ef359069df885b87c1e3651395fa105f75b30621f4bc718`，新增261个认证、去重3835份。验收PID1301345、墙钟82.129秒，审计PID1306827、墙钟40.722秒，输入清单SHA-256为 `93121481ac4ead8f14dc4a4eda581b4b23f4f3dee05ad55e635803631e51b437`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredninetryfifth4096_independent_audit.json` 的SHA-256为 `471e20148c660a3575b2baa51bf389b32b870be93e792abd50a0139babbee436`，审计后的清单SHA-256为 `32bbd00e0f50155d0c4d7424f2f7a6999034bfdedfcc926e4cd295c8b943676d`。GP中位数1.5415秒、总时间16401.873秒；快照认证9236269、连续前缀8984248。与第394批共享3767条路径、新增329条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.194 主搜索第396批4096份复核索引
 
 第396批验收 `work/main_v75_resume_sync_recovery1_threehundredninetrysixth4096_production_verification.json` 的SHA-256为 `a73df30f33d336bcb2544602748b6c80b939de19359d6a78f1db708e9366381a`，新增2703个认证、去重1393份，无替换、拒绝或冲突。验收PID1347083、墙钟286.806秒，审计PID1362235、墙钟52.576秒，输入清单SHA-256为 `32bbd00e0f50155d0c4d7424f2f7a6999034bfdedfcc926e4cd295c8b943676d`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredninetrysixth4096_independent_audit.json` 的SHA-256为 `3ffaca8e4aba74e2148f66cef4a89ca2e943dc1c8a76fd72bef50494c070ef4e`，审计后的清单SHA-256为 `970d3ff6eb7adb05520d8f816a439c095902ad9e6a43a7f2517290c561b2f0af`。GP中位数1.4595秒、总时间16588.548秒；审计快照认证9239099、连续前缀8984248。与第395批共享1382条路径、新增2714条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.195 主搜索第397批4096份复核索引
 
 第397批验收 `work/main_v75_resume_sync_recovery1_threehundredninetryseventh4096_production_verification.json` 的SHA-256为 `a01fa56fd4bdd776c173a6b30d0d640163edde62f2f9baf5486dbe17f53de184`，新增1058个认证、去重3038份。验收PID1365471、墙钟75.933秒，审计PID1371044、墙钟34.230秒，输入清单SHA-256为 `970d3ff6eb7adb05520d8f816a439c095902ad9e6a43a7f2517290c561b2f0af`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredninetryseventh4096_independent_audit.json` 的SHA-256为 `ccf8a64a2b4dbfc3b55b7082b5e1844e4c4132eed206591a2000f87738d5d986`，审计后的清单SHA-256为 `c6054fcef6a37698992a53a1fce62e7304911932ab38a96c63da54cc8f93dc49`。GP中位数1.5175秒、总时间18091.887秒；快照认证9240201、连续前缀8984248。与第396批共享3032条路径、新增1064条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
-
 
 ### 9.196 主搜索第398批4096份复核索引
 
 第398批验收 `work/main_v75_resume_sync_recovery1_threehundredninetryeighth4096_production_verification.json` 的SHA-256为 `eff8db133f0bde6212e00dd61bb56bebed465f14f5f27bf1256d6f4134ba0e25`，新增2272个认证、去重1824份，无替换、拒绝或冲突。验收PID1403051、墙钟73.749秒，审计PID1407738、墙钟117.092秒，输入清单SHA-256为 `c6054fcef6a37698992a53a1fce62e7304911932ab38a96c63da54cc8f93dc49`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredninetryeighth4096_independent_audit.json` 的SHA-256为 `0e78ec8e16c072045f90463cd4a92b8dd8e89304ea8c5daedc6b23c803ea0639`，审计后的清单SHA-256为 `68b05fa668acbcb8db35ea970e00fbf0da88e0a97c3afb4ec415bfb1b49a6b8c`。GP中位数1.5065秒、总时间17439.687秒；快照认证9242518、连续前缀8984248。与第397批共享1822条路径、新增2274条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
-
 ### 9.197 主搜索第399批4096份复核索引
 
 第399批验收 `work/main_v75_resume_sync_recovery1_threehundredninetryninth4096_production_verification.json` 的SHA-256为 `bd3a50987ccce8507a6f1d26c8c013ea62fe71744ede1965a8189cb48969c4c3`，新增626个认证、去重3470份。验收PID1413349、墙钟216.618秒，审计PID1427329、墙钟36.337秒，输入清单SHA-256为 `68b05fa668acbcb8db35ea970e00fbf0da88e0a97c3afb4ec415bfb1b49a6b8c`。独立审计 `work/main_v75_resume_sync_recovery1_threehundredninetryninth4096_independent_audit.json` 的SHA-256为 `b1a7c23673a0de9631cd3c1d48f97341d308ada68abb0fbd347665ac1e0a2139`，审计后的清单SHA-256为 `15f3077707f83844757968c03491cec8ba5e3b696e18bb69baaf59690226face`。GP中位数1.5675秒、总时间17679.154秒；快照认证9243177、连续前缀8984248。与第398批共享3470条路径、新增626条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 9.198 主搜索第400批4096份复核索引
 
 第400批验收 `work/main_v75_resume_sync_recovery1_fourhundredth4096_production_verification.json` 的SHA-256为 `9a2a0730022f7155fb6bf6e2fa373e69981429a0e6371deec369925a7dfaacb1`，新增2478个认证、去重1618份，无替换、拒绝或冲突。验收PID1453694、墙钟78.276秒，审计PID1458830、墙钟88.419秒，输入清单SHA-256为 `15f3077707f83844757968c03491cec8ba5e3b696e18bb69baaf59690226face`。独立审计 `work/main_v75_resume_sync_recovery1_fourhundredth4096_independent_audit.json` 的SHA-256为 `89b9dfcc313ee56343a26441e19371decce04e621fbd0d31faed993cb7e9b0cb`，审计后的清单SHA-256为 `424bb894ffcefdc293221f2a431ff8f00126d0b8610347a9ed91d6e065ee45bf`。GP中位数1.588秒、总时间17244.366秒；快照认证9245693、连续前缀8984248。与第399批共享1618条路径、新增2478条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 9.199 主搜索第401批4096份复核索引
 
 第401批验收 `work/main_v75_resume_sync_recovery1_fourhundredfirst4096_production_verification.json` 的SHA-256为 `9f4fd345b14f1120464e3cf42de25ab787aa7d949313a4918d2e1a05cb934187`，新增595个认证、去重3501份，无替换、拒绝或冲突。验收PID1463309、墙钟84.615秒，审计PID1470097、墙钟42.431秒，输入清单SHA-256为 `424bb894ffcefdc293221f2a431ff8f00126d0b8610347a9ed91d6e065ee45bf`。独立审计 `work/main_v75_resume_sync_recovery1_fourhundredfirst4096_independent_audit.json` 的SHA-256为 `2ddbd877ecc97705f9e3d15e780cb31931f362b27dd7f5d72ac52e903e40cf57`，审计后的清单SHA-256为 `b126bcd8a412e2e8103b9964203bc2ad2ae8c51ca99abad99560a839036c1a3a`。GP中位数1.585秒、总时间16942.447秒；快照认证9246329、连续前缀8984248。与第400批共享3501条路径、新增595条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 9.200 主搜索第402批4096份复核索引
 
 第402批验收 `work/main_v75_resume_sync_recovery1_fourhundredsecond4096_production_verification.json` 的SHA-256为 `2b277e4e38b5fd5bf8b021d49022b50d79a727ec0ae3fa4802d7a693137a04fe`，新增3515个认证、去重581份，无替换、拒绝或冲突。验收PID1519573、墙钟74.288秒，审计PID1524038、墙钟106.848秒，输入清单SHA-256为 `b126bcd8a412e2e8103b9964203bc2ad2ae8c51ca99abad99560a839036c1a3a`。独立审计 `work/main_v75_resume_sync_recovery1_fourhundredsecond4096_independent_audit.json` 的SHA-256为 `be670f3b4e97eb529c37f9a003a459d5696b9f6444725887ac1ce9cd703c9280`，审计后的清单SHA-256为 `04538858c5f4e1e19acfd2a3a0079d49f63b26d990eaa80eca494f479153fb78`。GP中位数1.5315秒、总时间18939.539秒；快照认证9249895、连续前缀8984248。与第401批共享581条路径、新增3515条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
 
-
 ### 9.201 主搜索第403批4096份复核索引
 
 第403批验收 `work/main_v75_resume_sync_recovery1_fourhundredthird4096_production_verification.json` 的SHA-256为 `e940bda2cb0968d2cf9423dbf0efa15ed47c7dcf745535a62c7bb7170c7c0ee4`，新增550个认证、去重3546份，无替换、拒绝或冲突。验收PID1528991、墙钟190.900秒，审计PID1539337、墙钟76.169秒，输入清单SHA-256为 `04538858c5f4e1e19acfd2a3a0079d49f63b26d990eaa80eca494f479153fb78`。独立审计 `work/main_v75_resume_sync_recovery1_fourhundredthird4096_independent_audit.json` 的SHA-256为 `549b9bf4fb5c264f177c11fc187f44150c455b3b07cbf7528336221a3899774a`，审计后的清单SHA-256为 `11900dfc95fada088d13c4e2fcec851fa18f31b60c06018f351afaed37519fd6`。GP中位数1.526秒、总时间19179.905秒；快照认证9250477、连续前缀8984248。与第402批共享3546条路径、新增550条，全部 `inverted=0`，千万全区间仍为 `complete=false`。
-
 
 ### 9.202 主搜索第404—411批的逐项复核索引
 
@@ -21461,7 +19776,6 @@ GP中位数1.528秒、总时间18660.904秒；`timed_count=4096`、`cube_branch_
 主求解器 `src/thue_crt_joint_descent_v75_mod27_K62208_bulk.gp` 的SHA-256为 `3b48ad85649777f77e6dead0274815d63b8e8db102a8a5cdfaa6b783973988a1`，调度器SHA-256为 `0a6971ba38fd41baa4fe324e737677e754be26b8cbbfaf06da83a905a329c301`。清单链以第403批输出的 `11900dfc95fada088d13c4e2fcec851fa18f31b60c06018f351afaed37519fd6` 为输入，到第411批输出的 `7ff7050a5b2338098a3786089e19711f0153ad4843fd96040b66c5dce5ac1f8a` 为止。索引生成时的实时快照为认证9264187、连续前缀8984248、代际 `b5c2ccb964d54a2da7d1370c0222cbad`；第411批自身的审计快照为9264052，二者不能混用。千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
 8984249的候选启动记录为 `work/prefix_gap_8984249_compact_cached_start.json`，候选源码SHA-256为 `f3ae46963555daf8aa4af9879d9e88e06bc8567befd23f65d068bc2c04d2bc21`，实际执行使用该哈希目录下的不可变GP快照。无搜索加载检查的输出为 `work/prefix_gap_8984249_compact_cached_syntax_v2.txt` 和同名 `.log`；首次语法失败保留在不含 `_v2` 的同名文件中，不用于任何数学结论。候选结果 `work/prefix_gap_8984249_compact_cached.txt` 及 `.log` 位于隔离路径，在完成日志、完整认证、全部分支和全部见证独立复核前，不进入全局证据链。
-
 
 ### 9.203 8984249标量理想证明、组合审计与合并
 
@@ -21485,7 +19799,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_8984249_composite.py \
 组合证书SHA-256为 `cd0c32df38b61cbd0fea7f82ba7efa5433acda3f3752d536381420938ae7ac0d`，它不是对原GP输出的改写，而是明确引用原始文件及哈希的新证据包。标准解析器接受后，才原子复制为 `work/forward_cuberoot/thue_retries/000898/8984249_scalar_primitive_composite.txt` 并以 `CHECKPOINT_APPEND=1` 调用 `merge_candidates`。合并报告 `work/prefix_gap_8984249_scalar_composite_merge.json` 的SHA-256为 `ee40ddcde7ab43564c2905420565bce81723f8520b7b55554551bd630b15cbc1`；新增认证1个，快照认证9303605、连续前缀9104368、代际 `a818f5e76960457a8871ab7cb638a6cb`，冲突为空。
 
 早期语法错误、人工矩阵列类型错误、展开为0及指数向量错误均只保留为失败诊断，未用于上述验收。真正采用的辅助证据是干净日志的真实代表诊断和正常双分支 `PARTIAL_OK`。千万全区间在合并后仍未完成，不能由单编号 `SEARCH_OK` 或组合证书推断 `complete=true`。
-
 
 ### 9.204 三个完整标量过滤实例及既有好数回归
 
@@ -21515,7 +19828,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_scalar_primitive_full.py \
 
 第412—433批的机读索引为 `work/main_v75_recovery1_batches_412_433_index.json`，SHA-256为 `923becba5e0a13d00953a77766f3a3144a8fcf9d65a8e8bbf24916d91c16d4fe`。第420批的重复编号9192893及两份证明路径、哈希、解集一致性均保存在 `duplicate_n_details` 中，不能用4096条路径强行写成4096个不同编号。索引快照认证9335338、连续前缀9234862，千万全区间仍为 `complete=false`。
 
-
 ### 9.205 9238081的标量2证明与去重复核
 
 启动记录为 `work/prefix_gap_9238081_scalar_primitive_full_start.json`，原始完整证明为 `work/prefix_gap_9238081_scalar_primitive_full.txt`，SHA-256为 `dfed2bbd7bb8e058f1d7db81709241fc040d15d31ce0298822a612e7e15a5bcc`。求解器仍为 `src/thue_crt_joint_descent_v75_scalar_primitive_retry.gp`，SHA-256为 `18c8bbaff97b8923ca2098ca6b88690dedadacd57afb61723328af325d3b8502`。原 $`D=8`$ 分支输出 `NONPRIMITIVE_RATIONAL_REP 2 D=8`，全区间最终为 `base=119,strong=78,ne=314,after=0,inverted=0,time=44721`。
@@ -21525,7 +19837,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_scalar_primitive_full.py \
 最终去重报告 `work/prefix_gap_9238081_scalar_primitive_merge.json` 的SHA-256为 `0be01bd683d52fc75ff6da54d1831e3e5538cde91d7dbde264a9780ea5dd055c`。首次合并断言要求净新增1而失败，但独立审计已经通过；后续按收集器真实返回结构复核，得到 `candidate_files=0`、`accepted_rows=0`、`skipped_unchanged_certified=1`、`newly_certified_n=0`、`committed=false`，说明该编号已被其他完整路径收编。报告快照认证9347691、连续前缀9249072，冲突为空，不能把首次断言失败解释为数学证明失败。
 
 第434—437批索引为 `work/main_v75_recovery1_batches_434_437_index.json`，SHA-256为 `34b5f64d99e4e1ffed6d18a21d922ad8d3255e59a188d181f7a1daf9a844b12c`，含16384份证明及净新增1116个认证。第436批的零共享路径与3741份去重并存，反映其他路径已经覆盖相应编号，复现时必须分开读取路径交集、去重数与净新增认证。千万全区间仍未完成。
-
 
 ### 9.206 9265535的标量3、4、12证明及去重记录
 
@@ -21537,7 +19848,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_scalar_primitive_full.py \
 
 第446—449批索引 `work/main_v75_recovery1_batches_446_449_index.json` 的SHA-256为 `15f64abab006e5947d9a3bc87befdd38254bc300b02b187cc6a75af2f67db749`，含16384份证明及净新增662个认证，快照认证9358534、连续前缀9275242。第438—441批和442—445批索引SHA-256分别为 `ce306472f4b91e8e951b64969c6998eabb41b45e2f9e4b1e973e0a5057a2a9ba`、`94b9ab112e697bdb50245774342592e044bcd1ccd90cc61f6c7b73922eb54e4f`。三组共49152份证明，千万全区间仍为 `complete=false`。
 
-
 ### 9.207 第450—451批复核索引
 
 统一机读入口为 `work/main_v75_recovery1_batches_450_451_index.json`，SHA-256为 `81af22b3b8e7cb9343a689d492084a22bb5568c379283e1c529a906189027ba5`。两批共8192份完整证明、8192个不同编号、净新增708个认证，全部 `inverted=0`，无替换、拒绝或冲突。
@@ -21545,7 +19855,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_scalar_primitive_full.py \
 第450批验收 `work/main_v75_resume_sync_recovery1_fourhundredfiftieth4096_production_verification.json`，审计SHA-256为 `97f3d1feeec57202abc221e4558fe3e0ec62e66c5b49682babea2bc05068afad`；第451批验收 `work/main_v75_resume_sync_recovery1_fourhundredfiftyfirst4096_production_verification.json`，审计SHA-256为 `8dd9a9cd9ffd903c6408f400003363430e6aee8a67c86eb8ac5a58c157ef2edc`。每批的验收与审计PID、墙钟、输入和输出清单SHA-256、路径交集、证明与日志哈希均保存在索引对应条目中，不以汇总代替逐份复核。
 
 第450批GP中位数1.600秒、合计18111.756秒，第451批GP中位数1.5835秒、合计17722.836秒。索引实时快照认证9365139、连续前缀9283222、代际 `46943e0414554fdf82c6018581c0dd35`，非立方好数23个、26组见证，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.208 第452—453批复核索引
 
@@ -21555,7 +19864,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_scalar_primitive_full.py \
 
 第452批GP中位数1.5685秒、合计18000.258秒，第453批GP中位数1.5545秒、合计17709.344秒。索引实时快照认证9369518、连续前缀9287285、代际 `bc2c9f77755a4cefa34167f01c9a8548`，非立方好数23个、26组见证，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.209 第454—455批复核索引
 
 统一机读入口为 `work/main_v75_recovery1_batches_454_455_index.json`，SHA-256为 `fe86847c442513d0c2fd403b2b60ac23f1a282b1780f5700ac28fd163fe1d00f`。两批共8192份完整证明、8192个不同编号、净新增461个认证，全部 `inverted=0`，无替换、拒绝或冲突。
@@ -21563,7 +19871,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_scalar_primitive_full.py \
 第454批验收 `work/main_v75_resume_sync_recovery1_fourhundredfiftyfourth4096_production_verification.json`，审计SHA-256为 `ab0bc230ac46722e399a7b472bc8b85b47f937084fbbd3a31f808c5bef934a0c`；第455批验收 `work/main_v75_resume_sync_recovery1_fourhundredfiftyfifth4096_production_verification.json`，审计SHA-256为 `2b76cd68bc4f52bc26ea6e9082ec9b3ed4948f6fc2ff68c2328370926b876c14`。每批的验收与审计PID、墙钟、输入和输出清单SHA-256、路径交集、证明及日志哈希均保存在索引对应条目中。
 
 第454批GP中位数1.5155秒、合计18257.387秒，第455批GP中位数1.542秒、合计18221.178秒。索引实时快照认证9374078、连续前缀9288916、代际 `42e3015b74b94db793c1a8b842caee1b`，非立方好数23个、26组见证，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.210 9288917的标量117证明与第456—459批索引
 
@@ -21575,7 +19882,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_scalar_primitive_full.py \
 
 第456—457批索引SHA-256为 `adf5e511cd021dcd2b6206d28cf71ada42e692b2f481e6d88aa69d89a0eec5e7`，第458—459批索引SHA-256为 `9e96e1a219a38796a1078d7f1ee39e8c17591dda843d7b1f3cb69aa5dc47d651`。四批共16384份证明，净新增817个认证；后者快照认证9381398、连续前缀9298366，千万全区间仍为 `complete=false`。
 
-
 ### 9.211 9298367的标量66证明与第460—461批索引
 
 启动记录 `work/prefix_gap_9298367_scalar_primitive_full_start.json` 的SHA-256为 `cab952607bd17d4e535e47762a1d56940c7a34f961a6febfa2313d5a5cb9eefe`。原始证明 `work/prefix_gap_9298367_scalar_primitive_full.txt` 的SHA-256为 `8482c1412d30e818f98b11908e895b4722151f12a6e950117f94bceae3d79a3b`，含 `NONPRIMITIVE_RATIONAL_REP 66 D=287496` 和唯一 `SEARCH_OK`，最终 `base=198,strong=153,ne=1852,after=0,inverted=0,time=22097`。求解器SHA-256为 `18c8bbaff97b8923ca2098ca6b88690dedadacd57afb61723328af325d3b8502`。
@@ -21585,7 +19891,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_scalar_primitive_full.py \
 合并报告 `work/prefix_gap_9298367_scalar_primitive_merge.json` 的SHA-256为 `86c928f1ae50182a1eb8dc259af850676540b1aacf43604d514cf078701d6737`。其 `accepted_rows=1`、`newly_certified_n=1`、`duplicate_candidates_validated=0`、`committed=true`，正确满足 `accepted=new+duplicate`，是首次认证而非重复去重。追加段SHA-256为 `25a3a30b08d3f3c1cd620261e213b01c2a2de6268b38192957ad529627f983b3`，快照认证9387978、连续前缀9303352、代际 `914c2116fcb44ec99a354e7cc0097cf8`，冲突为空。
 
 第460—461批索引 `work/main_v75_recovery1_batches_460_461_index.json` 的SHA-256为 `28c26cc5e6dfb211b693f3fd92adbc9658e423e81a834100342b3069b6311a1f`，含8192份证明及净新增341个认证，全部 `inverted=0`，无替换、拒绝或冲突。第460批审计SHA-256为 `2c24cdc8cfc778a7fde38c6e213b8197d022235107ae2313d52141f2b3e8f991`，第461批审计SHA-256为 `048e6f2d8279ca02c343fcda54b3878577c893d959f71e82d3e5ef2968fbbc24`。千万全区间仍未完成。
-
 
 ### 9.212 第466—469批的逐项复核索引
 
@@ -21601,7 +19906,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_scalar_primitive_full.py \
 复现索引时，逐批读取 `work/main_v75_resume_sync_recovery1_<ordinal>4096_production_verification.json`、对应的 `_independent_audit.json`、`_auto_acceptance.log` 和 `_auto_independent_audit.log`。检查两个日志的返回码均为0，从日志读取实际PID和墙钟，并核对审计中的任务名、验收文件哈希与墙钟完全一致。以 `proof_checks` 中的 $`(n,\mathrm{proof\ path})`$ 为计数对象，分别检查4096条不同路径、4096个不同编号及相邻批次交集；不能只用路径数代替编号数。输入清单哈希来自上一批审计日志，输出清单哈希来自本批审计日志，不凭文件名或数组下标猜测。
 
 清单链从第465批输出的 `877ec1ad066d89640951ed0f18f9ff19b1e54d457a66759645cc197beae4b006` 接续到第469批输出的 `c2e5612ed23feeeeed30a84cbc22a6c75548cb62920a23de7a89a9a7862f5161`。逐批验收PID为3936056、3944907、3980112、3993700，墙钟分别为77.154、68.019、89.172、79.626秒；审计PID为3941644、3949551、3986284、4000205，墙钟分别为46.182、44.530、131.809、55.283秒。四批审计快照认证依次为9392017、9392398、9394391、9394935，连续前缀均为9303498。索引实时快照认证9399780、代际 `92cb7822bea945e8a5714d817aef587c`，还包括其他搜索覆盖，千万全区间仍为 `complete=false`。
-
 
 ### 9.213 9303499的标量5、45证明、审计与合并
 
@@ -21644,7 +19948,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_scalar_primitive_full.py \
 
 审计后原子复制为 `work/forward_cuberoot/thue_retries/000930/9303499_scalar_primitive_full.txt` 及同名日志，再使用 `CHECKPOINT_APPEND=1` 调用 `merge_candidates`，并要求 `accepted_rows=newly_certified_n+duplicate_candidates_validated`。本次 `candidate_files=1`、`accepted_rows=1`、`newly_certified_n=1`、`duplicate_candidates_validated=0`、`committed=true`，不是重复认证。合并报告SHA-256为 `083b69249459a6fb3ad3bb887f6784609464aa3abbc22989dd85051138b17953`，追加段SHA-256为 `056d076ff91d1e579a685430ba91b9a38f9f27e3990da65109e4c0b2d9463efb`，链SHA-256为 `10753b2d7cbc46415f2d1c66b37227234369218623af117e8dd5eec961497f72`。快照认证9401496、连续前缀9317182、代际 `16e148ea273d4d6089b039fe502821e7`，无冲突，但 `whole_range_classification=false`。
 
-
 ### 9.214 第470—477批的逐项复核索引
 
 统一机读入口为 `work/main_v75_recovery1_batches_470_477_index.json`，SHA-256为 `9c29d1d73a0fb0973a5eca53449faeee3a7ea4d3a8f43f9d34c6e368905b9135`。八批共32768份完整证明，每批都是4096条不同路径和4096个不同编号，净新增认证合计1494个，全部 `inverted=0`，无替换、拒绝或冲突。英文后缀依次为 `fourhundredseventieth`、`fourhundredseventyfirst`、`fourhundredseventysecond`、`fourhundredseventythird`、`fourhundredseventyfourth`、`fourhundredseventyfifth`、`fourhundredseventysixth`、`fourhundredseventyseventh`。
@@ -21664,7 +19967,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_scalar_primitive_full.py \
 
 清单链从第469批输出的 `c2e5612ed23feeeeed30a84cbc22a6c75548cb62920a23de7a89a9a7862f5161` 接续到第477批输出的 `7e86fd528342c78b60d265ef3de04ec26517d0ec2859c54ddc3cba0a758a63e0`。索引实时快照认证9411060、连续前缀9326688、代际 `364085e72e734bb7b6bd7ff7961429ed`，非立方好数23个、26组见证，冲突为空。实时快照包含其他搜索覆盖，不与八批净新增1494强行对应，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.215 第478—483批的逐项复核索引
 
 统一机读入口为 `work/main_v75_recovery1_batches_478_483_index.json`，SHA-256为 `9a54aa43359387ddcb917db96424c15c35ebcee973a9c1c0a4d0973c44847885`。六批共24576份完整证明，每批均为4096条不同路径及4096个不同编号，净新增认证合计1695个，全部 `inverted=0`，无替换、拒绝或冲突。英文后缀依次为 `fourhundredseventyeighth`、`fourhundredseventyninth`、`fourhundredeightieth`、`fourhundredeightyfirst`、`fourhundredeightysecond`、`fourhundredeightythird`。
@@ -21681,7 +19983,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_scalar_primitive_full.py \
 逐批读取对应的验收、审计、验收日志和审计日志，按第9.212节的方法复核4096份证明、4096个不同编号、任务PID、墙钟、验收哈希、GP计时和相邻批次路径交集。每批的实际PID、验收和审计墙钟、输入和输出清单SHA-256及快照都直接保留在索引，不用手工数组下标推断清单链。`duplicate_n_details` 为空表示本组没有同编号多路径；这与不同批次间的路径重复、全局去重及净新增是不同口径。
 
 清单链从第477批输出的 `7e86fd528342c78b60d265ef3de04ec26517d0ec2859c54ddc3cba0a758a63e0` 接续到第483批输出的 `4c08fc7df5e150f77240f54fad63d688813003371085146fd9c09d46702802b3`。索引实时快照认证9417467、连续前缀9334950、代际 `612eba816bcd41bcba480a99d95357e0`，非立方好数23个、26组见证，冲突为空。第479批净新增3、去重4093不代表未经验证；千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.216 无标量实例的通用完整审计与9336029合并
 
@@ -21707,7 +20008,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_primitive_candidate_full.py 
 
 审计后原子复制为 `work/forward_cuberoot/thue_retries/000933/9336029_scalar_primitive_full.txt` 及同名日志，按 `accepted_rows=newly_certified_n+duplicate_candidates_validated` 合并。合并报告 `work/prefix_gap_9336029_primitive_candidate_merge.json` 的SHA-256为 `872cac1540fba86643242c28ca6b3562cf6c9abac296073172e5ddd090b9f183`，记录 `candidate_files=1`、`accepted_rows=1`、`duplicate_candidates_validated=1`、`newly_certified_n=0`、`committed=false`、`new_source_files=1`。这是新路径独立证明已验证、全局认证不增加的情形。快照认证9426224、连续前缀9340056、代际 `2cea11a92d0543138dbbd0790594225c`，无冲突，千万全区间仍未完成。
 
-
 ### 9.217 第484—489批的逐项复核索引
 
 六批共24576份完整证明，每批均有4096条不同路径和4096个不同编号，净新增认证合计2128个，全部 `inverted=0`，无替换、拒绝或冲突。第484—487批索引SHA-256为 `586c962d5201c8ed9623cb426aa4400f7500f62ca3ca8cd9d60888ffcf5f198d`，第488—489批索引SHA-256为 `141b06c4683240a075766070aaf8da13627cd8ddfef05fb62acb20672168b56d`。英文后缀依次为 `fourhundredeightyfourth`、`fourhundredeightyfifth`、`fourhundredeightysixth`、`fourhundredeightyseventh`、`fourhundredeightyeighth`、`fourhundredeightyninth`。
@@ -21722,7 +20022,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_primitive_candidate_full.py 
 | 489 | `09cc9f13a424e67354135ca6b7e5c6deafd0cb670e51a6443fbf0c7104e7a2d7` | `61f37797d198e92cdd66bcd54472ad293d450095d2c539aa6f7e43397e05e81f` |
 
 逐批验收与审计文件、日志、实际PID、墙钟、输入和输出清单SHA-256、路径交集及快照均列在两份索引中，复核方法同第9.212节。清单链从第483批输出的 `4c08fc7df5e150f77240f54fad63d688813003371085146fd9c09d46702802b3` 接续到第489批输出的 `5b782362cc01dacf9bfcbabe9f216976f6b9d30003e2a9b75d88187431575eb3`。前四批索引快照认证9425022、连续前缀9339678；后两批索引快照认证9427457、连续前缀9340056。两者生成时刻不同，不能与9336029的合并快照混用，千万全区间仍为 `complete=false`。
-
 
 ### 9.218 9349519的标量2证明、通用审计与合并
 
@@ -21746,7 +20045,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_primitive_candidate_full.py 
 
 审计后原子复制为 `work/forward_cuberoot/thue_retries/000934/9349519_scalar_primitive_full.txt` 及同名日志，再按 `accepted_rows=newly_certified_n+duplicate_candidates_validated` 合并。报告 `work/prefix_gap_9349519_primitive_candidate_merge.json` 的SHA-256为 `9b91fd6de049dfd01e0369fdd5fc315e21283fd46d30c1cb455bbc64c3d7835e`，记录 `candidate_files=1`、`accepted_rows=1`、`duplicate_candidates_validated=1`、`newly_certified_n=0`、`committed=false`、`new_source_files=1`。其快照认证9437325、连续前缀9351118、代际 `08c22443b4704cd6b0ed1885f89e22d7`，无冲突，千万全区间仍未完成。
 
-
 ### 9.219 第490—495批的逐项复核索引
 
 六批共24576份完整证明，每批均有4096条不同路径和4096个不同编号，净新增认证合计1531个，全部 `inverted=0`，无替换、拒绝或冲突。三组索引为 `work/main_v75_recovery1_batches_490_491_index.json`、`work/main_v75_recovery1_batches_492_493_index.json`、`work/main_v75_recovery1_batches_494_495_index.json`，SHA-256分别为 `b5892b3a54c4801bb5aa42ef29b828e80bd1a1855196ccc2a92afdc223a8b4ff`、`d942242190e67248bacdf08df55ee51f913a636ec7adae990dbfb5dfdfd9eaca`、`8f06b5ab219479e5986f164ce7d5cc2191ee2ed91dc00bd00f2ef4373ed83e56`。
@@ -21763,7 +20061,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_primitive_candidate_full.py 
 英文后缀依次为 `fourhundredninetieth`、`fourhundredninetyfirst`、`fourhundredninetysecond`、`fourhundredninetythird`、`fourhundredninetyfourth`、`fourhundredninetyfifth`。逐批文件、日志、PID、墙钟、输入和输出清单SHA-256、路径交集及快照均按第9.212节的方法读取并核对。清单链从第489批输出的 `5b782362cc01dacf9bfcbabe9f216976f6b9d30003e2a9b75d88187431575eb3` 接续到第495批输出的 `0f0809c3ad90a494642560af8cd88b75ff5e6f79865dcfcfaef5cfb8bfb97e6d`。
 
 三组索引的实时快照分别为认证9433888、前缀9349518，认证9435748、前缀9350530，认证9438640、前缀9351886；最后一组代际为 `10c34366d91842a1a91366f8176ed163`。这些快照生成时刻不同，并包含其他搜索覆盖，不能与9349519的合并快照混用。千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.220 9359767无标量完整证明、审计与合并
 
@@ -21787,7 +20084,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_primitive_candidate_full.py 
 
 审计后原子复制为 `work/forward_cuberoot/thue_retries/000935/9359767_scalar_primitive_full.txt` 及同名日志，按 `accepted_rows=newly_certified_n+duplicate_candidates_validated` 合并。报告 `work/prefix_gap_9359767_primitive_candidate_merge.json` 的SHA-256为 `e6535b07610f0d47733910fdefea5226b005b6da951aab3ed767ba8f24ca2bf3`，记录 `candidate_files=1`、`accepted_rows=1`、`duplicate_candidates_validated=1`、`newly_certified_n=0`、`committed=false`、`new_source_files=1`。其快照认证9447035、连续前缀9362734、代际 `d0353618693346928f16d620b6783689`，无冲突，千万全区间仍未完成。
 
-
 ### 9.221 第496—499批的逐项复核索引
 
 统一机读入口为 `work/main_v75_recovery1_batches_496_499_index.json`，SHA-256为 `cabad5827c8444156f9cd9d432ba6a089580dca6be8484e21b1cc727dd5a638e`。四批共16384份完整证明，每批均有4096条不同路径和4096个不同编号，净新增认证合计1428个，全部 `inverted=0`，无替换、拒绝或冲突。英文后缀依次为 `fourhundredninetysixth`、`fourhundredninetyseventh`、`fourhundredninetyeighth`、`fourhundredninetyninth`。
@@ -21800,7 +20096,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_primitive_candidate_full.py 
 | 499 | `5f6e8317b032e0c9f8610e8bff799a5dc6501a2d7322634e4d16a1501c8ab3e8` | `ca26594e83f8d48b2c813ca1af72d2ebcea379febb2df0810b8d44f86dddc173` |
 
 逐批读取验收、审计及对应日志，按第9.212节的方法核对PID、墙钟、验收哈希、完整证明、不同编号、GP计时和相邻批次路径交集。清单链从第495批输出的 `0f0809c3ad90a494642560af8cd88b75ff5e6f79865dcfcfaef5cfb8bfb97e6d` 接续到第499批输出的 `14e75d9964b1011c71c1a7c58b68d938b487a3f461dfd69e1650ca1d86083f16`。索引实时快照认证9449086、连续前缀9364064、代际 `1656a5f08dc94483810c6c55f3f96a45`，包括其他搜索的覆盖；千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.222 第500—503批的逐项复核索引
 
@@ -21817,7 +20112,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_primitive_candidate_full.py 
 
 索引实时快照认证9454049、连续前缀9371625、代际 `2eb793984699424fb80a2462239a3e98`，非立方好数23个、26组见证，冲突为空。快照还包括其他搜索覆盖，不能与四批净新增1000强行对应；千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.223 第504—505批、主队列重叠审计与中段退休
 
 第504—505批统一索引为 `work/main_v75_recovery1_batches_504_505_index.json`，SHA-256为 `a2aee3c9effd8904e317eb96bc2480d78637a688fcde16f5d87f19ff120882ff`。两批均为4096份完整证明、4096个不同编号、净新增0、去重4096，全部 `inverted=0`，无替换、拒绝或冲突。验收SHA-256分别为 `627ebd0810225665ea126355c6b9a72bf2a9d9144293efcf176c9ad5b6f426ac`、`49bfab19d07074ad9d069b2b42fd11d6a0204b04bfb5de43bc9a92c1224f890d`；审计SHA-256分别为 `96c9115a904c80946c3312f102f9b957fb716f4dd8017404417ebcfa86825082`、`9fe0a891e486516e52a0f46f0a0def8b9756166228fc2fbade7a20c2517652bd`。验收墙钟为57.080、102.419秒，审计墙钟为69.723、36.288秒；GP合计为17867.986、18932.664秒。索引实时快照认证9458212、连续前缀9391422，千万全区间仍未完成。
@@ -21827,7 +20121,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_primitive_candidate_full.py 
 中段退休的启动记录为 `work/mid_global_closure_retirement_start.json`，SHA-256为 `b4b41fe4b7f4dad907d0bea1f20913b3c855dbaf785b38fd5013866e31b00873`。在任何信号之前，按全局区间交集计算 $`[8000000,8999999]`$ 恰好有1000000个已认证编号，对应证据代际 `e0a95be6b2bb48a69b276bd54a814a2e`、证据SHA-256 `92b0718109763be6b18302ec809836b844b2d47afa515ca0e2f26d1322b0cfa8`。满足此前提后，才暂停中段PID323043的新任务派发，记录其标准输出指向 `work/forward_cuberoot_mid/` 的GP及启动时间，停止调度并等待旧进程退出。主调度不发送信号，原始输出不删除，未完成的输出不当作证明。
 
 第一次退休包装的原始错误日志保存在 `work/mid_global_closure_retirement_first_wrapper.log`，SHA-256为 `ad74ede4b6edbb68f8eef6506e9bbb2ecff25065f96d3b5f709f5e775446e831`。它在调度已停止后调用 `ps` 并遇到返回码1，因而未写完最终报告。恢复步骤允许 `ps` 对不存在进程返回空输出，重新确认中段区间仍全部认证，并检查当前没有任何中段GP；此次没有额外GP需要发送信号。最终 `work/mid_global_closure_retirement.json` 的SHA-256为 `33812a74f7e7581b461f607c1ffb4fe2a6ff0944715ecfc17e7f46e0f80d8869`，明确记录 `scheduler_exited=true`、`all_current_mid_gp_exited=true`、首次报告58个GP及 `additional_gp_signaled_during_recovery=[]`。其快照认证9464725、连续前缀9398030、代际 `9ba22443c6af45c2848363c881717a15`，非立方好数23个、26组见证，无冲突。该报告是资源管理记录，不是新的数学判定或全区间证书。
-
 
 ### 9.224 边界10000000的小域探针、专用审计与合并
 
@@ -21865,7 +20158,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_primitive_candidate_fast_fie
 
 审计后创建 `001000` 分片并原子复制为 `work/forward_cuberoot/thue_retries/001000/10000000_primitive_candidate_fast_field.txt` 及同名日志，再按 `accepted_rows=newly_certified_n+duplicate_candidates_validated` 合并。报告 `work/boundary_10000000_fast_field_merge.json` 的SHA-256为 `39d2e6dd0539b3dcca96183a4603400cbe56b74236f53e81473f2fe589a90cbb`，记录 `accepted_rows=1`、`newly_certified_n=1`、`duplicate_candidates_validated=0`、`committed=true`。追加段SHA-256为 `71eff142e56aa7088594d1c717b72e3f22b0792a9d38023cfa080b286480d5c3`，链SHA-256为 `ddfd8861ba7b5611212749f224563ca380d737fd73ed0d8e51e2b3f2b6d9c4ef`。快照认证9479344、连续前缀9411078、代际 `c1d8b80487474ffea053b6fa75c0903e`，无冲突，千万全区间仍未完成。
 
-
 ### 9.225 第506—513批的逐项复核索引
 
 八批共32768份完整证明，每批均有4096条不同路径和4096个不同编号，净新增认证合计1380个，全部 `inverted=0`，无替换、拒绝或冲突。第506—509批索引SHA-256为 `2306ff73d69af3bdf4bda1f9aa31e15ad1a5ff22099f5b7309bb6dae1118bb0a`，第510—513批索引SHA-256为 `48c364cb23ad7513d40cfdacdd857a5b317754332270ae0f13c4281fc87c7737`。英文后缀依次为 `fivehundredsixth`、`fivehundredseventh`、`fivehundredeighth`、`fivehundredninth`、`fivehundredtenth`、`fivehundredeleventh`、`fivehundredtwelfth`、`fivehundredthirteenth`。
@@ -21882,7 +20174,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_primitive_candidate_fast_fie
 | 513 | `190f8b5866d429836564d90031932ebc485619988f7560c7936c24d4bfc4be83` | `83eef52ff3ed97dd58254daa352dc086d026c3ce02555d4a932078d3129f6fac` |
 
 逐批文件、日志、实际PID、墙钟、输入和输出清单SHA-256、路径交集及快照均按第9.212节的方法核对。清单链从第505批输出的 `0f282fe17865f08a393268f37ee8f81b93e8fccdc01cca96e29c3dfc03161c82` 接续到第513批输出的 `bb25574a13afe6c33ae36ca86a89236d0dbbf4e08f1b006375088ff22e2d4874`。前四批索引快照认证9475289、连续前缀9403002；后四批索引快照认证9481050、连续前缀9415148。这些快照生成时刻不同且包括其他搜索覆盖，不能与10000000的合并快照混用，千万全区间仍为 `complete=false`。
-
 
 ### 9.226 GPU候选的隔离验证、失败记录与统一审计
 
@@ -21903,7 +20194,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_gpu_v75_candidate.py \
 
 审计脚本SHA-256为 `fb44580267d5191e410b67bbe5ee8322a45f03db37c6d1c757144b18c0925bc8`，报告SHA-256为 `a674295fd6ed210ae7b20ee962badc7a4610f63825eb1cb2c12e77542cba7e92`。它核对 `possiblem`、21个模数、候选函数归一化、父文件不可变性、逐编号结束标记、栈限制快照、困难批次、旧GPU解集、小批次和全部好数回归。报告仅允许 `ready_for_isolated_production_pilot=true`，明确 `production_replacement_authorized=false`、`whole_range_classification=false`。实际生产试验另行启动，旧路径不停，合并前逐份复核。
 
-
 ### 9.227 第514—533批的二十批汇总索引
 
 二十批共81920份完整证明，每批均有4096个不同编号，净新增认证合计4884个，全部 `inverted=0`，无替换、拒绝或冲突。统一汇总入口为 `work/main_v75_recovery1_batches_514_533_summary.json`，SHA-256为 `e7f704ce9ddbf1d89898a4e9edb0d057e2f3676b390fa03796ac8528cee8c359`。
@@ -21918,7 +20208,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_gpu_v75_candidate.py \
 
 汇总保存每批验收与审计文件及SHA-256、PID、墙钟、GP计时、清单链、路径交集和快照。GP内部计时合计383415.507秒，验收墙钟合计2916.833秒，审计墙钟合计1262.310秒；均不等于串行墙钟。实时快照认证9523024、连续前缀9420838、代际 `0bd67434f8ac42208d800be564cab6c6`，非立方好数23个、26组见证，冲突为空。汇总只是索引，不是新的数学证明，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.228 GPU生产白名单修复、独立标签与持续工作
 
 隔离生产输出目录 `work/forward_cuberoot_gpu_v75_pilot` 不在全局 `source_roots` 白名单中，因此首次 `merge_candidates` 拒绝路径。原始错误保存在 `work/gpu_v75_production_pilot_first_merge_error.log`，SHA-256为 `78e1dcb658a831a1b32f392d1981fc6c214953303b2cd45e0dca38b2e4040cb9`。16份证明均先经 `single_success`、日志和解集复核，再原子复制为 `work/forward_cuberoot_gpu/thue_retries/<shard>/<n>_fullgpubatchv75.txt` 及同名日志，源文件不改写。最终验收 `work/gpu_v75_production_pilot_verification.json` 的SHA-256为 `b8b971534a78407b013426d3ff103b806f14081ea1788e2d8032e9100d0a138f`，合并为 `candidate_files=16`、`accepted_rows=16`、`duplicate_candidates_validated=16`、`newly_certified_n=0`、`committed=false`、`new_source_files=16`。
@@ -21928,7 +20217,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_gpu_v75_candidate.py \
 首个带标签生产批次使用 `--start 9516600 --end 9999999 --device 0 --batch-size 8 --batch-timeout 1200 --solver thue_gpu_batch_big_rank_cuberoot_v75_bulk_tables.gp --certificate-tag fullgpubatchv75 --audit --numsplit 32 --split-limit 10000 --max-batches 1 --out work/forward_cuberoot_gpu`。实际完成9516608—9516615，包装墙钟242.268秒。验收 `work/gpu_v75_tagged_production_verification.json` 的SHA-256为 `fe1c58f30ba611bfcb3b841052e9b343505bde80d3fa341d03d8d7a1e3d405bd`，记录 `candidate_files=0`、`accepted_rows=0`、`skipped_unchanged_certified=8`，因为持续收集器已经先收编。
 
 持续工作使用同一命令但删除 `--max-batches 1`，输出仍为 `work/forward_cuberoot_gpu`，日志为 `work/forward_cuberoot_gpu_v75_tagged_worker.log`，PID记录为 `work/forward_cuberoot_gpu_v75_tagged_worker_pid.txt`。启动报告 `work/gpu_v75_persistent_worker_start.json` 的SHA-256为 `1259f7a6fb1533dd2b8042e039500a8676ce21b64762d884feca36640f4309ca`，记录实际PID2281904、工作器哈希、独立标签、默认行为不变及 `whole_range_classification=false`。持续收集器直接处理标准GPU树中的新证明，不能把启动或去重计数当作全区间完成。
-
 
 ### 9.229 第514—541批的二十八批汇总索引
 
@@ -21946,7 +20234,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_gpu_v75_candidate.py \
 
 汇总保存逐批验收与审计文件及SHA-256、PID、墙钟、GP计时、清单链、路径交集和快照。GP内部计时合计536317.505秒，验收墙钟合计3831.264秒，审计墙钟合计1663.991秒；均不等于串行墙钟。实时快照认证9537155、连续前缀9420838、代际 `11bf63f2e6034f5599a4c0348353849d`，非立方好数23个、26组见证，冲突为空。汇总只是索引，不是新的数学证明，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.230 持续GPU工作的56份验收与全局来源审计
 
 持续工作器的日志为 `work/forward_cuberoot_gpu_v75_tagged_worker.log`，启动记录为 `work/gpu_v75_persistent_worker_start.json`，SHA-256为 `1259f7a6fb1533dd2b8042e039500a8676ce21b64762d884feca36640f4309ca`。工作器SHA-256为 `6da84de61e763f02f8b9c9a88313613f605e764cd76b9127635335852dc922ae`，标签为 `fullgpubatchv75`，旧路径继续运行。
@@ -21956,7 +20243,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_gpu_v75_candidate.py \
 手工 `merge_candidates` 返回 `candidate_files=0`、`accepted_rows=0`、`skipped_unchanged_certified=56`，表示持续收集器已先收编，而不是没有验证。为确认实际来源，对56个编号调用 `lookup_many(global_evidence, ns)`，逐项核对当前采用路径和文件哈希。`work/gpu_v75_first56_source_audit.json` 的SHA-256为 `0bde84eba22206857f2e68711aa0052dc23ffd81192a70641aa3b96ed2c9168d`，其 `source_kind_counts` 明确为 `fullgpubatchv75: 56`，没有混入 `fullgpubatch` 或其他来源。
 
 这证明新GPU路径确实提供并被采用了56份证明。报告快照认证9545968、连续前缀9420838、非立方好数23个、26组见证，冲突为空。手工合并的净新增0不能被误读为没有贡献，也不能被夸大成固定加速比；千万全区间仍为 `complete=false`。
-
 
 ### 9.231 第514—545批的三十二批汇总索引
 
@@ -21974,7 +20260,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_gpu_v75_candidate.py \
 - `work/main_v75_recovery1_batches_542_545_index.json`：`52a56de42d34cb62aeef195b8dd6d7058b00667dbfa5e72970ba0a01a965d5e4`。
 
 汇总保存逐批验收与审计文件及SHA-256、PID、墙钟、GP计时、清单链、路径交集和快照。GP内部计时合计615130.192秒，验收墙钟合计4222.636秒，审计墙钟合计1864.230秒；均不等于串行墙钟。实时快照认证9543731、连续前缀9420838、代际 `e2290f3dcba047a2a4810d341c82b41a`，非立方好数23个、26组见证，冲突为空。汇总只是索引，不是新的数学证明，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.232 9420839的标量21证明、通用审计与首次合并
 
@@ -21998,7 +20283,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_primitive_candidate_full.py 
 
 审计后原子复制为 `work/forward_cuberoot/thue_retries/000942/9420839_scalar_primitive_full.txt` 及同名日志，按 `accepted_rows=newly_certified_n+duplicate_candidates_validated` 合并。报告 `work/prefix_gap_9420839_primitive_candidate_merge.json` 的SHA-256为 `bd4e1c3909c7a47983b53b7ba444852307b1b622e02bb9f3a3e8f97a7ac68b21`，记录 `accepted_rows=1`、`newly_certified_n=1`、`duplicate_candidates_validated=0`、`committed=true`。追加段SHA-256为 `da4e08424f130256a5a987fbd5663d36c8bad45266d4440945596421a9c52983`，链SHA-256为 `eb81713f13eb4ba96b051c48080d662762693368a0b03ae19ed174d49c538ae3`。快照认证9557523、连续前缀9489094、代际 `a3a8f2e758be4bb590f0554be3ce84c2`，无冲突，千万全区间仍未完成。
 
-
 ### 9.233 第514—553批的四十批汇总索引
 
 四十批共163840份完整证明，每批均有4096个不同编号，净新增认证合计10810个，全部 `inverted=0`，无替换、拒绝或冲突。汇总入口为 `work/main_v75_recovery1_batches_514_553_summary.json`，SHA-256为 `03377ccdf1a6e368a7afe0608cb50ddb401b90a505f6864a68e8b739ca6a5c58`。
@@ -22017,7 +20301,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_primitive_candidate_full.py 
 - `work/main_v75_recovery1_batches_550_553_index.json`：`2f76fd3b2bc9a17c638db8f4b62fb3910a5d6f25a426c5a31464360f557e410c`。
 
 汇总保存逐批验收与审计文件及SHA-256、PID、墙钟、GP计时、清单链、路径交集和快照。GP内部计时合计766798.162秒，验收墙钟合计5451.176秒，审计墙钟合计2400.358秒；均不等于串行墙钟。实时快照认证9558704、连续前缀9489094、代际 `c6bba0f32cc843dc9c93c555e517543d`，非立方好数23个、26组见证，冲突为空。汇总只是索引，不是新的数学证明，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.234 9490499的标量15证明、通用审计与独立重复合并
 
@@ -22043,7 +20326,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_primitive_candidate_full.py 
 
 报告中的检查点验证快照为认证9570561、连续前缀9518848、代际 `864212e5fbde4816b1a075b8b7e776f6`，链SHA-256为 `021fd2384116d0da3dc3f0c4d640f3c221edce0034aa0ae221424dd022d94062`；随后读取的全局快照为认证9570909、连续前缀9519010、代际 `33aba7112bf04a548f16faf45181a9b8`。两者时间不同，后者还包含并行收集，均无冲突，千万全区间仍未完成。
 
-
 ### 9.235 第514—565批的五十二批汇总索引
 
 第562—565批的英文后缀依次为 `fivehundredsixtysecond`、`fivehundredsixtythird`、`fivehundredsixtyfourth`、`fivehundredsixtyfifth`。四批净新增认证为213、459、342、512，不同编号为4095、4095、4095、4096；合计16384份证明、16381个按批内去重的编号和1526个净新增认证。前3批均含9516075的 `fulldescent` 与 `fulldescent16` 两条路径，其证明SHA-256分别为 `54e9ffb9ac03fb17d72a8ccb5b10aa3d60dfbeef0b897c20d30de61f20d9f37b` 和 `ba672c90d35fca3d20f213b9c3c4add779c3f1de6fb337adff222595904e4d98`，两条均判坏且解集为空。
@@ -22066,7 +20348,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/audit_primitive_candidate_full.py 
 第一个汇总继续引用此前十一个四批索引，因而完整覆盖514至565批，而不是只覆盖514至517批。汇总的 `complete_proof_count=212992`、`distinct_n_sum=212987`、`new_certification_sum=12767`，每批验收及审计哈希均重新核对。重复编号9516075出现在第559、561、562、563、564批，不能用“每批必有4096个不同编号”的断言强行覆盖数据。
 
 GP内部计时合计992077.343秒，验收墙钟合计6643.678秒，独立审计墙钟合计3149.051秒；均不等于串行完成时间。汇总实时快照认证9574093、连续前缀9520894、代际 `2b1c17801bfe49b4bcd36235963baf53`，非立方好数23个、26组见证，冲突为空。汇总只组织已有独立证明，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.236 第566—569批、包装日志兼容与五十六批汇总
 
@@ -22091,7 +20372,6 @@ GP内部计时合计992077.343秒，验收墙钟合计6643.678秒，独立审计
 
 汇总共229376份证明、229369个按批内去重的编号、14719个净新增认证，三个立方分支均独立复核。GP合计1072498.777秒，验收墙钟合计7363.006秒，审计墙钟合计3587.249秒；均不等于串行完成时间。实时快照认证9584745、连续前缀9533104、代际 `9e809e3e7f4544138538a2a4842770c7`，无冲突，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.237 第570—573批的逐项复核与六十批汇总
 
 第570—573批的英文后缀依次为 `fivehundredseventieth`、`fivehundredseventyfirst`、`fivehundredseventysecond`、`fivehundredseventythird`。每批均为4096份证明、4096个不同编号，无批内重复编号、无新增立方分支，净新增依次为0、525、0、363。第570和572批虽然净新增0，但 `complete_results_checked=4096`、`timed_proof_count=4096`，每条证明的动作、解集、日志哈希、非反转计数和追加链均按第9.212节的方法复核。
@@ -22110,7 +20390,6 @@ GP内部计时合计992077.343秒，验收墙钟合计6643.678秒，独立审计
 四批索引 `work/main_v75_recovery1_batches_570_573_index.json` 的SHA-256为 `5535ba6f0528f0a82b79f05d1694054fa2bf715a9e5033db0ce71097c5a7683d`。第514—573批汇总 `work/main_v75_recovery1_batches_514_573_summary.json` 的SHA-256为 `b4d9414dde1c5fac56376e83dadbbadf75d658a60d2db1fbdede4450fa53119e`，直接来源为第514—569批汇总 `211659298839ede9ab9d218a293bd96b3dff534e9671b3cf0140fa455f3afd31` 和上述四批索引。逐批编号连续为514至573，所有验收及审计SHA-256均重新核对。
 
 六十批共245760份证明、245753个按批内去重的编号、15607个净新增认证。GP内部计时合计1149856.226秒，验收墙钟合计7992.601秒，审计墙钟合计3936.582秒；均不等于串行完成时间。实时快照认证9592501、连续前缀9540772、代际 `b6dd244a26b2492c8085b169b4b62900`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.238 第574—577批的逐项复核与六十四批汇总
 
@@ -22131,7 +20410,6 @@ GP内部计时合计992077.343秒，验收墙钟合计6643.678秒，独立审计
 
 GP内部计时合计1226266.664秒，验收墙钟合计8484.278秒，审计墙钟合计4195.430秒；均不等于串行完成时间。实时快照认证9597869、连续前缀9545240、代际 `dc01122ccae74c19831903e40fbb82fb`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.239 第578—581批的逐项复核与六十八批汇总
 
 第578—581批的英文后缀依次为 `fivehundredseventyeighth`、`fivehundredseventyninth`、`fivehundredeightieth`、`fivehundredeightyfirst`。每批均有4096份证明和4096个不同编号，净新增依次为16、343、108、311，无新增立方分支。
@@ -22150,7 +20428,6 @@ GP内部计时合计1226266.664秒，验收墙钟合计8484.278秒，审计墙�
 第514—581批汇总 `work/main_v75_recovery1_batches_514_581_summary.json` 的SHA-256为 `3e19bb34d29b4c1abb6e1c816f740c7c0ae25cecb09f0855ee7e31afb0019419`，直接来源为第514—577批汇总 `6ed9d11f5c206c3180b941ff21f90250eaac1f8165339cf91b3ec6c5d45ee5b6` 和上述四批索引。六十八批共278528份证明、278521个按批内去重的编号、16988个净新增认证；所有逐批验收及审计哈希均重新核对。
 
 GP内部计时合计1302116.664秒，验收墙钟合计9111.869秒，审计墙钟合计4355.622秒；均不等于串行完成时间。实时快照认证9603908、连续前缀9548838、代际 `642430c4357148cd8d5d47e39e20c363`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.240 第582—585批的逐项复核与七十二批汇总
 
@@ -22171,7 +20448,6 @@ GP内部计时合计1302116.664秒，验收墙钟合计9111.869秒，审计墙�
 
 GP内部计时合计1378171.688秒，验收墙钟合计10097.622秒，审计墙钟合计4536.593秒；均不等于串行完成时间。实时快照认证9612498、连续前缀9558862、代际 `c60211de3b2c4fae85ebb421f145f380`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.241 主队列重叠复测的可复核方法
 
 复测使用 `work/main_v75_resume_sync_recovery1_certified_n.txt`，SHA-256必须为 `da504ab0e78725017451b106fdf71cf77966933e4b09e09e9159921469106c0c`，并检查 `scripts/run_search.py` 的SHA-256仍为 `0a6971ba38fd41baa4fe324e737677e754be26b8cbbfaf06da83a905a329c301`、调度PID3996066仍存活。状态取自原子写入的 `work/forward_cuberoot/status.json`，而不是把最后一个控制台状态误当作不可变数据。
@@ -22181,7 +20457,6 @@ GP内部计时合计1378171.688秒，验收墙钟合计10097.622秒，审计墙�
 对全部392612个待办编号调用 `lookup_many(global_evidence,pending)`，核对返回键集合恰好等于待办集合。非空证明6320项、空项386292项，比例为 $`6320/392612\approx0.01609731745`。报告 `work/main_v75_pending_overlap_audit_after585.json` 的SHA-256为 `641a97a2d86e599a0df8210bc85c1aebf2e0f63b0f982863b4447d4fe36650fd`，保存状态文件哈希、证据文件哈希、初始清单哈希、计数和决策。
 
 本次证据快照认证9613378、连续前缀9559102、代际 `c9de74bae9664c4d9522e0f7a6a28d5b`。记录动作是 `CONTINUE_CURRENT_MAIN_SCHEDULER_NO_SIGNAL`，没有停止或重启主调度，也没有以未决编号、超时或性能重叠推断任何坏数结论。
-
 
 ### 9.242 第586—593批与索引工具的真实数据验收
 
@@ -22216,7 +20491,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/index_main_v75_batches.py \
 
 第514—593批共80批、327680份证明、327673个按批内去重的编号、18520个净新增认证。GP内部计时合计1525493.880秒，验收墙钟合计11005.559秒，审计墙钟合计5009.768秒；均不等于串行完成时间。实时快照认证9622099、连续前缀9570250、代际 `5e0f74ba473e4c90a6dfcfe48f5e7029`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.243 第594—597批的逐项复核与八十四批汇总
 
 第594—597批的英文后缀依次为 `fivehundredninetyfourth`、`fivehundredninetyfifth`、`fivehundredninetysixth`、`fivehundredninetyseventh`。每批均有4096份证明和4096个不同编号，净新增依次为261、329、184、51，无新增立方分支。
@@ -22235,7 +20509,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 experiments/index_main_v75_batches.py \
 第514—597批汇总 `work/main_v75_recovery1_batches_514_597_summary.json` 的SHA-256为 `5cb248456d5be3d54beec1b66b5391f2ffc06b63a3f84aa51381aaed017747d3`，直接来源为第514—593批汇总 `3eec8502f947a25d5ea70a01e127c55e9238e0ec5817943c61015b5c833fec29` 和上述四批索引。八十四批共344064份证明、344057个按批内去重的编号、19345个净新增认证。
 
 GP内部计时合计1603878.599秒，验收墙钟合计11608.228秒，审计墙钟合计5227.255秒；均不等于串行完成时间。实时快照认证9627018、连续前缀9572942、代际 `003be5d08e9e4190b1e01c050792dd90`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.244 第598—601批的逐项复核与八十八批汇总
 
@@ -22256,7 +20529,6 @@ GP内部计时合计1603878.599秒，验收墙钟合计11608.228秒，审计墙�
 
 GP内部计时合计1679496.425秒，验收墙钟合计11931.810秒，审计墙钟合计5530.111秒；均不等于串行完成时间。实时快照认证9631210、连续前缀9577600、代际 `df008199a389431eb447dedcee9ac33d`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.245 第602—605批的逐项复核与九十二批汇总
 
 第602—605批的英文后缀依次为 `sixhundredsecond`、`sixhundredthird`、`sixhundredfourth`、`sixhundredfifth`。每批均有4096份证明和4096个不同编号，净新增依次为405、1、352、489，无新增立方分支。
@@ -22274,7 +20546,6 @@ GP内部计时合计1679496.425秒，验收墙钟合计11931.810秒，审计墙�
 
 第514—605批汇总 `work/main_v75_recovery1_batches_514_605_summary.json` 的SHA-256为 `9b4b0590f0d9fb652f3aa1fce9500b99261fb958c2677407a077571a9e06a8ed`，直接来源为第514—601批汇总 `a04aa25b3ec10ecd220c7f2e452b3940da183eaf871afac1935adc006877b5c9` 和上述四批索引。九十二批共376832份证明、376825个按批内去重的编号、21288个净新增认证。GP内部计时合计1752751.116秒，验收墙钟合计12617.424秒，审计墙钟合计5795.827秒；均不等于串行完成时间。实时快照认证9638700、连续前缀9585408、代际 `b4b3c72c222340f98ac754fe94b2d094`，千万全区间仍为 `complete=false`。
 
-
 ### 9.246 持续GPU跟进验收与超时部分批次处理
 
 跟进验收以 `work/gpu_v75_persistent_worker_start.json` 的 `started_unix` 为界，启动记录SHA-256为 `1259f7a6fb1533dd2b8042e039500a8676ce21b64762d884feca36640f4309ca`。只保留 `source_solver=thue_gpu_batch_big_rank_cuberoot_v75_bulk_tables.gp` 且原始文件时间不早于启动时刻的报告，避免把同一设备报告文件中的历史任务混入持续工作统计。候选SHA-256为 `3cb1de532d26127a65e54a52742d9e835f476fe9d415d4f8a21e8c395de0a3aa`，工作器为 `6da84de61e763f02f8b9c9a88313613f605e764cd76b9127635335852dc922ae`，栈限制脚本为 `d7e868d9798c494f14db4b48e2919e0dba92559a84161705da6d543cebb962cf`，GPU库为 `3047be23a68d185bb355c79865d68f54ffc1bd9e6743356d7310e3617e1fe438`。
@@ -22286,7 +20557,6 @@ GP内部计时合计1679496.425秒，验收墙钟合计11931.810秒，审计墙�
 最后对305个编号调用 `lookup_many`，要求当前采用路径和SHA-256与 `fullgpubatchv75` 文件一致才计为该路径实际采用。结果为199份，其他路径106份，尚未收编0份。来源计数为 `fullgpubatchv75:199`、`fullCuberoot:88`、`fullcrthp:7`、`fulldescent16:2`、`fullgpubatch:9`。不能用305代替实际采用数，也不能把106解释为证明失败。
 
 跟进报告 `work/gpu_v75_persistent_followup_verification.json` 的SHA-256为 `7a6486a7329eeaf2826691a81e5cec34f9c95c3d50973bf1d5883402d9e6ce52`，保存全部证明、解、日志哈希、报告状态和来源列表。快照认证9637851、连续前缀9585408、代际 `6fd83b3f8013451a82a22bb6600c250f`，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.247 第606—609批的逐项复核与九十六批汇总
 
@@ -22307,7 +20577,6 @@ GP内部计时合计1679496.425秒，验收墙钟合计11931.810秒，审计墙�
 
 GP内部计时合计1827043.782秒，验收墙钟合计13108.798秒，审计墙钟合计5964.934秒；均不等于串行完成时间。实时快照认证9643878、连续前缀9587968、代际 `8c0be2f6dabe4a3e9c752dafe9890253`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.248 第610—613批的逐项复核与一百批汇总
 
 第610—613批的英文后缀依次为 `sixhundredtenth`、`sixhundredeleventh`、`sixhundredtwelfth`、`sixhundredthirteenth`。每批均有4096份证明和4096个不同编号，净新增依次为244、63、361、151，无新增立方分支。
@@ -22326,7 +20595,6 @@ GP内部计时合计1827043.782秒，验收墙钟合计13108.798秒，审计墙�
 第514—613批汇总 `work/main_v75_recovery1_batches_514_613_summary.json` 的SHA-256为 `d56cdc69f63b44422915f55464210027d48cfe8d2018ca09ec7fba87bb5a8fdd`，直接来源为第514—609批汇总 `44b3415a375c4965037f49f6b9dff8e47c7353e63c88887b1e4da12d8a3115e0` 和上述四批索引。一百批共409600份证明、409593个按批内去重的编号、22924个净新增认证。
 
 GP内部计时合计1904034.802秒，验收墙钟合计13595.776秒，审计墙钟合计6220.741秒；均不等于串行完成时间。实时快照认证9647771、连续前缀9595902、代际 `1047187b39174443b3b41cafe12bd001`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.249 第614—617批的逐项复核与一百零四批汇总
 
@@ -22347,7 +20615,6 @@ GP内部计时合计1904034.802秒，验收墙钟合计13595.776秒，审计墙�
 
 GP内部计时合计1979695.298秒，验收墙钟合计13990.274秒，审计墙钟合计6573.311秒；均不等于串行完成时间。实时快照认证9652532、连续前缀9599770、代际 `3a459971e33a463aa648fdfd4846ccfc`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.250 第618—621批的逐项复核与一百零八批汇总
 
 第618—621批的英文后缀依次为 `sixhundredeighteenth`、`sixhundrednineteenth`、`sixhundredtwentieth`、`sixhundredtwentyfirst`。每批均有4096份证明和4096个不同编号，净新增依次为234、66、67、222，无新增立方分支。
@@ -22366,7 +20633,6 @@ GP内部计时合计1979695.298秒，验收墙钟合计13990.274秒，审计墙�
 第514—621批汇总 `work/main_v75_recovery1_batches_514_621_summary.json` 的SHA-256为 `335fec69ed705bc29da6bc7cdaff44b60fd5fcedc6d1d771f3f4a0b0f1e210a4`，直接来源为第514—617批汇总 `86eb23781518ee42f9484ee779551b29c83daa27a91544e8a8bb73df88c00cb1` 和上述四批索引。一百零八批共442368份证明、442361个按批内去重的编号、23946个净新增认证。
 
 GP内部计时合计2054219.434秒，验收墙钟合计14312.475秒，审计墙钟合计6870.318秒；均不等于串行完成时间。实时快照认证9656630、连续前缀9602628、代际 `1de1ee66dd5c4e55869055aa58d2c211`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.251 第622—625批的逐项复核与一百一十二批汇总
 
@@ -22387,7 +20653,6 @@ GP内部计时合计2054219.434秒，验收墙钟合计14312.475秒，审计墙�
 
 GP内部计时合计2129892.049秒，验收墙钟合计14728.138秒，审计墙钟合计7046.096秒；均不等于串行完成时间。实时快照认证9660097、连续前缀9609136、代际 `9b9b38bd7eca40a7b15ea0710eb628b3`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.252 第626—629批的逐项复核与一百一十六批汇总
 
 第626—629批的英文后缀依次为 `sixhundredtwentysixth`、`sixhundredtwentyseventh`、`sixhundredtwentyeighth`、`sixhundredtwentyninth`。每批均有4096份证明和4096个不同编号，净新增依次为89、348、365、312，无新增立方分支。
@@ -22406,7 +20671,6 @@ GP内部计时合计2129892.049秒，验收墙钟合计14728.138秒，审计墙�
 第514—629批汇总 `work/main_v75_recovery1_batches_514_629_summary.json` 的SHA-256为 `83561d4fea2e9f04c50ea55fb96c05ac8a6f681300dcf21c1a66a386c2985084`，直接来源为第514—625批汇总 `42ef6cdeedbc10aea1b8ced0b06344e6c0f0481648b4533aef6959827a6afd50` 和上述四批索引。一百一十六批共475136份证明、475129个按批内去重的编号、25593个净新增认证。
 
 GP内部计时合计2205207.504秒，验收墙钟合计15215.102秒，审计墙钟合计7422.158秒；均不等于串行完成时间。实时快照认证9664683、连续前缀9612202、代际 `842065093c164bceba2f5eee67f4634c`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.253 第630—633批的逐项复核与一百二十批汇总
 
@@ -22427,7 +20691,6 @@ GP内部计时合计2205207.504秒，验收墙钟合计15215.102秒，审计墙�
 
 GP内部计时合计2281766.359秒，验收墙钟合计15701.533秒，审计墙钟合计7672.132秒；均不等于串行完成时间。实时快照认证9668620、连续前缀9615064、代际 `89daf4a6140142c5b0b88a6a8a35bfe7`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.254 第634—637批的逐项复核与一百二十四批汇总
 
 第634—637批的英文后缀依次为 `sixhundredthirtyfourth`、`sixhundredthirtyfifth`、`sixhundredthirtysixth`、`sixhundredthirtyseventh`。每批均有4096份证明和4096个不同编号，净新增依次为119、360、274、15，无新增立方分支。
@@ -22447,7 +20710,6 @@ GP内部计时合计2281766.359秒，验收墙钟合计15701.533秒，审计墙�
 
 GP内部计时合计2355997.873秒，验收墙钟合计16005.724秒，审计墙钟合计7987.665秒；均不等于串行完成时间。实时快照认证9672508、连续前缀9619090、代际 `45431e647cdf4326aa12053606570cad`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.255 第638—641批的逐项复核与一百二十八批汇总
 
 第638—641批的英文后缀依次为 `sixhundredthirtyeighth`、`sixhundredthirtyninth`、`sixhundredfortieth`、`sixhundredfortyfirst`。每批均有4096份证明和4096个不同编号，净新增依次为158、122、12、0，无新增立方分支。
@@ -22466,7 +20728,6 @@ GP内部计时合计2355997.873秒，验收墙钟合计16005.724秒，审计墙�
 第514—641批汇总 `work/main_v75_recovery1_batches_514_641_summary.json` 的SHA-256为 `0656befe5745802d560fc4465dfc8308f821ea7b4889003f0e2309025ec998c2`，直接来源为第514—637批汇总 `b24be2224a699ba010079274d5efd81ce25f28a1cc9b601a023e3ca9f6959978` 和上述四批索引。一百二十八批共524288份证明、524281个按批内去重的编号、27674个净新增认证。
 
 GP内部计时合计2432703.333秒，验收墙钟合计16335.649秒，审计墙钟合计8254.394秒；均不等于串行完成时间。实时快照认证9673839、连续前缀9641296、代际 `e50857cdfd1b47869f4212173b036952`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.256 第642—649批的逐项复核与一百三十六批汇总
 
@@ -22491,7 +20752,6 @@ GP内部计时合计2432703.333秒，验收墙钟合计16335.649秒，审计墙�
 
 八批共32768份证明、32765个按批内去重的编号、2733个净新增认证；累计136批共557056份证明、557046个按批内去重的编号、30407个净新增认证。GP内部计时合计2583439.989秒，验收墙钟合计17670.117秒，审计墙钟合计8847.496秒；均不等于串行完成时间。实时快照认证9682733、连续前缀9648000、代际 `df45874663db4bf7841011c713dea24a`，冲突为空，千万全区间仍为 `complete=false`。第9.254和9.255节的实际顺序已复核，以上新节续于9.255节之后，不改变任何证明。
 
-
 ### 9.257 约1.31%主队列重叠的可复核记录
 
 本次复测使用与第9.241节相同的启动恢复清单及队列规则，并重新读取原子状态文件。启动清单SHA-256为 `da504ab0e78725017451b106fdf71cf77966933e4b09e09e9159921469106c0c`，主调度脚本SHA-256为 `0a6971ba38fd41baa4fe324e737677e754be26b8cbbfaf06da83a905a329c301`，调度PID3996066仍存活。
@@ -22499,7 +20759,6 @@ GP内部计时合计2432703.333秒，验收墙钟合计16335.649秒，审计墙�
 状态为 `initial_certified=3816815`、`new_certified=1757175`、`remaining_main_queue=326867`、`active=247`、`retry_queue=0`、`elapsed_seconds=498308.2`。初始待办2103139项，已派发1776272项，剩余首项9645551、末项10000000。调用 `lookup_many` 覆盖全部326867个剩余编号，得到已认证4296项、未认证322571项，比例为 $`4296/326867\approx0.01314296029`。
 
 报告 `work/main_v75_pending_overlap_audit_after641.json` 的SHA-256为 `fbc48bde5ba064c3809e45771d6081653aa5747532e1dd53be8bc6cf51890193`，保存状态文件哈希、证据文件哈希、完整状态、队列边界和决策。证据快照认证9676845、连续前缀9642542、代际 `7567e53960a3416ab6cce64a5cf22d53`。动作是 `CONTINUE_CURRENT_MAIN_SCHEDULER_NO_SIGNAL`，没有重启或停止主调度，也没有用性能测量替代任何单编号证明。
-
 
 ### 9.258 第650—653批的逐项复核与一百四十批汇总
 
@@ -22520,7 +20779,6 @@ GP内部计时合计2432703.333秒，验收墙钟合计16335.649秒，审计墙�
 
 GP内部计时合计2660636.868秒，验收墙钟合计18799.392秒，审计墙钟合计9020.110秒；均不等于串行完成时间。实时快照认证9689329、连续前缀9653546、代际 `2287db2646594480825e49d2acee1c25`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.259 第654—657批的逐项复核与一百四十四批汇总
 
 第654—657批的英文后缀依次为 `sixhundredfiftyfourth`、`sixhundredfiftyfifth`、`sixhundredfiftysixth`、`sixhundredfiftyseventh`。每批均有4096份证明和4096个不同编号，净新增依次为287、46、485、301，无新增立方分支。
@@ -22539,7 +20797,6 @@ GP内部计时合计2660636.868秒，验收墙钟合计18799.392秒，审计墙�
 第514—657批汇总 `work/main_v75_recovery1_batches_514_657_summary.json` 的SHA-256为 `501ce908876f9f377ec0aee576171076e77fe868d40f83e1a8cb18fb0f5fc37d`，直接来源为第514—653批汇总 `a76d4e45f6daa9c6549446029b8e706e8c735223de58e3256c226b73e9efff55` 和上述四批索引。一百四十四批共589824份证明、589814个按批内去重的编号、32725个净新增认证。
 
 GP内部计时合计2736451.487秒，验收墙钟合计19466.011秒，审计墙钟合计9302.937秒；均不等于串行完成时间。实时快照认证9693728、连续前缀9656064、代际 `43a676999f3f4c1d95314fe9ea1212de`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.260 第658—661批的逐项复核与一百四十八批汇总
 
@@ -22560,7 +20817,6 @@ GP内部计时合计2736451.487秒，验收墙钟合计19466.011秒，审计墙�
 
 GP内部计时合计2817750.487秒，验收墙钟合计19903.317秒，审计墙钟合计9567.813秒；均不等于串行完成时间。实时快照认证9697417、连续前缀9662310、代际 `acc95d12564c420a8727f64803d0a61f`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.261 第662—665批的逐项复核与一百五十二批汇总
 
 第662—665批的英文后缀依次为 `sixhundredsixtysecond`、`sixhundredsixtythird`、`sixhundredsixtyfourth`、`sixhundredsixtyfifth`。每批均有4096份证明和4096个不同编号，净新增依次为60、61、232、40。
@@ -22579,7 +20835,6 @@ GP内部计时合计2817750.487秒，验收墙钟合计19903.317秒，审计墙�
 索引 `work/main_v75_recovery1_batches_662_665_index.json` 的SHA-256为 `5f7ef2eaceb3e29dbce57f4e91842588d206138b4f5c6c38f5caadc6023b5097`。第514—665批汇总 `work/main_v75_recovery1_batches_514_665_summary.json` 的SHA-256为 `e157a2e20b2498b12f3c4ea0b9f6bfa1dc5e637e59faef3c7e134ae8138232ba`，直接来源为第514—661批汇总 `38b7dec1cf58730e47c0fe20f10514776f4b4cd39779c47ff895222a8bca36d5` 和上述四批索引。一百五十二批共622592份证明、622582个按批内去重的编号、34117个净新增认证。
 
 GP内部计时合计2897431.529秒，验收墙钟合计20373.596秒，审计墙钟合计9855.524秒；均不等于串行完成时间。实时快照认证9702129、连续前缀9666428、代际 `72b46ccafbce4012bdf37a266b1e8b97`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.262 第666—669批的逐项复核与一百五十六批汇总
 
@@ -22600,7 +20855,6 @@ GP内部计时合计2897431.529秒，验收墙钟合计20373.596秒，审计墙�
 
 GP内部计时合计2972459.835秒，验收墙钟合计20795.941秒，审计墙钟合计10090.368秒；均不等于串行完成时间。实时快照认证9705874、连续前缀9668722、代际 `7da34e9c3f564055a7a005cc1af93e14`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.263 第670—673批的逐项复核与一百六十批汇总
 
 第670—673批的英文后缀依次为 `sixhundredseventieth`、`sixhundredseventyfirst`、`sixhundredseventysecond`、`sixhundredseventythird`。每批均有4096份证明和4096个不同编号，净新增依次为340、66、349、0，无新增立方分支。
@@ -22620,7 +20874,6 @@ GP内部计时合计2972459.835秒，验收墙钟合计20795.941秒，审计墙�
 
 GP内部计时合计3050837.735秒，验收墙钟合计21402.553秒，审计墙钟合计10360.755秒；均不等于串行完成时间。实时快照认证9710115、连续前缀9673984、代际 `965c5b2a9e754b86a821b50c19c34d48`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.264 第674—677批的逐项复核与一百六十四批汇总
 
 第674—677批的英文后缀依次为 `sixhundredseventyfourth`、`sixhundredseventyfifth`、`sixhundredseventysixth`、`sixhundredseventyseventh`。每批均有4096份证明和4096个不同编号，净新增依次为122、138、221、169，无新增立方分支。
@@ -22639,7 +20892,6 @@ GP内部计时合计3050837.735秒，验收墙钟合计21402.553秒，审计墙�
 第514—677批汇总 `work/main_v75_recovery1_batches_514_677_summary.json` 的SHA-256为 `4f11467ed99a76fba6251850b46aecb07ce1c07c0e0ea7dd8c23f48220dce790`，直接来源为第514—673批汇总 `141ad7241fa90f5f5f5777224db8ff6a4dfdcf77fd31047c2f6e723cd701730e` 和上述四批索引。一百六十四批共671744份证明、671734个按批内去重的编号、36388个净新增认证。
 
 GP内部计时合计3128476.770秒，验收墙钟合计21711.296秒，审计墙钟合计10693.499秒；均不等于串行完成时间。实时快照认证9713461、连续前缀9678088、代际 `edd652f0c1bd475e8b9538a5f338ab1b`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.265 第678—681批的逐项复核与一百六十八批汇总
 
@@ -22662,7 +20914,6 @@ GP内部计时合计3128476.770秒，验收墙钟合计21711.296秒，审计墙�
 
 GP内部计时合计3206468.728秒，验收墙钟合计22308.736秒，审计墙钟合计11066.125秒；均不等于串行完成时间。实时快照认证9718043、连续前缀9681336、代际 `12fe9c26044c4d3db4cadb0c170231e5`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.266 第682—685批的逐项复核与一百七十二批汇总
 
 第682—685批的英文后缀依次为 `sixhundredeightysecond`、`sixhundredeightythird`、`sixhundredeightyfourth`、`sixhundredeightyfifth`。每批均有4096份证明，第682批有4095个不同编号，后3批均有4096个，净新增依次为454、32、513、238，无新增立方分支。
@@ -22684,7 +20935,6 @@ GP内部计时合计3206468.728秒，验收墙钟合计22308.736秒，审计墙�
 
 GP内部计时合计3285851.026秒，验收墙钟合计23064.413秒，审计墙钟合计11247.708秒；均不等于串行完成时间。实时快照认证9722637、连续前缀9686400、代际 `7df5778a957742fe9df5332d04e7d957`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.267 第686—689批的逐项复核与一百七十六批汇总
 
 第686—689批的英文后缀依次为 `sixhundredeightysixth`、`sixhundredeightyseventh`、`sixhundredeightyeighth`、`sixhundredeightyninth`。每批均有4096份证明和4096个不同编号，净新增依次为47、417、179、326，无新增立方分支。
@@ -22703,7 +20953,6 @@ GP内部计时合计3285851.026秒，验收墙钟合计23064.413秒，审计墙�
 第514—689批汇总 `work/main_v75_recovery1_batches_514_689_summary.json` 的SHA-256为 `c3731e793d7edd84c2ee1c53800881c73baef65535c2bc7564483b0d9529030f`，直接来源为第514—685批汇总 `5c81b5ec56f4e415439516c3ca3afdb6d62457fa18c062c195d64bb10a767b59` 和上述四批索引。一百七十六批共720896份证明、720883个按批内去重的编号、39351个净新增认证。
 
 GP内部计时合计3362317.682秒，验收墙钟合计23355.315秒，审计墙钟合计11437.237秒；均不等于串行完成时间。实时快照认证9726583、连续前缀9690730、代际 `413d61a03fe0486b91a690ba0facfc6a`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.268 第690—693批的逐项复核与一百八十批汇总
 
@@ -22724,7 +20973,6 @@ GP内部计时合计3362317.682秒，验收墙钟合计23355.315秒，审计墙�
 
 GP内部计时合计3440187.311秒，验收墙钟合计24197.643秒，审计墙钟合计11636.724秒；均不等于串行完成时间。实时快照认证9731530、连续前缀9694748、代际 `c0d186f5d4994734ae96c199e6a6ef5f`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.269 第694—697批的逐项复核与一百八十四批汇总
 
 第694—697批的英文后缀依次为 `sixhundredninetyfourth`、`sixhundredninetyfifth`、`sixhundredninetysixth`、`sixhundredninetyseventh`。每批均有4096份证明和4096个不同编号，净新增依次为146、104、485、451，无新增立方分支。
@@ -22743,7 +20991,6 @@ GP内部计时合计3440187.311秒，验收墙钟合计24197.643秒，审计墙�
 第514—697批汇总 `work/main_v75_recovery1_batches_514_697_summary.json` 的SHA-256为 `df58aebc2e2427c70680fbd299c8146dac60703dcee19e582c6186ac370eed9d`，直接来源为第514—693批汇总 `749460a532a929c16288b14836930d186e3381eb5f8daa68f6c829d9f2fae2bb` 和上述四批索引。一百八十四批共753664份证明、753651个按批内去重的编号、41858个净新增认证。
 
 GP内部计时合计3520001.763秒，验收墙钟合计24846.998秒，审计墙钟合计11978.908秒；均不等于串行完成时间。实时快照认证9736021、连续前缀9698540、代际 `134942f2bc06480e8d3333011f8d807a`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.270 第698—701批的逐项复核、一百八十八批汇总及参数化接续工具
 
@@ -22779,7 +21026,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_main_v75_batch_group.py \
 
 首次手工索引调用曾把 `sixhundredninetyeighth` 错误拆成多个参数，索引器在找不到对应验收文件时立即退出，没有生成索引或改动证据。修正为完整单词后才生成上述已审计索引；这个调用错误不构成数学判定，也不影响已经完成的证明。
 
-
 ### 9.271 第702—705批的逐项复核与一百九十二批汇总
 
 第702—705批的英文后缀依次为 `sevenhundredsecond`、`sevenhundredthird`、`sevenhundredfourth`、`sevenhundredfifth`。每批均有4096份证明和4096个不同编号，净新增依次为403、43、64、51，无新增立方分支。这四批由第9.270节的参数化工具实际运行，工具SHA-256保持为 `b4e68dfd14c9e8d47a88b1fd8a476cad47cc5e2a8c1ddc5b7e1bb3e3d0a73368`；四批验收、审计及最终索引均正常完成。
@@ -22799,7 +21045,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/run_main_v75_batch_group.py \
 
 GP内部计时合计3667411.420秒，验收墙钟合计26028.441秒，审计墙钟合计12470.941秒；均不等于串行完成时间。实时快照认证9744388、连续前缀9708312、代际 `d3808d0e4d114ca5913f8d0a0aca16f4`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.272 第706—709批的逐项复核与一百九十六批汇总
 
 第706—709批的英文后缀依次为 `sevenhundredsixth`、`sevenhundredseventh`、`sevenhundredeighth`、`sevenhundredninth`。每批均有4096份证明和4096个不同编号，净新增依次为377、215、62、486，无新增立方分支。
@@ -22818,7 +21063,6 @@ GP内部计时合计3667411.420秒，验收墙钟合计26028.441秒，审计墙�
 第514—709批汇总 `work/main_v75_recovery1_batches_514_709_summary.json` 的SHA-256为 `4453787eab2ccab70bb8598ddc63b1fc58f385843c4fce07bd04767136d469ff`，直接来源为第514—705批汇总 `5c70fe9c51987105a0b6c5203366d6a5fa0ee4f4b8fa7dcb700d809694a41d1e` 和上述四批索引。一百九十六批共802816份证明、802803个按批内去重的编号、44748个净新增认证。
 
 GP内部计时合计3745691.667秒，验收墙钟合计26916.801秒，审计墙钟合计12704.738秒；均不等于串行完成时间。实时快照认证9750025、连续前缀9710976、代际 `442bfc36dcc54eeca0ce3d4983f2daae`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.273 第710—717批的逐项复核与二百零四批汇总
 
@@ -22843,7 +21087,6 @@ GP内部计时合计3745691.667秒，验收墙钟合计26916.801秒，审计墙�
 
 GP内部计时合计3905587.276秒，验收墙钟合计27735.427秒，审计墙钟合计13200.488秒；均不等于串行完成时间。实时快照认证9755333、连续前缀9719428、代际 `842f096674d44a4896f9221311c06ece`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.274 第718—725批的逐项复核与二百一十二批汇总
 
 第718—725批的英文后缀依次为 `sevenhundredeighteenth`、`sevenhundrednineteenth`、`sevenhundredtwentieth`、`sevenhundredtwentyfirst`、`sevenhundredtwentysecond`、`sevenhundredtwentythird`、`sevenhundredtwentyfourth`、`sevenhundredtwentyfifth`。每批均有4096份证明和4096个不同编号，净新增依次为174、111、613、335、336、122、73、29，无新增立方分支。
@@ -22867,7 +21110,6 @@ GP内部计时合计3905587.276秒，验收墙钟合计27735.427秒，审计墙�
 
 GP内部计时合计4055541.016秒，验收墙钟合计28656.984秒，审计墙钟合计13692.856秒；均不等于串行完成时间。实时快照认证9761157、连续前缀9723070、代际 `a964b2aadf8f4becaa6a837e522c0ae1`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.275 第726—733批的逐项复核与二百二十批汇总
 
 第726—733批的英文后缀依次为 `sevenhundredtwentysixth`、`sevenhundredtwentyseventh`、`sevenhundredtwentyeighth`、`sevenhundredtwentyninth`、`sevenhundredthirtieth`、`sevenhundredthirtyfirst`、`sevenhundredthirtysecond`、`sevenhundredthirtythird`。每批均有4096份证明和4096个不同编号，净新增依次为294、231、162、113、74、452、144、139，无新增立方分支。
@@ -22890,7 +21132,6 @@ GP内部计时合计4055541.016秒，验收墙钟合计28656.984秒，审计墙�
 第514—733批汇总 `work/main_v75_recovery1_batches_514_733_summary.json` 的SHA-256为 `9087d3c74db9ef9aed98b79e1eb2d46f09cc73190ba3562de999130c4b4280c2`，直接来源为第514—725批汇总 `9ff8d8c2d8acfd8ab20284412200b755b179c6aa7dafda2262077b1347700256` 和上述八批索引。二百二十批共901120份证明、901107个按批内去重的编号、49640个净新增认证。
 
 GP内部计时合计4209112.490秒，验收墙钟合计29406.028秒，审计墙钟合计14377.935秒；均不等于串行完成时间。实时快照认证9767102、连续前缀9729610、代际 `775e9363cf30415aa925f8d885292a60`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.276 固定快照的最终源文件审计器与真实记录试跑
 
@@ -22937,7 +21178,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 
 字段修正版已用 `work/global_evidence_source_audit_pilot_1_export_fields.json` 完成单条真实源证明回归，墙钟61.664秒，报告SHA-256为 `b75236f3c02e4ff02ce75d6a75ca01134056cb2e805f41e1d30abbca2044e7a6`。其快照认证9778497、连续前缀9743396、代际 `c61c3cecc5be4744a14d474a26a9d269`，追加段11935个，链根 `81ca3f9f07c292a7350f8092cef00e664118dce1426a1b5875c3a00fc9036d2e`；两个检查点未变化标记均为真，仍是 `complete=false` 的单条部分审计。按导出算法得到的166条代表见证与现有 `data/good_witnesses.tsv` 逐项一致，166个好数与 `data/good_n.txt` 一致，没有借预备检查改写最终数据。
 
-
 ### 9.277 第734—741批的逐项复核与二百二十八批汇总
 
 第734—741批的英文后缀依次为 `sevenhundredthirtyfourth`、`sevenhundredthirtyfifth`、`sevenhundredthirtysixth`、`sevenhundredthirtyseventh`、`sevenhundredthirtyeighth`、`sevenhundredthirtyninth`、`sevenhundredfortieth`、`sevenhundredfortyfirst`。每批均有4096份证明和4096个不同编号，净新增依次为76、281、205、16、41、7、118、65，无新增立方分支。
@@ -22960,7 +21200,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 第514—741批汇总 `work/main_v75_recovery1_batches_514_741_summary.json` 的SHA-256为 `96c6d209c9bda59e10ae4c7cc4d2092e8ccb96a483ab24469566d1669ac4f88a`，直接来源为第514—733批汇总 `9087d3c74db9ef9aed98b79e1eb2d46f09cc73190ba3562de999130c4b4280c2` 和上述八批索引。二百二十八批共933888份证明、933875个按批内去重的编号、50449个净新增认证。
 
 GP内部计时合计4361663.584秒，验收墙钟合计30223.585秒，审计墙钟合计14755.431秒；均不等于串行完成时间。实时快照认证9772193、连续前缀9735442、代际 `c157e236f36e428294d779a6ec02ee34`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.278 第742—749批的逐项复核与二百三十六批汇总
 
@@ -22985,7 +21224,6 @@ GP内部计时合计4361663.584秒，验收墙钟合计30223.585秒，审计墙�
 
 GP内部计时合计4519088.477秒，验收墙钟合计30850.043秒，审计墙钟合计15404.617秒；均不等于串行完成时间。实时快照认证9778497、连续前缀9743396、代际 `c61c3cecc5be4744a14d474a26a9d269`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.279 第750—757批的逐项复核与二百四十四批汇总
 
 第750—757批的英文后缀依次为 `sevenhundredfiftieth`、`sevenhundredfiftyfirst`、`sevenhundredfiftysecond`、`sevenhundredfiftythird`、`sevenhundredfiftyfourth`、`sevenhundredfiftyfifth`、`sevenhundredfiftysixth`、`sevenhundredfiftyseventh`。每批均有4096份证明和4096个不同编号，净新增依次为480、86、0、408、18、0、0、0，无新增立方分支。
@@ -23008,7 +21246,6 @@ GP内部计时合计4519088.477秒，验收墙钟合计30850.043秒，审计墙�
 第514—757批汇总 `work/main_v75_recovery1_batches_514_757_summary.json` 的SHA-256为 `bcb29a3a6f7966edad38e70dba71a01e55b341efd7564761b10bc62356e05a05`，直接来源为第514—749批汇总 `8457c747d5a11d582122a053ce8c58e0df384c6926c7f29f761cbc330a2c1916` 和上述八批索引。二百四十四批共999424份证明、999411个按批内去重的编号、52808个净新增认证。
 
 GP内部计时合计4672755.680秒，验收墙钟合计31886.763秒，审计墙钟合计15833.690秒；均不等于串行完成时间。实时快照认证9782066、连续前缀9747328、代际 `9119d02f3c714a2e83539c155ac966b7`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.280 末尾采用记录审计、批量上限回归及队列重叠复测
 
@@ -23039,7 +21276,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 
 主队列复测 `work/main_v75_pending_overlap_audit_after757.json` 的SHA-256为 `ba020fa17b84df85633a0b23990031d9b4b79c288e09788ab37c334cd699d13f`。状态快照SHA-256为 `cd62d152175d3ebb7974b78670ee0377f9c94c4da1f0a360eabbd08efeeb0ed2`，已处理主队列1890191项、剩余212948项，首个剩余编号9773389；其中2030项已被全局证据覆盖，潜在重复约0.953284%。证据快照SHA-256为 `45eee08ed5f6018d70ac6cdf122d671a891ab4b2223a67abe277ef1b7c493330`，代际 `4783bc9fea9e4a8592b35f6daa88650e`。继续现有调度，不发送重启或停止信号；复测只用于性能决策。
 
-
 ### 9.281 第758—765批的逐项复核与二百五十二批汇总
 
 第758—765批的英文后缀依次为 `sevenhundredfiftyeighth`、`sevenhundredfiftyninth`、`sevenhundredsixtieth`、`sevenhundredsixtyfirst`、`sevenhundredsixtysecond`、`sevenhundredsixtythird`、`sevenhundredsixtyfourth`、`sevenhundredsixtyfifth`。每批均有4096份证明和4096个不同编号，净新增依次为163、416、464、43、0、179、1014、21，无新增立方分支。
@@ -23063,7 +21299,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 
 GP内部计时合计4815916.208秒，验收墙钟合计33638.843秒，审计墙钟合计16317.487秒；均不等于串行完成时间。实时快照认证9789912、连续前缀9770736、代际 `4a4a829e0dcd454d89637a10a86dea93`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.282 第766—773批的逐项复核与二百六十批汇总
 
 第766—773批的英文后缀依次为 `sevenhundredsixtysixth`、`sevenhundredsixtyseventh`、`sevenhundredsixtyeighth`、`sevenhundredsixtyninth`、`sevenhundredseventieth`、`sevenhundredseventyfirst`、`sevenhundredseventysecond`、`sevenhundredseventythird`。每批均有4096份证明和4096个不同编号，净新增依次为530、45、478、150、130、541、7、429，无新增立方分支。
@@ -23086,7 +21321,6 @@ GP内部计时合计4815916.208秒，验收墙钟合计33638.843秒，审计墙�
 第514—773批汇总 `work/main_v75_recovery1_batches_514_773_summary.json` 的SHA-256为 `53cfac4eccec55463807ed3924c5a5e102fe447e4e8ae08b6361b9100ad55bef`，直接来源为第514—765批汇总 `648370dc77c73b95a15cbf6d0bdfe8c5e692ba3d0ba025f67bf9adf99eee6beb` 和上述八批索引。二百六十批共1064960份证明、1064947个按批内去重的编号、57418个净新增认证。
 
 GP内部计时合计4968257.322秒，验收墙钟合计34946.673秒，审计墙钟合计16855.808秒；均不等于串行完成时间。实时快照认证9799631、连续前缀9776590、代际 `f19f9f50460f4bfaa530835010fc1990`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.283 第774—781批的逐项复核与二百六十八批汇总
 
@@ -23113,7 +21347,6 @@ GP内部计时合计5121130.483秒，验收墙钟合计36169.442秒，审计墙�
 
 本次 `make docs-check` 通过。`make review` 在读取 `certificates/search_index.tsv.gz` 时以 `FileNotFoundError` 停止，该历史归档尚未由 `scripts/audit_history.py` 生成；这不是证明冲突，也不是可跳过的发布检查。最终发布前须完成原始证据归档，再重新运行 `make review`，不能把当前失败写成通过。
 
-
 ### 9.284 第782—789批的逐项复核与二百七十六批汇总
 
 第782—789批的英文后缀依次为 `sevenhundredeightysecond`、`sevenhundredeightythird`、`sevenhundredeightyfourth`、`sevenhundredeightyfifth`、`sevenhundredeightysixth`、`sevenhundredeightyseventh`、`sevenhundredeightyeighth`、`sevenhundredeightyninth`。每批均有4096份证明和4096个不同编号，净新增依次为394、348、176、304、8、238、284、309，无新增立方分支。
@@ -23136,7 +21369,6 @@ GP内部计时合计5121130.483秒，验收墙钟合计36169.442秒，审计墙�
 第514—789批汇总 `work/main_v75_recovery1_batches_514_789_summary.json` 的SHA-256为 `e917909fd69576c87c986da36132cc6de9bae404be83cce4839b573554c5e31a`，直接来源为第514—781批汇总 `7cca8bd0aa2076049b360bf31c30445efcaa3b033fba34c0c36ef73c829e6db1` 和上述八批索引。二百七十六批共1130496份证明、1130483个按批内去重的编号、60687个净新增认证。
 
 GP内部计时合计5275484.091秒，验收墙钟合计36976.363秒，审计墙钟合计17965.441秒；均不等于串行完成时间。实时快照认证9811009、连续前缀9789862、代际 `4061b570bbe947ff9ba94c823eeabdfe`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.285 第790—797批、立方好数见证与二百八十四批汇总
 
@@ -23163,7 +21395,6 @@ GP内部计时合计5275484.091秒，验收墙钟合计36976.363秒，审计墙�
 
 GP内部计时合计5422582.791秒，验收墙钟合计38244.470秒，审计墙钟合计18637.979秒；均不等于串行完成时间。实时快照认证9818079、连续前缀9799032、代际 `b5a9b2b730ad4c8197de7740e6f36709`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.286 第798—805批的逐项复核与二百九十二批汇总
 
 第798—805批的英文后缀依次为 `sevenhundredninetyeighth`、`sevenhundredninetyninth`、`eighthundredth`、`eighthundredfirst`、`eighthundredsecond`、`eighthundredthird`、`eighthundredfourth`、`eighthundredfifth`。每批均有4096份证明和4096个不同编号，净新增依次为241、0、513、261、59、111、379、237。
@@ -23186,7 +21417,6 @@ GP内部计时合计5422582.791秒，验收墙钟合计38244.470秒，审计墙�
 第514—805批汇总 `work/main_v75_recovery1_batches_514_805_summary.json` 的SHA-256为 `8caba1838100ca8e2213034a149d5c1f4e6799bf889ebe6a7ae226a715e2c01f`，直接来源为第514—797批汇总 `55f54d4b9bde7ae05ec2452b4e066412e0c28a7e28973839422f38f9d2213148` 和上述八批索引。二百九十二批共1196032份证明、1196019个按批内去重的编号、64955个净新增认证。
 
 GP内部计时合计5576670.024秒，验收墙钟合计39308.732秒，审计墙钟合计19218.981秒；均不等于串行完成时间。实时快照认证9823997、连续前缀9802252、代际 `b26eebbe7eac417aab30c59018a38cc3`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.287 第806—813批的逐项复核与三百批汇总
 
@@ -23211,7 +21441,6 @@ GP内部计时合计5576670.024秒，验收墙钟合计39308.732秒，审计墙�
 
 GP内部计时合计5734082.524秒，验收墙钟合计40264.577秒，审计墙钟合计19557.129秒；均不等于串行完成时间。实时快照认证9828703、连续前缀9807750、代际 `600985e0e25846b9b7e7cdb14a5efc13`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.288 第814—821批的逐项复核与三百零八批汇总
 
 第814—821批的英文后缀依次为 `eighthundredfourteenth`、`eighthundredfifteenth`、`eighthundredsixteenth`、`eighthundredseventeenth`、`eighthundredeighteenth`、`eighthundrednineteenth`、`eighthundredtwentieth`、`eighthundredtwentyfirst`。每批均有4096份证明和4096个不同编号，净新增依次为359、319、113、83、192、328、391、166，无新增立方分支。
@@ -23234,7 +21463,6 @@ GP内部计时合计5734082.524秒，验收墙钟合计40264.577秒，审计墙�
 第514—821批汇总 `work/main_v75_recovery1_batches_514_821_summary.json` 的SHA-256为 `f95a4f1bcb3927a113556af05d5cbfe174b40d24de6e919e116a63267cfcf250`，直接来源为第514—813批汇总 `0adb5fc00d065958010f4f409183957fa5abd91b4c0a74857ded518cb210d0e6` 和上述八批索引。三百零八批共1261568份证明、1261555个按批内去重的编号、68440个净新增认证。
 
 GP内部计时合计5889284.977秒，验收墙钟合计41340.049秒，审计墙钟合计20192.754秒；均不等于串行完成时间。实时快照认证9834939、连续前缀9814222、代际 `51bd398d70ac445daf3c9f93eda54b1b`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.289 第822—829批的逐项复核与三百一十六批汇总
 
@@ -23259,7 +21487,6 @@ GP内部计时合计5889284.977秒，验收墙钟合计41340.049秒，审计墙�
 
 GP内部计时合计6038112.204秒，验收墙钟合计42131.748秒，审计墙钟合计20694.670秒；均不等于串行完成时间。实时快照认证9839780、连续前缀9817672、代际 `fa64714afc7e49529a6fa29bf3dd851d`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.290 第830—837批的逐项复核与三百二十四批汇总
 
 第830—837批的英文后缀依次为 `eighthundredthirtieth`、`eighthundredthirtyfirst`、`eighthundredthirtysecond`、`eighthundredthirtythird`、`eighthundredthirtyfourth`、`eighthundredthirtyfifth`、`eighthundredthirtysixth`、`eighthundredthirtyseventh`。每批均有4096份证明和4096个不同编号，净新增依次为549、368、399、305、548、105、348、318，无新增立方分支。
@@ -23282,8 +21509,6 @@ GP内部计时合计6038112.204秒，验收墙钟合计42131.748秒，审计墙�
 第514—837批汇总 `work/main_v75_recovery1_batches_514_837_summary.json` 的SHA-256为 `1ffb775549ec4b66de74429f1a3fe0a4d74f67fecd801ef3a5f92245e1542314`，直接来源为第514—829批汇总 `3365faec6b42b4ef5d2323300fb43ed025bbd5bb8f15b331ebca6c2ccdb7a082` 和上述八批索引。三百二十四批共1327104份证明、1327091个按批内去重的编号、72270个净新增认证。
 
 GP内部计时合计6192423.698秒，验收墙钟合计43174.734秒，审计墙钟合计21293.643秒；均不等于串行完成时间。实时快照认证9845598、连续前缀9826000、代际 `cb73f268439e44bebf19e3df201b8191`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
-
 
 ### 9.291 第838—845批的逐项复核与三百三十二批汇总
 
@@ -23308,7 +21533,6 @@ GP内部计时合计6192423.698秒，验收墙钟合计43174.734秒，审计墙�
 
 GP内部计时合计6343670.666秒，验收墙钟合计43996.485秒，审计墙钟合计21817.710秒；均不等于串行完成时间。实时快照认证9851001、连续前缀9828498、代际 `1c9a7d898f7c4329b8021b68f81dc1e9`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.292 第846—853批的逐项复核与三百四十批汇总
 
 第846—853批的英文后缀依次为 `eighthundredfortysixth`、`eighthundredfortyseventh`、`eighthundredfortyeighth`、`eighthundredfortyninth`、`eighthundredfiftieth`、`eighthundredfiftyfirst`、`eighthundredfiftysecond`、`eighthundredfiftythird`。每批均有4096份证明和4096个不同编号，净新增依次为66、188、158、452、318、236、240、5，无新增立方分支。
@@ -23331,7 +21555,6 @@ GP内部计时合计6343670.666秒，验收墙钟合计43996.485秒，审计墙�
 第514—853批汇总 `work/main_v75_recovery1_batches_514_853_summary.json` 的SHA-256为 `5d44520bfbb9715773ea29347659cf8ec33983caff3739e4156e63af07e8a86b`，直接来源为第514—845批汇总 `abf8e9a70482e2c2487a80ecb705ec5486e2be94af5be6d15be47859c5a5e5cb` 和上述八批索引。三百四十批共1392640份证明、1392627个按批内去重的编号、75007个净新增认证。
 
 GP内部计时合计6503189.794秒，验收墙钟合计45325.042秒，审计墙钟合计22465.132秒；均不等于串行完成时间。实时快照认证9856605、连续前缀9837912、代际 `36bd2d3b4d9e4b6dba17aa3fb029cfc3`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.293 第854—861批的逐项复核、三百四十八批汇总及重叠复测
 
@@ -23360,7 +21583,6 @@ GP内部计时合计6652477.140秒，验收墙钟合计46150.532秒，审计墙�
 
 随后接续第862—869批时，首次命令把868、869的后缀误写成 `eighthundredeighth`、`eighthundredninth`，与旧批次路径冲突。包装器在验收循环开始前以 `AssertionError` 拒绝已有路径，未改写任何证明或审计文件。改用 `eighthundredsixtyeighth`、`eighthundredsixtyninth` 后重新启动；该命名错误及其失败返回码不是任何编号的好坏判定，后续有效结果另见下一组索引。
 
-
 ### 9.294 第862—869批的逐项复核与三百五十六批汇总
 
 第862—869批的英文后缀依次为 `eighthundredsixtysecond`、`eighthundredsixtythird`、`eighthundredsixtyfourth`、`eighthundredsixtyfifth`、`eighthundredsixtysixth`、`eighthundredsixtyseventh`、`eighthundredsixtyeighth`、`eighthundredsixtyninth`。每批均有4096份证明和4096个不同编号，净新增依次为195、280、219、0、70、333、262、131，无新增立方分支。
@@ -23383,7 +21605,6 @@ GP内部计时合计6652477.140秒，验收墙钟合计46150.532秒，审计墙�
 第514—869批汇总 `work/main_v75_recovery1_batches_514_869_summary.json` 的SHA-256为 `50d1c0bbe797e959fae9259540d9347cf94f2f2d52e878f66e9ba35def824db8`，直接来源为第514—861批汇总 `a30858c6318926f3584182b136df8850eb590b20dffb777a99dc92588496833d` 和上述八批索引。三百五十六批共1458176份证明、1458163个按批内去重的编号、77204个净新增认证。
 
 GP内部计时合计6808216.008秒，验收墙钟合计47033.785秒，审计墙钟合计23591.060秒；均不等于串行完成时间。实时快照认证9869125、连续前缀9850286、代际 `8013d68f1f664c64a9c302e72ddc1f37`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.295 第870—877批的逐项复核、三百六十四批汇总及源记录审计
 
@@ -23419,7 +21640,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 
 实际墙钟115.836秒，报告SHA-256为 `eef709b6c34ccfc7358a9542ac3751866377886c0b10c7a4f99e0eadc9949520`。固定检查点SHA-256为 `b122d289c35d96990540f7572a37bd149343416e98ba4c658375232cd7b2386b`，快照认证9873443、连续前缀9853240、代际 `f5b345c9356d4d389651d2207c16651c`，追加段12336个，链根 `f0dbf9ebe7c2a7b58423e0cd3141cb5f01bc15deb4d5b401aede94595a431932`，选择偏移9869347。4096条源记录的完整状态、干净日志及证明和日志哈希全部通过，未发现新的非立方见证。实时检查点在链验证及结束时均发生变化，故这只是固定快照的部分审计；未使用 `--emit-good-list`，未导出或改写最终好数清单。
 
-
 ### 9.296 第878—885批的逐项复核与三百七十二批汇总
 
 第878—885批的英文后缀依次为 `eighthundredseventyeighth`、`eighthundredseventyninth`、`eighthundredeightieth`、`eighthundredeightyfirst`、`eighthundredeightysecond`、`eighthundredeightythird`、`eighthundredeightyfourth`、`eighthundredeightyfifth`。每批均有4096份证明和4096个不同编号，净新增依次为267、241、14、1、31、139、401、415，无新增立方分支。
@@ -23442,7 +21662,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 第514—885批汇总 `work/main_v75_recovery1_batches_514_885_summary.json` 的SHA-256为 `5f564c236e4980c38219f5e6192a7507e8e7e6ddba5de3601ad9e877f6d8db5e`，直接来源为第514—877批汇总 `8cf8c18a2acc790f83decbefd8eb65d592c81c2be1bc311623a808c0bc458ace` 和上述八批索引。三百七十二批共1523712份证明、1523699个按批内去重的编号、80631个净新增认证。
 
 GP内部计时合计7120831.941秒，验收墙钟合计48901.820秒，审计墙钟合计24478.661秒；均不等于串行完成时间。计时统计按毫秒口径复核，原始JSON及日志不为此改写。实时快照认证9878799、连续前缀9856418、代际 `a0b51cc08b484a7db78ae06a1acdfad4`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.297 第886—893批逐项复核及894批无损恢复
 
@@ -23481,7 +21700,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/index_main_v75_batches.py \
 
 接续器现已在参数解析后、任何新证明验收前检查 `len(set(ordinals)) == len(ordinals)`。修正版 `experiments/run_main_v75_batch_group.py` 的SHA-256为 `50aea2325b8795b1e2b4ea773f103e9de63a2cc9159d34223570d8299da81056`。实测两个相同后缀返回码2，错误为 `ordinals must be distinct`，没有生成测试索引。该改动只防止调度命名错误，不改变求解器、证明或判定规则；之后以 `eighthundredninetyninth` 为第899批后缀，从第895批恢复。
 
-
 ### 9.298 第895—901批的逐项复核与三百八十八批汇总
 
 第895—901批的英文后缀依次为 `eighthundredninetyfifth`、`eighthundredninetysixth`、`eighthundredninetyseventh`、`eighthundredninetyeighth`、`eighthundredninetyninth`、`ninthundredth`、`ninthundredfirst`。每批均有4096份证明和4096个不同编号，净新增依次为437、0、344、16、1、0、0，无新增立方分支。
@@ -23505,7 +21723,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/index_main_v75_batches.py \
 GP内部计时合计7430384.045秒，验收墙钟合计50870.046秒，审计墙钟合计25581.882秒；均不等于串行完成时间。实时快照认证9890808、连续前缀9871540、代际 `9c98a14c23eb4f6cac5c5aaa901d9fce`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
 本组完成后重新执行 `make checksums && sha256sum --quiet -c SHA256SUMS`，23731个纳入管理的文件全部通过，包含第9.297节的接续器唯一性检查及文档更新。静态校验和不替代持续变化的原始证据逐批验收。
-
 
 ### 9.299 第902—909批的逐项复核、三百九十六批汇总及重叠复测
 
@@ -23531,7 +21748,6 @@ GP内部计时合计7430384.045秒，验收墙钟合计50870.046秒，审计墙�
 GP内部计时合计7580981.819秒，验收墙钟合计51888.721秒，审计墙钟合计26068.636秒；均不等于串行完成时间。实时快照认证9896666、连续前缀9893730、代际 `48113863e5c04f6e91c8dd0d915f01c7`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
 主队列重叠复测沿用第9.293节的只读快照及区间扫描方法，报告 `work/main_v75_pending_overlap_audit_after905.json` 的SHA-256为 `a75cdabfa0c839812a8d614acdf81910c2feca1049adf2a6d8641c740f2e86c7`，前一份复测为第859批后的 `59e3bf383764f56dea720a0d6d552fa9f2dbf2aed7e38d2d09da4ab60a224da5`。状态快照SHA-256为 `d7857d1ec0c3cb489a1b1c6de5007cb19391710919b12cbf2b8dee7a4504ff20`，已处理主队列1998573项，剩余104566项，首个剩余编号9895435；只有1项已由全局证据覆盖，潜在重复比例 `9.563337987491154e-06`。证据快照SHA-256为 `facc55ee6c6e2af6b8b759923adaff46d5a478a1bb7c025d07605668e7c2b5f6`，认证9894876、连续前缀9892526、代际 `155e9d4e5bdc43419209f6e37ce0712c`。继续 `CONTINUE_CURRENT_MAIN_SCHEDULER_NO_SIGNAL`，不重排、不重启；该文件仅用于性能判断，`whole_range_classification=false`。
-
 
 ### 9.300 第910—917批的逐项复核、四百零四批汇总及源记录审计
 
@@ -23567,7 +21783,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 
 实际墙钟101.801秒，报告SHA-256为 `39c331d04c5c0ccb8af79a00ed7d63924d1e9fdf24ae57c2f5a5808e6211c46b`。固定检查点SHA-256为 `b3bce40ecd92087a872a561cd80b3cc789d7f944500292ad1c6d188d4d87f232`，快照认证9901303、连续前缀9895730、代际 `896964231d0a47c69278a470821cc4a4`，追加段12471个，链根 `05b9acc87f63d93921df5c9446287721623f12a48c722d02689305298fc20265`，选择偏移9897207。4096条源记录的完整状态、干净日志及证明和日志哈希全部通过，未发现新的非立方见证。两个 `checkpoint_unchanged_*` 字段均为真，仍仅属于固定快照的部分审计；未使用 `--emit-good-list`，未导出或改写最终好数清单。
 
-
 ### 9.301 第918—925批的逐项复核与四百一十二批汇总
 
 第918—925批的英文后缀依次为 `ninthundredeighteenth`、`ninthundrednineteenth`、`ninthundredtwentieth`、`ninthundredtwentyfirst`、`ninthundredtwentysecond`、`ninthundredtwentythird`、`ninthundredtwentyfourth`、`ninthundredtwentyfifth`。每批均有4096份证明和4096个不同编号，净新增依次为209、382、225、92、101、34、869、307，无新增立方分支。
@@ -23590,7 +21805,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 第514—925批汇总 `work/main_v75_recovery1_batches_514_925_summary.json` 的SHA-256为 `d335a877dc3421b76977bd9eee84101095217b8ddb1fd36e2554d0cfa0e1599f`，直接来源为第514—917批汇总 `09f6ea66ff4e16ff873f070633e0cdb8140a94865f56a382a19b263e5adc04b6` 和上述八批索引。四百一十二批共1687552份证明、1687539个按批内去重的编号、89523个净新增认证。
 
 GP内部计时合计7881780.633秒，验收墙钟合计53841.853秒，审计墙钟合计27144.914秒；均不等于串行完成时间。实时快照认证9909148、连续前缀9904206、代际 `fb7fd2f560784064850e7e18948ac9d8`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
-
 
 ### 9.302 第926—933批的逐项复核、四百二十批汇总及立方情形检查
 
@@ -23616,7 +21830,6 @@ GP内部计时合计7881780.633秒，验收墙钟合计53841.853秒，审计墙�
 GP内部计时合计8031460.530秒，验收墙钟合计54598.356秒，审计墙钟合计27733.467秒；均不等于串行完成时间。实时快照认证9915060、连续前缀9908542、代际 `5ffe53ae58bf4e77bc4b0da5e237309a`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
 本组期间执行 `make cube-check`，实测8.413秒并返回 `INITIAL_DATA_AUDIT_OK`。`good_n=166`、`noncube_n=23`、`noncube_solution_rows=26`、`cube_n=142` 与既有数据一致，没有新增非立方好数。后续复核更正：此前检索使用了 `^n=9938375 `，但数据行实际以 `m=215` 开头，故“未检索到”是检索模式错误，不是没有见证。`data/cube_solutions.txt:142` 实际为 `m=215 n=9938375 k=351140509 y=76568553720 a=46224 x=712219392`，`data/good_n.txt:166` 也已包含该编号。初始数据构建使用完整扫描所得142个立方好数，总数166不变；不得将此次文档检索失误当成数学结论。
-
 
 ### 9.303 第934—941批的逐项复核、四百二十八批汇总及源记录审计
 
@@ -23654,7 +21867,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 
 准备第942—949批时，一条接续命令曾把第948批后缀误写为历史第848批的 `eighthundredfortyeighth`。既有文件检查在任何新验收开始前拒绝该调用，未创建新组索引、未覆盖历史文件。随后核对全部历史后缀并改用正确的 `ninthundredfortyeighth` 启动；该调度纠错不是任何编号的好坏证明，原始证据不变。
 
-
 ### 9.304 第942—949批的逐项复核、四百三十六批汇总及稳定窗口校验
 
 第942—949批的英文后缀依次为 `ninthundredfortysecond`、`ninthundredfortythird`、`ninthundredfortyfourth`、`ninthundredfortyfifth`、`ninthundredfortysixth`、`ninthundredfortyseventh`、`ninthundredfortyeighth`、`ninthundredfortyninth`。每批均有4096份证明和4096个不同编号，净新增依次为84、251、43、288、276、368、48、0，无新增立方分支。
@@ -23681,7 +21893,6 @@ GP内部计时合计8341403.826秒，验收墙钟合计57109.672秒，审计墙�
 在本组运行期间执行过一次 `make docs-check && make checksums && sha256sum --quiet -c SHA256SUMS`。文档检查通过，但静态校验报告 `certificates/joint_descent_v76_solver.json` 的哈希不一致；实际清单已继续追加至本组新批次，说明校验与清单写入重叠。没有修改原始证明、验收报告或审计报告来消除差异，也没有将这次校验称为通过。
 
 本组全部完成且尚未启动下一组时，重新执行相同检查：文档检查通过，23831个纳入管理的静态文件全部通过SHA-256复核，验收清单在检查前后保持不变。当次 `SHA256SUMS` 的SHA-256为 `74e87a98aaceafca453ddf1042dc9dbeedef2ff022457fd24ed781c06cc40cf3`。`work` 下动态原始证据仍由逐批验收、追加链验证和独立审计约束，不能由静态文件清单替代。
-
 
 ### 9.305 第950—957批的逐项复核、四百四十四批汇总及立方见证纠错
 
@@ -23723,7 +21934,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 
 本组索引生成后、上述检索更正前，组间稳定窗口中执行文档检查和静态校验，23845个纳入管理的文件全部通过。当次 `SHA256SUMS` 的SHA-256为 `c0685977df9e6efaaf281a38f47266a21fa1efeb0231460d19be3ead158975bc`。后续更正和本节内容须在下一稳定窗口重新校验，不能沿用此前通过结论。
 
-
 ### 9.306 第958—965批的逐项复核与四百五十二批汇总
 
 第958—965批的英文后缀依次为 `ninthundredfiftyeighth`、`ninthundredfiftyninth`、`ninthundredsixtieth`、`ninthundredsixtyfirst`、`ninthundredsixtysecond`、`ninthundredsixtythird`、`ninthundredsixtyfourth`、`ninthundredsixtyfifth`。每批均有4096份证明和4096个不同编号，净新增依次为270、213、663、137、247、0、283、105。第958、959批各有4095份GP计时证明及1个立方分支，其余各批均有4096份GP计时证明。
@@ -23746,7 +21956,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 第514—965批汇总 `work/main_v75_recovery1_batches_514_965_summary.json` 的SHA-256为 `b5ac8582ac533438530c9858f353649713acdffa7fcb18626e02e505c4c6bce1`，直接来源为第514—957批汇总 `57bbf4a5abbd9bab180bf3afdbda2a3a51bb3d3a59317c40e0255fb4006144f6` 和上述八批索引。四百五十二批共1851392份证明、1851379个按批内去重的编号、98233个净新增认证。
 
 GP内部计时合计8651613.951秒，验收墙钟合计59095.757秒，审计墙钟合计30048.426秒；均不等于串行完成时间。实时快照认证9944277、连续前缀9941440、代际 `cba4b050d5fd4778b0a10c7f99891fb6`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。第958、959批的两个立方分支均再次独立确认同一既有 $`215^3`$ 见证，未增加好数数量。
-
 
 ### 9.307 源审计v8及立方分支原始记录接口复核
 
@@ -23788,7 +21997,6 @@ assert witnesses <= noncube
 
 第958—965批文档及16批真实索引逐项对照完成后，在稳定窗口内重新执行文档检查和全量静态校验。23863个纳入管理的静态文件全部通过，当次 `SHA256SUMS` 的SHA-256为 `1021e9bc4c6fc29b0f0bc10b5a38a9633bb69fbab3b09438079a8db585fb5545`。该时点证据快照认证9951341、连续前缀9945425，非立方好数23个、26组见证，冲突为空，千万全区间仍未完成。
 
-
 ### 9.308 第966—973批的逐项复核与四百六十批汇总
 
 第966—973批的英文后缀依次为 `ninthundredsixtysixth`、`ninthundredsixtyseventh`、`ninthundredsixtyeighth`、`ninthundredsixtyninth`、`ninthundredseventieth`、`ninthundredseventyfirst`、`ninthundredseventysecond`、`ninthundredseventythird`。每批均有4096份证明、4096份GP计时记录和4096个不同编号，净新增依次为311、292、128、329、161、127、1、566，无新增立方分支。
@@ -23812,7 +22020,6 @@ assert witnesses <= noncube
 
 GP内部计时合计8805074.806秒，验收墙钟合计60141.662秒，审计墙钟合计30803.033秒；均不等于串行完成时间。实时快照认证9956994、连续前缀9954096、代际 `8ae17eac79714199a1cd02bc1e1f5890`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.309 源审计v9及最终历史归档入口核对
 
 本组生产期间执行：
@@ -23827,7 +22034,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 实际墙钟137.696秒，报告SHA-256为 `469dc552cde25c05bcacf7d00bdfeec6e02434c25ef2791d602378e60766b354`。审计器SHA-256仍为 `f018f2afb3184b9ea820e46b77356e8ada8a7031e3025233ded7b6552845d793`。固定检查点SHA-256为 `acf708fbac2cc0d55631258c349036b85bbc01e0d4b1d9970689ee0a8af1f6e4`，快照认证9962864、连续前缀9957880、代际 `dfa512b7346846aba51b59ce178919d4`，追加段12724个，链根 `d4b9f6d8f35bb1e36b1aa91172d26afafdadb2027d48d65f4d52750b9753fce6`，选择偏移9958768。4096条源记录的完整状态、干净日志及证明和日志哈希全部通过，两个 `checkpoint_unchanged_*` 字段均为真，未新增非立方见证。该报告仍是部分审计，未使用 `--emit-good-list`。
 
 同时只读核对最终归档入口。`scripts/audit_history.py:249-281` 要求原始证据无缺失编号，`scripts/audit_history.py:323-343` 生成 `certificates/search_index.tsv.gz`、认证编号表和来源哈希表，`Makefile:91-92` 的 `make review` 调用完整项目审查。只有全区间闭合且最终源审计通过后，才执行 `python3 scripts/audit_history.py` 生成这些历史归档，再运行 `make review`。当前未提前执行上述收尾步骤，也未把代码审阅当作端到端验证。
-
 
 ### 9.310 第974—981批的逐项复核与四百六十八批汇总
 
@@ -23852,7 +22058,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 
 GP内部计时合计8959536.514秒，验收墙钟合计61073.084秒，审计墙钟合计31732.379秒；均不等于串行完成时间。实时快照认证9968001、连续前缀9964672、代际 `181387bc662c4ad19591341e2722ce1b`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
-
 ### 9.311 源审计v10及组间静态复核
 
 本组收尾期间执行：
@@ -23867,7 +22072,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 实际墙钟115.038秒，报告SHA-256为 `028bd1e4ab0ad3b43f97c32aa48b3f7b2e8012c90a38868ee55868acd3c7cb43`。审计器SHA-256仍为 `f018f2afb3184b9ea820e46b77356e8ada8a7031e3025233ded7b6552845d793`。固定检查点SHA-256为 `6d9ba756306ac595218c7df82eb5f4a7bd30b01e1f99e69e130a5cc8cf2dc5ba`，快照认证9968001、连续前缀9964672、代际 `181387bc662c4ad19591341e2722ce1b`，追加段12740个，链根 `abd63098fdbeeb28615838ceb5f0ae44b95c93375b8a371b7b05a7f1d3d400f9`，选择偏移9963905。4096条源记录的完整状态、干净日志及证明和日志哈希全部通过，两个 `checkpoint_unchanged_*` 字段均为假，未新增非立方见证。该报告仍是固定快照的部分审计，未使用 `--emit-good-list`。
 
 第974—981批索引生成后且未启动下一组时，重新执行 `make docs-check`、`make checksums` 和 `sha256sum --quiet -c SHA256SUMS`，23919个纳入管理的静态文件全部通过，验收清单在检查前后保持不变。当次 `SHA256SUMS` 的SHA-256为 `0f9d5d72d823d1e66475e0c52f5552981208a9b0b1954c83cf7bf24659253d43`。该检查发生在本节写入之前，后续文档仍需在下一稳定窗口复核；动态原始证据始终由逐批验收、追加链和源文件审计约束。
-
 
 ### 9.312 第982—989批的逐项复核与四百七十六批汇总
 
@@ -23892,7 +22096,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 
 GP内部计时合计9113877.709秒，验收墙钟合计62155.380秒，审计墙钟合计32226.257秒；均不等于串行完成时间。实时快照认证9975164、连续前缀9970462、代际 `801265a9c17846f8881d5518d7ccaca1`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。本组部分验收快照的连续前缀暂时停留在9969008，但前沿补证正在处理9969009及其他缺口，且最终汇总前缀已推进，不能把短时平台或某次 `UNRESOLVED_NOT_A_CERTIFICATE` 当成判坏或停止。
 
-
 ### 9.313 源审计v11及组间静态复核
 
 本组收尾期间执行：
@@ -23907,7 +22110,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 实际墙钟113.043秒，报告SHA-256为 `46883dcd60229486fa3ab8cd42584e6e699790d7d1461ab19282e93b5f540f4b`。审计器SHA-256仍为 `f018f2afb3184b9ea820e46b77356e8ada8a7031e3025233ded7b6552845d793`。固定检查点SHA-256为 `4d1391218d8347219822a07c5d56152f3176b1463f82988f818fff24e9937448`，快照认证9975164、连续前缀9970462、代际 `801265a9c17846f8881d5518d7ccaca1`，追加段12772个，链根 `2216bcf4d73369eb30ec340ee4aea87d373d270c2f971701d041bbb0accd1acd`，选择偏移9971068。4096条源记录的完整状态、干净日志及证明和日志哈希全部通过，未新增非立方见证。`checkpoint_unchanged_at_chain_validation=true`、`checkpoint_unchanged_at_completion=false`，表示检查点在链验证后被并行追加。该报告仍是固定快照的部分审计，未使用 `--emit-good-list`。
 
 第982—989批索引生成后且未启动下一组时，重新执行 `make docs-check`、`make checksums` 和 `sha256sum --quiet -c SHA256SUMS`，23927个纳入管理的静态文件全部通过，验收清单在检查前后保持不变。当次 `SHA256SUMS` 的SHA-256为 `481d3dea206cb2e4a82646ee5d87fd365df84d4f3e4c58348d5a703b7dad717e`。该检查发生在本节写入之前，后续文档仍需在下一稳定窗口复核；动态原始证据始终由逐批验收、追加链和源文件审计约束。
-
 
 ### 9.314 第990—997批的逐项复核与四百八十四批汇总
 
@@ -23934,7 +22136,6 @@ GP内部计时合计9269997.619秒，验收墙钟合计63202.925秒，审计墙�
 
 本组完成后的稳定窗口内，重新执行 `make docs-check`、`make checksums` 和 `sha256sum --quiet -c SHA256SUMS`，23941个纳入管理的静态文件全部通过，验收清单在检查前后保持不变。当次 `SHA256SUMS` 的SHA-256为 `2529ea58b04529a1512aa45deabc77ecbd756085bd38b74c8a17ab16d42463b9`。该检查发生在本节写入之前，后续文档仍需在下一稳定窗口复核；动态原始证据始终由逐批验收、追加链和源文件审计约束。
 
-
 ### 9.315 源审计v12的固定快照
 
 本组生产期间执行：
@@ -23947,7 +22148,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 ```
 
 实际墙钟134.171秒，报告SHA-256为 `51c0a0c67f0fdd9ca96550a5ca784c4bfd08cf76a0e75a520cf0b6322ca70cb3`。审计器SHA-256仍为 `f018f2afb3184b9ea820e46b77356e8ada8a7031e3025233ded7b6552845d793`。固定检查点SHA-256为 `cd32cac22430ddeb817e380d0bee10d5e6de2453dc4f4349392dd32a987fa4a9`，快照认证9982779、连续前缀9979646、代际 `2562193feca64139b20c39a132640074`，追加段12808个，链根 `1f74f737d9daa23a2fbf702e74fafdd2eea7b45b156f906aee7ad213fed28b0f`，选择偏移9978683。4096条源记录的完整状态、干净日志及证明和日志哈希全部通过，两个 `checkpoint_unchanged_*` 字段均为假，未新增非立方见证。该报告仍是固定快照的部分审计，未使用 `--emit-good-list`。
-
 
 ### 9.316 第998—1005批的逐项复核与四百九十二批汇总
 
@@ -23973,7 +22173,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/audit_final_source_hashes.py \
 GP内部计时合计9426540.173秒，验收墙钟合计64418.790秒，审计墙钟合计33443.311秒；均不等于串行完成时间。实时快照认证9989110、连续前缀9983550、代际 `af2067085aa745288b2cec5efe283742`，非立方好数23个、26组见证，冲突为空，千万全区间仍为 `complete=false`、`whole_range_classification=false`。
 
 本组完成后的稳定窗口内，重新执行 `make docs-check`、`make checksums` 和 `sha256sum --quiet -c SHA256SUMS`，23959个纳入管理的静态文件全部通过，验收清单在检查前后保持不变。当次 `SHA256SUMS` 的SHA-256为 `125ae172d27a42d0fd5528db64e412bb6c4b8a5b44d9449fae72bf42e45cd9a8`。该检查发生在本节写入之前，后续文档仍需在下一稳定窗口复核。
-
 
 ### 9.317 1200万立方情形验证与独立试生产启动
 
@@ -24008,7 +22207,6 @@ python3 -u scripts/run_search.py \
 
 启动时输出 `CUBIC_CASES_VERIFIED 150`，普通编号求解才开始。`scripts/run_search.py:39-43` 支持独立的起止范围、立方上限和输出目录，`scripts/run_search.py:62-65` 强制执行独立立方情形检查，`src/thue_crt_joint_descent_v75_mod27_K62208_bulk.gp:523-525` 对超过立方上限的立方编号输出未决而非直接判好。新目录与千万 `work/global_evidence.json` 分离，当前仅验证 $`10000001\le n\le10001000`$ 的试生产；完成状态须读取实际 `collection.json`，不能从启动日志推断十二兆或该1000个编号已经全部判定。
 
-
 ### 9.318 第1006—1013批的逐项复核与五百批汇总
 
 第1006—1013批的英文后缀依次为 `onethousandsixth`、`onethousandseventh`、`onethousandeighth`、`onethousandninth`、`onethousandtenth`、`onethousandeleventh`、`onethousandtwelfth`、`onethousandthirteenth`。每批均有4096份证明、4096份GP计时记录和4096个不同编号，净新增依次为313、532、393、42、472、205、261、487，无新增立方分支。
@@ -24033,7 +22231,6 @@ python3 -u scripts/run_search.py \
 GP内部计时合计9577767.530秒，验收墙钟合计65551.135秒，审计墙钟合计34229.675秒；均不等于串行完成时间。实时快照认证9998985、连续前缀9995342、代际 `97184ffe77c343eeaa68214873c1a0c5`，非立方好数23个、26组见证，冲突为空，千万全区间在该快照仍为 `complete=false`、`whole_range_classification=false`。
 
 本组完成后的稳定窗口内，重新执行 `make docs-check`、`make checksums` 和 `sha256sum --quiet -c SHA256SUMS`，23972个纳入管理的静态文件全部通过，验收清单在检查前后保持不变。当次 `SHA256SUMS` 的SHA-256为 `219cdbf2b623439420160510a16afa2ba3decee56d19dfa94e9470c2d33f7764`。该检查发生在本节写入之前，后续文档仍需在下一稳定窗口复核。
-
 
 ### 9.319 顺序语义修复、独立重证和流式归档
 
@@ -24086,7 +22283,6 @@ python3 -u scripts/audit_archive.py
 
 小规模归档工具测试使用 `--out work/global_archive_smoke_v3 --max-records 64 --allow-incomplete`，随后执行 `python3 -u scripts/audit_global_archive.py --certificates work/global_archive_smoke_v3`。实测64份证明及128份成员通过；部分归档的状态明确不是全区间证书。临时目录中的哈希篡改也被拒绝。
 
-
 ### 9.320 1200万扩展的三段独立生产与汇总
 
 扩展立方数据固定为 `data/cube_solutions_100m.txt`，SHA-256为 `521147a16cdb4beef80b0509309f5f4d8beaaa8237702b0c809f52d8edde5d2b`。通过 `validate_cube_proof(cube_limit=12000000)` 验证150个立方好数分支后，普通编号使用同一SHA-256的调度器和v75求解器快照。三个区间互不重叠：
@@ -24115,7 +22311,6 @@ python3 -u scripts/run_search.py --gp ../pari-2.19.0-gmp/Olinux-x86_64/gp-sta \
 
 扩展证据使用 `experiments/collect_supplementary_evidence.py`，三个 `--source-root` 按上述顺序提供，`--start 10000001 --limit 12000000`，输出 `work/extension_12m_evidence.json`。初次收集后可用 `--incremental --no-optimistic` 继续汇总。曾尝试以 `--frozen-root work/forward_cuberoot_12m` 跳过已完成目录，但收集器要求该目录具有专项 `cuberoot_defect_scan.json`；未伪造此审查文件，已恢复为不跳过目录的正常增量汇总。这里的 `contiguous_prefix` 是相对扩展起点的连续个数，不是绝对编号；`complete` 只覆盖扩展的200万个编号，`whole_range_classification` 保持为假。完整1200万结论仍需继承已审计的一千万部分、闭合扩展并独立合并验收。
 
-
 ### 9.321 失配编号的现有完整后备恢复
 
 批量重证器在启动新求解之前，先读取旧采用文件同目录下同编号的其他 `n_*.txt`。每个候选都必须通过 `inspect_source()` 的完整单编号成功语义及日志检查，再复制到 `work/global_source_repairs/thue_retries`，复制后再次验收。字段 `recovered_from` 记录实际后备来源，`original_proof_hash_recovered` 区分是否找回了旧采用哈希；不能因计数相同就宣称哈希相同。
@@ -24123,7 +22318,6 @@ python3 -u scripts/run_search.py --gp ../pari-2.19.0-gmp/Olinux-x86_64/gp-sta \
 `7245641` 的 `fulldescent16` 当前不完整，但同目录 `fulldescent` 有完整证明；`8034671` 也有同样的合法后备。后者的实际恢复记录为 `work/global_source_reproof_reuse_pilot.json`，新不可变文件为 `work/global_source_repairs/thue_retries/000803/8034671_repaired.txt`，证明SHA-256为 `1e90722a574978dc9258bcda167d7c31a62cd285797024e28812af9ed1b1a982`，日志SHA-256与此前完整后备相同。其 `original_proof_hash_recovered=false`，所以必须登记当前后备哈希，而不能恢复成旧 `fulldescent16` 的哈希。该次恢复没有启动新的GP求解，输出为 `GLOBAL_SOURCE_REPROOFS_READY`。
 
 若没有可用后备，则使用前述独立单编号目录重新求解。两种路径都要求产生当前可复核的完整证明，随后才允许修改采用链。
-
 
 ### 9.322 最后六项的v78恢复与失败状态续跑
 
@@ -24142,7 +22336,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/reprove_missing_global_sources.
 
 只有恢复报告变为 `GLOBAL_SOURCE_REPROOFS_READY`、9899项全部具有完整新证明且当前失败列表为空，才继续 `repair_global_source_consistency.py`。修复器识别这个就绪报告后不会重复启动9899项计算，而是先撤回旧来源，再追加替代证明，最后重新执行全量源审计和归档。
 
-
 ### 9.323 独立v78并行计算与锁内采用
 
 仅有 `8054209`、`8063119` 尚未取得证明时，v78普通恢复流程会等待前一轮v75释放编号锁。为避免把不同求解器的独立计算也串行化，增加 `experiments/race_v78_recovery.py`：
@@ -24156,7 +22349,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -u experiments/race_v78_recovery.py 8054209 80
 锁内先检查修复目标：如果已有当前编号的完整合法证明，就保留该证明并返回 `EXISTING_VALID_PROOF_RETAINED`；否则复制本次v78证明及日志，再次运行 `inspect_source()` 后返回 `V78_PARALLEL_PROOF_ADOPTED`。不会用不同字节覆盖已有文件。求解器、目录、驱动日志及最终采用结果均保留，报告为 `work/global_source_reproofs_v78_race.json`。
 
 这只是让独立计算并行，不改变完整成功语义、无条件Thue后备或证据链规则。未完成的运行不能提供证明；即使两条路径都成功，最终也只有一条当前采用记录。全部9899项仍须由恢复主报告汇总确认后，才允许继续正式修复。
-
 
 ### 9.324 千万来源修复验收、保留槽位与扩展GPU补证
 
@@ -24299,7 +22491,6 @@ python3 -u experiments/watch_extension_12m_progress.py --interval 300
 
 `cpu_b` 和 `cpu_c` 同时给出调度计数与实际GP阶段进程数。`gpu_main_unresolved_n` 是GPU主路径未决数，`cpu_retry_completed_n` 是已经验收的CPU补证数，`currently_unresolved_n` 已扣除这些补证。`certified_n` 来自去重证据链，`contiguous_prefix` 是相对扩展起点的连续个数；任何进度文件都不代替最终全区间证明。
 
-
 ### 9.325 默认调度对照与并行归档的正确性验证
 
 默认参数对照使用两个独立输出目录，避免互相复用证明：
@@ -24331,7 +22522,6 @@ python3 -u scripts/archive_global_evidence_parallel.py \
 ```
 
 原串行对照去掉 `--workers` 和 `--batch-size`，并使用 `scripts/archive_global_evidence.py`。输出必须是512个不同编号、1024个证明/日志成员，独立审计返回 `GLOBAL_EVIDENCE_PARTIAL_ARCHIVE_AUDIT_NOT_A_RANGE_CERTIFICATE`。三份测试归档的 `original_success_logs.tar.gz` 和JSON文件逐字节一致；其他gzip文件的解压载荷一致，但不要求容器头部时间戳相同。测试顺序、缓存和当前负载均保留在 `work/archive_parallel_benchmark.json`，不能把样本倍率外推为全量归档固定加速。当前正在运行的串行归档未修改。
-
 
 ### 9.326 定向空曲线、v80完整回归与最小表
 
@@ -24398,7 +22588,6 @@ python3 -u experiments/compare_v81_minimal_range.py
 
 最小版共有4,134个键，只有两个新增目标曲线，所有既有项及未知回退保持一致。最后一项对照已实际完成：64组主路径全部闭合、解集一致，没有候选增加或前置计数差异；v75总GP时间为324595毫秒，v81为327912毫秒，时间比约0.989884。最小表未显示整体加速，故没有接管生产，只保留为定向后备，见 `work/v81_minimal_pair_comparison.json`。
 
-
 ### 9.327 GPU批量大小对照与逐批交接
 
 批量大小对照使用两个独立输出目录，均启用CPU逐项审计，不改变生产文件：
@@ -24441,7 +22630,6 @@ python3 -u experiments/handoff_gpu_batch_size.py --new-batch-size 32
 
 新批次需要再次核对完整证明、未决项和去重证据。对照样本的时间比不是全区间固定加速比，交接运行期间也不能把批量32写成已经生产验收完成。
 
-
 ### 9.328 批量32首批证明与补证失败恢复
 
 批量32的首批新证明验收报告为 `work/gpu_batch32_v2_first_acceptance.json`，共168份，全部重新解析并核验日志和SHA-256；没有新增非立方解。该验收不改变原证据目录，也不把未完成的临时文件或部分批次当成坏数证明。其SHA-256为 `f9343fe1db685ae99d0606583b338ac7ef721a192ca2456906a09e45e50ff25a`。
@@ -24479,7 +22667,6 @@ python3 -u experiments/recover_external_gpu_retry.py N \
 
 隔离测试实际验证了失败重试、失败原件保留、外部PID生命周期、同用户进程过滤和权限异常处理。当前源码及测试摘要见 `work/retry_watch_v2_change.json`。这些修复只改变调度与证据保存，不改变生产v75求解器的SHA-256或数学排除条件。
 
-
 ### 9.329 批量32后续生产验收
 
 以下命令复核交接后每台设备的全部已落盘批次。每次验收应使用一个新的 `--out` 文件名，工具拒绝覆盖已有报告：
@@ -24491,7 +22678,6 @@ python3 -u experiments/accept_gpu_batch32_production.py \
 ```
 
 本次共检查49个批次、1,412份完整证明，其中1,244份在首批168份之后；原批编号段、逐编号证明、日志和SHA-256全部一致，没有新增非立方解。报告SHA-256为 `619dc93f92a8b19dae82d54d92d19f22e1865a43828486a0d517ac566043bc02`。部分批次的未决编号单列于 `unresolved_n_pending_cpu_fallback`，验收不把这些编号判坏，也不修改生产或证据检查点。
-
 
 ### 9.330 修正版v2储备证据与千万归档最终化
 
@@ -24510,7 +22696,6 @@ PY
 该过程在新的输出目录中验证43组真实解、35个整数类、40个 $`D=8`$ 分支、两种超限回退和四个偶数完整证明，并绑定修正版求解器SHA-256。重验工具同样拒绝覆盖既有输出。四个偶数实例的时间比不用于默认生产切换，因为新旧代际、分支和后备设置不同。当前报告为 `certificates/descent_v2_current_revalidation.json`，SHA-256为 `703b5d3128bf36cf08df1a31c61fa9931fb0b9c5659b165275a717c7d3dde985`。历史文件、修复清单和当前证据分别保存，未把旧错误输出改写为成功。
 
 千万归档已经独立审计通过：`certificates/archive_audit.json` 为 `ARCHIVE_AUDIT_OK`，共一千万个编号、19,999,993个证明/日志成员。`certificates/timing.txt` 中最终总墙钟为2,340,857.042秒，即27天2小时14分17.042秒；它包含整个研究、计算、修复和审计过程，不是最终版重跑时间。归档审计通过不等于全部发布检查已通过，仍须以完整 `make review`、校验和更新及 `sha256sum -c SHA256SUMS` 的实际结果为准。
-
 
 ### 9.331 当前分组、分片与失败后的反向后备
 
@@ -24564,7 +22749,6 @@ python3 -u experiments/run_cuberoot_reproof.py 11750921 \
 
 本次输出 `after=0,inverted=2`，没有解，GP时间59.929秒、墙钟约71.647秒，完整证明已验收。新监视器只对已有真实失败记录的编号自动设置 `allow_inverted=True`；普通完整路径仍保留。首次尝试或被外部进程暂时跳过的编号不提前启用反向后备。后续监视器已在空闲边界完成切换，并加入512位单位均衡后备，其他未决项仍不判坏。
 
-
 ### 9.332 单位均衡整编号补证与自动后备
 
 `11563182` 的大右端分支不能应用现有反向变换，因为 $`D`$ 的无立方因子核不整除 $`n`$。先定向验证该分支，再对整编号使用512位单位均衡完整路径。以下记录实际执行方式；重跑时应使用新的输出目录和报告名，避免覆盖证据：
@@ -24600,8 +22784,6 @@ python3 -u experiments/retry_extension_gpu_unresolved.py \
 
 最终v75标准回归通过，内部计时1673.543秒、墙钟约1676.076秒，报告为 `certificates/final_regression_validation.json`。其K5292历史集合检查也区分了发现 `2249390` 前后的合法文件状态，当前26组非立方见证全部直接复算通过。发布总审查和最终校验和须另行实际完成，不能只凭回归通过宣称发布完成。
 
-
-
 ### 9.333 历史辅助脚本恢复与未完成曲线的边界
 
 `certificates/K751047365403_incomplete.json` 记录的曲线没有饱和基或完整整点集，只用于说明一次未完成实验，绝不能用于判坏。其 `2501745` 分类另有独立完整高精度证明。
@@ -24616,8 +22798,6 @@ python3 -u experiments/retry_extension_gpu_unresolved.py \
 专项 `validate_k751047365403_incomplete()` 已实际通过，确认原始未完成输出、PARI尝试、恢复脚本和独立完整主证明。类似的历史整编号证明读取统一使用 `historical_proof()`：原路径存在时保持原行为；缺失时先核验当前安全证明，再读取 `certificates/cuberoot_quarantine` 中的原始副本，不能把隔离文件直接恢复成当前认证来源。
 
 这些修复只恢复证据和版本链，不把未完成曲线、超时或部分输出转成数学排除，也不改变千万清单、扩展区间搜索或当前生产求解器。
-
-
 
 ### 9.334 v19辅助脚本恢复与索引快速读取
 
@@ -24642,8 +22822,6 @@ PY
 本次两个索引查询都返回 `2279633_fullK124848.txt` 及相同的 `SEARCH_OK` 状态，随后真实证明调用也通过。单次实测顺序读取约1.059秒、二分读取约0.000740秒；缓存和共享负载会影响计时，不能外推为固定倍率。`work/index_lookup_comparison_2279633.json` 保存该对照。
 
 查找失败时才执行原顺序回退，证明本身仍要求存在、日志清洁、状态逐字一致及 `single_success`。这项优化只减少重复I/O，不跳过任何数学验证或发布检查。
-
-
 
 ### 9.335 大调节子域安全Thue模块（v11_hiprec）与1200万最终验收复现
 

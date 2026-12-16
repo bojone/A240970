@@ -24,7 +24,7 @@ A finite search in $`k`$ is not a proof of nonexistence. Every good integer must
 ## Proof boundaries
 
 - Non-cubic $`n`$: reduction to finitely many cubic Thue equations with $`D\mid n(n^2-1)`$, using PARI's unconditional `thueinit(...,1)` mode.
-- Cubic $`n=m^3`$: because $`216^3=10,077,696>10^7`$, the independent proof covers exactly $`2\le m\le215`$. C++ and Python implementations agree on 142 cubic good integers.
+- Cubic $`n=m^3`$: because $`216^3=10,077,696\gt 10^7`$, the independent proof covers exactly $`2\le m\le215`$. C++ and Python implementations agree on 142 cubic good integers.
 - No `legacy_ne` record is used as a proof source, and no uncertified norm representative is accepted as an unconditional completeness argument.
 - The new search starts with an empty output directory. A timeout, partial divisor list, count-only run, or cached label is not a badness proof.
 
@@ -222,57 +222,43 @@ The main search uses up to 288 single-threaded GP processes, supplemented by eig
 
 See [environment.txt](../../certificates/environment.txt) and [timing.txt](../../certificates/timing.txt).
 
-
 Eleven high-frequency targeted curves now have complete integral-point certificates: three empty sets and eight finite nonempty sets. The fallback contains 70 experimental tables and 88 table entries, while the production table remains at 18 curves. Complete dual-path comparisons reduced GP time for 2821015 from 192.556 to 24.833 seconds and for 2823715 from 200.540 to 21.726 seconds, ratios of about 7.754 and 9.230. A third comparison for 2819249 gave a ratio of about 1.808. None increases the certified count. `certify_targeted_n.py` rechecks all 54 distinct curve certificates used by this audit and every back-substitution; `validate_targeted_n()` is registered in the project review. For 2830337, K=286443 excludes only one class. K=31827 still has rank bounds 0–2 and the targeted exact fallback timed out, so the targeted run produced only a partial class certificate, not a badness proof. The main search subsequently completed this integer independently in about 274.767 seconds, including exact solution of the final two candidates.
 
 The frozen checkpoint `certificates/prefix_2793070_audit.json` contains 2,840,609 complete certificates and a continuous prefix through 2,793,070, with no conflicts. The known witnesses remain 23 non-cubic good integers and 26 solution rows; the final good-integer list still requires the complete run. Four subsequent boundary integers, 2793071, 2795393, 2799551, and 2799887, have complete fallback proofs in about 199.409, 200.316, 205.517, and 196.655 seconds. They did not invoke the eleven new tables and are not reported as curve speedups. `archive_targeted_complete.py` and `validate_targeted_solver_complete()` enforce this distinction. The overall classification remains incomplete.
-
 
 The next frozen checkpoint is `certificates/prefix_2805040_audit.json`: 2,849,878 complete certificates and a continuous prefix through 2,805,040, with no conflicts. Its collection took about 471 seconds under the then-current workload. A bounded four-worker queue archived seven complete proofs and skipped nine integers already certified by the main search. Concurrent completions are explicitly marked as not newly certified.
 
 For 2843727, two remaining classes both use the certified empty integral set for K=286443. The targeted proof took 44.431 seconds, while an independent main-search proof took 1007.022 seconds, a single-instance GP-time ratio of about 22.6649. Both routes agree on `base`, `strong`, and the empty solution set. `compare_targeted_baseline.py` binds the two proofs without counting the integer twice. The certifier now handles multiple matching classes sharing one curve and records pre-existing complete proofs even when no baseline was supplied initially.
 
-
 The latest frozen prefix is `certificates/prefix_2850862_audit.json`: 2,872,131 complete certificates and continuous coverage through 2,850,862, with no conflicts. A second targeted family adds nine certified Mordell curves: four empty integral sets and five finite nonempty sets. It contains 79 experimental curves and 97 table entries, and passed the first 1000 integers and all 26 known non-cubic solution rows. K118803 remains excluded because Sage gives rank bounds 0–2 rather than a complete saturated basis. The production table and long-running snapshots remain unchanged.
 
 The new K4583088 empty integral set excludes the only remaining class for 2882249. Its complete proof finished in about 32.664 seconds with `after=0` and no solutions. Pointwise back-substitution and the full-n certificate are indexed in `certificates/K4583088_2882249_experiment.json`. This is an actual use of the second fallback, not merely a frequency statistic; any incomplete curve or partial class remains outside the badness proof.
 
-
 The frozen checkpoint has advanced to `certificates/prefix_2872144_audit.json`, with 2,885,749 complete certificates and a continuous prefix through 2,872,144, without conflicts. The K4583088 proof for 2882249 is newly certified rather than a duplicate comparison. No independent baseline is claimed, so its speedup field is null. The 63-certificate audit now covers both targeted families, while incomplete K118803 and the 900-second unresolved output for 2864623 remain outside all badness conclusions.
-
 
 A third targeted family adds K49923, bringing the fallback to 80 experimental curves and 98 entries. Its complete rank-two integral set is (43,+/-172) and (5719,+/-432494). It is not a universal minimal-class exclusion: the positive offset 432107 produces a formal reconstructed exception at n=432107, recorded explicitly in `certificates/K49923_generic_exception.json`. This formal candidate is not an original-sum witness or a proof that the corresponding branch is reachable.
 
 For 2888783, inherited K798768 and new K49923 exclude the two remaining classes. The independent main-search proof took 302.851 seconds, versus 21.417 seconds with the third fallback, a verified single-instance GP-time ratio of 14.1406826. Both routes agree on counters and the empty solution set, so this is not a new certification. The generalized regression preserves all known witnesses and the older second-version record byte for byte. The current frozen checkpoint is `certificates/prefix_2882110_audit.json`: 2,903,585 complete certificates and a continuous prefix through 2,882,110, with no conflicts.
 
-
 Two further dual-class comparisons quantify the variation in benefit. For 2898111, two K286443 empty classes reduce complete GP time from 137.992 to 34.328 seconds, a ratio of 4.0198089. For 2901039, two K1202067 empty classes reduce it from 43.275 to 36.168 seconds, only 1.1964997. Both preserve counters and the empty solution set and do not increase certified coverage. Empty integral sets can remove hard branches, but remaining number-field, CRT, and Thue work still determines the total time.
-
 
 The frozen checkpoint `certificates/prefix_2892862_audit.json` contains 2,914,976 complete certificates and a continuous prefix through 2,892,862, with no conflicts. The third-version attempt for 2892863 reached the 900-second limit and was not certified; an independent high-precision ordinary path is being tested instead. No timeout is treated as evidence of badness.
 
-
 The fourth targeted family adds eight complete curves, including a rank-three curve with ten integral points. It has 88 experimental curves and 106 entries and preserves all known witnesses. K747003 and K8803107 remain unused because their rank bounds are inconclusive. Inherited K2028 newly certifies 2921087 in about 45.371 seconds; this is not credited to the eight new curves. The latest refresh of `certificates/prefix_2892862_audit.json` contains 2,920,852 complete certificates, but the continuous prefix is still blocked at 2892863. Two ordinary 900-second attempts and an inverse-path attempt did not certify that integer, and `inverted_data(2892863,8)` is empty because the inverse transformation does not shrink the right-hand side.
-
 
 The difficult integer 2892863 is now certified in about 89.656 seconds with `after=0` and no solutions. K118803 combines exact PARI rank-two bounds with Sage saturation and integral enumeration, while K93141552 has a Sage-certified rank-one empty integral set. `entry_class_checks()` binds both the initial D=8 class and the later D=343 class, including their source hashes; earlier timeouts are not treated as baselines.
 
 The same PARI-plus-Sage method also certifies empty integral sets for K747003 and K8803107, preserving the original inconclusive Sage outputs. The seventh fallback contains 92 experimental curves and 110 entries, with 76 distinct certified curve constants. The frozen checkpoint `certificates/prefix_2923408_audit.json` contains 2,948,105 complete certificates and a continuous prefix through 2,923,408, without conflicts. The overall ten-million classification remains incomplete.
 
-
 The seventh fallback newly certifies 2946543 in 47.326 seconds using two K1415907 empty classes, and 2946833 in 404.324 seconds using K798768. For 2945683, all 16 integral points of rank-two K3577392 are checked by back-substitution, but the main search had already certified that integer, so it is not counted again. The current frozen prefix is `certificates/prefix_2925102_audit.json`: 2,953,992 complete certificates through 2,925,102, with no conflicts. For 2925103, PARI gives rank one without a generator for the D=8 curve and rank zero for the D=343 curve. Independent Sage certification is still required; no badness conclusion is drawn from the timeout.
-
 
 The 2925103 dual-path comparison gives a verified 28.1106933-fold single-instance GP-time ratio: 1764.199 seconds with the original complete path versus 62.759 seconds with the ninth fallback. The D=8 class uses the rank-one empty curve K231018144136443; D=343 uses the rank-zero empty curve K181118225002971312, with torsion trivial. The correct constant is K=147(12n)^2=21168n^2, not 1764n^2. The unrelated earlier constant was never used for this integer, and the incorrect targeted task was stopped. Both routes agree on counters and the empty solution set, so this is not a new certification.
 
 Version metadata was corrected to 95 curves and 113 entries, with 79 distinct curve certificates. Sequential class logs are deduplicated by (delta,g,a,b,c) while preserving all source hashes; incorrect count and duplicate-selector files remain only as diagnostics. The current frozen checkpoint is `certificates/prefix_2950736_audit.json`: 2,975,396 complete certificates and a continuous prefix through 2,950,736, with no conflicts.
 
-
 The frozen checkpoint `certificates/prefix_2975278_audit.json` contains 2,992,691 complete certificates and a continuous prefix through 2,975,278, with no conflicts. Two large curves have PARI rank-zero and trivial-torsion empty-set certificates, corresponding to D=8 for 2966767 and the first delta=26 class for 2965951. The other delta=26 class has rank one, but the 600-second effort search and 300-second Heegner attempt produced no generator, so it cannot be used for exclusion. D=216 remains at rank bounds 0–2 after a 600-second search and is also unused. The main search completed 2965951 independently in about 1054.837 seconds with all seven final candidates solved, so the earlier timeout is not treated as a badness proof.
 
-
 The frozen checkpoint `certificates/prefix_2979838_audit.json` contains 2,998,314 complete certificates and a continuous prefix through 2,979,838, with no conflicts. The ninth fallback's second queue archived nine complete proofs and skipped seven integers already certified by the main search. The rank-one effort search and Heegner attempt timed out without a generator, while D=216 remains at rank bounds 0–2. Both incomplete curve attempts are explicitly excluded from classification and covered by `validate_incomplete_curve_attempts()`; the independent complete proof for 2965951 remains valid.
-
 
 ### Current collector audit and certified prefix
 
@@ -286,60 +272,47 @@ The two collection algorithms have now been compared on the completed prefix thr
 
 The tenth 16-integer bounded-rank queue produced **7 new certificates, 3 complete comparisons, and 6 already-certified results**, with no unresolved cases. Every full-integer proof and source hash is reviewed in `certificates/big_rank_queue_ag_review.json`; this queue is not a range classification. Production fixed tables and the immutable long-running CPU/GPU snapshots remain unchanged.
 
-
 A third large rank-zero curve, $`K=3n^2=34408621386723`$ for 3386671, reduces complete GP time from **224.096** to **41.755** seconds, a verified single-instance ratio of **5.366926116632738**. The old and new paths use identical settings except for the large-curve rank screen. Both are complete and have no original solution; this does not increase the certified count. For 3388687, however, the analogous curve has rank bounds 0–2 in both PARI and Sage, so no curve exclusion is claimed. The main search subsequently certified that integer independently.
 
 A separate hybrid collector reads every new source, applies per-file modification-time selection in dense changed directories, and conservatively rereads sparse changed directories. It does not alter the original collector, any proof predicate, or final full auditing. The complete PARI regression passed; a same-checkpoint comparison against the original file filter is the remaining deployment check. Timings from different input snapshots are not divided to manufacture a speedup ratio.
-
 
 Two further complete dual paths give contrasting outcomes. For 3399631, the certified empty rank-zero curve $`K=34672472808483`$ reduces complete GP time from **732.718** to **76.509** seconds, a single-instance ratio of **9.576886379380204**. For 3403055, $`K=1389693999963`$ rigorously excludes its target class, but the other remaining class still needs exact Thue work; the times are **189.292** versus **187.923** seconds, only **1.007284898602087**. Both were already certified by the main search and are not counted again. `experiments/build_rank0_from_diagnostic.py` now derives class constants directly from the diagnosed raw classes, while `certify_big_rank_hit.py` checks the actual case, rank-zero evidence, exclusion marker, residual classes, and complete whole-integer fallback.
 
 Different collection runs may select different complete proof sources for the same integer. The hybrid audit therefore compares certified sets, solutions, unresolved sets, and conflicts, and independently rechecks every differing representative rather than requiring arbitrary filenames to match. All **3868** alternative source pairs pass completion, log, and per-integer solution checks in `certificates/hybrid_index_alternatives.tsv`. The hybrid-specific full regression is being rerun with an explicit final check marker before deployment.
 
-
 The already-certified empty curve $`K=111747`$ has been reused for 3436751. Its targeted full-integer proof took **42.950** seconds, versus **706.853** seconds for the independent main-search proof, a single-instance ratio of **16.45757857974389**. The main search had already certified the integer, so this is not counted twice. The class diagnosis, pointwise exclusion, full proof, and baseline are linked in `certificates/K111747_3436751_experiment.json` and `family_3436751_class_check.json`. The production fixed table remains at 18 curves.
 
 `experiments/review_progress.py` checks the new evidence, six large-rank dual paths, the hybrid collector, and the frozen 3432000 prefix. It explicitly does **not** claim a full release review: the final compressed archive index is generated only after the complete search, and the final full audit remains mandatory. The 3432001 timeout is not evidence of badness; independent curve computation and a longer complete fallback remain in progress.
-
 
 The former boundary integer 3432001 now has a complete certificate, `work/thue_retries/000343/3432001_fullinverted1800.txt`, with `base=601`, `strong=190`, `ne=13352`, `after=1`, and no solution. Its GP time is **1298.516** seconds. The earlier 900-second output was incomplete, and the 300-second independent curve attempt produced no rank, saturated basis, or complete integral-point set; neither was used for classification or as a speedup baseline. The final certificate has `inverted=0`, so `certificates/inverted_3432001.json` explicitly records a complete solver fallback rather than a successful inverse transformation. This is a new certification and allows the next continuous-prefix checkpoint to advance.
 
 The seventeenth queue has **9 new certificates, 2 complete comparisons, and 5 already-certified results**, with no unresolved or class-certificate-required entries. Its eleven archived outputs are not eleven new certifications. See `certificates/big_rank_queue_an_review.json`.
 
-
 Two more existing curve tables have completed rigorous proofs. For 3452543, the $`K=972`$ two-point table excludes the actual $`\delta=36`$ class. The complete targeted proof took **59.745** seconds versus **1714.852** seconds for the independent main-search proof, a single-instance ratio of **28.702853795296676**. The main search had already certified this integer, so it is not counted twice. For 3465023, the empty $`K=286443`$ curve excludes the actual $`\delta=2`$ class and gives a new complete certificate in **58.602** seconds. No nonexistent baseline ratio is claimed.
 
 `experiments/review_queue_supplement.py` preserves the original two class-certificate-required results and one timeout, then rechecks every requested integer and binds the later complete evidence. `certificates/big_rank_queue_ao_supplement.json` records that all sixteen now have complete certificates without rewriting the original failures or claiming completion of the whole range.
-
 
 For 3473983, two independent rank-zero curves have been certified for the $`\delta=2`$ and $`\delta=6`$ classes. Their constants are $`K=36205673652867`$ and $`K=325851062875803`$, respectively. The combined path took **20.750** seconds, versus **352.417** seconds for the complete main-search baseline, a single-instance ratio of **16.983951807228916**. The main search had already certified the integer, so neither curve increases the certified count, and their benefits are not added as if they were independent speedups. `build_rank0_from_diagnostic.py --prefix` keeps the second curve's scan separate from the first. See `big_rank_3473983_K36205673652867_hit.json`, `big_rank_3473983_K325851062875803_hit.json`, and the versioned `big_rank_queue_ap_review_v2.json`.
 
 The nineteenth queue has **9 new certificates, 5 complete comparisons, and 2 already-certified results**, with no unresolved or class-certificate-required entries. The frozen prefix remains 3472768 until the next formal collection; subsequent queue output does not rewrite that snapshot.
 
-
 The frozen prefix has advanced to **3488702**, with **3512110** complete certificates and no conflicts. The latest hybrid collection took **386.864** seconds. The scheduler's `status.json` contains counters, not a per-integer proof bitmap, so it cannot safely bypass proof checks. `experiments/select_gap_candidates.py` instead parallelizes the existing `complete_sources()` calls in ordered batches, and `run_targeted_queue.py` checks every selected integer again before starting a solver. This changes only scheduling I/O, not proof semantics. Serial/parallel ordering tests are included in the full regression; candidate lists are not classifications.
 
-
 The first real ordered parallel selection batch chose 16 unresolved candidates in **6.978** seconds, recorded in `work/gap_selection_as.json`. This includes the existing per-integer proof and log checks, but not the subsequent solving time. The queue rechecks every candidate before starting a solver, and integers completed meanwhile by the main search are not counted twice. The measurement is specific to this workload; no unsupported speedup ratio is inferred from a different selection process.
-
 
 For 3498055, the existing six-point table for $`K=13872`$ excludes the actual $`\delta=17`$ class. A different remaining class still requires exact Thue work, so this is not a claim that the entire branch is empty. The complete proof took **219.268** GP seconds, with `after=1` resolved and no solution. No prior complete baseline existed, hence `newly_certified=true` and no speedup ratio is claimed. The class diagnosis, pointwise reconstruction, full-integer proof, and source hashes are linked in `K13872_3498055_experiment.json`, `descent_3498055_family.json`, and `family_3498055_class_check.json`.
 
 The original 900-second attempt for 3488703 was not a certificate, but the main search subsequently completed `3488703_fullcrtlong32.txt`. `review_queue_supplement.py` preserves that distinction and now derives the base-review filename from each supplement's own queue name instead of reusing an older queue's review.
 
-
 Two recent comparisons illustrate why a valid empty curve is not necessarily a speedup. For 3495553, an independently certified rank-zero curve for $`K=146626689309708`$ changes complete GP time from **377.121** to **373.612** seconds, only **1.009392**-fold. For 3502927, the $`K=286443`$ empty curve is also rigorous, but the targeted path took **526.104** seconds versus **464.838** seconds for the main proof, a ratio of **0.883548**. Both main proofs already existed, so neither is counted as a new certification, and neither is advertised as an acceleration.
 
 `experiments/profile_progress_review.py` wraps the unchanged evidence checks with per-stage timing. Current stage measurements include about 7.050 seconds for hybrid evidence and 50.218 seconds for six large-rank dual paths, but 148.628 and 142.125 seconds for two queue reviews. The earlier 900-second timeout is therefore not attributed to the hybrid collector; the full stage profile is still being completed without skipping checks.
-
 
 The independent proof for 3498249 now has a genuine inverse-descent comparison. The main path took **1498.523** seconds with `ne=374` and `inverted=0`; the complete inverse-descent path took **1482.044** seconds with `ne=371` and `inverted=2`, including two `INVERTED_DESCENT_OK` branches. Both have `base=53`, `strong=17`, no solution, and the final candidate solved. The single-instance ratio is only **1.011119**, not a claimed significant speedup. The main search had already certified the integer, so it is not counted twice. See `certificates/inverted_3498249.json` and `validate_inverted_3498249()`.
 
 For supplement reviews involving newly certified curves, `review_queue_supplement.py --base-review` explicitly selects the versioned base review. This prevents accidentally reusing or overwriting the original review when independent curve evidence is added later. Original timeouts remain separate from the later complete proofs.
 
-
 The serial, four-thread, and four-process queue reviews produced byte-identical JSON and SHA-256 hashes. Their results preserve order and all original proof checks. However, the times are **159.851** seconds serial, **155.078** seconds with four threads, and **150.815** seconds with four processes, ratios of only **1.030777** and **1.059913**. The process backend therefore has `adopt_for_progress=false`; the default remains one worker with the thread backend. The experiments are retained in `certificates/review_queue_parallel.json` and `review_queue_process_parallel.json`, and do not modify the mathematical proof path or claim a meaningful acceleration.
-
 
 ### Latest certified prefix and cubic-descent fallbacks
 
@@ -351,7 +324,6 @@ The curve-first cases 3813631 and 3813263 required no complete generic baseline.
 
 A separate high-order local filter for equal positive prime valuations passed 19,112 exhaustive comparisons in each of two variants, with all known witnesses unchanged, but its measured whole-integer time ratios were approximately one. It is not advertised as a speedup. The initial version that omitted the positive-exponent guard was quarantined and was never used for certification. `experiments/regress_cube_family.py` provides the common family regression, while `experiments/review_new_cube_fallbacks.py` performs the combined audit. The automatic fallback accepts only conservative conditions including a complete empty integral set; missing generators and timeouts are not badness proofs. None of these experiments replaces the immutable CPU/GPU production snapshots.
 
-
 ### Cube-root reconstruction fix and evidence revalidation
 
 The finite cube-divisor method described in earlier snapshots has been withdrawn. It used $`q=cRs`$ with $`R=r^3`$, whereas the actual finite-class relation is $`q=crs`$. A primitive counterexample is $`(d,\delta,p,q)=(7,17,73,38)`$, with $`(g,a,b,c,r,s)=(1,7,1,1,2,19)`$. The corrected Mordell reconstruction sets $`R=r_0^3`$, $`p=\delta+gaR`$, and $`q=cr_0s`$. The previous code incorrectly used $`R`$ itself in $`q`$. Four corrected solvers pass 43 cases and 35 integral finite classes, including this example.
@@ -360,11 +332,9 @@ The earlier example $`(17,8,144,56)`$ is not primitive because $`\gcd(144,56)=8`
 
 The audit covers 4,100,185 collected sources and 4,265,538 retry paths. It identified 639,710 collected sources with 822,893 closed descent branches, plus 5,664 alternate-source review records. Every such branch must be recomputed with the corrected solver; failed branches require a new complete proof or a safe independent alternative. Earlier prefix files remain historical snapshots until quarantine and a full collection rebuild finish. CPU and GPU searches are paused during this work. No final ten-million classification or total runtime is claimed here. See section 121 of `docs/theory.zh-CN.md` and section 8.228 of `docs/reproduction.zh-CN.md` for the primary Chinese documentation and exact commands.
 
-
 ### 4000751 closed; 4000065 remains
 
 The two precision-failing branches of 4000751 have been eliminated using complete Mordell integral-point sets. Its complete badness proof took about **127.024 GP seconds**, with the final candidate solved exactly and no solutions. See `work/thue_retries/000400/4000751_fullCuberoot.txt`, `work/cuberoot_4000751_curves_audit.json`, section 122 of `docs/theory.zh-CN.md`, and section 8.229 of `docs/reproduction.zh-CN.md`. The other 64 integers in the finalization plan are also closed, leaving only 4000065 before quarantine, full collection rebuild, and resumption can proceed. This is not a claim that the ten-million search is nearly complete.
-
 
 ### 4000065 closed and the revalidated prefix
 
@@ -374,16 +344,13 @@ All 639,710 affected integers now have safe proofs. The 5,897 unselected affecte
 
 For `9375000..9375007`, the updated GPU solver with 32 CRT groups completed all eight integers in about **479.006 seconds**. The older path completed four and left four unresolved after about **1440.287 seconds**. These batches have different completeness, so their wall-time ratio is not a general solver speedup. The new rational-nonunit representative filter did not trigger in the 100-integer comparison and has no measured speedup there; see sections 186–188 of `docs/performance.zh-CN.md` for the evidence and limitations.
 
-
 ### A second ideal/CRT example: 9750063
 
 The integer **9750063 is also bad**. Its `$`D=8`$` branch has two norm-eight ideals, both principal, with two exact representatives. CRT modulo 216 split primes leaves only the rational representative 2. Since the maximal-order basis is $`[1,x,x^2]`$, every resulting coordinate pair has common factor 2 and cannot be primitive. The remaining 15 required branches also completed with no solutions. The full certificate is `certificates/ideal_gcd_split_9750063.json`; the case-bound replay is `work/ideal_gcd_9750063_D8_replay.txt`. This is an exact branch proof, not a high-precision Thue enumeration or a claim that every cubic branch is this easy.
 
-
 ### Current combined-evidence snapshot
 
 The checked `work/global_evidence.json` snapshot currently reports **4,179,145 certified integers**, a **4,130,406 continuous prefix**, 23 non-cube good integers, and 26 witness rows. The first uncertified integer in that snapshot is 4,130,407, so this is not full ten-million coverage. Six old sources without companion `.log` files were explicitly recorded and revalidated; one already had another valid proof, giving five net additional integers. Newly completed certificates, including 9750063, still require the next collection rather than being manually added to this snapshot.
-
 
 ### 4152721 and the first incremental index
 
@@ -391,13 +358,11 @@ The integer **4152721 is bad**. Two ideal/CRT primitivity branches plus 110 comp
 
 The first incremental evidence merge contains **4,215,285 certified integers** and a **4,162,032 continuous prefix**, with 4,162,033 as its first unresolved integer. That integer has since been proved complete by an 8 GB stack fallback, and another incremental collection is underway. Full project regression and `make smoke` have passed. The final good-integer list still requires complete range coverage and a full evidence audit.
 
-
 ### Faster evidence checkpoints and a negative modular-filter result
 
 With the reviewed legacy `work` directory frozen and all new search directories still checked file by file, the incremental evidence merge took about **96.929 seconds**, down from about 1431.773 seconds with parallel metadata reads. It now reports **4,224,711 certified integers** and a **4,190,446 continuous prefix**. This is an I/O improvement, not a solver speedup or a relaxation of proof requirements.
 
 A separate test of the original equation modulo 2 through 256 eliminated **zero** non-cubic integers among the first 10,000 integers. The global modular prefilter therefore gives no certification or performance benefit and is not used in production. For odd `$`n`$`, choosing `$`X=2k+n-1=8m`$` gives an explicit congruence solution `$`S(n,k)\equiv0\pmod m`$`, explaining a fundamental limitation of this approach; see section 126 of `docs/theory.zh-CN.md`.
-
 
 ### Independent eight-million search and frozen-index snapshot
 
@@ -405,13 +370,11 @@ Eight additional CPU workers are searching `8000000..8999999`, disjoint from the
 
 The checked snapshot contains **4,224,711 certified integers**, a **4,190,446 continuous prefix**, 23 non-cube good integers, and 26 witnesses. Freezing the reviewed, no-longer-written legacy directory reduced an incremental merge to about **96.929 seconds**. This only avoids redundant index I/O; all new proofs still receive full checks. The original-equation modular filter eliminated no non-cubic integer modulo 2 through 256 and is not used as an acceleration path.
 
-
 ### Eight-million proof count and the latest prefix
 
 Direct inspection of `work/forward_cuberoot_mid/thue_retries` confirms **79 fully certified integers** in the eight-million range. The initial `status.json` has not reached its update point and should not be misread as zero progress.
 
 The combined snapshot now contains **4,232,949 certified integers** and a **4,202,352 continuous prefix**, with 4,202,353 as its first unresolved integer. There remain 23 non-cube good integers and 26 witnesses. Adding this source directory took about **115.259 seconds** for the incremental merge. Every new raw proof still receives full log, completion-marker, and witness validation; freezing applies only to the unchanged historical directory.
-
 
 ### 4202353 and the current snapshot
 
@@ -419,13 +382,11 @@ The integer **4202353 is bad**, proved by the complete inverted-descent path wit
 
 The current snapshot contains **4,242,328 certified integers** and a **4,203,392 continuous prefix**, with 4,203,393 as its first unresolved integer. There remain 23 non-cube good integers and 26 witnesses. At least 94 integers in the eight-million range already have complete proofs. For 9000335, ideal/CRT, branch-queue, and inverted-descent fallbacks are being tested; its difficult `$`D=8`$` branch is not prematurely classified.
 
-
 ### 9000335 and the latest prefix
 
 The integer **9000335 is bad**, proved by 61 complete Thue branches plus one ideal/CRT primitivity branch. Both norm-eight ideals are principal, and CRT modulo 220 split primes leaves only representative 2. Therefore both coordinates must be even and cannot be coprime. See `certificates/ideal_gcd_split_9000335.json` and section 8.238 of `docs/reproduction.zh-CN.md`.
 
 The current snapshot contains **4,248,293 certified integers** and a **4,212,108 continuous prefix**, with 4,212,109 as its first unresolved integer. There remain 23 non-cube good integers and 26 witnesses. That next integer has two `INVERTED_DESCENT_OK` branches and is being tested with the full inverted-descent solver. The eight-million worker now has 176 complete certificates.
-
 
 ### 4212109 and the next difficult branch
 
@@ -433,13 +394,11 @@ The integer **4212109 is bad**, proved by the full inverted-descent solver, and 
 
 For 4218899, the difficult branch is `$`D=343=7^3`$`, with a stack overflow and a curve-computation error. A complete ideal/CRT primitivity proof and an independent branch queue are running. Error logs alone are not a badness certificate; every required branch must still be closed.
 
-
 ### 4218899 completed with the high-stack solver
 
 The integer **4218899 is bad**. Its complete high-stack proof has `base=39,strong=22,ne=163,after=0,inverted=0,time=332426` and no solutions. The output is `work/forward_cuberoot/thue_retries/000421/4218899_fullCuberoot.txt`, with `certificates/cuberoot_4218899.json` as the audit. The other 21 required branches also completed with no solutions.
 
 The `inverted=0` field matters: allowing the inverted fallback did not mean this case was completed by an inverted branch. It was a complete high-stack proof, with an independent branch queue as additional verification. The ideal/CRT experiment remains optional and is not required for this classification.
-
 
 ### Canonical ideal representatives, bounded inversion, and 4286127
 
@@ -463,7 +422,6 @@ python3 -u experiments/run_cuberoot_reproof.py 4267567 4286127 \
 ```
 
 The driver reuses an already complete output instead of recomputing it; timings must be read from the original GP proof. The new and old solvers agree on all complete outputs and all 10 witnesses for $`2\le n\le200`$, recorded in `work/inverse_alarm_v4_regression_2_200.txt`. The independent `$`D=8`$` branch experiment is indexed by `certificates/ideal_reps_v1_4220273_D8.json` and is not a whole-integer certificate. The checked snapshot contains **4,327,706 certified integers**, a **4,297,104 continuous prefix**, 23 non-cube good integers, and 26 witnesses, with no conflicts. Full ten-million coverage is not complete.
-
 
 ### 4297105 and 4348376: complete ordinary fallbacks
 
@@ -492,7 +450,6 @@ python3 -u experiments/run_cuberoot_reproof.py 4348376 \
 ```
 
 The checked snapshot contains **4,376,562 certified integers**, a **4,352,068 continuous prefix**, 23 non-cube good integers, and 26 witnesses, with no conflicts. All 10 integers in the twenty-third batch are also complete. Full ten-million coverage remains unfinished.
-
 
 ### New complete fallbacks and continuous reproof scheduling
 
@@ -663,7 +620,6 @@ The final proof has `base=126,strong=57,ne=1131,after=0,inverted=0,time=124965`,
 For `9000721`, the ordinary `$D=8$` attempt timed out. A 512-digit balanced branch completed in **698.087 GP seconds**, with `PARTIAL_OK`, `base=1,strong=1,ne=2,after=1`, and no solutions. The single `$D=27$` branch and the eight-branch group containing `$D=216$` also completed without solutions, in **695.212** and **699.434 GP seconds**, respectively. The resumed queue covered all **47 exact branches**, with no unresolved branch. Eight single/group proof files passed hash, completion-marker, exhaustive-coverage, and count-composition checks, producing `base=72,strong=47,ne=457,after=3,time=2403360` and an empty solution set. Thus `9000721` is **bad**. The summed GP time is not the four-worker wall time.
 
 An earlier invocation mixed a custom queue `--out` path with the synthesizer's default queue path. Its final no-overwrite assertion rejected the stale custom report; this was a reporting-path failure, not a mathematical verdict. The default `work/balanced_branch_queue_9000721.json` was then generated by validating and restoring the completed proofs, without recomputing the difficult branches. The certificate is `certificates/balanced_split_9000721.json`; the accepted whole-number proof is `work/thue_retries/000900/9000721_fullbalancedsplit.txt`, SHA-256 `b687ce9c22004ca9d2ff5a35ea2f448727b2dd82c76cb78ac682068842690ef6`. The merge `work/balanced_split_9000721_collection.log` recorded one newly certified integer and checkpoint self-validation with 5,602,393 certified integers, prefix 5,458,622, 26 witnesses, and `complete=false`. A separate rank attempt used an incorrect `$K$`, was isolated under `work/incomplete_outputs/`, and played no role in this proof. See section 8.297 of the Chinese guide for exact commands and audit boundaries.
-
 
 The complete regression for `9000721` passed with `balanced_split_9000721_complete_badness` and `ALL_PARI_REGRESSIONS_PASSED` explicitly present, in approximately **1010.733 seconds** of internal time and **1014.039 seconds** of tool wall time. Both actual cube-descent checks and the documentation/device-redaction checks passed. The project-wide balanced-certificate validator also rechecked all ten such certificates, including the eight proof files for `9000721`; see `work/balanced_split_9000721_full_regression.log` and `work/balanced_split_9000721_targeted_review.log`. A first targeted invocation omitted the project's Python module directory, and a first full regression was stopped by the default 600-second background limit; neither was a failed mathematical assertion. The corrected and sufficiently timed runs are the results reported above.
 
@@ -867,7 +823,6 @@ Driver time was approximately **297.812 seconds**, with `reused_existing=false`.
 
 `adopt()` returned `newly_adopted=true`; the primary proof is `work/forward_cuberoot/thue_retries/000547/5472221_fullCuberoot.txt`. The checkpoint merge accepted one new certification with no rejection. Its validated generation had 5,734,941 certified integers, prefix **5,472,500**, 26 witnesses, and `complete=false`, with no conflicts. See section 8.314 of the Chinese guide for the adoption and merge logs.
 
-
 ### High-stack complete proof for 5472501 and the limit of extra local sieving
 
 The two earlier independent outputs for `5472501`, `work/gp213_full_5472501.txt` and `work/targeted_frontier_reproof/000547/5472501_cuberoot.txt`, both ended with `N_ERROR 5472501 e_STACK`. Their scripts imposed a 1,000,000,000-byte maximum stack, so neither output classified the integer. A new run used `experiments/thue_crt_inverted_descent_inverse_alarm_v4_cuberoot_8g.gp`, SHA-256 `4282c9b98a5cc8c50ddd5488dc9d810096374ab5943fcffcbcf384e095734acf`, with inverted descent and the unconditional complete fallback. It wrote to a new directory without overwriting the failed records.
@@ -877,7 +832,6 @@ The complete reproof took approximately **683.073 seconds**, with `reused_existi
 An independent check revalidated all markers, the clean log, forbidden-error absence, empty solution set, archive bytes, and report hashes. The remaining GP 2.13 comparison and its confirmed old child processes were then stopped; its incomplete output was not used. `adopt()` returned `newly_adopted=true`, installing `work/forward_cuberoot/thue_retries/000547/5472501_fullCuberoot.txt`. The merge accepted one new certification and rejected none. That checkpoint had **5,735,106 certified integers**, continuous prefix **5,472,640**, 23 non-cube good integers, 26 witnesses, no conflicts, and `complete=false`. See `work/targeted_5472501_adoption.log`, `work/targeted_5472501_collection.log`, and section 8.315 of the Chinese guide.
 
 Two diagnostic-only local-sieve runs were also preserved. The original filters left 53 strong branches. Adding primes `$59,61,67,71,73,79,83,89,97$` left exactly the same 53 branches and excluded nothing new. Their `FILTER_OK` outputs are not certificates and played no role in classification. This negative result does not weaken the complete high-stack proof; it only shows that simply adding those ordinary small primes is not a shortcut for this integer.
-
 
 ### Complete proof for 5472641 and direct versus inverted descent
 
@@ -889,7 +843,6 @@ The `$D=64=4^3$` branch was excluded by **direct cube descent**, with `CUBE_DESC
 
 A separate coverage-only diagnostic tested whether processing all inverted branches first could avoid main field initialization entirely. For `5472501`, it found one inverted-available branch and 52 main-field branches, matching the formal proof's `inverted=1`. For `5472641`, it found zero inverted-available branches and 302 main-field branches, with the additional direct-descent branch already excluded. The diagnostic, `work/thue_inverted_coverage_diagnostic.gp`, performs no Thue solve and emits only non-certificate `FILTER_OK` output. Reordering inverted work therefore cannot remove the main initialization cost for these two integers, and no production solver was changed. See section 8.316 of the Chinese guide for exact files and verification boundaries.
 
-
 ### Complete proof for 5472977 and joint prefix advancement
 
 The from-scratch complete proof for `5472977`, using the 8 GB maximum-stack solver with direct and inverted descent plus the unconditional fallback, finished in approximately **392.948 seconds**, with `reused_existing=false`. It returned `base=66,strong=57,ne=409,after=0,inverted=0,time=391799`, a unique success marker, a unique matching completion marker, and no solutions. Thus **`5472977` is bad**.
@@ -899,7 +852,6 @@ The raw, archived, and adopted proofs are byte-identical, with SHA-256 `38861eea
 The resulting checkpoint had **5,735,190 certified integers**, continuous prefix **5,473,616**, 23 non-cube good integers, 26 witnesses, no conflicts, and `complete=false`. The prefix moved from 5,472,976 to 5,473,616 because this new proof joined existing certified intervals produced by several paths; the whole interval is not attributed to this single new proof.
 
 A coverage-only pre-scan found 57 strong branches. Direct cube descent excluded the `$D=8$` branch with six cases and no unresolved class, while all remaining **56 branches required the main number field** and none had an inverted alternative. This agrees with `inverted=0` and shows that reordering inverted work cannot avoid this integer's main initialization. The diagnostic was not used as a certificate. See section 8.317 of the Chinese guide for exact paths and hashes.
-
 
 ### Complete proof for 5473617 with two inverted branches
 
@@ -911,7 +863,6 @@ The coverage diagnostic identified the exact branch composition: **one direct cu
 
 This example shows the benefit and the limit of inverted descent: it handles part of the branch set, but `inverted=2` alone cannot classify the whole integer. Exhaustive coverage and the empty final solution set remain essential. See section 8.318 of the Chinese guide for paths, hashes, and adoption logs.
 
-
 ### Complete proof for 5473679 and two-frontier parallel reproofs
 
 The from-scratch complete proof for `5473679` finished in approximately **305.364 seconds**, with `reused_existing=false`. It returned `base=153,strong=153,ne=1021,after=0,inverted=0,time=300617`, a unique success marker, a unique matching completion marker, and no solutions. Thus **`5473679` is bad**.
@@ -921,7 +872,6 @@ The raw, archived, and adopted proofs are byte-identical, with SHA-256 `29e6b975
 The coverage scan found 153 strong branches. Direct cube descent excluded the `$D=8$` branch with six cases and no unresolved class; all remaining **152 branches required the main number field**, with no inverted alternative. This matches `inverted=0`, and the diagnostic was not used as a certificate.
 
 Independent `run_cuberoot_reproof.py` tasks now overlap the first unresolved integer and the next genuine gap. Their outputs, reports, and validation logs are isolated by integer. This scheduling change reduces idle waiting only: every integer still requires its own complete proof and unified acceptance, and no fixed speedup ratio is inferred. See section 8.319 of the Chinese guide for exact paths and hashes.
-
 
 ### Complete parallel reproof for 5474129
 
@@ -933,7 +883,6 @@ The coverage scan found 174 strong branches. Direct cube descent excluded the `$
 
 This task overlapped with the proof for `5473679`, but each produced its own complete output, report, and independent validation. Parallelism removed no required branch. The 238.333-second figure is this task's measured wall time, not a speedup ratio assembled from unrelated or incomplete runs. See section 8.320 of the Chinese guide for exact paths and hashes.
 
-
 ### Complete proof for 5474319 with two inverted branches
 
 The independent complete proof for `5474319` finished in approximately **343.862 seconds**, with `reused_existing=false`. It returned `base=127,strong=79,ne=1087,after=0,inverted=2,time=341151`, a unique success marker, a unique matching completion marker, and no solutions. Thus **`5474319` is bad**.
@@ -941,7 +890,6 @@ The independent complete proof for `5474319` finished in approximately **343.862
 The raw, archived, and adopted proofs are byte-identical, with SHA-256 `75c4167e4ca8324e74f2fe793bbb936df107da0290c02587ed91c8c95365ea4e`; the log SHA-256 is `813b87765b7249f51a1e06a207062d9f037eccfc8b7943c6742fc2f28e0dd1da`. Independent acceptance produced `5474319_INDEPENDENT_BADNESS_PROOF_OK`. `adopt()` returned `newly_adopted=true`, and the merge accepted one new certification with no rejection. The checkpoint had **5,735,326 certified integers**, continuous prefix **5,474,476**, 23 non-cube good integers, 26 witnesses, no conflicts, and `complete=false`.
 
 The branch composition was **one direct cube-descent branch, two inverted branches, and 76 main-field branches**. Direct descent completed eight cases with no unresolved class, and the two inverted branches were fully excluded, matching `inverted=2`. The remaining 76 branches still required the complete main-field path. The coverage diagnostic only explains this structure and was not used as a certificate. See section 8.321 of the Chinese guide for exact paths and hashes.
-
 
 ### Complete proof for 5474477 with a 2 GB field initialization
 
@@ -953,7 +901,6 @@ Independent acceptance produced `5474477_INDEPENDENT_BADNESS_PROOF_OK`. `adopt()
 
 All **50 strong branches required the main number field**. None had a direct cube-descent or inverted alternative, matching `inverted=0`. Thus the existing descent routes cannot bypass this integer's 2 GB initialization. The coverage diagnostic was not a certificate. See section 8.322 of the Chinese guide for exact paths and hashes.
 
-
 ### Complete proof for 5474481 with two inverted branches
 
 The independent complete proof for `5474481` finished in approximately **375.466 seconds**, with `reused_existing=false`. It returned `base=77,strong=45,ne=144,after=0,inverted=2,time=374311`, a unique success marker, a unique matching completion marker, and no solutions. Thus **`5474481` is bad**.
@@ -961,7 +908,6 @@ The independent complete proof for `5474481` finished in approximately **375.466
 The raw, archived, and adopted proofs are byte-identical, with SHA-256 `ba417d23e8c783121d0d356abd145942a8b61d4fb25f6473516f3bde739315ba`; the log SHA-256 is `813b87765b7249f51a1e06a207062d9f037eccfc8b7943c6742fc2f28e0dd1da`. Independent acceptance produced `5474481_INDEPENDENT_BADNESS_PROOF_OK`. `adopt()` returned `newly_adopted=true`, and the merge accepted one new certification with no rejection. The checkpoint had **5,736,282 certified integers**, continuous prefix **5,474,686**, 26 witnesses, and `complete=false`; the subsequent global read confirmed 23 non-cube good integers and no conflicts.
 
 The branch composition was **one direct cube-descent branch, two inverted branches, and 42 main-field branches**. Direct descent completed eight cases with no unresolved class, and the two inverted branches were fully excluded, matching `inverted=2`. The remaining 42 branches still required the complete main-field path. Other paths independently increased the certified count during the same period. The coverage diagnostic was not a certificate. See section 8.323 of the Chinese guide for exact paths and hashes.
-
 
 ### Complete proof for 5474687 with direct descent at D=64
 
@@ -978,7 +924,6 @@ The parallel complete proof for `5474999` finished in approximately **243.658 se
 The raw, archived, and adopted proofs are byte-identical, with SHA-256 `93a58633a65c70046d3bc9c0eaec1de75bf5d020786b3ba0b16ed43eade6af0a`; the log SHA-256 is `422e7328e28cf359ef21795d0aa1f02a32022d3b522d6d3e2c520b556c1cb640`. Independent acceptance produced `5474999_INDEPENDENT_BADNESS_PROOF_OK`. `adopt()` returned `newly_adopted=true`, and the merge accepted one new certification with no rejection. The checkpoint had **5,736,324 certified integers**, continuous prefix **5,475,088**, 23 non-cube good integers, 26 witnesses, no conflicts, and `complete=false`.
 
 Here the 73 strong branches comprised one `$D=125=5^3$` direct cube-descent branch and 72 main-field branches, again with no inverted alternative. Direct descent completed six cases with no unresolved class. These two overlapping tasks were validated and merged separately, adding exactly one certification each without double counting. They also demonstrate that direct cube descent is not restricted to `$D=8$`; the actual `delta` and complete branch coverage must be recorded. See section 8.325 of the Chinese guide.
-
 
 ### Complete proof for 5475089
 
@@ -998,7 +943,6 @@ The 82 strong branches comprised one `$D=8$` direct cube-descent branch and 81 m
 
 Both tasks started together and finished independently. They were separately validated, adopted, and merged, adding exactly one certification each. Parallelism reduces the wall time spent waiting for both results but changes no mathematical coverage requirement. See section 8.327 of the Chinese guide.
 
-
 ### Complete proof for 5476141 with direct descent at D=27
 
 The independent complete proof for `5476141` finished in approximately **232.224 seconds**, with `reused_existing=false`. It returned `base=455,strong=310,ne=23670,after=0,inverted=2,time=231529`, with unique success and completion markers and no solutions. Thus **`5476141` is bad**.
@@ -1017,7 +961,6 @@ The 171 strong branches comprised one `$D=8$` direct cube-descent branch and 170
 
 Both proofs in this pair underwent independent validation and `adopt()` concurrently. The shared checkpoint lock then serialized the atomic merges. Each log records `accepted_rows=1`, `newly_certified_n=1`, and no rejected candidates, confirming that concurrent completion does not double-count or overwrite evidence. See section 8.329 of the Chinese guide.
 
-
 ### Complete proof for 5476799 and the rank-zero curve in direct descent
 
 The independent complete proof for `5476799` finished in approximately **392.953 seconds**, with `reused_existing=false`. It returned `base=224,strong=145,ne=3841,after=0,inverted=0,time=388306`, with unique success and completion markers and no solutions. Thus **`5476799` is bad**.
@@ -1025,7 +968,6 @@ The independent complete proof for `5476799` finished in approximately **392.953
 The raw, archived, and adopted proofs are byte-identical, with SHA-256 `7742a0e823d56db816884a394a2c840780e7e29866e8019ff5e8ef1e07f5bc39`; the log SHA-256 is `813b87765b7249f51a1e06a207062d9f037eccfc8b7943c6742fc2f28e0dd1da`. Independent acceptance produced `5476799_INDEPENDENT_BADNESS_PROOF_OK`. `adopt()` returned `newly_adopted=true`, and the merge accepted one new certification with no rejection. The checkpoint had **5,738,700 certified integers**, continuous prefix **5,477,080**, 23 non-cube good integers, 26 witnesses, no conflicts, and `complete=false`.
 
 The 145 strong branches comprised one `$D=8$` direct cube-descent branch and 144 main-field branches, with no inverted alternative. Direct descent completed six cases with no unresolved class. One case used the Mordell curve `$K=3$`, with exact rank zero and trivial torsion (`rank_data=[0,0,0,[]]`). The remaining 144 main-field branches were still necessary, and `inverted=0`. The diagnostic was not a certificate. See section 8.330 of the Chinese guide for exact paths and hashes.
-
 
 ### Complete proof for 5477081 with 251 main-field branches
 
@@ -1037,7 +979,6 @@ Independent acceptance produced `5477081_INDEPENDENT_BADNESS_PROOF_OK`. `adopt()
 
 All **251 strong branches required the main number field**, with no direct cube-descent or inverted alternative. The existing descent routes therefore cannot bypass this integer's 2 GB initialization. The coverage diagnostic was not a certificate. See section 8.331 of the Chinese guide for exact paths and hashes.
 
-
 ### Complete proof for 5478383 beyond the current continuous prefix
 
 The independent complete proof for `5478383` finished in approximately **440.246 seconds**, with `reused_existing=false`. It returned `base=351,strong=84,ne=9306,after=0,inverted=0,time=435745`, with unique success and completion markers and no solutions. Thus **`5478383` is bad**.
@@ -1047,7 +988,6 @@ The raw, archived, and adopted proofs are byte-identical, with SHA-256 `3ed7ae6a
 The checkpoint had **5,741,781 certified integers**, 23 non-cube good integers, 26 witnesses, no conflicts, and `complete=false`, and explicitly contains `5478383`. Its continuous prefix nevertheless remained **5,477,232**, because the earlier integer `5477233` was still unresolved. A certified integer beyond the first gap is not the same as a continuous prefix advance.
 
 The 84 strong branches comprised one `$D=8$` direct cube-descent branch and 83 main-field branches. Direct descent completed six cases with no unresolved class, including the `$K=3$` Mordell curve with exact rank zero and trivial torsion. The remaining 83 main-field branches were still necessary, and `inverted=0`. The diagnostic was not a certificate. See section 8.332 of the Chinese guide for exact paths and hashes.
-
 
 ### Ideal-class D=8 branch certificate for 5477233 and start of full branch coverage
 
@@ -1060,7 +1000,6 @@ The branch certificate is `certificates/ideal_gcd_5477233_D8.json`. Its cache SH
 A validated exhaustive scan found 56 exact branches, with `base=103,strong=56,ne=188,after=1,time=169801`. The remaining **55 branches** are now being solved with four workers in groups of eight, excluding only `$D=8$`. After that queue started, the redundant general task, which had spent approximately 939.996 seconds without completing `$D=8$`, was stopped and its old GP child processes were cleaned up. Its partial output is not used.
 
 The integer `5477233` remains unresolved until all 55 branches finish and `certify_ideal_gcd_composite.py --n 5477233 --D 8` verifies exact nonoverlapping coverage. No whole-integer speedup ratio is claimed by comparing a completed branch with an incomplete general run. See section 8.333 of the Chinese guide for exact paths and boundaries.
-
 
 ### Complete 56-branch proof for 5477233
 
@@ -1076,7 +1015,6 @@ The unified checkpoint had **5,744,613 certified integers**, continuous prefix *
 
 Measured stage times were approximately 198.501 seconds for ideal generation, 176.665 for replay and branch certification, 170.689 for the coverage scan, and 326.165 for the 55-branch queue. They overlapped and cannot be summed into a single wall time or compared as a whole-integer speedup against the incomplete 939.996-second general run. The conclusion depends only on complete branch coverage, never on that stopped run's partial output. See section 8.334 of the Chinese guide.
 
-
 ### Complete proof for 5479751 beyond the current prefix
 
 The parallel complete proof for `5479751` finished in approximately **263.676 seconds**, with `reused_existing=false`. It returned `base=231,strong=120,ne=1194,after=0,inverted=0,time=262380`, with unique success and completion markers and no solutions. Thus **`5479751` is bad**.
@@ -1086,7 +1024,6 @@ The raw, archived, and adopted proofs are byte-identical, with SHA-256 `88dd5c19
 The prefix did not advance because the earlier integer `5478719` was still running. `5479751` is certified in the unified intervals, but its proof cannot replace the first unresolved integer.
 
 The 120 strong branches comprised one `$D=8$` direct cube-descent branch and 119 main-field branches, with no inverted alternative. Direct descent completed six cases with no unresolved class, matching `inverted=0`. The diagnostic was not a certificate. See section 8.335 of the Chinese guide for exact paths and hashes.
-
 
 ### Complete proof for 5478719 with a 2 GB field initialization
 
@@ -1104,7 +1041,6 @@ The raw, archived, and adopted proofs are byte-identical, with SHA-256 `bdf09fd1
 
 The 83 strong branches comprised one `$D=8$` direct cube-descent branch and 82 main-field branches, with no inverted alternative. Direct descent completed six cases with no unresolved class, matching `inverted=0`. The diagnostic was not a certificate. See section 8.337 of the Chinese guide.
 
-
 ### Complete proof for 5480591 beyond the current prefix
 
 The parallel complete proof for `5480591` finished in approximately **290.670 seconds**, with `reused_existing=false`. It returned `base=80,strong=47,ne=393,after=0,inverted=0,time=289444`, with unique success and completion markers and no solutions. Thus **`5480591` is bad**.
@@ -1115,7 +1051,6 @@ The prefix did not advance because the earlier integer `5479921` was still in it
 
 The 47 strong branches comprised one `$D=8$` direct cube-descent branch and 46 main-field branches, with no inverted alternative. Direct descent completed six cases with no unresolved class, matching `inverted=0`. The diagnostic was not a certificate. See section 8.338 of the Chinese guide for exact paths and hashes.
 
-
 ### Complete proof for 5481407 beyond the current prefix
 
 The parallel complete proof for `5481407` finished in approximately **265.354 seconds**, with `reused_existing=false`. It returned `base=73,strong=73,ne=642,after=0,inverted=0,time=262739`, with unique success and completion markers and no solutions. Thus **`5481407` is bad**.
@@ -1123,7 +1058,6 @@ The parallel complete proof for `5481407` finished in approximately **265.354 se
 The raw, archived, and adopted proofs are byte-identical, with SHA-256 `20b7fda1de7047a5e1fe9ed5508ec31a779870557cb58c3668fd46e2e5e99f86`; the log SHA-256 is `196f524d4c79b67a7313b6ccbe65954f9bf277ab87ba1df857d8f3694206ee51`. Independent acceptance produced `5481407_INDEPENDENT_BADNESS_PROOF_OK`. `adopt()` returned `newly_adopted=true`, and the merge accepted one new certification with no rejection. The checkpoint had **5,749,910 certified integers**, continuous prefix **5,479,920**, 23 non-cube good integers, 26 witnesses, no conflicts, and `complete=false`.
 
 The prefix did not advance because the earlier integer `5479921` was still in its complete fallback. The 73 strong branches comprised one `$D=8$` direct cube-descent branch and 72 main-field branches. Direct descent completed six cases with no unresolved class, including the `$K=3$` curve with exact rank zero and trivial torsion. The remaining 72 main-field branches were still necessary, and `inverted=0`. The diagnostic was not a certificate. See section 8.339 of the Chinese guide.
-
 
 ### Ideal/CRT proof beyond a power integral basis for 5479921
 
@@ -1137,7 +1071,6 @@ An initial validator-only failure was caused by treating `CACHE_REPRESENTATIVES 
 
 A validated scan found **197 exact branches**, with `base=671,ne=5801,after=3,time=69532`, so **196 branches remain after `$D=8$`**, not a number inferred from partial output. The queue is running with four workers; the first six groups, 48 branches, were complete with empty solution sets at the recorded snapshot. The redundant general task was stopped after the queue started, and its incomplete 1090.577-second output is not used. `5479921` remains unresolved until every remaining branch and the general-basis composite check finish. See section 8.340 of the Chinese guide.
 
-
 ### Complete proof for 5481473 with two direct-descent branches
 
 The parallel complete proof for `5481473` finished in approximately **247.195 seconds**, with `reused_existing=false`. It returned `base=113,strong=83,ne=466,after=0,inverted=0,time=245755`, with unique success and completion markers and no solutions. Thus **`5481473` is bad**.
@@ -1146,7 +1079,6 @@ The raw, archived, and adopted proofs are byte-identical, with SHA-256 `b8b3757f
 
 The 83 strong branches comprised **two direct cube-descent branches** and 81 main-field branches. Direct descent completed six cases each with `delta=2` and `delta=8`, corresponding to `$D=8=2^3$` and `$D=512=8^3$`, with no unresolved class. The remaining 81 main-field branches were still necessary, and `inverted=0`. The diagnostic was not a certificate. See section 8.341 of the Chinese guide for exact paths and hashes.
 
-
 ### Complete proof for 5482049 with 611 strong branches
 
 The parallel complete proof for `5482049` finished in approximately **217.259 seconds**, with `reused_existing=false`. It returned `base=1367,strong=611,ne=5005,after=0,inverted=0,time=216524`, with unique success and completion markers and no solutions. Thus **`5482049` is bad**.
@@ -1154,7 +1086,6 @@ The parallel complete proof for `5482049` finished in approximately **217.259 se
 The raw, archived, and adopted proofs are byte-identical, with SHA-256 `7289d7e5e1625d77c8521a57cd0b2fa152d135bc2045a6137156b9ec5c3d67c5`; the log SHA-256 is `7962c5c8fd121b593595be002bdecf86a2156ff446232d09488dff4ee9f7cc17`. Independent acceptance produced `5482049_INDEPENDENT_BADNESS_PROOF_OK`. `adopt()` returned `newly_adopted=true`, and the merge accepted one new certification with no rejection. The checkpoint had **5,752,738 certified integers**, continuous prefix **5,479,920**, 23 non-cube good integers, 26 witnesses, no conflicts, and `complete=false`.
 
 The prefix did not advance because the earlier integer `5479921` was still unresolved. The 611 strong branches comprised one `$D=8$` direct cube-descent branch and **610 main-field branches**, with no inverted alternative. Direct descent completed six cases with no unresolved class, matching `inverted=0`. The diagnostic was not a certificate. See section 8.342 of the Chinese guide for exact paths and hashes.
-
 
 ### Complete 197-branch proof for 5479921 with three ideal branches
 
@@ -1180,7 +1111,6 @@ The raw, archived, and adopted proofs are byte-identical, with SHA-256 `e04fd8a3
 
 The 22 strong branches comprised one `$D=8$` direct cube-descent branch and 21 main-field branches, with no inverted alternative. Direct descent completed eight cases with no unresolved class, matching `inverted=0`. The diagnostic was not a certificate. See section 8.344 of the Chinese guide.
 
-
 ### Complete proof for 5483409 and prefix advancement
 
 The independent complete proof for `5483409` finished in approximately **238.506 seconds**, with `reused_existing=false`. It returned `base=53,strong=53,ne=1761,after=0,inverted=0,time=237782`, with unique success and completion markers and no solutions. Thus **`5483409` is bad**.
@@ -1188,7 +1118,6 @@ The independent complete proof for `5483409` finished in approximately **238.506
 The raw, archived, and adopted proofs are byte-identical, with SHA-256 `5a4dede480efa04185a85a245ea7c74782de7540c1ef2e0e6768012f4b68510f`; the log SHA-256 is `196f524d4c79b67a7313b6ccbe65954f9bf277ab87ba1df857d8f3694206ee51`. Independent acceptance produced `5483409_INDEPENDENT_BADNESS_PROOF_OK`. `adopt()` returned `newly_adopted=true`, and the merge accepted one new certification with no rejection. The checkpoint had **5,755,499 certified integers**, continuous prefix **5,483,758**, 23 non-cube good integers, 26 witnesses, no conflicts, and `complete=false`.
 
 The 53 strong branches comprised one `$D=8$` direct cube-descent branch and 52 main-field branches, with no inverted alternative. Direct descent completed eight cases with no unresolved class, matching `inverted=0`. The diagnostic was not a certificate. See section 8.345 of the Chinese guide for exact paths and hashes.
-
 
 ### Complete proof for 5483759 with 341 strong branches
 
@@ -1206,7 +1135,6 @@ The raw, archived, and adopted proofs are byte-identical, with SHA-256 `c6e9686f
 
 The 129 strong branches comprised one `$D=125=5^3$` direct cube-descent branch and 128 main-field branches, with no inverted alternative. Direct descent completed six cases with no unresolved class, matching `inverted=0`. The diagnostic was not a certificate. See section 8.347 of the Chinese guide.
 
-
 ### Full general-basis regression passes and proof for 5485457
 
 The full project regression for the new general-basis route has completed successfully. `work/ideal_gcd_general_basis_full_regression.log` explicitly contains `ideal_gcd_general_basis_5479921_complete_badness: true` and `ALL_PARI_REGRESSIONS_PASSED`. Internal time was approximately **976.905 seconds**, and tool wall time was approximately **978.799 seconds**. The log SHA-256 is `373dd350e41e6f2b6d60a619385abfaee56e67bd1dba76bff7fd020c97b17d52`. Both actual cube-descent checks returned `DESCENT_ACTUAL_SOLUTIONS_OK 31` and `DESCENT_ACTUAL_SOLUTIONS_OK 43`, and the device-redaction scan passed. The default composite certifier, the older 9128209 proof, the new general-basis validator, and the final 197-branch composition were all rechecked.
@@ -1217,7 +1145,6 @@ The raw, archived, and adopted proofs are byte-identical, with SHA-256 `38bc2db7
 
 The 36 strong branches comprised one `$D=8$` direct cube-descent branch and 35 main-field branches, with no inverted alternative. Direct descent completed six cases with no unresolved class, matching `inverted=0`. The diagnostic was not a certificate. See section 8.348 of the Chinese guide for exact paths and hashes.
 
-
 ### Complete proof for 5485313 and prefix advancement
 
 The independent complete proof for `5485313` finished in approximately **360.055 seconds**, with `reused_existing=false`. It returned `base=107,strong=69,ne=784,after=0,inverted=0,time=358199`, with unique success and completion markers and no solutions. Thus **`5485313` is bad**.
@@ -1225,7 +1152,6 @@ The independent complete proof for `5485313` finished in approximately **360.055
 The raw, archived, and adopted proofs are byte-identical, with SHA-256 `efc6c1379aad80c4603de72d4a91045ccb781d7ea83022fadda48adc2c522c37`; the log SHA-256 is `813b87765b7249f51a1e06a207062d9f037eccfc8b7943c6742fc2f28e0dd1da`. Independent acceptance produced `5485313_INDEPENDENT_BADNESS_PROOF_OK`. `adopt()` returned `newly_adopted=true`, and the merge accepted one new certification with no rejection. The checkpoint had **5,758,308 certified integers**, continuous prefix **5,486,108**, 23 non-cube good integers, 26 witnesses, no conflicts, and `complete=false`.
 
 The 69 strong branches comprised one `$D=8$` direct cube-descent branch and 68 main-field branches, with no inverted alternative. Direct descent completed six cases with no unresolved class, matching `inverted=0`. The diagnostic was not a certificate. See section 8.349 of the Chinese guide for exact paths and hashes.
-
 
 ### Complete proof for 5486207 with direct descent at D=64
 
@@ -1591,7 +1517,6 @@ The final full regression passed with internal time **1,276.138 seconds** and wa
 
 A real small-checkpoint test using `collect_sources()`, `commit_checkpoint()`, and `merge_candidates()` also passed: the new integer was merged exactly once, a synthetic old failure remained in `invalid_or_incomplete_candidates`, and the final certified count and prefix were both four. `rejected_candidates` contains current-batch failures, whereas historical failures remain in the checkpoint field. See `work/candidate_watch_real_old_failure_dedup.log`, SHA-256 `bd52c256e705f9c782da05acd36a418db5b593619efb895447e39709a5847422`.
 
-
 ### Cached full certification for large-regulator fields
 
 A new candidate avoids recomputing `thueinit(P,1)` after `thueinit(P,0)` for large-regulator fields that cannot use the class-number-one fast path. It retains the original `tnf`, runs the full default `bnfcertify` on its `bnf`, and sets only `tnf[7][7]` to 1 after complete certification succeeds. A failure or exception still invokes the original strict `thueinit(P,1)` fallback. The five-second gate for `$R<=2000$` and the class-number-one fast path are preserved. This is not the rejected `thueinit(tnf,1)` interface, and class-group-only certification is never substituted for certification of the fundamental units.
@@ -1602,13 +1527,11 @@ The first-1,000 regression preserved all 11 small-range witnesses, and fresh per
 
 Two additional strict routes were also tested. A class-group-only proof can succeed only when every relevant norm ideal is certified nonprincipal; three independent bad-integer proofs were accepted, but their times were close to the original path. A still weaker requirement is that no integral ideal of the required norm exists at all, which needs neither class-group nor unit certification. The first 256 difficult integers produced no such all-zero-ideal candidate. Neither route is advertised as a general acceleration or counted as additional range coverage.
 
-
 ### Inversion timing measurements are not a deployment result
 
 Four paired tests compared the same gated solver with optional inversion enabled and disabled. All eight fresh runs completed with empty solution sets and identical `base`, `strong`, and `after` counts. The `ne` counts can differ legitimately because an inverted branch can bypass the corresponding main norm enumeration. Total times were **596.829945 seconds with inversion versus 413.377583 seconds without it**, with the direct path winning three of four cases. These integers were deliberately selected for long timestamp intervals, so the sample is biased and the ratio is not a whole-range estimate. Any future direct-first strategy must retain a complete inverted retry after timeout, error, or unresolved output. The production inversion policy is unchanged; the comparison is in `work/inversion_cost_comparison.json`.
 
 The interval analysis has also been corrected: an interval between two `STAGE number_field` messages includes both optional inversion and subsequent full-field initialization. The previously observed 125-second interval must not be attributed to inversion alone; the corresponding inversion alarm was about 4.727 seconds. Full-field initialization remains the established dominant cost addressed by the cached-certification candidate.
-
 
 ### Complete resolution of 5757905
 
@@ -1620,25 +1543,21 @@ A subsequent full-integer computation actually completed the final Thue call and
 
 The ordinary production path later completed independently in approximately **3307.429 seconds wall time** and **3165.159 seconds of GP time**. The complete-path wall and GP-time ratios are approximately **1.789095** and **1.821217**, respectively. The production `$D=1331$` Thue call alone took **1579.857 seconds**, which the certified empty curve eliminated. The cached path was **112.975 seconds slower** on `$D=10648$`, and neither proof performed an inversion step. Thus the total difference is attributed primarily to the curve cache, not to inversion, CRT, or precision. The record is `work/cached_5757905_K693_production_comparison.json`, SHA-256 `24787a22be3d71d75fff1ca5be5935c5cfdc7d53a3bc8c4cb36b204ff0ef00dc`; it is a single-number comparison, not a general speedup claim.
 
-
 ### PARI precision-option audit
 
 The successful full-integer command used `-p 512`. A direct PARI probe showed that this sets `primelimit=512` and leaves `realprecision=38`; it does **not** request 512-digit precision. The proof remains valid, but its metadata now records the actual default precision. The separate `$D=8$` and `$D=10648$` experiments explicitly used `-D realprecision=4096`, so their high-precision labels are unaffected.
 
 The audit also found that `run_balanced_branch_queue.py` and `run_gp213_balanced_branch.py` had connected `--precision` to `-p`. The helper `gp_realprecision_command()` is now defined in the former module and imported by the latter, so both pass `-D realprecision=...`. PARI rounds the requested precision to its internal word size: a request for 512 digits produced an observed value of 520 in the probe, so the regression checks that the observed precision is at least the requested value. The historically bound `scripts/gp_common.py` was restored to SHA-256 `83cdc0d0252686f61c34d6eda8277c637703b45227ae52c2bfe30a4334970353` and independently passed `validate_incident(require_revalidated=True)`. Historical certificates still require their original full-coverage and exact-solution checks; neither an incorrect precision label nor this driver fix changes those standards.
 
-
 ### Optional `inverted` metadata in branch proofs
 
 The branch validators accept `inverted=<integer>` as an optional field in `PARTIAL_OK`, while retaining all coverage, completion-marker, log, witness, and hash checks. Both the legacy form without this field and the new form are tested for single and grouped branches with the known witness `$ (3,3,6)$`. Real `$D=8$`, `$D=1331$`, six-branch, and legacy-group proofs have also been revalidated with empty solution sets. Earlier failures in the new test harness and the historical-source hash audit were corrected rather than reported as passes. The final `make smoke` exited with status 0 after approximately **1264.158 seconds wall time** (21 minutes 3.758 seconds). `work/optional_inverted_branch_format_full_regression_v4.log` contains `ALL_PARI_REGRESSIONS_PASSED` and all three new checks: `optional_inverted_partial_branch_format=true`, `legacy_partial_branch_format_without_inverted=true`, and `balanced_branch_realprecision_command=true`. The final two `DESCENT_ACTUAL_SOLUTIONS_OK` counts are 31 and 43. The log SHA-256 is `b744f175d9c86779a9a8b8d54bc04be8771861ede43cbdebf3f55004f6a828c9`. This parser compatibility fix does not relax proof requirements and is separate from the now-complete `5757905` certificate.
-
 
 ### Curve/production overlap benchmark
 
 A broader overlap sample avoids extrapolating worker allocation from the single large `5757905` gain. At the recorded snapshot, 12 numbers had fresh complete proofs from both paths. The curve path won 7 comparisons and the ordinary path won 5, but their total times were approximately **1252.812 seconds ordinary** versus **1816.348 seconds curve**; the median ordinary/curve ratio was approximately **1.012033**. All 24 proofs in these pairs were revalidated for unique success, clean logs, empty solution sets, and hashes. This small, differently scheduled sample does not justify reallocating workers.
 
 The same scheduler report listed 842 complete curve proofs, including 826 adopted before the ordinary main evidence. Those aggregate counts are explicitly scheduler-reported rather than a claim that all 842 were independently rechecked in this benchmark. The curve scheduler's main value is therefore its earlier coverage of new numbers, not guaranteed superiority on duplicate work. See `work/mordell_raw_overlap_benchmark.json`, SHA-256 `8ba8ddf9f45996c6bbee08697aa19c4f32f85d2585ef5378cb5cf2bfd09df3a7`.
-
 
 ### Raw-proof prefilter and redundant-worker cleanup
 
@@ -1652,13 +1571,11 @@ At the first production merge, 12 completed results were available: 8 new number
 
 Three long redundant jobs were stopped only after their existing certificates had been independently validated and the GP command lines, parent timeouts, and open files had been checked. Their scheduler results are unresolved non-certificates and partial outputs are quarantined. The existing-proof versus duplicate times were approximately 12.991 versus 1765.962 seconds for `5775894`, 124.508 versus 1325.346 seconds for `5782399`, and 2.880 versus 738.352 seconds for `5783000`: about **3829.660 seconds** of avoided redundant worker time in total, not a claimed whole-run wall-clock ratio. Cancellation records are `work/redundant_5775894_cancellation.json`, `work/redundant_5782399_cancellation.json`, and `work/redundant_5783000_cancellation.json`. Raw-proof merging still goes through the independent atomic checkpoint validator; the prefilter does not replace evidence collection.
 
-
 ### Early curve certification on an active gap
 
 For `5794643`, the curve `$K=1343623294037808$` had exact rank two with two PARI generators. Independent rank verification, Sage saturation, and integral enumeration took approximately **2.131 seconds** in total. Saturation index was 1 and the certified integral-point set was empty; integral enumeration itself took about **0.204 seconds**. All corresponding back-substitution classes were excluded.
 
 The ordinary production proof completed naturally in approximately **615.974 seconds**, so no specialized solver was rebuilt or timed and no whole-number speedup is claimed. Its `$D=343$` number-field, ideal, and primitivity processing interval was approximately **451.926 seconds**. Earlier use of the certified empty table could potentially avoid that work, but this remains branch-cost evidence rather than a measured total ratio. See `work/mordell_5794643_curve_analysis.json`, SHA-256 `70f7cf8f599511e8be19126d3059c25b4892e05ab7e991b0164285cadc494d81`. This supports certifying suitable curves early while the main proof continues, without weakening the full-integer proof requirement.
-
 
 ### Candidate scan expanded from 1,000 to 10,000
 
@@ -1668,7 +1585,6 @@ The full `make smoke` passed in approximately **1163.874 seconds**, with `fronti
 
 The first production merge accepted 647 candidates and certified 644 new numbers with no rejection; see `work/frontier_scan10000_first_merge.json`, SHA-256 `e692b6e52ab098e82680ab59eb5fcb54efd8f1bf06e3bf2d5fc3fbd20d4ee3f0`. The external `5799761` proof then completed in approximately **497.471 seconds** with an empty solution set and proof SHA-256 `0928aa05eeb714bbf94ada50c4b232b373b181b79d86d15d6a00a57a4eb9ca02`. The contiguous prefix reached **5802088**, confirming both the new scheduler and external-job handoff in real production.
 
-
 ### Measured curve-path speedup on 5839037
 
 For `5839037`, the `$D=29791$` branch corresponds to `$K=46128$`, with exact rank one and generator `$ (124,1364)$`. Independent verification gave saturation index 1 and the complete integral-point set `$ \{(124,-1364),(124,1364)\}$`. Both points fail the back-substitution conditions, so the corresponding descent class is rigorously excluded.
@@ -1676,7 +1592,6 @@ For `5839037`, the `$D=29791$` branch corresponds to `$K=46128$`, with exact ran
 The ordinary path remained unresolved after approximately **789.679 seconds** with `THUE_ERROR D=29791 e_STACK`, which is not a badness proof. The certified-curve solver passed all known-witness regressions and completed the full-integer proof in approximately **139.765 seconds**, with `base=17,strong=10,ne=1074,after=0,inverted=0` and no solutions. The measured ordinary/curve wall-time ratio is approximately **5.650**. Including independent rank verification, certificate generation, solver construction, and witness tests, the driver took about **217.097 seconds**, still below the unresolved ordinary attempt.
 
 This is a completed single-number comparison, not a conjectural speedup or a universal ratio. The unresolved ordinary output was not used as evidence; the curve proof was adopted. See `work/mordell_5839037_speed_comparison.json`, SHA-256 `b3e6f6f3ab89c787c3bce107575cfa31501ece50879df0cacd267638be4306b7`, and the primary Chinese reproduction section 8.397 for commands, solver and certificate hashes.
-
 
 ### Complete resolution of 5848415 using two certified curves
 
@@ -1690,7 +1605,6 @@ The accepted proof finished with `SEARCH_OK 5848415 base=682 strong=207 ne=28662
 
 An earlier optional-inversion run printed `SEARCH_OK` after **1917.593 GP seconds**, but it also contained `CUBE_DESCENT_DEFER` and was therefore not accepted for classification. Its three target Thue segments for `$D=2197,2924207,78953589$` took approximately **611.892, 572.120, and 599.079 seconds**, respectively; all three are skipped by the new proof. The observed old/new GP-work ratio is about **10.797379**. This is explicitly **not** a ratio of two accepted certificates and must not be extrapolated to the whole range. A previous one-curve attempt timed out after 1200 seconds and is likewise not a formal timing baseline. The comparison record is `work/mordell_5848415_speed_comparison.json`, SHA-256 `4856e6b5d41cbcd03c3c3814402bdf786b669cf3c7b4bf533b46dc537c7fc88e`. Full reproduction commands and certificate hashes are in Chinese section 8.398; the ten-million classification remains incomplete.
 
-
 ### Joint descent filtering and a paired NOINVERT measurement
 
 A new optional filter combines the cubic-descent congruence with the original square condition on `$qh$`. For a direct positive cube branch, write the original integer as `$N=dm^3$` and the reduced second coordinate as `$z=mq=crs$`, with `$h=N(N^2-1)/\delta^3$`. Then `$qh$` is a square exactly when `$mcrs\,h$` is a square, because the latter is `$m^2qh$`. If no residue pair satisfies both the descent equation and this square condition modulo 13 or 37, the finite descent class is rigorously excluded without a rank or integral-point computation.
@@ -1703,13 +1617,11 @@ A separate paired benchmark avoids the earlier race in which the ordinary path c
 
 This is a real same-switch improvement on one integer, not a whole-range estimate or a production deployment claim. Full project regression and a controlled scheduler handoff remain necessary. The algebraic derivation, the rejected inverted-boundary attempt, and exact reproduction commands are documented in Chinese theory section 138 and reproduction section 8.399.
 
-
 ### Selected-hit joint-filter benchmark batch
 
 The paired experiment was expanded to four integers with at least one class eliminated by the joint filter. All eight proofs were freshly computed with `NOINVERT=1`, independently validated, and had empty solution sets. Driver-time ratios are approximately **1.182265** for `5860545`, **2.104456** for `5863089`, **1.003142** for `5861711`, and **1.007661** for `5863729`. The largest gain comes from eliminating two `$D=8$` classes in `5863089`; the other two comparisons are nearly flat, and `5861711` is slightly slower by GP time, with ratio **0.983191**.
 
 Aggregate driver and GP-time ratios for these four cases are approximately **1.375025** and **1.371399**. These are deliberately selected hit cases, not a random sample, so the aggregate ratios are not estimates of whole-range performance. They demonstrate that meaningful gains can recur while remaining highly branch-dependent. The four newly checked classes contain 9, 9, 9, and 27 residue pairs, respectively, with zero joint survivors; see `certificates/joint_descent_pair_batch_classes.json`, SHA-256 `ef5d508394643c08aafe1a570d766a4e604835ee46adc975e935bc1fb6729355`. The full comparison is `work/joint_descent_v2_pair_batch_comparison.json`, SHA-256 `630ba3d9b119873a9cd028d098106f591ae5d43036b563c203947dcb33aa339a`. The subsequent production deployment is described below.
-
 
 ### Joint-filter production deployment and first proof acceptance
 
@@ -1721,7 +1633,6 @@ The first 13 fresh production results were individually checked for new computat
 
 The deployed handoff record is `work/joint_descent_production_handoff.json`, status `JOINT_DESCENT_PRODUCTION_DEPLOYED`, SHA-256 `5698f5cc55833d7dd1464d64e90405671b4d1314dab6af1867ad2c56968b3d95`. This is actual production acceptance, not merely a source change. It does not remove the selected-sample bias of the benchmarks or imply that the ten-million classification is complete.
 
-
 ### Additional production-hit pairs
 
 Among the first 117 fresh production proofs, `5869637` and `5870789` produced three joint-filter exclusions. Independent residue-by-residue checks cover 18 pairs modulo 37 and two sets of 9 pairs modulo 13, with zero joint survivors; see `certificates/joint_descent_production_pair_classes.json`, SHA-256 `7bf42082673cd8c76745fad1f303f62f225d3eda2a60bbe7f2c903811784a3d4`.
@@ -1731,7 +1642,6 @@ Both cases were then recomputed with `NOINVERT=1` on each solver. For `5869637`,
 See `work/joint_descent_production_pair_comparison.json`, SHA-256 `6225817c6b9099c575f6ed2818afb92790b4af690d275302735e85e4698375f2`. These are additional production-hit cases, not a random performance sample or a whole-range completion estimate.
 
 `5872271` supplies an important negative control. Its modulo-13 joint exclusion is valid, but the original solver already excluded the same class using the existing two-point table for `$K=665523$`. Both versions consequently report `ne=353`. The original driver time was approximately **66.823 seconds**, versus **69.313 seconds** for the joint version: a ratio of **0.964065**, making the joint version about 3.6% slower. Thus a joint-exclusion marker is not itself a speedup; meaningful gains require the filter to replace expensive rank, norm, or Thue work rather than an already cheap exclusion. See `work/joint_descent_production_5872271_comparison.json`, SHA-256 `f5442334009c32e862479d30730c759ac764f7f23dee1bd7b90a5129610f72b7`.
-
 
 ### Extended moduli in the v3 joint-filter candidate
 
@@ -1743,7 +1653,6 @@ Two fresh `NOINVERT=1` comparisons show concrete gains. For `5873359`, v2/v3 dri
 
 Production remains on v2 while the full project regression runs. Deployment of v3 still requires that regression, a controlled handoff, and acceptance of fresh v3 production proofs. The completed deployment is described below.
 
-
 ### v3 production deployment and first proof acceptance
 
 The v3 full project regression passed with `ALL_PARI_REGRESSIONS_PASSED`, including independent reconstruction of all seven extended classes. Internal time was approximately **1297.790 seconds**, wall time about **1301.204 seconds**, and the log SHA-256 is `13b87d00b87e82b9394b6dc9c600babb3fbb1fe8a484807ee428b3919b39cb32`. The first-1,000 run, all 26 witnesses, and the scheduler source assertion also passed.
@@ -1753,7 +1662,6 @@ During the controlled handoff, the old v2 scheduler was frozen and its report pr
 The first 47 fresh v3 production results were individually checked for new computation, solver and proof hashes, unique success and completion markers, clean logs, and empty solution sets. Atomic merging added **35 new certifications**, deduplicated **13 candidates**, and rejected none. The checkpoint then contained **5,952,949 certified integers** with contiguous prefix **5,879,248**. See `work/joint_descent_v3_first_production_verification.json`, SHA-256 `b67f70cb96293fd5e1af3e023dbebfe13d9508e4c72b28ba52163e661db05730`.
 
 The deployed handoff record is `work/joint_descent_v3_production_handoff.json`, status `JOINT_DESCENT_V3_PRODUCTION_DEPLOYED`, SHA-256 `12b132743086037683fe1c10ebd386ca637dcd3f55f53a04ca0aa8861a6008d7`. Thus v3 has formally replaced v2 in production. The paired speed measurements remain selected hit cases rather than a whole-range estimate, and the ten-million classification remains incomplete.
-
 
 ### Prime-factor local obstruction and the v4 measurement
 
@@ -1767,7 +1675,6 @@ A fresh `NOINVERT=1` comparison gives v3 driver/GP times of approximately **646.
 
 Three additional independent classes confirm that the method is not limited to one special constant. They occur in `5884705` with prime 2113, `5883823` with prime 4999, and `5885021` with prime 9181. Each has zero descent-curve pairs modulo the corresponding prime and is rigorously excluded. See `certificates/joint_descent_prime_factor_batch_classes.json`, SHA-256 `053b38710f5f7b8686168c4b6e3ae0652fc81409babe8dad38508444bdcf5b78`. These are class-level exclusions, not whole-integer certificates or proof of a universal speedup.
 
-
 ### v4 production deployment and first proof acceptance
 
 The v4 full project regression passed with `ALL_PARI_REGRESSIONS_PASSED`, including `joint_descent_prime_factor_real_classes=1`. Internal time was approximately **1254.791 seconds**, wall time about **1258.126 seconds**, and the log SHA-256 is `874421aa494d2cb80a9d8ae42b6482d55c81d6f1db5d840e2e47d849b01f5d84`. The first-1,000 test, all 26 witnesses, extended-modulus checks, and scheduler source assertion also passed.
@@ -1778,7 +1685,6 @@ The first 14 fresh v4 production results were individually checked for new compu
 
 The deployed handoff record is `work/joint_descent_v4_production_handoff.json`, status `JOINT_DESCENT_V4_PRODUCTION_DEPLOYED`, SHA-256 `d0b1129b1b436e27ba021ca899cf98cbb97bb7dcf18f3307e7b3049b56b22541`. Thus v4 has formally replaced v3 in production. The single-number 3.65x result is not a whole-range speed estimate, and the ten-million classification remains incomplete.
 
-
 ### Flat comparisons for direct prime-factor hits
 
 Two additional direct-branch cases were checked independently: prime 2767 in `5890943` and two classes involving prime 673 in `5890769`. All three classes have zero descent-curve pairs modulo the corresponding prime; see `certificates/joint_descent_direct_prime_factor_classes.json`, SHA-256 `a1aad901d7cc57758b041f0251f2295342fdde3cc7c82e8e81149d422c162d07`.
@@ -1786,7 +1692,6 @@ Two additional direct-branch cases were checked independently: prime 2767 in `58
 Fresh `NOINVERT=1` comparisons are nearly flat. For `5890943`, the v3/v4 driver ratio is **0.988837**, making v4 about 1.1% slower. For `5890769`, the ratio is **1.010083**, making v4 about 1.0% faster. Their `ne` counts are unchanged: 458 and 51,576, respectively. See `work/joint_descent_direct_prime_pair_comparison.json`, SHA-256 `f7a75b85b87cc655cd53f041c9ff362248574adc101fa5312632a6c8feb5f6a4`.
 
 These results reinforce that an exclusion marker is not itself a speedup. Large gains occur only when the filter replaces genuinely expensive subsequent work, as in the `$D=27000$` case; otherwise the timing difference is essentially normal run-to-run variation.
-
 
 ### Modulo-9 joint filtering and the measured v5 speedup
 
@@ -1798,7 +1703,6 @@ The v4 production path took approximately **756.212 seconds**, versus **165.789 
 
 Modulo 9 also excludes one class in each of `5896321` and `5896591`, with nine curve pairs and zero joint survivors in each case. The old moduli still retain survivors, so these are additional independent examples rather than a one-off trick. See `certificates/joint_descent_mod9_batch_classes.json`, SHA-256 `c47b897d3448c8393f1054901b1315eb7748dc84b40d056dc268a83ef68ed3a4`. These class-level exclusions are not used to infer a speedup.
 
-
 ### v5 production deployment and first proof acceptance
 
 The v5 full project regression passed with `ALL_PARI_REGRESSIONS_PASSED`, including `joint_descent_mod9_real_classes=1`. Internal time was approximately **1302.987 seconds**, wall time about **1305.656 seconds**, and the log SHA-256 is `f51d99e2afedd8ff44170e08bffb2667a9b775500ada64b671580cd29b5fc46e`. The first-1,000 test, all 26 witnesses, extended-modulus checks, prime-factor checks, and scheduler source assertion also passed.
@@ -1808,7 +1712,6 @@ During the controlled handoff, the old v4 scheduler was frozen and its report pr
 The first 19 fresh v5 production results were individually checked for new computation, solver and proof hashes, unique success and completion markers, clean logs, and empty solution sets. Atomic merging added **one new certification**, deduplicated **18 candidates**, and rejected none. The checkpoint then contained **5,974,052 certified integers** with contiguous prefix **5,899,450**. See `work/joint_descent_v5_first_production_verification.json`, SHA-256 `87a81a9fa8630c860a7e524251fd854f1f44daca635e553cbad4f7aef13882dd`.
 
 The deployed handoff record is `work/joint_descent_v5_production_handoff.json`, status `JOINT_DESCENT_V5_PRODUCTION_DEPLOYED`, SHA-256 `69b293af22900db77e8ec27dfbfd8e0a3828424e2e050cce5bb5b9e773bd0a67`. Thus v5 has formally replaced v4 in production. The single-number 4.56x result is not a whole-range speed estimate, and the ten-million classification remains incomplete.
-
 
 ### A complete shared Mordell table for 5900417 and the v6 candidate
 
@@ -1820,7 +1723,6 @@ The v6 candidate differs from v5 only by adding this certified two-point table: 
 
 Both complete paths allow optional inversion but end with `inverted=0` and no solutions. The v5 driver time is approximately **555.443816 seconds**, versus **42.074464 seconds** with the table: a measured ratio of **13.201447** on this one integer. `$D=1728$` no longer enters Thue, `ne` decreases from 604 to 584, and `after` from 1 to 0. See `work/mordell_5900417_speed_comparison.json`, SHA-256 `7b39e021ee3627b91dd0cf767119b99f9b8fb459c2c2d5a8c00f8498a81c7e69`. This is not a whole-range throughput estimate. An additional scan of small prime and prime-power moduli found no replacement local obstruction; the negative result is preserved in `work/mordell_5900417_local_modulus_scan.json`. The ten-million classification remains incomplete.
 
-
 ### v6 production deployment and first proof acceptance
 
 The v6 full project regression passed with `ALL_PARI_REGRESSIONS_PASSED`, including the first-1,000 test, all 26 witnesses, both real descent-class exclusions using the complete `$K=199692$` table, and the scheduler source assertion. Internal time was approximately **1326.403 seconds**, wall time about **1328.846 seconds**, and the log SHA-256 is `8f503680f69f54930d8d14350497b22d6c0e9d515d787d27d17b9a3653a97377`. The independent 31-class and 43-class actual-solution checks also passed.
@@ -1830,7 +1732,6 @@ During the controlled handoff, four complete in-flight outputs were adopted and 
 After the old scheduler exited and its lock was confirmed free, the new 24-worker task `bash-a2vev8pk` started with `src/thue_crt_joint_descent_v6_cuberoot.gp`, SHA-256 `8693fed10e1869133c6f6eb90de1d1cfc7d8cd9f504ff36e77f0ce48583472ea`. The first 15 fresh production results were individually checked for new computation, solver and proof hashes, unique success and completion markers, clean logs, and empty solution sets. Atomic merging added **one new certification**, deduplicated **14 candidates**, and rejected none. The checkpoint then contained **5,988,632 certified integers** with contiguous prefix **5,910,520**. See `work/joint_descent_v6_first_production_verification.json`, SHA-256 `fc7e6cbedf1326c85a82c2af7204ffc6d9aa9e217f4739ad114dd348c119bfdd`.
 
 The deployed handoff record is `work/joint_descent_v6_production_handoff.json`, SHA-256 `6b08cd2f274ec88a6a26b47b03756638012f7ab485a10b4f915911020f943283`, and the production manifest explicitly sets `production_changed=true`. Thus v6 has formally replaced v5. The single-number 13.20x measurement is not a whole-range speed estimate, and the ten-million classification remains incomplete.
-
 
 ### Batch recovery of 18 complete Mordell tables and the v7 candidate
 
@@ -1842,7 +1743,6 @@ For `5902345`, both solvers were freshly run with `NOINVERT=1 NOINVERTEDCUBEDESC
 
 A separate run with optional inversion took about 96.415 seconds but had `inverted=1` and is not mixed into this comparison. The `5903983` experiment did not finish within 1200 seconds and is preserved as unresolved, not used as a badness proof or a speed measurement. These remain selected single-number results, not a whole-range estimate. v7 still requires full regression, a controlled handoff, and fresh production-proof acceptance before replacing v6.
 
-
 ### v7 production deployment and selective-inversion experiment
 
 The v7 full project regression passed with internal time approximately **1307.391 seconds**, including independent back-substitution for all 18 new tables, exact solver-derivation checks, the first-1,000 test, and all 26 witnesses. During the controlled handoff, two complete in-flight proofs were adopted and seventeen unfinished integers were quarantined. Final checkpoint validation ran under the checkpoint write lock, avoiding the earlier cross-generation read failure. The new 24-worker task `bash-5f546lea` then started with the v7 solver.
@@ -1850,7 +1750,6 @@ The v7 full project regression passed with internal time approximately **1307.39
 The first **19 fresh v7 proofs** all passed independent validation and produced **19 new certifications**, with no deduplication or rejection. The acceptance snapshot contained **5,997,885 certified integers** and contiguous prefix **5,919,970**, with the same 23 non-cube good integers and 26 witnesses. See `work/joint_descent_v7_first_production_verification.json`, SHA-256 `a0ccf01224f5489500aa4f7dfb27161f2d0c48a2adf4320f814c103989685d6a`. The production manifest sets `production_changed=true`, so v7 has formally replaced v6. Chinese reproduction section 8.412 contains the full handoff and hashes.
 
 A separate experiment restores `NOINVERTEDCUBEDESCENT`, skipping only the optional inverted cubic-descent sieve while preserving both inverted and direct Thue fallbacks. For `5903983`, the combined table-and-switch proof took approximately **123.279 seconds**, versus **246.793 seconds** on the old v5 path; both completed with `inverted=0` and no solutions. The ratio is **2.001903**, but it is not an isolated switch measurement because the 18 tables also apply. A previous 1200-second unfinished attempt was not used as a certificate. The enabled switch passes the first-1,000 test, all 26 witnesses, and both actual-solution checks, but it is not yet part of production. See Chinese theory section 144 and reproduction section 8.413.
-
 
 ### v8 production deployment and the v9/v10 candidates
 
@@ -1860,13 +1759,11 @@ The third batch of two tables and the selective-inversion switch forms the v9 ca
 
 The fourth batch of six tables forms v10, with 31 tables and a completed preflight. For `5923329`, two descent classes share one empty curve, and the fresh `NOINVERT=1` comparison gives **1.697382x**. Both v9 and v10 still require their own full regression, controlled handoff, and fresh-production acceptance. See Chinese theory section 145, reproduction sections 8.414–8.416, and performance sections 231–232.
 
-
 ### Continuous curve harvesting and the v9 regression correction
 
 A continuous watcher now recovers exact-rank Mordell curves only when the source proof, rank evidence, or curve artifact changes. Failed or incomplete work is preserved as deferred rather than blindly recomputed, and completed tables are never adopted into production without the usual regression and proof acceptance. Its first live pass completed three empty curves, one of rank two, all independently audited. Together with the fifth batch of three empty curves, this gives six complete tables and brings the v11 candidate to 37 tables. See `work/mordell_frontier_table_harvest_batch6_combined_audit.json`, SHA-256 `ea4fe4508d451def0ac405f442ef8f11c9ecbda5d45e81ff29d2dd4b97c22613`.
 
 The first v9 full regression failed with `KeyError: 'environment'` because the test read that field from the witness subreport instead of the top-level preflight report. The failed log is preserved. The regression now validates the top-level report, environment, and hashes, and has been rerun from the beginning under separate retry filenames. Starting the retry is not a pass or deployment claim, and v8 production was unaffected. Details are in Chinese theory section 146 and reproduction section 8.417.
-
 
 ### v9 deployment, faster handoffs, and a strong v12 comparison
 
@@ -1876,7 +1773,6 @@ The optimized handoff skips only repeated stat calls for unchanged inherited sou
 
 The v12 candidate has 44 tables. For `5930387`, its empty curve reduces driver time from approximately **864.900 seconds** to **87.498 seconds** under identical `NOINVERT=1` settings: **9.884792x** by driver time and **9.753819x** by GP time. Neither path invokes Thue for `$D=27$`; the dominant avoided work is approximately **773.654 seconds** of ideal-representative and related processing, not a Thue call. See Chinese theory section 147 and reproduction sections 8.419–8.420. v12 still requires full regression and production acceptance.
 
-
 ### v10 deployment and generator-completion proofs
 
 The v10 full regression passed in approximately **1193.419 seconds**, and its controlled handoff completed in **125.444 seconds** with 24 unfinished integers quarantined. The new 24-worker task `bash-tflwmv50` then started. All **nine fresh production proofs** passed and added **nine certifications**, with no deduplication or rejection. The acceptance snapshot contained **6,017,133 certified integers** and contiguous prefix **5,940,166**, with the same 23 non-cube good integers and 26 witnesses. The manifest sets `production_changed=true`, so v10 is now the production version.
@@ -1884,7 +1780,6 @@ The v10 full regression passed in approximately **1193.419 seconds**, and its co
 For `$K=500701683$`, `ellrank` with effort 100 supplied the missing second independent rank-two generator. Sage verified saturation index one and finished an empty integral-point set. For `$K=704199123$`, the initial saturation index three was rejected as a certificate. Exact PARI arithmetic verified `$Q=3G$`, restoring a primitive generator; the new saturation index is one, and complete integral enumeration is empty. Invalid or unfinished original outputs are preserved rather than having their logs edited. The watcher now clears deferred entries automatically once a valid certificate exists.
 
 `$K=72101042352$` still lacks a generator and cannot be treated as an empty curve; its complete fallback remains necessary. See Chinese theory section 148, reproduction section 8.421, and performance sections 236–237.
-
 
 ### v11 deployment and the v13 generator-repair candidate
 
@@ -1894,11 +1789,9 @@ The v13 candidate combines the effort-completed rank-two empty curve, the empty 
 
 v13 has not yet completed full regression or a production handoff. The missing-generator curve `$K=72101042352$` still requires its original complete fallback. Details are in Chinese reproduction sections 8.422–8.423 and performance sections 238–239.
 
-
 ### A direct tripled-generator repair benchmark
 
 For `5939441`, both v12 and v13 were freshly run with `NOINVERT=1`. Driver times were approximately **53.434 seconds** and **42.803 seconds**, respectively, giving **1.248380x** by driver time and **1.228611x** by GP time. Both have `inverted=0` and no solutions, while `ne` decreases from 563 to 561. The exact relation `$Q=3G$` restores a primitive generator, whose saturation index is one and whose complete integral-point set is empty. See `work/joint_descent_v13_5939441_noinvert_comparison.json`, SHA-256 `4cc6f3949e9590e7f8bf90afa9960317f7b80532652664e40707949c609d20c6`. Other new tables are also present, so this is not a one-parameter isolated experiment; v13 still requires its own regression and acceptance.
-
 
 ### v12 deployment and the verified cost of the 9.88x case
 
@@ -1908,15 +1801,11 @@ For `5930387`, the fresh `NOINVERT=1` comparison gives **9.884792x** by driver t
 
 This remains a selected difficult-branch measurement, not a whole-range estimate. v13 still requires its own full regression, controlled handoff, and fresh-production acceptance. See Chinese reproduction section 8.425 and performance section 241.
 
-
-
 ### v13 production deployment and the activation boundary for v14 curve tables
 
 The v13 full project regression passed in approximately **1320.987 seconds** internally and **1323.391 seconds** of wall time. Its controlled handoff took approximately **108.374 seconds**, adopted four complete in-flight proofs, quarantined nineteen unfinished integers, and added seventeen certifications. After the old scheduler had exited and its lock was verified free, the new 24-worker task `bash-iocixfqp` started. All **29 fresh production proofs** passed hash, original-cubic-sum, and atomic-merge validation, producing **23 new certifications** and **six deduplicated proofs**, with no rejection. The acceptance snapshot contained **6,032,499 certified integers** and contiguous prefix **5,954,702**, with the same 23 non-cube good integers and 26 witnesses. The manifest sets `production_changed=true`; v13 is now the production version.
 
 v14 adds two rank-one curves with saturation index one and complete empty integral-point sets, bringing the cumulative total to 49 tables. The audit also exposed an important distinction: their historical descent classes are valid and excluded by back-substitution, but on the current v13/v14 full paths for their source integers, earlier local filters already eliminate those classes. The new tables are therefore not activated in either paired run, and `ne` is unchanged. Wall-time differences cannot be attributed to the new tables. The regression now rejects a vacuous zero-class benchmark being presented as a curve-exclusion measurement and explicitly records zero activation. v14 still requires full regression and production acceptance. See Chinese theory section 149, reproduction sections 8.426–8.427, and performance sections 242–243. The complete ten-million classification remains unfinished.
-
-
 
 ### v14 regression and handoff, and v15 with genuinely activated tables
 
@@ -1926,23 +1815,17 @@ Eighteen further curves passed six independent batch audits and a combined reche
 
 For the joint local sieve, the identity `$q^3h=(qh)q^2$` proves that `$qh$` and `$q^3h$` have the same quadratic-residue status modulo a prime. This permits a precomputed square-residue lookup instead of repeated `issquare(Mod(...))`; the composite modulus 9 retains the original test. After correcting the test driver, **24,768 parameter cases** agreed exactly with a clean log. An experimental solver has been derived, but it still requires complete preflights and performance measurements and is not in production. See Chinese theory section 150, reproduction sections 8.428–8.430, and performance sections 244–245.
 
-
-
 ### v14 accepted through 90 fresh production proofs
 
 All **90 fresh v14 production proofs** passed hash, complete-success-marker, original-cubic-sum, and atomic-merge validation. They added **five new certifications** and deduplicated **85 proofs** already supplied by the parallel raw CPU/GPU searches, with no rejection. Deduplication is not a failure or missing evidence. The acceptance snapshot contained **6,043,074 certified integers** and contiguous prefix **5,964,528**, with the same 23 non-cube good integers and 26 witnesses. See `work/joint_descent_v14_first_production_verification.json`, SHA-256 `daf0bcac6e362f82c22ebdf3022cba20e542771fb9c352a91531b45e634a97c9`.
 
 The handoff record is `work/joint_descent_v14_production_handoff.json`, SHA-256 `4cb707f54fe2f1763d19be0014a1a6ad78b14ff36a144d3ea5eec8a2e2a95fca`. The production manifest is `certificates/joint_descent_v14_solver.json`, SHA-256 `cde7b78cb97388eafd61910a7cdffdea44870a1988d5c7825ed18ff74f84c924`, with `production_changed=true`. Thus v14 formally replaces v13, while its two new tables still have correctness rather than source-number speedup evidence. The v15 full regression and joint-filter experiment continue separately and are not in production. See Chinese reproduction section 8.431. The complete ten-million classification remains unfinished.
 
-
-
 ### Correctness of the lookup experiment, but a negative performance result
 
 The joint-filter experiment passed 24,768 old/new decision comparisons, the first-1,000 test, all 26 witnesses, and both actual-descent suites, but its performance result does not support deployment. For `5400207`, fresh v15/experimental full proofs took approximately **51.270 seconds versus 54.711 seconds**, with identical branch counts. Three paired local-function timing rounds took approximately **5,249 ms versus 7,550 ms**, an old/new ratio of **0.695232**. The built-in `issquare(Mod(...))` outperforms constructing lookup tables for these calls. The experiment is therefore retained as algebraic and testing evidence only and is not included in v16 or production. See `work/joint_fast_filter_5400207_noinvert_comparison.json` and `work/joint_fast_filter_microbenchmark_retry1.json`.
 
 Seventeen additional curves passed ten independent audit batches: thirteen empty integral-point sets and four nonempty finite sets, including two rank-two curves. They bring v16 to 84 tables, and its preflight passes. The slower lookup experiment is not included. Two full v15/v16 pairs are running; regression, handoff, and fresh-production acceptance are still required.
-
-
 
 ### v15 production deployment and the contiguous-prefix boundary
 
@@ -1952,8 +1835,6 @@ All **22 fresh production proofs** passed, adding **15 certifications** and dedu
 
 The contiguous prefix remained 5,964,528 through handoff and acceptance because the next integer still lacks a complete proof. Increasing the total certified count is not a substitute for contiguous coverage, and unfinished integers are not declared bad. See Chinese reproduction section 8.433. Work on v16 and further curve audits continues; the complete ten-million classification is unfinished.
 
-
-
 ### Two activated v16 pairs and point-by-point exclusion of finite tables
 
 The seventeen new v16 tables passed ten independent audit batches: thirteen empty integral-point sets and four nonempty finite sets, bringing the cumulative total to 84. For `5963567`, the empty curve `$K=90519147$` reduces fresh driver time with inversion disabled from approximately **402.300 seconds to 154.373 seconds**, giving **2.606014x** by driver time and **2.602183x** by GP time; `ne` decreases from 5033 to 5031.
@@ -1962,15 +1843,11 @@ Both finite tables for `5964769` activate. The rank-one curve `$K=7277278512$` h
 
 Both pairs are fresh complete proofs with no inversion and no solutions, and the specified table markers occur only in v16. Finite tables are not empty tables: exclusion relies on complete enumeration followed by point-by-point back-substitution. The v16 full regression is running, with handoff and deployment still pending. These ratios are not whole-range estimates. See Chinese theory section 152, reproduction section 8.434, and performance section 249.
 
-
-
 ### v17 candidate: six complete curves for one integer
 
 Three further watch batches contain twelve independently audited curves: eight empty integral-point sets and four nonempty finite sets, including two rank-two curves. They bring v17 to 96 tables, and its preflight passes. Six difficult descent classes for `5967053` now have complete curve certificates. In particular, `$K=3828612528$` has exact rank three and ten integral points: six fail the coordinate-divisibility condition, two have a nonpositive offset, and two give a nonintegral `$r$`. All are excluded, with no survivors.
 
 These six curves cover different `$\delta$` values and parameter classes; one table's conclusion cannot be transferred to another class without proof. Fresh v16/v17 comparisons for `5967053` and `5971629` are running with inversion disabled. No v17 speed ratio has been accepted yet, and full regression, handoff, and production acceptance remain pending. See Chinese theory section 153 and reproduction section 8.435.
-
-
 
 ### v17 pairs at 14.83x and 3.75x; v16 regression passes
 
@@ -1980,8 +1857,6 @@ For `5971629`, the rank-two empty curve `$K=83873150052883632$` covers two class
 
 The v16 full regression passed in approximately **1435.689 seconds**, covering 17 new tables and 84 cumulative tables, and its controlled handoff is underway. The v17 candidate has 96 tables and still requires its own regression, handoff, and production acceptance. Five further audited curves form the v18 candidate with 101 tables; its preflight passes and paired runs are active. See Chinese reproduction section 8.436 and performance section 250.
 
-
-
 ### v16 production and the branch-dependent v18 results
 
 The v16 full regression passed in approximately **1435.689 seconds**. Its handoff took approximately **105.826 seconds**, adopted four complete proofs, quarantined sixteen unfinished integers, and added 24 certifications. All **eight fresh production proofs** passed, adding **five certifications** and deduplicating **three**, with no rejection. The acceptance snapshot contained **6,055,898 certified integers** and contiguous prefix **5,975,746**. The manifest `certificates/joint_descent_v16_solver.json` sets `production_changed=true`, SHA-256 `26aa30863e7dfc57fe3aa193e86947b17927c8be553b66b3ecdab809969b10f0`; v16 formally replaces v15.
@@ -1989,8 +1864,6 @@ The v16 full regression passed in approximately **1435.689 seconds**. Its handof
 v18 has 101 tables. The rank-two empty curve `$K=3201267$` activates for `5973839`, reducing fresh v17/v18 driver time from approximately **84.448 seconds to 51.706 seconds**, giving **1.633231x** by driver time and **1.642375x** by GP time, with `ne` decreasing from 402 to 400. In contrast, the same two-point table covers and activates for both classes of `5973501`, but driver time is approximately **70.595 seconds versus 75.882 seconds**, a ratio of **0.930314**, and the GP ratio is **0.993630**. There is no speedup evidence for that case. Three new empty curves for `5971967` eliminate some branches, but other curve classes remain unresolved, so the integer is not certified by curves alone.
 
 One curve can cover several descent classes: curve count and covered-class count are not interchangeable. Actual activation of a finite table does not guarantee a faster whole-number proof. v18 still requires full regression, handoff, and production acceptance. Five further empty curves form the v19 candidate with 106 tables; its preflight passes and paired runs are active. See Chinese theory section 155, reproduction sections 8.437–8.438, and performance sections 251–252.
-
-
 
 ### v17 regression passes; two modest v17-to-v19 improvements
 
@@ -2000,8 +1873,6 @@ v19 has 106 tables. For `5975499`, the rank-one empty curve `$K=4284790595880120
 
 Both pairs are fresh complete proofs with no inversion and no solutions, and their logs, hashes, certificates, and back-substitution pass. These gains are smaller than the multi-curve v17 case, illustrating that coverage and cost structures vary by integer; table counts and version numbers do not determine speed ratios. v18 is next for full regression and handoff, while v19 remains a candidate. See Chinese reproduction section 8.439 and performance section 253.
 
-
-
 ### v17 production and the conservative missing-generator boundary
 
 The v17 full regression passed in approximately **1286.897 seconds**. Its handoff took approximately **110.578 seconds**, adopted one complete proof, quarantined 22 unfinished integers, and added nineteen certifications. All **three fresh production proofs** passed, adding **two certifications** and deduplicating **one**, with no rejection. The acceptance snapshot contained **6,060,868 certified integers** and contiguous prefix **5,981,890**. The manifest `certificates/joint_descent_v17_solver.json` sets `production_changed=true`, SHA-256 `5ae8b5df87922a9a178c95d12c49406ec1d6d29be62c0236bb70682c2de29640`; v17 formally replaces v16.
@@ -2009,8 +1880,6 @@ The v17 full regression passed in approximately **1286.897 seconds**. Its handof
 The independent point search for `$K=72101042352$` used effort 1000 and hit the one-hour timeout with exit code 124. Both output and error log are empty, so it supplied no new generator or rank evidence. This is only an unfinished computation, **not an empty curve**. The record `work/mordell_5903983_effort1000_gap.json` explicitly states `generator_found=false`, `integral_point_certificate=false`, and `complete_fallback_required=true`; the complete fallback remains necessary.
 
 Seven further audited curves form the v20 candidate with 113 tables. Its preflight passes and paired runs are active. See Chinese theory section 156 and reproduction section 8.440. The complete ten-million classification remains unfinished.
-
-
 
 ### v18 regression and consolidated v22: less repeated regression, not less validation
 
@@ -2022,15 +1891,11 @@ For `5975747`, the two-point curve `$K=849072$` activates. A recent fresh v19 ba
 
 These strong ratios remain specific to difficult branches, not whole-range throughput. Consolidation reduces repeated version-management work, not mathematical validation. See Chinese theory section 157, reproduction section 8.441, and performance section 255.
 
-
-
 ### v18 accepted through 43 fresh production proofs
 
 All **43 fresh v18 production proofs** passed hash, complete-success-marker, original-cubic-sum, and atomic-merge validation. They added **two certifications** and deduplicated **41 proofs** already supplied by the parallel raw CPU/GPU searches, with no rejection. Deduplication is not a proof failure. The acceptance snapshot contained **6,066,982 certified integers** and contiguous prefix **5,986,036**, with the same 23 non-cube good integers and 26 witnesses. See `work/joint_descent_v18_first_production_verification.json`, SHA-256 `6cedce699243e095491f964f1fd3507d9d1433d303e3e9a0f41a7a21c73c6e6f`.
 
 The handoff record is `work/joint_descent_v18_production_handoff.json`, SHA-256 `beb11de0aaa3ed862138cb4ae10777245f5ca8bf4ec4df862fd6a29412ad575d`. The production manifest is `certificates/joint_descent_v18_solver.json`, SHA-256 `fc80fbeb5445cbb3ec96b16d1b11cecfc8002dc17c398f6746ed9652758c4f8a`, with `production_changed=true`. Thus v18 formally replaces v17. Consolidated v22 is still undergoing regression and is not yet a production version. See Chinese reproduction section 8.442.
-
-
 
 ### Consolidated v22 production and a saturation-repaired curve
 
@@ -2040,15 +1905,11 @@ For v23, the empty curve covering two classes of `5988977` gives v22/v23 driver 
 
 For `$K=34303357872$`, the exact relation `$Q=5G-2P$` repairs saturation index five to one. Complete enumeration gives eight integral points, all excluded by back-substitution. The repair audit is `work/mordell_K34303357872_saturation_repair_audit.json`, SHA-256 `9199d28f27241906b0e0d95f46e7b727090af65928f498806d977c75423b768d`. This is not an empty curve: its points are `$ (8113,\pm706895),(15276,\pm1878948),(39396,\pm7817292),(106932,\pm34966764)$$. v24 includes this table and passes preflight; its full paired run is still active. See Chinese theory section 158, reproduction section 8.443, and performance section 257.
 
-
-
 ### The saturation-repaired v24 table gives a 1.41x measured case
 
 For `5989465`, fresh v23/v24 runs with inversion disabled and no solutions took approximately **336.840 seconds versus 238.397 seconds**, giving **1.412938x** by driver time and **1.408996x** by GP time. `ne` decreases from 58143 to 58133. The eight-point table for `$K=34303357872$` appears only in v24, while the older `$K=849072$` table remains active. Other unresolved classes still use the complete fallback, so the integer is not certified by curves alone.
 
 The comparison is `work/joint_descent_v24_5989465_noinvert_comparison.json`, SHA-256 `2a786cf2bf0e6bbb15f04ce65defb4b9138de5d4f979ce247cfe3d71299aee28`. Thus the `$Q=5G-2P$` saturation repair has both complete mathematical evidence and a measured benefit for this integer, without implying a whole-range ratio. v24 still requires full regression, handoff, and fresh-production acceptance. Seven further curves form the v25 candidate with 131 tables; preflights and paired runs are active. See Chinese reproduction section 8.444 and performance section 258.
-
-
 
 ### v25: an empty-curve 4.86x case and a six-point-table 1.24x case
 
@@ -2058,8 +1919,6 @@ Both pairs are fresh complete proofs with no inversion and no solutions. Table m
 
 Five further empty curves form the v26 candidate with 136 tables, with preflights and pairs active. v23 is in production and v24 is undergoing full regression; these states remain distinct. See Chinese reproduction section 8.445 and performance section 259.
 
-
-
 ### v23 production and the unresolved ellheegner attempt
 
 The v23 full regression passed in approximately **1339.803 seconds**. Its handoff took approximately **102.701 seconds**, adopted four complete proofs, quarantined eighteen unfinished integers, and added eighteen certifications. All **90 fresh production proofs** passed, adding **25 certifications** and deduplicating **65**, with no rejection. The acceptance snapshot contained **6,077,178 certified integers** and contiguous prefix **5,998,126**. The manifest `certificates/joint_descent_v23_solver.json` sets `production_changed=true`, SHA-256 `93ab7547d254e5257172325d2a808d687d7b3bf57c4ad02ace56d6df7d61a3b7`; v23 formally replaces consolidated v22.
@@ -2067,8 +1926,6 @@ The v23 full regression passed in approximately **1339.803 seconds**. Its handof
 The `ellheegner` attempt for `$K=72101042352$` hit the 600-second timeout with exit code 124 and returned no generator. Standard output is empty, while the error log contains only stack-adjustment warnings. The record `work/mordell_5903983_ellheegner_gap.json`, SHA-256 `4c1a13e41bb4dc1cb63c565a71a70cfecbdab1712bf860f7fe10dd28d0e0e027`, explicitly states `generator_found=false`, `new_rank_evidence=false`, `integral_point_certificate=false`, and `complete_fallback_required=true`. An unfinished computation is not an empty curve, so the complete fallback remains.
 
 v24 is undergoing full regression, and the v26 pairs have finished and entered independent review; neither is deployed early. See Chinese reproduction section 8.446 and performance section 260.
-
-
 
 ### v24 regression and two empty-curve v26 pairs
 
@@ -2078,15 +1935,11 @@ All five new v26 curves have complete empty integral-point sets, bringing the cu
 
 Both pairs are fresh complete proofs with no inversion and no solutions. The specified table markers occur only in v26, and all proof logs, hashes, curve certificates, and back-substitution checks pass. See `work/joint_descent_v26_5995793_noinvert_comparison.json`, SHA-256 `5224d609b9e0eceadab5e025c391e2978557629dd828137e8325dacd66b60498`, and `work/joint_descent_v26_5995823_noinvert_comparison.json`, SHA-256 `9078a86cf8fecec5ff14e5cd80163496da94dc69f56a52f5832a0442601d194f`. These are per-integer measurements, not whole-range estimates. See Chinese reproduction section 8.447 and performance section 261.
 
-
-
 ### v24 production and the v27 candidate
 
 The v24 full regression passed in approximately **1167.446 seconds**. Its handoff took approximately **115.797 seconds**, adopted two complete proofs, quarantined 22 unfinished integers, and added twenty certifications. All **eight fresh production proofs** passed and added **eight new certifications**, with no deduplication or rejection. The acceptance snapshot contained **6,080,430 certified integers** and contiguous prefix **6,000,440**. The manifest `certificates/joint_descent_v24_solver.json` sets `production_changed=true`, SHA-256 `02b417625077e819548b7351514e7fe805980fca59b82d19adc0b52486d9009d`; v24 formally replaces v23.
 
 v25 is undergoing full regression. Six further curves form the v27 candidate with 142 tables; its preflight passes and paired runs are active, but it is not deployed. See Chinese reproduction section 8.448 and performance section 262. The complete ten-million classification remains unfinished.
-
-
 
 ### v25 regression and the partially covered v29 comparison
 
@@ -2098,23 +1951,17 @@ For `6000751`, a recent fresh v27 baseline and fresh v29 run took approximately 
 
 The consolidated v29 full regression is running. Partial-coverage checks do not weaken the whole-integer proof requirement. See Chinese theory section 159, reproduction section 8.449, and performance section 263.
 
-
-
 ### v25 production and the v30 candidate
 
 The v25 full regression passed in approximately **1226.291 seconds**. Its handoff took approximately **124.875 seconds**, quarantined all 23 unfinished in-flight integers, and added four certifications. All **47 fresh production proofs** passed, adding **19 certifications** and deduplicating **28**, with no rejection. The acceptance snapshot contained **6,086,673 certified integers** and contiguous prefix **6,006,910**. The manifest `certificates/joint_descent_v25_solver.json` sets `production_changed=true`, SHA-256 `5158217c4b342cee0e4be3dd31f76a9b7b767ba933a315f0710efec070690d1c`; v25 formally replaces v24.
 
 Consolidated v29 is undergoing full regression. v30 remains a candidate with 149 tables; its preflight passes and paired runs are active. Intermediate v26/v27/v28 are not individually deployed. The next production version must complete consolidated regression, controlled handoff, and fresh-production acceptance in order. See Chinese reproduction section 8.450 and performance section 264. The complete ten-million classification remains unfinished.
 
-
-
 ### v30: a two-class 1.73x case and a modest empty-curve gain
 
 For `6003249`, the empty curve `$K=125509834800$` covers and activates for two classes, reducing fresh v29/v30 driver time from approximately **128.192 seconds to 73.954 seconds**, giving **1.733403x** by driver time and **1.727818x** by GP time; `ne` decreases from 255 to 253. For `6002999`, the rank-two empty curve `$K=5386800$` activates, reducing driver time from approximately **44.610 seconds to 40.802 seconds**, giving **1.093339x** by driver time and **1.091032x** by GP time; `ne` decreases from 259 to 257.
 
 Both pairs are fresh complete proofs with no inversion and no solutions. Specified table markers occur only in v30, and all proof logs, hashes, curve certificates, and back-substitution checks pass. See `work/joint_descent_v30_6003249_noinvert_comparison.json`, SHA-256 `870363d207a75d187ae3bd7a0ed8c524270b90ab1cae2564ae9f36059f48d2ad`, and `work/joint_descent_v30_6002999_noinvert_comparison.json`, SHA-256 `bce54ebe980a77e09bbafda7a4aebbfc15b5903d85accfd18e85b3a6165d580a`. Gains vary by integer and cannot be extrapolated from version or table counts. Consolidated v29 remains in regression, while v30 has not been handed off or deployed. See Chinese reproduction section 8.451 and performance section 265.
-
-
 
 ### Consolidated v29 production and two empty-curve v31 pairs
 
@@ -2124,8 +1971,6 @@ For `6008879`, fresh v30/v31 driver times are approximately **132.974 seconds ve
 
 v30 is undergoing full regression, while v31 still requires its own regression and production acceptance. These ratios are not whole-range estimates. See Chinese reproduction section 8.452 and performance section 266.
 
-
-
 ### v30 production and the v31 full regression
 
 The v30 full-project regression passed with exit code zero in approximately **1229.129 internal seconds** and **1231.682 wall seconds**. The controlled handoff took approximately **110.436 seconds**, salvaged six completed outputs that already had complete primary proofs, quarantined 16 unfinished integers, and added **27 new certifications**, with no rejection or conflict. The contiguous prefix reached **6,014,008**. After the old v29 scheduler exited and released its lock, the new 24-worker task `bash-29m7l008` started with Python PID 2031590. The handoff record has SHA-256 `cc34d89192fc9507a825c7d7669e3303b9e42351ce7036259fde0b54f040a907`.
@@ -2133,8 +1978,6 @@ The v30 full-project regression passed with exit code zero in approximately **12
 All **12 fresh production proofs** passed independent acceptance, adding **eight new certifications** and deduplicating four against concurrently collected evidence. The acceptance snapshot contained **6,095,828 certified integers** and contiguous prefix **6,014,008**, with the 23 non-cube good integers and 26 witnesses unchanged. The verification has SHA-256 `7a082d93712f6e0e9184b0850ffc90e32a338299f666d18cb7649a1a6ea0b331`; the production manifest `certificates/joint_descent_v30_solver.json` has SHA-256 `2b93fa9577e1fa8360a965a97894f5b91b88a7791a5f973f3401538052a992d1`. v30 is now deployed; v31 remains in full regression and has not taken over production.
 
 A nonempty finite curve, `$K=674028$`, now has exact rank one, saturation index one, and a complete integral-point table, `$(237,\pm3555)$`. For the corresponding class at `$6010241$`, the two points are excluded by `$N<0$` and nonintegral `$r$`, respectively. Candidate v32 adds this table directly to v31, giving 152 integral-point tables. It still requires preflight, paired measurements, full regression, controlled handoff, and fresh-production acceptance. See Chinese theory section 160, reproduction section 8.453, and performance section 267.
-
-
 
 ### v31 production, a negative v32 pair, and mixed v33 measurements
 
@@ -2146,8 +1989,6 @@ v33 adds two empty curves, for 153 integral-point tables. At `6017727`, `$K=5622
 
 The reusable `experiments/compare_frontier_table_pair.py` binds fresh paired runs, proof validation, curve back-substitution, hashes, and timing ratios. Review also found that the full regression previously expanded only the primary pair. The v33 regression now checks the secondary pair's proofs, hashes, back-substitution, and both timing ratios as well. v33 is in full regression and has not replaced v31 production. A separate evidence snapshot contains **6,101,957 certified integers** and contiguous prefix **6,021,680**, without conflicts. See Chinese theory section 161, reproduction section 8.454, and performance section 268.
 
-
-
 ### Iterative saturation yields a v34 gain and recovers six historical curves
 
 The v33 full regression passed in approximately **1306.988 seconds**, including the new secondary-pair checks. Its **107.483-second** handoff recovered three completed outputs, quarantined 18 unfinished integers, and added three certifications. All **64 fresh production proofs** passed, adding **13 new certifications** and deduplicating 51, with zero rejection. The acceptance snapshot contained **6,108,366 certified integers** and contiguous prefix **6,027,728**. The production manifest has SHA-256 `82a17a7188e59a5944d6605ffcc1d21ef66da125d370fac7e934da7368234b39`; v33 is deployed.
@@ -2158,8 +1999,6 @@ The same method completed all seven historical saturation-failure outputs at rou
 
 The three v35 pairs are mixed: driver ratio **1.543294** at `6025499`, **1.010223** at `6025251`, and **0.997546** with GP ratio **1.002670** at `6025521`, where curve coverage remains partial. Negative and positive measurements are both retained. The scheduler also tests retaining same-version deferrals while allowing one retry with a different solver, preventing permanent inherited skips. The latest evidence snapshot contains **6,113,215 certified integers** and contiguous prefix **6,031,940**; the ten-million classification is unfinished. See Chinese theory section 162, reproduction section 8.455, and performance section 269.
 
-
-
 ### The v34 test fix and the v36 zero-activation boundary
 
 The first v34 full regression stopped with exit code two after approximately **406.599 seconds**. The cause was an inconsistent temporary `ROOT`/`SOLVER` patch scope in the new retry test, not a refuted curve or whole-integer proof. The failure log is retained with SHA-256 `828c14407d83d85c1d38e58064f20c5848ae5c6976534a1d1092096534d116a3`. After fixing the scope, focused same-version deferral and different-version retry checks pass. The new regression task `bash-hxaxr6ph` uses separate evidence files and has source SHA-256 `d46440832182ac9ae4256cb1ddf1b528e5a83598a3940472b6c30d7f1e5cc0b9`; it is not yet a pass.
@@ -2167,8 +2006,6 @@ The first v34 full regression stopped with exit code two after approximately **4
 Four activated v36 pairs have driver ratios **2.039959** at `5342977`, **1.571096** at `5348699`, **1.570220** at `5357393`, and **1.095966** at `5442999`. The third remains partial curve coverage and still requires the complete fallback. At `5371151` and `5718491`, earlier filters eliminate the classes in both v35 and v36: neither output contains any `MORDELL_INTEGRAL_TABLE` call. Thus `curve_table_activated=false` and `no_curve_speedup_claim=true`; timing differences cannot be assigned to the new tables.
 
 The new `experiments/audit_unactivated_curve_pair.py` verifies these zero-activation cases. Their comparison SHA-256 values are `e360fb66ddddff91fbcc96e1aba95cb5656f1c83ab1ef918b9b3181b30aefa47` and `06aed024939bd8fed3b2c7e7a93eeaed37c9fe39723f5aace2d08bca0675e06c`. The v36 manifest has SHA-256 `fee8344b6323593074ecbeba2e45667ce164ca43d36fa124cb936d0f894346f9` and remains a candidate; multiple auxiliary pairs, zero activation, and additional applications still require extended automated regression. The latest evidence snapshot contains **6,116,406 certified integers** and contiguous prefix **6,034,600**. See Chinese theory section 163, reproduction section 8.456, and performance section 270.
-
-
 
 ### v34 production and the deduplicated v37 two-point table
 
@@ -2178,8 +2015,6 @@ Two more saturation-failure outputs reached index one and complete enumeration a
 
 At `6035153`, v36/v37 driver times are approximately **117.753125 versus 113.316708 seconds**, giving driver ratio **1.039151** and GP ratio **1.054691**, with `ne` decreasing from 185 to 183. The comparison has SHA-256 `07abdddabd1d2b22b919a2c3d6dfb05e4aa5274e8c5d4b5d4f65f785569b2f15`; the candidate manifest has SHA-256 `1db06707d5a3489227614bdc2e2a8caa5679ad4fe39a61cff35e52dd80afb808`. The v35 full regression is testing multiple auxiliary pairs. Zero-activation and additional-application checks are also in the regression code but must pass for each respective version. The latest snapshot contains **6,124,442 certified integers** and contiguous prefix **6,036,990**. See Chinese theory section 164, reproduction section 8.457, and performance section 271.
 
-
-
 ### v35 production and recovery integration awaiting acceptance
 
 The v35 full regression passed in approximately **1336.465 seconds**, including each auxiliary pair. Its **107.980-second** handoff recovered ten completed outputs, quarantined 13 unfinished integers, and added two certifications. The first freeze met brief uninterruptible I/O sleep; salvage started only after the scheduler actually stopped, and the failed first attempt moved no proofs. All **58 fresh production proofs** passed, adding **37 new certifications** and deduplicating 21, with zero rejection. The acceptance snapshot contained **6,129,610 certified integers** and contiguous prefix **6,047,961**. Verification SHA-256 is `f2c9a8c6faf1bb18506c1c98e5ec71eeb383b05c175d9458e68c9290e79a8dcd`; the production manifest has SHA-256 `25103423f27d4eaa0a1af54d8af51c9dc8a1c486d9ebc4be4c9f624221e8a6b4`. v35 is deployed.
@@ -2187,8 +2022,6 @@ The v35 full regression passed in approximately **1336.465 seconds**, including 
 Automatic recovery is connected to `complete_curve`, but the v36 full regression is unfinished and existing curve workers have not been restarted. Recovery occurs only after explicit `UNRESOLVED_SATURATION`: original bytes are preserved before an atomic replacement, failures leave the original unchanged, repeated calls do not rerun, and unrelated errors do not enter recovery. The recovery driver has SHA-256 `3d185ceff0faa81367f78291f103cd6a1715af94ab972788c920789e5c77add4`; the frontier driver has SHA-256 `2e6a485e9ab1629bab48a1b1b9444afa34d26783b5d71a1e216084546a736a58`.
 
 Real Sage tests in temporary directories cover success, invalid inputs, original-byte preservation, repeated calls, and unrelated errors. The pilot record has SHA-256 `c1e4d14249f8ae1768c86efa185e369a057ed25931db453cdc972f1fa00f9380`. Regression task `bash-4vsh6283` is checking these cases, zero activation, auxiliary pairs, and additional curve applications, with source SHA-256 `0bd9274778c68a8118fdbe388b914a58ba5055f49127e334eb36dbc906e22a29`. The latest snapshot contains **6,130,817 certified integers** and contiguous prefix **6,048,670**; the objective remains unfinished. See Chinese theory section 165, reproduction section 8.458, and performance section 272.
-
-
 
 ### v36 production, persistent recovery, and a roughly 5x v39 case
 
@@ -2200,15 +2033,11 @@ At `6049835`, v38/v39 driver times are approximately **275.105748 versus 55.3540
 
 At `6055499`, the driver ratio is **1.121369** but the GP ratio is **0.983881**, so no speedup is claimed despite valid exclusion. The v38 comparison at `6050047` has driver ratio **1.186968** and GP ratio **1.154408**, SHA-256 `f754f22b282011b09f620bb9952cd25d584a4570998c50684813c0699f256045`. v37 remains in regression; v38 and v39 have not taken over production. The latest snapshot contains **6,140,447 certified integers** and contiguous prefix **6,054,154**. See Chinese theory section 166, reproduction section 8.459, and performance section 273.
 
-
-
 ### v37 test-type correction and an independent rerun
 
 The first v37 regression failed after approximately **1112.392 seconds** because the test expected integer `4` whereas rank-point coordinates are stored as strings such as `'4'`. Thus `points == [[4, 4]]` failed; it did not refute persistence or a curve certificate. The failure log remains `REGRESSION_FAILED_NOT_A_CERTIFICATE`, SHA-256 `1df12107f24c7c5e55bc0609ff82fbd9c5a9b27dfbd2ed57101ddfd0b6aea101`. After changing the expectation to `[['4', '4']]`, focused tests pass for historical restoration, persistent-file-only restoration, and invalid-source rejection.
 
 The new task `bash-281hcjxg` uses separate regression files. Its source record has SHA-256 `73744a046e9323cf2d88b1393a32228bf3994d5e847cbd33833cdf7d7cb430ed`; the regression script has SHA-256 `a1359412e1c720d9b02f8141a5ad2d5e4694319e143435adbe00e1ee13ce2586`. v36 remains the production version; neither the failed nor the running v37 is deployed. The new empty curve `$K=9433012619952$` has passed independent audit, and v40 is in preflight and paired testing. The latest evidence snapshot contains **6,142,418 certified integers** and contiguous prefix **6,059,632**. See Chinese reproduction section 8.460 and performance section 274.
-
-
 
 ### A roughly 2.17x single-integer v40 case
 
@@ -2216,15 +2045,11 @@ For `6058529, K=9433012619952`, exact rank one, saturation index one, and a comp
 
 Like the strong v39 case, this is a selected-integer measurement, not an estimate for ten million or one hundred million. The v37 rerun is unfinished, and v38, v39, and v40 still require ordered regression and handoff. The latest snapshot contains **6,143,618 certified integers** and contiguous prefix **6,060,808**. See Chinese reproduction section 8.461 and performance section 275.
 
-
-
 ### The v41 empty curve is valid but not faster
 
 For `6060419, K=49007722032`, the complete empty curve correctly excludes the target class and reduces `ne` from 61862 to 61858. However, v40/v41 driver times are approximately **181.351553 versus 193.848943 seconds**, ratio **0.935530**, and GP times are **176093 versus 185240 milliseconds**, ratio **0.950621**. This is not evidence of a speedup. The comparison has SHA-256 `f951711c6db3304cbcc4e02307b217f354d44afb8100f24e18fb43cbcd7c00ac`; the candidate manifest has SHA-256 `75d64bc5b115430f3194d49933d7684a11fa6f72c839e60bc3d9b51ab6f63005` and remains undeployed with `HOLD_NO_MEASURED_SPEEDUP`.
 
 The negative result is retained rather than averaged away or hidden behind v40's positive measurement. The v37 rerun is still unfinished. The latest evidence snapshot contains **6,145,581 certified integers** and contiguous prefix **6,062,078**. See Chinese reproduction section 8.462 and performance section 276.
-
-
 
 ### v37 production and first-proof acceptance
 
@@ -2234,8 +2059,6 @@ The initial failed regression log is preserved: the test had mistakenly used int
 
 The latest snapshot contains **6,148,469 certified integers**, while the contiguous prefix remains **6,062,078**. The first unresolved integer is not complete, so total growth must not be misreported as a completed prefix. See Chinese reproduction section 8.463 and performance section 277.
 
-
-
 ### v38 production and the missing-generator boundary
 
 The v38 full regression passed in approximately **1194.917 seconds**. Its **117.014-second** handoff quarantined 24 unfinished integers and added 12 certifications. All **10 fresh production proofs** passed, adding **nine new certifications** and deduplicating one, with zero rejection. The acceptance snapshot contained **6,151,488 certified integers** and contiguous prefix **6,063,552**. Verification SHA-256 is `ac54191c0f95c27e40540b284c6ee187ddcb5f45e94960364b8e49d95f69fb4f`, handoff SHA-256 is `42d21b50e03d7311de88ae55d17360ca289708fd77d97d20e4f77068759e4b62`, and the production manifest has SHA-256 `c956063e48bf419a6cb1fce964a818cfc629fbb4fa3eb677e2e386cc7c941390`. v38 is deployed.
@@ -2244,23 +2067,17 @@ For `6062079, K=7055769946030272`, rank bounds are one but no generator is known
 
 The v39 regression task `bash-7ent8rwx` is running with source SHA-256 `ed4f11d05ca66af15f83c5193527fc4d4bd889763b344ff5eb978eabe9ce0076`. The latest snapshot contains **6,152,473 certified integers** and contiguous prefix **6,063,552**. See Chinese theory section 167, reproduction section 8.464, and performance section 278.
 
-
-
 ### Missing generators and no local obstruction do not prevent a complete fallback
 
 The two `$K=7055769946030272$` classes at `6062079` still have no usable generator, and probes found no local obstruction through prime moduli 1000 or prime-power moduli 1024. The complete fallback nevertheless succeeded: `6062079_fullCuberoot.txt` passes `retry_actions()` and contains unique `SEARCH_OK` and `CHUNK_FINISHED`, with GP time **1104340 milliseconds** and no solutions. Its SHA-256 is `700fab3971e4b1d27a30b7fa5179e95edfaabd770c7821e4bc9dacaab7930011`; the log has SHA-256 `32c48d4267646257abe0af91b57b2d17e45c946d276803ccbd228fa1a90ecc13`.
 
 Missing generators do not make an integer undecidable, and failed shortcuts do not invalidate the complete proof. The combined record has SHA-256 `4874c1fa9105c3c9e2e7b115b85e202bb5e783f836febd5975d46fed5d0eb34e`. The contiguous prefix has moved beyond this integer to **6,063,552**, with **6,154,523 certified integers** overall. The v39 regression is still running. See Chinese theory section 168, reproduction section 8.465, and performance section 279.
 
-
-
 ### v39 production and first-batch deduplication
 
 The v39 full regression passed in approximately **1336.500 seconds**. Its **108.531-second** handoff recovered two completed outputs, quarantined 21 unfinished integers, and added five certifications. All **18 fresh production proofs** passed, but only **one new certification** was added; 17 were deduplicated, with zero rejection. The acceptance snapshot contained **6,156,391 certified integers** and contiguous prefix **6,072,148**. Verification SHA-256 is `d6819c804767f8d08e2119c5e4201c0711a9eef7243259afa296a6b3cf4e941a`, handoff SHA-256 is `23a8bf7c198a8b6c11e1fc6e0afb890a9c0372728f347b43e32d5844cd36590e`, and the production manifest has SHA-256 `06317849ffabfe402ceb2a73fadfca473b62752d91b6e5187468661515900d27`. v39 is deployed.
 
 Most of these integers were already certified by independent parallel searches, so completed proof files cannot simply be added to the global total. The v40 regression task `bash-h48geu0v` is running with source SHA-256 `2f7b31387ea57c8dfebcd8affd09e9ec59bccbae598d15764e9137e14ddc063a`; its candidate manifest has SHA-256 `6ffa0571f6420301ac18d996e51c0ecda07d30b2abde33d91e6ae0eaf1762382`. The latest snapshot matches acceptance, with contiguous prefix **6,072,148**; the ten-million objective is unfinished. See Chinese reproduction section 8.466 and performance section 280.
-
-
 
 ### v40 production and two strong empty-curve v42 pairs
 
@@ -2320,13 +2137,11 @@ The actual candidate preflight passed in approximately **40.199 seconds**, with 
 
 The sharded driver certified all first 1000 integers in approximately **23.1 seconds**, without unresolved results or conflicts. A separate audit checked every raw file, clean log, completion marker, all 11 ordinary solutions, and the distinct cube-number branch. Its SHA-256 is `2f363230256c16a4fe05222b225e23e7673719ce4cd88b20984c34e5958f9014`. Ordinary `SOLUTION` rows exclude witnesses supplied by the independent cube-number branch. The 1000-consecutive-integer comparison against the same production baseline is still running; neither the main-CPU table candidate nor the GPU candidate has entered production. See Chinese reproduction section 8.477, performance section 291, and theory section 172.
 
-
 ### Compact-unit initialization for class-number-one large-regulator fields
 
 Production profiling identified the first number-field initialization as the dominant cost, with a median wall-time share of about 97.3% in the analyzed fresh-proof window. The experimental candidate evaluates compact factorizations of fundamental units to obtain logarithmic conjugates without expanding enormous algebraic coefficients. Modular-prime evaluation uses the same factorization. It is restricted to class-number-one fields with regulator above 2000; other initialization, strict fallbacks, and proof requirements are unchanged.
 
 The fourth candidate produced complete proofs with identical branch statistics and solution sets for two difficult integers: `6152537` took **280.508 versus 3.499 seconds**, and `6153657` took **252.991 versus 5.662 seconds**. These are selected-instance ratios of **80.160129** and **44.685827**, not range-wide projections. Verification SHA-256 is `2aaea0b4200824df9ddd02f2dc445c4a699233f5be439c62dc6cd863c608da5d`. Errors in the second and third candidates were rejected and are not evidence. The first-1000 and complete known-witness regressions are running; this candidate is not deployed. See Chinese theory section 173 and performance section 293.
-
 
 ### Error-term audit and v5 reproofs
 
@@ -2334,13 +2149,11 @@ The early compact candidates used `$A|u|-1$` in `$eps_5$`; the correct PARI form
 
 After the v5 fix, all structural and solution-set comparisons passed for 12 fields and 600 right-hand sides. All 33 fresh proofs also passed, preserving 26 witnesses and the branch statistics of 10 baseline comparisons, with no unresolved integers. Their verification SHA-256 values are `5f2d1b9e18f0ca9b74fb951ffd6e7b3107051da3376733517c9ba33f9c7ebf70` and `f24a6d6dfafeb30d88ad8b6ceba6053979c4e0dbb4287c74652867fcb4cdd7af`. The aggregate ratio over these 10 selected difficult cases is **66.133205**, not a range-wide projection. The first 1000 integers also passed. The v55 full regression is running; no compact candidate has entered production.
 
-
 ### v55 production deployment
 
 The v55 full regression passed in **1306.541 internal seconds** and **1309.067 wall-clock seconds**. Log SHA-256 is `26973c6ff48102f3345fb1f4753bb6e43bef1f106592942b7f2c3e4ef3f4ccfe`; result SHA-256 is `778d3fa758923fb5c61515c6fadbab0dc4a29cad8a4f5e8e9cd8daea38f871db`. Controlled freezing recovered three complete outputs and isolated 18 unfinished integers. After the old scheduler lock was confirmed free, 24 v55 workers were launched.
 
 All **12 first fresh production proofs** passed, adding **12 certifications** with zero deduplication, rejection, or conflict. The acceptance snapshot has **6,265,444 certified integers** and contiguous prefix **6,174,250**. Verification SHA-256 is `fea6549e58ec4687b3ab1be397abeadd8ce8daa9004cf232dc1ab94977652b07`, handoff SHA-256 is `df5ae6b1e156b0d13745b0a0ca5426afea902f4c3e4b56d4c34aecf40026792d`, and production-manifest SHA-256 is `4154442da73d397cb1d3804560c9fcc9f9d5efafa3329384bf808671785ddef3`. v55 is now deployed; the ten-million classification is still running.
-
 
 ### Follow-up v55 acceptance and the main-CPU compact candidate
 
@@ -2348,11 +2161,9 @@ A further **190 fresh v55 proofs** passed, adding **28 certifications** and dedu
 
 The main-CPU candidate `src/thue_crt_descent_cuberoot_joint_tables_v53_compact_class1_v5.gp` retains all 314 curve constants and strict fallbacks, using compact initialization only for class-number-one large-regulator fields. All first 1000 integers passed with the same 11 small witnesses. Fresh reproofs also passed for all 23 noncube good integers, 26 witnesses, and two difficult bad integers, with zero unresolved results. Report SHA-256 values are `bfc5824bfcc99c6cedefb0810eb5ec8dc56afa72648e06b4a8cf6a0d1e0216aa` and `3dbb01e214b9d6b34715af2d686cbbc4df59b0322f3a251ffe62c3e7bb7c3966`. Same-baseline pairs and consecutive-range validation are still running; this main-CPU candidate is not deployed.
 
-
 ### Main-CPU compact pairs completed
 
 Both complete pairs preserve branch statistics and the empty solution set. For `6152537`, the 8GB baseline took **482.760 seconds** and the compact candidate **3.055 seconds**, a ratio of **158.013480**. For `6153657`, the times are **462.880 versus 0.689 seconds**, a ratio of **671.692482**. Only the stack limit differs in the baseline; the original 1GB stack failure remains unresolved evidence, not a badness proof. Comparison SHA-256 is `d499c11d96dd05f78df00ca96aaea2227259b8024a182b281e010c5603a4185f`. These are selected single-integer results, not range-wide projections. Consecutive-range task `bash-dxyy0g1y` is waiting for baseline completion; the main-CPU candidate is not deployed.
-
 
 ### Candidate extension beyond class number one
 
@@ -2360,18 +2171,15 @@ The compact-unit path can now reconstruct the native prime information required 
 
 v6 enables this extension only for non-class-number-one large-regulator fields, preserving full certification and strict fallbacks. Real pairs `6179207` and `6185633`, the first 1000 integers, and all 26 witnesses are under validation; it is not deployed. The original main-CPU baseline has also been completed by the same old solver, and both the v53-table and compact-v5 candidates are now running their consecutive comparisons.
 
-
 ### v6.1 eliminates duplicate initialization and passes its first non-class-one pair
 
 v6.1 uses a cheap `bnfinit` precheck instead of running the original full `thueinit` before the compact path. For `6179207`, the current v53 baseline took **366.489 seconds** and the candidate **210.051 seconds**, ratio **1.744759**, with identical branch statistics and solution sets. The candidate completed full certification without strict fallback; verification SHA-256 is `02e1d20c75b8086194d1881a7d94be57cc95373fd374053bff1b7d29f3ebda33`. Full certification accounts for about 99% of the candidate time, so the compact-initialization probe alone is not a whole-proof speed measure.
 
 The first 1000 integers and all 26 witnesses passed. The second pair and the v57 full regression are still running; v6.1 is not deployed. A further 1659 fresh v55 proofs also passed, advancing the contiguous prefix to 6197770.
 
-
 ### Both non-class-one pairs completed
 
 Both non-class-one complete pairs preserve branch statistics and solution sets: `6179207` has ratio **1.744759**, and `6185633` has ratio **1.715700**, corresponding to **366.489 versus 210.051 seconds** and **342.139 versus 199.417 seconds**. Report SHA-256 is `adfdb168fc77c47b9bd60610821c42e3f013254656aa0516f62adfa33f9d3215`. These are selected single-integer measurements, and full certification remains the dominant cost; they are not range-wide projections. The v57 full regression is running, and v6.1 is not deployed.
-
 
 ### v6.1/v57 production handoff
 
@@ -2381,7 +2189,6 @@ Controlled freezing recovered four complete outputs, three newly adopted, and qu
 
 All **14 first fresh production proofs** passed independent verification with `reused_existing=false` and no rejection or conflict. A concurrent collector had already merged them, so acceptance recorded zero newly certified integers and 14 deduplicated candidates; this does not mean that no proofs were produced. The acceptance snapshot has **6,294,743 certified integers** and contiguous prefix **6,203,342**. Verification, handoff, and production-manifest SHA-256 values are `e80844051f3c62726462a553facca6b6cebe4c46cbb38da527c911895593d973`, `71b436952c05eb60ed13dd7e44c00bd3a0137706898d5262bfafc5f24e3c3df0`, and `b4ec7ad42643238a953f86b102318c72e45f967df3da7102657857e43920588d`. v6.1 is deployed, but complete ten-million coverage, the final good-number list, and total runtime remain pending. See Chinese theory section 179, reproduction section 8.487, and performance section 301.
 
-
 ### Interruption recovery, consecutive main-CPU comparison, and the v58 regression
 
 After an interruption, the frontier had actually advanced to about 6.89 million, but its scheduler had stopped with one orphaned GP process. Under the frontier lock, 21 of 22 in-flight complete proofs were adopted, 18 newly; only `6892721` remained incomplete and was quarantined. The salvage SHA-256 is `070159bef71e89d9e6424174394e1d66c2fa7714c0cc1f99cce53b3439a789fc`. The main and middle CPU directories had 516 and 16 temporary files preserved. GPU recovery handled 39 batches and 124 complete integers; 97 same-integer text duplicates were deduplicated only after both proofs and solution sets matched. The recovery-handoff SHA-256 is `1334775ab887af5fec752216fa3b6dba56aa9958857299734e6f9dee1acb7767`.
@@ -2389,7 +2196,6 @@ After an interruption, the frontier had actually advanced to about 6.89 million,
 All **97 first fresh proofs after the v6.1 restart** passed, adding 13 certifications and deduplicating 84, with no rejection or conflict. The acceptance snapshot has 7,027,069 certified integers and contiguous prefix 6,892,720; verification SHA-256 is `60c8685a4bae9628f2397d89b069f3ca0d945eabde569135967d5e4097639669`. The older table-only main-CPU candidate completed only 997 of 1000 consecutive integers, leaving `6109809`, `6109871`, and `6109991` unresolved, so it has no comparison certificate.
 
 The compact-v5 main-CPU candidate completed all 1000 consecutive integers. Baseline solver phases totaled **21,385.5 seconds**, versus **9,407.9 seconds** for the candidate, ratio **2.273143**; the successful-GP-time ratio is **1.200604**. Comparison SHA-256 is `6ef11db03e5e5fe3cfb7b8f5ee3a6392f4ddfc9c838a5b05bd4759fd5b15750d`. The v58 full regression additionally covered the candidate's first 1000 integers, all 23 noncube good integers, 26 witnesses, and 43 actual descent classes. It passed in **562.184 internal seconds** and **563.155 wall-clock seconds**, with result SHA-256 `63e2b5579dac1318bdd44912b5cc3050906cf0d809015bbb2ed3eaa5d2f006e3`. These are not fixed range-wide ratios; deployment remains subject to fresh-production acceptance.
-
 
 ### The v6.2/v59 process-parallel unit-certification candidate
 
@@ -2399,7 +2205,6 @@ All 24 serial or four-process calls across 12 fields passed, with counts matchin
 
 Single-instance unit certification improved from **108.851 seconds** with one process to **33.849**, **31.337**, and **29.964 seconds** with 16, 32, and 64 processes. However, 288 outer CPU workers are already active, so 64 inner processes per integer is not automatically a sound production configuration. The v59 full regression is running with the four-process configuration used in the complete pairs, task `bash-393cbl4e`. Production classification has not changed, and selected-instance ratios are not range-wide completion-time estimates.
 
-
 ### v58 compact main-CPU solver deployed
 
 After the full regression and 1000-consecutive-integer comparison, the old main and middle CPU schedulers were stopped in a controlled handoff, with 512 and 16 temporary files quarantined. The new scheduler SHA-256 is `762cacd45fa1541e5bf0f1e527c323703d79b5ecba953c53c34153d45b675e3a`. The main and middle searches run 256 and 8 workers with the same immutable candidate.
@@ -2408,13 +2213,11 @@ All **16 first fresh main-CPU proofs** passed with no rejection or conflict. A c
 
 Main and middle verification SHA-256 values are `f73e6f9ca25b1ef2729c02093a70e920e41a13a9279d10b9a064bf3485468cb5` and `965ed9abe09ca10479aba3827a5c374a92cc3fbd178a309a40991d6b0e58f5ff`. Handoff SHA-256 is `ed7619cafadb0716a761d3c87f7a8c284fc3ed6e17f2029eabf0a8f14d7b4df9`, source-chain SHA-256 is `e8f47310572abadca7fa5d74dd46584d2093cee256bdc8caad1477bdbaca1b23`, and the production-manifest SHA-256 is `c76dafb61d8ba38540cbb618f3368c111e884d7471eeac6f1af30fd3b92de761`. v58 is deployed; the separate v59 regression and the complete ten-million classification remain pending.
 
-
 ### Parallel cubic class-group certification experiment
 
 A separate experimental library, `experiments/pari_cubic_class_certify_parallel.c`, splits cubic-field class-group prime checks into disjoint intervals. It preserves the original `SPLIT`, factor base, automorphism orbits, Zimmert bound, and different-ideal checks. It does not belong to the running v59 regression and has not entered production.
 
 All original, serial, and four-process certifications passed across five small cubic fields, with counts matching `$\\pi(B)$`; verification SHA-256 is `f65f0468698e679fd53f60c29f6801cb0cc51b68bb8bebb93f811eb26b0ff0ad`. At `6179207`, original class-group certification took **51.896 seconds**, versus **13.625 seconds** with four processes, a same-run ratio of **3.808881**, with all 547,588 primes checked. Report SHA-256 is `20cba563e08aee50682df3207019d7ae9e50e993ff07230b187ee1f0ec29edd6`. This is a load-dependent single-instance result, not a range-wide claim.
-
 
 ### v59 process-parallel unit certification deployed
 
@@ -2426,7 +2229,6 @@ Verification SHA-256 is `4b3fe42d293723f68529b59d25a99afa828fadba11b679f2f9b6820
 
 The v6.3 combined class-and-unit proofs are complete, but the two times relative to v6.2 are only **0.752532** and **0.767082**, meaning it was slower in those comparisons. It will not replace v6.2 without a same-load performance evaluation.
 
-
 ### v60 candidate and same-load comparisons
 
 Fresh v6.2 baselines under current load took **137.314** and **127.146 seconds**, versus **105.417** and **91.298 seconds** for v6.3, ratios **1.302573** and **1.392645**. Earlier comparisons pointed in the opposite direction, so these results justify a full regression, not a deployment claim. Comparison SHA-256 is `c260aacf10a4d30e4c2b565e78344ce7d8fd31ac202de482fbded1da52245dc5`.
@@ -2434,7 +2236,6 @@ Fresh v6.2 baselines under current load took **137.314** and **127.146 seconds**
 The v60 full regression is running as task `bash-6tuqtpi5`. Candidate-manifest SHA-256 is `129909fa626f650c2c408f5e22c6339443473562aed015ac2f90af13604f54a9`, and source-chain SHA-256 is `408755c52faa8ce8425bd782c348163b55bab770aac8f743d1047650f687b105`. v59 remains in production; all 53 follow-up proofs passed with verification SHA-256 `ee002fd2c984e72786a8a1b776abd496c3667d835c9cdf682186e252f9754e0d`.
 
 The v6.3 acceptance tool verified both class-group and unit prime coverage. Removing the class marker is rejected before merging and does not alter global evidence. Any v60 handoff depends on the full regression and subsequent fresh production proofs.
-
 
 ### v60 parallel class-group and unit certification deployed
 
@@ -2444,13 +2245,11 @@ Both **first fresh production proofs** have `reused_existing=false`, unique succ
 
 The v60 frontier runs 24 workers with four class-group and four unit-certification processes per applicable integer. Parallelization splits the original disjoint prime checks without weakening their bounds or replacing unconditional certification with GRH. v59 is retained as historical evidence, while the independent v58 main-CPU, middle-range, and GPU tasks continue. Full ten-million coverage, the final good-integer list, and total production runtime remain pending. See Chinese theory section 186, reproduction section 8.496, and performance section 309.
 
-
 ### Expanded acceptance of 207 v60 production proofs
 
 All **207 fresh v60 proofs** in the expanded acceptance passed with `reused_existing=false`. Of these, **204** actually invoked both parallel certification paths, and every class-group and unit prime count matched; the other three did not enter that branch. No strict fallback was used. Source hashes, logs, completion markers, solution sets, and atomic merging all passed with zero rejection or conflict.
 
 The acceptance added **14 certifications** and deduplicated **193 candidates** already merged by the concurrent collector. Its snapshot has **7,091,191 certified integers**, a contiguous prefix through **6,953,903**, and 23 noncube good integers with 26 witnesses. Verification SHA-256 is `0e438b351e419de176fc2c62cc679d37d99527c46d32a01976c94af773a5d42f`; the manifest after recording this follow-up has SHA-256 `3e593d4d9c64bbb44d3e1070b8231fb7596452f216a57711d5046f62121cb2d9`. See Chinese reproduction section 8.497. The ten-million classification remains incomplete.
-
 
 ### Class-count fusion candidate
 
@@ -2458,13 +2257,11 @@ An isolated candidate returns the prime count from the original class-group cert
 
 Three alternating comparisons on each of two large instances took **93.145 seconds with the baseline and 90.574 seconds with the candidate**, a combined class-stage ratio of **1.028386**. The individual ratios are **1.052402 and 1.003922**, with both directions observed among individual runs. These are not whole-integer or range-wide speedups. Comparison SHA-256 is `5c9fd17fb2f731a6cfd89a9d9f9dd647c4a5315345f45e144e79aa1a76719253`. The v6.4 candidate differs only in its default class-library path and has solver SHA-256 `f5aafcd4344fe0c83640ecfc423d2e71f3962dba5073ead80f7102fa1c95f565`; see `certificates/class_countfused_candidate.json`. Both fresh whole-integer pairs preserved their branch statistics and empty solution sets, but total wall time was **197.263 seconds for the baseline versus 202.272 seconds for the candidate**, ratio **0.975232**. There is no measured whole-integer wall-time benefit, so the candidate remains an equivalence experiment without a full regression or production switch. The decision manifest SHA-256 is `a68f3605b113112534d84d84c43f99b08f4a3fc6e554d5f9856048806e374642`. See Chinese theory section 187, reproduction section 8.498, and performance section 310.
 
-
 ### Second expanded acceptance of 411 v60 proofs
 
 The second cumulative acceptance checked **411 fresh production proofs**. Of these, **407** used both parallel certification paths and passed every prime-count check; four did not enter that branch. No strict fallback, rejection, or conflict occurred. Logs, completion markers, solution sets, and atomic merging all passed.
 
 The acceptance added **four certifications** and deduplicated **407 candidates** already merged by the concurrent collector. The snapshot contains **7,093,892 certified integers**, a contiguous prefix through **6,956,470**, and 23 noncube good integers with 26 witnesses. Verification SHA-256 is `857dd41dc18723cb800c3127fdbfb567201f7f564e22363d755f01279568b890`; the updated v60 manifest SHA-256 is `41414db7aae563628cd879208b9086c66ba1788ed65c38919e168d57ad52e624`. See Chinese reproduction section 8.499. Full ten-million classification remains in progress.
-
 
 ### Class-group load profiling and ordinal stride experiment
 
@@ -2474,7 +2271,6 @@ All 25 small-field calls and every large-instance prime count passed. However, t
 
 No whole-integer comparison, full regression, or production switch is pursued for this version. The report SHA-256 is `c1b869446c050f35d8e50382aca167524292838bb445517747bbab6ec22ab06b`, and the hold-decision manifest SHA-256 is `19d584ea3f39725a3cd732495408ea751b5f05f00dc88e4b738c18c655da8689`. See Chinese theory section 188, reproduction section 8.500, and performance section 311.
 
-
 ### Sixteen-block class-group scheduling candidate v6.5
 
 After ordinal striding showed no net benefit, a new candidate divides the prime bound into **four times as many contiguous blocks as workers**, assigning block indices modulo the worker count. Each worker enumerates only its assigned contiguous blocks rather than the full prime sequence. The blocks cover every integer exactly once, preserving every original certification check and prime count.
@@ -2483,13 +2279,11 @@ Independent partition auditing passed **35 bound-and-worker cases**, and all **2
 
 The v6.5 solver differs only in its default class-library path and has SHA-256 `8e413292ff0263b0d643f3e95698bc21876cce7fc1ab91bcabe91520435346d3`. Both fresh whole-integer pairs preserved their branch statistics, empty solution sets, and prime counts, but total wall time was **191.799 seconds for the baseline versus 194.118 seconds for the candidate**, ratio **0.988054**. There is no measured whole-integer benefit, so no full regression or production switch is pursued. The hold-decision manifest SHA-256 is `7938ff2d8b78f067960dac448f857e3e62e23c9487019bac4dd8bbde6f56b2b0`. See Chinese theory section 189, reproduction section 8.501, and performance section 312.
 
-
 ### Third cumulative acceptance of 513 v60 proofs
 
 All **513 fresh production proofs** in the third cumulative acceptance passed. Of these, **508** used both parallel certification paths and passed every prime-count check; five did not enter that branch. No strict fallback, rejection, or conflict occurred. Logs, completion markers, solution sets, and atomic merging all passed.
 
 The concurrent collector had already merged all 513 proofs, so this acceptance added zero certifications and deduplicated 513 candidates; this does not mean no new proofs were produced. The snapshot contains **7,097,926 certified integers**, a contiguous prefix through **6,957,952**, and 23 noncube good integers with 26 witnesses. Verification SHA-256 is `8b4d9f86b33000b209a402108c2ad5eb89069235999347cdaf83b80dc02f6556`, and the updated manifest SHA-256 is `0575c0ae288cab75bda07754140d0b83c9e8c1a16a943dc6391e969e13ddf6b5`. See Chinese reproduction section 8.502. The ten-million search continues.
-
 
 ### Two certified curve tables shorten the proof at 6957953
 
@@ -2499,7 +2293,6 @@ All three complete proofs have the same empty solution set. The original product
 
 The path-comparison SHA-256 is `f774516da852b4566233f6f2af9e47e25f9fe178265547714f57233b80e157e3`, and target-verification SHA-256 is `4d0457022e479283a74f0e80630367d139785a23159022de0e6ad64b8bed3ed1`. The stable snapshot was subsequently confirmed to be byte-identical to the original final proof; a timeline correction with SHA-256 `12c908a268840d39ab73cfde4189b100a23fa93027c8b10e27d6994dc62f57b6` records this without altering the original audits. The full v62 regression is running, while production remains on v60. See Chinese theory section 190, reproduction section 8.503, and performance section 313.
 
-
 ### Multi-instance curve reuse and its limits
 
 Read-only scanning found the same curve constants in complete older proofs for `5031937`, `5830529`, `6289279`, and `6946943`. Every corresponding class is again excluded by the complete integral tables. The scan timed out, so it is not claimed to be an exhaustive occurrence census. Scan SHA-256 is `27fcf816bad76fb87feaa240a144a92f896179330f43a219bb0292c57c9ee2e1`.
@@ -2508,13 +2301,11 @@ The second complete instance, `5031937`, also has an empty solution set and pass
 
 Second-comparison SHA-256 is `547a92043ebbe52160a2a5245c3c9d06f69601e535882e0b66aca090e4842c71`, and acceptance SHA-256 is `e10457f4dec62653497ffe9969cb84f8b6dced2de904747f7ff4cad0a0ace481`. The generic `$K=1616268`$ reuse certificate has SHA-256 `e7f962a51d32b9afad8a00e4303c848e9597a570323655d7c91a560dc0f3f75c`. The v62 full regression continues, with production still on v60. See Chinese theory section 191, reproduction section 8.504, and performance section 314.
 
-
 ### Fourth cumulative acceptance of 756 v60 proofs
 
 The fourth cumulative acceptance checked **756 fresh production proofs**. Of these, **749** used both parallel certification paths and passed every prime-count check; seven did not enter that branch. No strict fallback, rejection, or conflict occurred. Logs, completion markers, solution sets, and atomic merging all passed.
 
 The concurrent collector had already merged all 756 proofs, so acceptance added zero certifications and deduplicated 756 candidates; this does not mean no new proofs were produced. The snapshot contains **7,104,657 certified integers**, a contiguous prefix through **6,964,272**, and 23 noncube good integers with 26 witnesses. Verification SHA-256 is `36366c557fd16e018b0b1774b702b18092156b535837719a7d62e5e147406398`, and the updated manifest SHA-256 is `e876415487d45af4b90cd5a33bb417d7e00ecdc58456acf17f7e0b159ab87d1d`. See Chinese reproduction section 8.505. The v62 regression continues, with no production switch yet.
-
 
 ### A third certified empty curve strengthens the v63 candidate
 
@@ -2524,7 +2315,6 @@ v63 contains 193 curve tables. For `5031937`, the original, v62, and v63 GP `tim
 
 Path-comparison SHA-256 is `af992418dd8975c71e917b69ba3122e908e4276465863d167af774158df4b6ad`, v63 acceptance SHA-256 is `cc57407a63357652101a2df5e2b348e6a18c91bf39a12e1e353d00c2b394eb7b`, and preflight SHA-256 is `cc5602f29bc6cacc0c258a7a8f984d75ca00d42cc6ce19cae6c420d54edcebc9`. The v62 regression is still running. To avoid concurrent writes to the shared regression summary, the v63 full regression will start after it finishes. Production remains on v60. See Chinese theory section 192, reproduction section 8.506, and performance section 315.
 
-
 ### v62 regression metadata omission and serial rerun
 
 The first v62 full regression failed after approximately **1203.066 seconds** at a historical benchmark's source-hash whitelist assertion. The inherited comparisons use v52/v53, but `historical_solvers` listed only v53. The v60 `base` had supplied v52 implicitly; after the base changed to v61, v52 had to be listed explicitly. This was not a curve-certificate, number-field-certification, or solution-set failure.
@@ -2533,20 +2323,17 @@ v52 has been added, and every inherited benchmark hash now passes the whitelist 
 
 The v62 regression is rerunning as task `bash-kpo8ripl`, using the separate `work/joint_descent_v62_full_regression_rerun.log`. The v63 regression will run serially afterward. Production remains on v60. See Chinese theory section 193 and reproduction section 8.507.
 
-
 ### Fifth acceptance of 921 proofs and the 6964273 fallback review
 
 All **921 fresh production proofs** in the fifth cumulative acceptance passed. Of these, **913** used both parallel certification paths, while eight did not enter that branch. There were no strict fallbacks, rejections, or conflicts. The concurrent collector had already merged all proofs, so acceptance added zero certifications and deduplicated 921 candidates. The snapshot has **7,108,444 certified integers** and a contiguous prefix through **6,970,640**. Verification SHA-256 is `72e559ab46b5c056968e7966c25de612a8f75ef6f50833ba9dccb5fb187a5056`, and manifest SHA-256 is `1f83980a29c3cc2bfe0808d9a4042b4f47ca74b02478dbf4a723f5f7aa7b54e1`.
 
 At `6964273`, the original path reported `e_PREC` at `D=74088` and was not a badness proof. The 8192-precision retry failed earlier with `N_ERROR e_TYPE` during curve-rank computation after an approximately two-second alarm interrupt, never reaching that branch. A separate `balanced4096` proof is complete with an empty solution set; all seven final candidates were solved exactly and `retry_actions` is valid. The integer is therefore certified, while the precision attempt itself did not succeed and does not establish whether the original precision branch is impossible. Comparison SHA-256 is `440760d363754a266714bf60cb0162bc666a7754cf5f99baaa75ff459bf91f3c`. See Chinese theory section 194, reproduction section 8.508, and performance section 317.
 
-
 ### Sixth cumulative acceptance of 1094 v60 proofs
 
 The sixth cumulative acceptance checked **1094 fresh production proofs**. Of these, **1085** used both parallel certification paths and passed every prime-count check; nine did not enter that branch. No strict fallback, rejection, or conflict occurred. Logs, completion markers, solution sets, and atomic merging all passed.
 
 The acceptance added **17 certifications** and deduplicated **1077 candidates** already merged by the concurrent collector. The snapshot contains **7,109,789 certified integers**, a contiguous prefix through **6,972,036**, and 23 noncube good integers with 26 witnesses. Verification SHA-256 is `a451c937ce2068e5cc5438c38b780133f9777c39989864cdd21eb58cb0a818f4`, and the updated manifest SHA-256 is `638ab66f2062fb507c4208c6d3361f4dcc8a78be6c95764a17b0ff2956deffd0`. See Chinese reproduction section 8.509. The v62 rerun continues, with no production switch yet.
-
 
 ### v62 full regression passed; v63 regression started
 
@@ -2556,13 +2343,11 @@ v62 is retained as a validated baseline and is **not separately deployed**. The 
 
 The current snapshot contains **7,111,084 certified integers**, a contiguous prefix through **6,973,318**, and 23 noncube good integers with 26 witnesses, with no conflicts. Production remains on v60 pending the v63 regression and fresh-production acceptance. See Chinese theory section 195, reproduction section 8.510, and performance section 318.
 
-
 ### Seventh cumulative acceptance of 1276 v60 proofs
 
 The seventh cumulative acceptance checked **1276 fresh production proofs**. Of these, **1264** used both parallel certification paths and passed every prime-count check; twelve did not enter that branch. No strict fallback, rejection, or conflict occurred. Logs, completion markers, solution sets, and atomic merging all passed.
 
 The concurrent collector had already merged all proofs, so acceptance added zero certifications and deduplicated 1276 candidates; this does not mean no new proofs were produced. The snapshot contains **7,113,688 certified integers**, a contiguous prefix through **6,975,680**, and 23 noncube good integers with 26 witnesses. Verification SHA-256 is `2bcae261b5f2ec365d325f8fcb010d510ce4dd80da6249c6efa90bad2e362e6c`, and the updated manifest SHA-256 is `e84858a8d2af3e1e050586fdf4dfd9ce89747ec2acb5c27300dd36c00ec0a494`. See Chinese reproduction section 8.511. The v63 full regression continues, with no production switch yet.
-
 
 ### v63 passed full regression and entered production
 
@@ -2572,7 +2357,6 @@ The handoff froze the v60 scheduler before examining in-flight work. No addition
 
 All **17 first fresh v63 production proofs** had `reused_existing=false`. All 17 unit-certification and all 17 class-certification parallel audits passed. Acceptance added 17 certifications, deduplicated none, and found no rejection or conflict. Its snapshot contains **7,117,360 certified integers**, a contiguous prefix through **6,978,748**, and the same 23 noncube good integers with 26 witnesses. Acceptance SHA-256 is `5e837668a63fab297420b484d12fda15a25373f6b1175972173b18b214011060`, and handoff SHA-256 is `17235fb57059a4a4cad3330c707fd6148024ac96e7bac24c86f95d52286018c6`. The production v63 manifest SHA-256 is `63b63d6543919b05e1b66526b1498026857ac3abef88ac4aa68a38d77aa6baf2`. Whole-range completion remains false, so no final good-integer list is claimed. See Chinese theory section 196, reproduction section 8.512, and performance section 319.
 
-
 ### v64 bulk curve tables with binary lookup
 
 Direct parsing of the v63 lookup function finds **317 distinct curve parameters**. The earlier count of 193 is the incremental audit-trail metric, not the total number of keys embedded in the function. v64 preserves all 317 entries and activates **2,986 additional parameters**, for **3,303 in total**. It rechecked **4,248 modern certificate files**, with no validation failure or conflicting integral-point table. Another 118 legacy generic certificates lack the complete rank/raw-evidence linkage required for new activation; they remain historical evidence, are not newly activated, and do not suppress newer same-curve certificates.
@@ -2581,20 +2365,17 @@ Keys are sorted exact integers and queried by iterative binary search in GP. A r
 
 The v64 preflight passed the first 1000 integers, all 26 noncube witnesses across 23 good integers, and both actual-descent modes. Preflight SHA-256 is `ada4934ac1f858982eef8be5b92fb87dac33af89efb0a98d27cd518d86c38918`; candidate-solver SHA-256 is `b0304149746845e8f39dcbe5c07a7a1bbf5ebe75a41158915ab98b749e7d057f`. All four fresh paired full-number comparisons completed with identical solution sets. Aggregate v63/v64 wall time was **169.782/90.665 seconds**, a ratio of **1.872625**; GP time was **89.380/25.334 seconds**, a ratio of **3.528065**. At `6977265`, however, the wall ratio was only **0.933924**, so the candidate was not uniformly faster. These integers were specifically selected because a new table excludes a branch; no range-wide ratio is inferred. Comparison SHA-256 is `e84aaae5adc9b6a8362e78c0c218171933d774b86045b9b8815ac3e145b66f5a`. The supplementary content audit passed all 4,248 certificates, including final-history links for 51 changed saturation bases. The full regression is still running, and v64 is not deployed. See Chinese theory sections 197–198, reproduction sections 8.513–8.515, and performance sections 320–321.
 
-
 ### First cumulative acceptance of 475 v63 proofs
 
 The first follow-up acceptance checked **475 fresh v63 production proofs**, all with `reused_existing=false`. Of these, **474** passed both parallel unit and class certification audits, while one did not enter that branch. Logs, completion markers, original solution sets, source hashes, and atomic merging all passed. Acceptance added **10 certifications** and deduplicated **465 candidates**, with no rejection or conflict.
 
 The snapshot contains **7,122,172 certified integers**, a contiguous prefix through **6,984,118**, and the same 23 noncube good integers with 26 witnesses. Verification SHA-256 is `6d516be724f1f9f27ef4f3d19b2fb8f1a8572edb4d1b712247f9508cf93d37ff`. The approximately 224-second acceptance interval includes cumulative rechecking and is not the total solve time for these 475 integers. See Chinese reproduction section 8.516. The v64 full regression continues, and the ten-million classification is not complete.
 
-
 ### v64 regression log-rule correction and independent rerun
 
 The first v64 full-project regression exited with code 2 as `REGRESSION_FAILED_NOT_A_CERTIFICATE`, and no production handoff occurred. It failed at the bulk-lookup marker audit even though the required marker occurred exactly once and every file hash matched. The only standard-error diagnostic was a PARI stack-limit warning, which the project's established `gp_stderr_is_clean` rule explicitly accepts; the new regression had incorrectly required completely empty standard error.
 
 The regression now uses that same cleaning rule and separates marker-count and log-cleanliness assertions. Corrected-script SHA-256 is `38adf4e88fc3ac0defec878dfd81d7631ad9ff1e2b1834e790304a1f630aaf1e`, and rerun-manifest SHA-256 is `036523da573483d3aebe8bbf82124306650113a389b973d5376612f63265ef57`. The failed log, source, and result are preserved unchanged, and neither the solver nor certificates changed. Independent rerun task `bash-p891m36n` is running, with no result yet. Production remains on v63. See Chinese theory section 199, reproduction section 8.517, and performance section 323.
-
 
 ### Lossless evidence-index compression benchmark
 
@@ -2604,7 +2385,6 @@ Deterministic standard-library gzip level 1 with `mtime=0` reduced the index to 
 
 Production collectors have not changed, and no proportional wall-time improvement is claimed. Required follow-up includes content-based gzip detection for hard-linked snapshots, format-2 backward compatibility, full regression, and end-to-end comparisons. Larger ranges also need incremental indexing rather than rewriting the entire index on every merge. See Chinese reproduction section 8.518 and performance section 324.
 
-
 ### Miniature gzip-checkpoint compatibility test passed
 
 An isolated miniature checkpoint passed format-2 reading, compressed format-3 writing, two consecutive candidate merges, and checks against real miniature source files. Restored records matched the originals exactly. Each merge added one integer; the final snapshot contained four integers and three valid small witnesses, with all integrity and interval checks passing.
@@ -2612,7 +2392,6 @@ An isolated miniature checkpoint passed format-2 reading, compressed format-3 wr
 Compressing identical content under different filenames produced the same SHA-256, confirming deterministic gzip with `mtime=0` and no embedded filename. A corrupt gzip input was rejected rather than silently treated as text. Report SHA-256 is `24c50e565eb086f98a7e239bb73f9b975a1382d929470645ca9067209d1bae22`; test-script SHA-256 is `6293dabfcf533c08226f3a3c8dc2c0095515eead22f800a4fb59fa9ee7242f3a`.
 
 The two earlier test-tool invocation failures and their directories are preserved. Production collectors have not changed. This small compatibility result is not an end-to-end speedup claim for the real large index; the plain-versus-gzip commit and snapshot comparison will run after the v64 regression finishes. See Chinese reproduction section 8.519 and theory section 201.
-
 
 ### v64 second regression failed only at the documentation device audit
 
@@ -2622,7 +2401,6 @@ The wording now says “fixed-size blocks.” Both `make docs-check` and the sta
 
 The third-regression manifest SHA-256 is `37aa031b96929863759ff6409640b7b21e3adc29412c0aaae31c3dffbf966756`; the regression script is unchanged. The independent third run will start after the real-index comparison, with documentation frozen during that run. Production remains on v63. See Chinese theory section 203, reproduction section 8.520, and performance section 327.
 
-
 ### Real-index comparison: valid compression but slower end to end
 
 Using a real snapshot with **7,128,339 certified records**, plain-text and gzip full commits were each followed by complete snapshot validation. Every record, contiguous-prefix count, interval, and solution passed, with identical uncompressed content hashes. Large trial outputs were deleted afterward.
@@ -2631,7 +2409,6 @@ The plain index was **1,906,559,334 bytes**, versus **527,996,349 bytes** with g
 
 The decision is `HOLD_NO_MEASURED_END_TO_END_SPEEDUP`: **gzip full-index rewriting will not enter production**. Smaller files do not imply faster end-to-end processing, and format correctness alone does not justify deployment. Real-comparison SHA-256 is `582cf5a70bf3dd7992eb46dbb5add6873828f86e076b439b036dff8a04c66b93`. Future collector work should investigate avoiding full-history rewrites through append-oriented structures rather than merely adjusting compression. See Chinese theory section 204, reproduction section 8.521, and performance section 328.
 
-
 ### Real append-only comparison: 1.94x at equal validation scope
 
 Using the same real format-2 snapshot and the same valid proof for `6996567`, full rewriting and append-only merging produced identical certified counts, intervals, and solutions. The input contained **7,134,631 certified integers**; both paths reached **7,134,632**, retained the contiguous prefix **6,993,768**, and preserved all 26 noncube witnesses.
@@ -2639,7 +2416,6 @@ Using the same real format-2 snapshot and the same valid proof for `6996567`, fu
 The original full merge took **88.549935 seconds**, including complete reading, rewriting, and validation. The append-only incremental commit took **0.152409 seconds**. Append-only commit plus equally complete audit took **45.670631 seconds**, a **1.938881x speed ratio at equal validation scope**. One-time migration validation took **39.560966 seconds** and is reported separately, not hidden inside or excluded silently from the discussion. The duplicate candidate required **0.110814 seconds** and caused no commit.
 
 Comparing only the original full merge with the incremental append gives about **581x**, but that is not an equal-validation ratio and is not an overall performance claim. The real checkpoint was used read-only, large trial outputs were removed, and production collectors did not change. Report SHA-256 is `b43a3dd4e3597ec3d63166e7d45df8095c4dd4b72ac12b1191056885fc21fd07`. This supports a later production-integration evaluation; the append format is not deployed. See Chinese theory section 205, reproduction section 8.522, and performance section 329.
-
 
 ### v64 passed the third full regression and entered production
 
@@ -2651,7 +2427,6 @@ All **15 first fresh production proofs** had `reused_existing=false`; all 15 uni
 
 The production v64 manifest SHA-256 is `0b02b6fc24de6f9eea4285d1555eaf5a0acfacbd40df0cf4bcd4d4828050398e`, and v63 is marked superseded. Whole-range completion remains false, so no final good-integer list is claimed. See Chinese theory section 206, reproduction section 8.523, and performance section 330.
 
-
 ### Streaming append-only evidence deployed: 3.528x steady comparison and 37 fresh proofs
 
 The earlier 1.94x measurement was only the first append-only prototype. The final implementation hashes and parses every record in one sequential pass and avoids per-row `Path` construction, while retaining full checks of every historical segment, retraction, interval, solution, and chain root. A real full-chain audit decreased from **53.487125 to 21.609420 seconds**, with identical validation results. Two real proof merges decreased from **147.839673 to 42.462842 seconds**, a **3.527806x steady-state ratio**. Including one-time migration still gives **1.814743x** for those two merges; an unchanged duplicate was skipped in **0.127124 seconds**. The certified intervals and solution sets are identical, and every commit still performs full validation. Report SHA-256 is `4fe35b30a5b5f2cff71b758ad52f676f601c0ae9cb7a1aca4919904216cef1c4`. These are evidence-management measurements, not per-integer solver or whole-range speed projections.
@@ -2660,16 +2435,13 @@ The final full project regression returned zero, taking **1185.841 seconds inter
 
 All four writer entry points restarted with `CHECKPOINT_APPEND=1`. The first **37 fresh v64 production proofs** then passed individual source, log, termination, arithmetic, unit-certification, and class-certification checks. They added **37 new certifications**, with zero deduplication, rejection, or conflicts. The acceptance snapshot contains **7,157,250 certified integers** and contiguous prefix **7,013,223**. Acceptance SHA-256 is `39352643e8f0119c44d8ce457091152089ab30a7f9698d6d7bee1e4a0b31ec84`; the production manifest is `certificates/checkpoint_append_integration.json`. See Chinese theory sections 207–209, performance sections 331–332, and reproduction section 8.524. The append format is now deployed, but the ten-million classification remains incomplete.
 
-
 ### Append-evidence race fix: missing files and valid same-source replacements
 
 A production periodic collection encountered `FileNotFoundError` when a backup proof disappeared after snapshot selection. The fix preserves three invariants: a missing current source is retracted while a missing alternate preserves the existing certificate; a valid same-source content change appends a retraction plus the new record instead of a duplicate; and a lookup within a retraction/replacement segment takes the last matching row. Revalidating an unchanged source creates no new segment.
 
 The v19 integration suite, 1,440 lower-level interval checks, and real snapshot replays all passed. The final full project regression returned zero, taking **1103.050 seconds internally and 1104.539512 seconds wall time**; log SHA-256 is `07af775f2144ba237822c98e9be17d9b1834cec11f9dd9c7314d99861d8d7170`. Twelve naturally completed in-flight proofs were adopted with no unfinished integer. After restart, all **20 fresh proofs** passed acceptance, adding **19 new certifications** with one deduplication and zero rejection or conflicts. The acceptance snapshot contains **7,168,078 certified integers** and contiguous prefix **7,024,372**. Acceptance SHA-256 is `2da1c100290578ef9e1f25893be4810e8c3ab91174727c87faf5f664b3cc20bc`. See Chinese theory section 210, the final evidence-schema section, and `certificates/checkpoint_append_integration.json`. These changes preserve evidence integrity; the ten-million classification remains incomplete.
 
-
 The first periodic collection after the race fix also completed successfully, returning `CHECKPOINT_APPEND_CHAIN_CONSISTENT_NOT_A_NEW_MATHEMATICAL_PROOF` with **7,171,313 certified integers**, contiguous prefix **7,030,398**, 879 new source files, and no conflicts. The scheduler finally reported `collection_active=false` and `last_collection_error=null`. The preserved success log is `work/checkpoint_append_race_fix_collection_success.log`, SHA-256 `e1a16498e59d926dfc14a71fdd203c13abbc30237f4740a3d2dd149b0b773753`. Full regression, real replay, recovery, fresh acceptance, and periodic collection have therefore all passed; the remaining integers continue through production.
-
 
 ### New rank-zero K=3 and empty-integral K=572907 curve certificates
 
@@ -2677,13 +2449,11 @@ For `7032367`, the remaining minimal class reduces to `Y^2=X^3-3`. PARI proves e
 
 The K=572907 experiment completed the whole integer in approximately **23.618 seconds** with `after=0`; the production path also completed it, so the formal merge only deduplicated the independent proof. K=3 showed no speed improvement, and the two cases must not be combined into a single speedup claim. Manual bulk-table insertion errors were all rejected by ordering checks; the final experiment uses an explicit table entry instead. The standard certificate loader was also repaired and the curve watcher resumed. Production solver code is unchanged. See Chinese theory section 211, performance section 333, and reproduction section 8.526. The ten-million classification remains incomplete.
 
-
 ### Nonempty K=8010142514352 table: iterative saturation and back-substitution
 
 One remaining class for `7043651` reduces to `Y^2=X^3-8010142514352`. The initial saturation index is 3, but a second saturation round reaches index 1 and completes the full integral-point enumeration, yielding only `(37137, ±6573249)`. Both points lie on the curve, yet `X/B=1/4`, so neither yields an integer `s`; the class is therefore strictly excluded. The separate `K=890015834928` class still requires the full path and is not skipped.
 
 The experimental whole-integer proof finishes with `after=2` and no original solution, taking **814.274 GP seconds** and **851.828 wall seconds**. The independent production proof also has `after=2`, taking **974.146 GP seconds**. The loads are not fully synchronized, so no fixed speedup is claimed. Its merge accepts one row and deduplicates it without a new certification. See `certificates/K8010142514352_7043651_class_check.json`, Chinese theory section 212, performance section 334, and reproduction section 8.527. Production solver code is unchanged, and the ten-million classification continues.
-
 
 ### Unified curve sources: full regression, controlled handoff, and proof reuse
 
@@ -2695,20 +2465,17 @@ Both old curve schedulers had no active integers or child processes at handoff, 
 
 An initial read-only scan of 10,000 unresolved integers found no instance with classes exclusively in the primary file. Thus this is an input-coverage improvement, with no actual missed-proof repair or solver speedup claimed. See `certificates/mordell_fullcuberoot_source_v65.json`, SHA-256 `fc629cc9553697dc06af2aa308fdbe80853746ef0033f05a82c1008e041f3434`, Chinese reproduction section 8.528, and performance section 335. The ten-million classification remains incomplete.
 
-
 ### Certified duplicate watcher: safety regression and first real cleanup
 
 The new `experiments/watch_certified_duplicates.py` addresses solver overlap after another path has already certified an integer. It is read-only by default. `--apply` is required before any SIGTERM, and a candidate must be active in the frontier scheduler and already lie inside the certified prefix. An independent complete proof must pass `retry_actions()` and solution verification again. Every process in the group must descend from the selected scheduler and have stdout bound to the same integer's inverse output. Group membership and proof hashes are checked again immediately before signaling. Any change aborts that group; there is no automatic SIGKILL, zombies count as exited, and termination itself is never a badness proof.
 
 Isolated-process and mocked-group tests cover dry-run safety, valid termination, zombie exit, uncertified and missing-proof rejection, and mismatched groups emitting no signal. The full v64 regression passed in **1426.314 internal seconds** and **1428.195441 wall seconds**, with device redaction checking 6937 files. Two production dry runs stopped nothing. The first `--once --apply` then stopped the duplicate groups for `7063794` and `7066000` only after their independent proofs passed again; both groups exited fully, with no certification added or retracted. Continuous monitoring runs as task `bash-wnjmg8m9`. See `certificates/certified_duplicate_watch_v1.json`, SHA-256 `43a43609adbdfbfcdd1042014f3e24747b1e9246e43e0ca6059e1a3bcfcc069d`, Chinese reproduction section 8.529, and performance section 336. No fixed whole-range speedup is claimed.
 
-
 ### K=237523212 has no integral points, but v64 finished the integer first
 
 Two unresolved classes for `7066495`, with `$`\delta=4`$` and `$`\delta=12`$`, share the curve `$`Y^2=X^3-237523212`$`. Independent PARI evidence gives exact rank one and a rational seed. Sage verifies trivial torsion, saturation index one, and a complete empty integral-point set in approximately **4.618 seconds** including the driver. Both classes are therefore strictly excluded, with one complete curve table reused for two distinct class applications.
 
 The original v64 path subsequently completed the whole integer in approximately **790.685 seconds**, proving `7066495` bad with an empty solution set. The separate selective fallback was still unfinished after approximately **260.330 seconds** and was stopped once the original proof had been independently validated. The empty curve table is valid class-level evidence, but it did not produce the accepted whole-integer proof and does not establish a speedup. See `certificates/K237523212_7066495_class_check.json`, SHA-256 `b255ae64774b9bbf6642dae65928999f951a5a80276e9347138938310b2a903c`, Chinese theory section 213, and reproduction section 8.530. The ten-million classification remains incomplete.
-
 
 ### Three complete curve tables remove four candidates and yield an independent proof
 
@@ -2720,7 +2487,6 @@ The three-table reproof takes **175.433 seconds**, approximately **175.959 secon
 
 The independent certificate is `work/mordell_7072001_three_curves_archive/thue_retries/000707/7072001_fullCuberoot.txt`, SHA-256 `e4c5bf85f31a2743252052cc397fabb6cdf28776455af41fcac30cbbbacaefb9`; the original proof has SHA-256 `d6b6678db6b30345ca9dd8b37d151c2d2d2740d422b10c2ef9a3e85ae1e56a73`. Adoption returns `newly_adopted=false`, so no certification is double-counted. See `certificates/three_curves_7072001_certificate.json`, SHA-256 `e676811dfa31428c3c70b5aa08211a7689a90bc3e575f53ee7f28a53ebcf385c`, Chinese theory section 214, reproduction section 8.531, and performance section 337. Production solver code is unchanged and the ten-million search continues.
 
-
 ### Rank-two empty curve directly closes the frontier at 7079521
 
 The remaining class for `7079521` reduces to `$`Y^2=X^3-1060932065133287088`$`. Independent PARI evidence gives exact rank two and two rational generators. Sage verifies trivial torsion, saturation index one, and a complete empty integral-point set in approximately **3.141 seconds**. This is a complete Mordell–Weil and integral-enumeration proof, not a rank estimate or a failed bounded point search.
@@ -2729,20 +2495,17 @@ The derived solver reports `unresolved=[]` for `$`\delta=7`$`. All remaining ord
 
 The original v64 process group was stopped by the duplicate watcher after the independent proof was accepted, and all members exited. Since the original path did not finish, no completion-time ratio is claimed. See `certificates/K1060932065133287088_7079521_certificate.json`, SHA-256 `05a5586ee24a6584a930ba8fc2f8ce2ba0b986ba561a5195cc81ae3447720732`, Chinese theory section 215, reproduction section 8.532, and performance section 338.
 
-
 ### Main-search duplicate GP watcher deployed at production scale
 
 The root cause of repeated fallbacks is that `run_search.py` computes its certified set only at startup; each later `run_one()` does not recheck proofs completed by other paths. The independent `experiments/watch_search_certified_duplicates.py` avoids restarting the 256-worker production scheduler. It accepts only integers inside certified intervals with an independently revalidated complete proof and an exactly matching GP process tree. It signals only the selected GP and its descendants by PID, never `killpg`, so the shared main scheduler is not signaled. Process or proof changes abort the operation, and termination itself is not a badness proof.
 
 The full v64 regression passed in **1493.138 internal seconds** and **1494.924 wall seconds**, including shared-group safety, missing-proof and uncertified rejection, mismatched descendants, and signal-race handling. Device redaction checked 6985 files. A production dry run identified 69 candidates without stopping any. The first real main-search pass stopped **71** duplicate GP processes, all of which exited; the first continuous pass stopped another **67**. The mid scheduler had no candidates. Earlier manual cleanups under the same proof requirements removed 155 processes. These are dynamic snapshots, not a fixed speedup ratio. Continuous tasks are `bash-q26i09p7` and `bash-kv0c9g41`. See `certificates/search_duplicate_watch_v1.json`, SHA-256 `161460705573706851d0f77e34a65cf9efa0537b1141cf1e66c685a4d32ce7c0`, Chinese reproduction section 8.533, and performance section 339. The ten-million classification remains incomplete.
 
-
 ### Cross-prefix duplicate cleanup and 30-second proof collection deployed
 
 The former watchers only retired duplicates at or below the contiguous certified prefix, leaving already-certified integers beyond the first gap running unnecessarily. The updated watchers cover every integer in the certified intervals while preserving independent proof validation, solution checks, exact process-tree and output matching, and a second validation immediately before signaling. Unproved jobs are never stopped, and termination itself is not a badness proof. The standard v64 regression passed in **1363.152 internal seconds** and **1365.038 wall seconds**. The first apply stopped five main-search GP processes and one frontier group; the first continuous main-search pass stopped three more. The mid scheduler had none, and two frontier jobs without independent proofs were explicitly left running. See `certificates/disjoint_duplicate_watch_v2.json`, SHA-256 `11cba1d5feda0f13e18e4631e0837faed230b6212548c46b51cc8458314ab966`.
 
 The primary raw-proof collector now polls every 30 seconds instead of 300. Its first preserved pass read 270 candidates, added **256 certifications**, deduplicated 14, and rejected none. A separate sweep of integers 8,000,000–8,099,999 in the mid tree accepted all 51 complete proofs. These changes improve evidence recovery and scheduling; they do not remove any required mathematical branch. See Chinese reproduction section 8.534 and performance section 340.
-
 
 ### v65 candidate: 317 new complete curve tables and a measured single-case gain
 
@@ -2762,7 +2525,6 @@ The primary raw-proof collector now scans a 100,000-integer window every 30 seco
 
 A continuous 60-second collector now also covers the mid-range tree. Its first five passes added **11, 5, 5, 6, and 10 certifications**, totaling **37** with zero rejection. The primary, GPU, and mid-range evidence collectors therefore operate in parallel. The preserved report is `work/mid_continuous_first_five_passes.json`, SHA-256 `bb47e63bcf4081c3cefb1fa8299d41116b27e2cf5711660cdeba77aeeb05bf33`; see Chinese reproduction section 8.540 and performance section 342.
 
-
 ### v66 deployed with eight class-certification workers, plus a direct-seed curve result
 
 v66 now operates the 24-worker frontier search. The v65 solver and all 3,620 curve tables are unchanged: only class certification uses eight child workers instead of four, while unit certification remains at four. In the controlled class-certification benchmark, the serial, 4-worker, 8-worker, and 16-worker runs took **74.338, 25.144, 14.551, and 8.798 seconds**, respectively, each checking 629,708 primes and returning success. For the whole integer `7174527`, GP time decreased from **123.249 to 111.327 seconds**, and certification time decreased from **43.224 to 32.838 seconds**, with an independently validated complete proof. Local worker scaling is not a whole-range throughput estimate.
@@ -2771,13 +2533,11 @@ The standard preflight rechecked the first 1,000 integers, all 26 witnesses from
 
 A separate direct-seed example establishes exact rank one, trivial torsion, saturation index one, and a complete empty integral-point set for `$`K=155201476860387`$, thereby excluding both remaining classes for `7192623`. The derived solver completed the whole integer in **18.970 GP seconds**, compared with **127.009 GP seconds** under v65, a single-case ratio of approximately **6.695x**. Driver times were **45.034 and 165.429 seconds**, approximately **3.673x**. The integer was already certified elsewhere, so this is an independent cross-check rather than a new certification. The new table is experimental and is not part of the v66 production table. See Chinese theory section 217, performance section 343, and reproduction section 8.541. The ten-million classification remains incomplete, and no final good-integer list is claimed yet.
 
-
 ### A second direct-seed curve confirms the complete recovery chain
 
 For `7202001`, both `$`\delta=5`$` classes share `$`K=62242582084801200`$. Initially PARI established exact rank one without a generator. Bounded point recovery, independent rank verification, saturation, and complete integral-point enumeration produced a complete empty integral-point set in approximately **4.768 seconds**, strictly excluding both classes. The curve certificate SHA-256 is `b9624cb6cb8a111c4e4351be49ebaf7e307fa8e5716b3f8cfb1ac3493aba73dc`.
 
 The derived solver completed the whole integer in **11.363 GP seconds** and **29.048 seconds by the driver**, compared with **149.416 GP seconds** and **179.102 seconds** on the original path. The single-case GP ratio is approximately **13.148x**, with a **6.166x** driver ratio. The integer had already been certified elsewhere, so this is an independent cross-check with `newly_adopted=false`, not a duplicate certification. Derived solver and report SHA-256 values are `464e595fd0072744db5841e120f2899ac0010dc61fb038b1c49c23d5eac9608d` and `64f581e2e61de59f390d1d0fb86790dbf751c2ecda51b1272f047bf3347aa1c6`. This second independent example confirms the recovery chain, but the new table remains experimental and the ratio is not a whole-range throughput claim. See Chinese theory section 218, performance section 344, and reproduction section 8.542.
-
 
 ### A third direct-seed recovery closes two classes with complete nonempty tables
 
@@ -2785,13 +2545,11 @@ For `7205057`, the two remaining classes use `$`K=1123035312`$` and `$`K=1010731
 
 The two-table derived solver completed the whole integer in **35.761 GP seconds** and **41.755 seconds by the driver**, compared with **263.030 GP seconds** for the original independent proof, a single-case GP ratio of approximately **7.355219x**. Both paths produced complete empty-solution proofs. The integer had already been certified, so this was an independent cross-check with one deduplication and no additional certification. Derived solver and whole-number report SHA-256 values are `e1d8f4b67aac16d57e55d01dfd5022847c109dd4d8db707b52da99df355b0dd5` and `d017346cef6fbbfe6da1076d444158b8ccf5398c454db5608caa9b700ff99f44`. This is not a whole-range throughput estimate, and the v66 production solver remains unchanged. See Chinese theory section 219, performance section 345, and reproduction section 8.543; the ten-million classification continues.
 
-
 ### A fourth direct-seed curve closes two classes at 7208319
 
 Both remaining `$`\delta=4`$` classes for `7208319` share `$`K=623518353669132`$`. Bounded point recovery, independent rank verification, saturation, and complete enumeration took approximately **1.998 seconds** and established that this exact-rank-one curve has no integral points, strictly excluding both classes. The curve certificate SHA-256 is `66e1267bde286bf0862e8460d0bc2ef91f18e64648a4087bd1cfd1421149c802`. Since the original computation was still active, only the class source was frozen; a derived solver then reproved the whole integer from scratch rather than treating class-level evidence as a whole-number certificate.
 
 The derived proof took **29.814 GP seconds** and **53.553 seconds by the driver**, compared with **452.434 GP seconds** on the original path, a single-case GP ratio of approximately **15.175220x**. Both paths produced complete empty-solution proofs. The original path entered the evidence first, so `newly_adopted=false`, with no additional certification and one deduplication. Derived solver and whole-number report SHA-256 values are `96bbe7b75a8a763d493e7ecb60ef25b1303af990e93347d761af178815f0c3ec` and `052f82912a8fec48bfe4d0e336a6a5ae2d3e1bb08252aa7d1dd923b9d0ff5454`. This is not a whole-range throughput claim, and v66 production remains unchanged. See Chinese theory section 220, performance section 346, and reproduction section 8.544.
-
 
 ### Main-search and GPU candidates reuse the same certified curve tables
 
@@ -2801,7 +2559,6 @@ The isolated GPU fallback candidate expands 124 inherited tables to **3,823**, w
 
 A second main-search example, `7210559`, activated its new table and finished in **194.218 GP seconds**, while the baseline timed out at 900 seconds; again, no exact ratio is claimed. The GPU candidate also completed `7208319` with both GPU survivor filtering and CPU auditing enabled, taking **200.815 GP seconds** and **294.007 seconds by the driver**, with the target empty table activated and no solutions. Its report SHA-256 is `8647f57c8b1effc0f5aab10481032284439b870484ce2e7d7630123a10d4ac42`. This validates the GPU library path but is not a production worker handoff. The main-search and GPU candidates have not been switched directly into production; the independent frontier v67 handoff is described next. See Chinese theory section 221, performance section 347, and reproduction sections 8.545–8.546.
 
-
 ### v67 enters production with 3,812 complete curve tables
 
 v67 freezes **3,812 complete curve tables**, 192 more than v66. All 4,798 nonlegacy certificate files passed with no rejection or conflict, and every lookup, the first 1,000 integers, all 26 witnesses, and actual descent-class checks passed. The solver SHA-256 is `c36d5ad4e8d8ebb02de9f2e409655a6b450b377b1958ace61405023b525dc204`. The first full regression stopped because `curve_table_count` was incorrectly set to 3620; the correct value is the number added relative to the v63 base, `$3812-317=3495`$. After correction, the full project regression returned zero in **1,507.274 internal seconds and 1,510.187 wall seconds**. Its log SHA-256 is `936b93d30827e261f34b11fc1d6a344bf01229ff38e9400568af2888e8ddb349`. The initial failure and metadata correction are preserved rather than hidden or mislabeled as mathematical failures.
@@ -2809,7 +2566,6 @@ v67 freezes **3,812 complete curve tables**, 192 more than v66. All 4,798 nonleg
 The controlled handoff took **104.114 seconds**, salvaged the complete proof for `7223357` with one new certification, quarantined 14 unfinished integers without declaring them bad, and rejected no candidate. Its SHA-256 is `dc47d597231c481f946285f79cfcaa04599782dfdc131ffb14cfa527d3492a1a`. Only the scheduler's default `SOLVER` path was changed to the v67 file; production now uses 24 workers, four unit-certification workers, and eight class-certification workers under task `bash-a28n3dfm`.
 
 All **20 fresh v67 production proofs** passed independent acceptance, adding **7 certifications** with 13 deduplications, zero rejections, and no conflicts. Acceptance SHA-256 is `2a40cf4045cc3cfcec392f415d4484ce1c114f64204c196753b6e3303ec366c0`. At production registration there were **7,372,525 certified integers**, a contiguous prefix through **7,223,168**, the same 23 noncube good integers and 26 witnesses, and `complete=false`. The production manifest SHA-256 is `05cac2aa548b7683c0ab14dd3d727b0c13bf8adebaf3afcd16189a692ccb9d0d`; v66 is marked superseded. See Chinese theory section 222, performance section 348, and reproduction section 8.547.
-
 
 ### v68 joint regression and main-search handoff: restart pending acceptance
 
@@ -2821,13 +2577,11 @@ The main search resumed with 256 workers and the mid search with eight. The mid 
 
 The first fresh mid proof has passed the complete `--count 1` acceptance path with zero rejections and one deduplication. Its verification SHA-256 is `b5b817812fdbc0893b7824e012e26e1b77fb6bedc4ebc34f88f49eb93669160f`, but overall main-search acceptance remains incomplete.
 
-
 ### Real GPU worker integration passed; v69 regression continues
 
 The 3,823-table GPU candidate is now present at the worker's actual `experiments` source path, with SHA-256 `bfed2b25fe7c30347308501cfc32f28a7e361962510135b30a938fb8c9a7ba80`. An isolated real worker returned `GPU_BATCH_COMPLETE`, with `certified_n=[7208319]`, `unresolved_n=[]`, and both GPU survivor filtering and CPU auditing enabled. The target empty table was activated, both classes were excluded, and the whole-number solution set was empty. GP time was **111.628 seconds**, with **112.702 seconds** recorded by the worker. The integration report SHA-256 is `6029aa9ca23cd151d0b604ccc63706792a4e4e288d813d914086da8a078b2e76`; no speed ratio is computed against the earlier direct-GP timing.
 
 v69 includes the v67 frontier, v68 main search, and GPU candidate in the full project regression, with an added candidate-worker snapshot check. The candidate manifest SHA-256 is `a470797bc8395289ab6c12c792f8eb97fd1598af9a8a07596d6f44fa0993868b`, and all 69 references were verified. The v69 regression and handoff are described next.
-
 
 ### v69 regression passed; GPU candidates run pending first-batch acceptance
 
@@ -2835,14 +2589,11 @@ The v69 full project regression passed in **606.754 internal seconds and 607.750
 
 Eight new workers then resumed with the original configuration, explicitly using the 3,823-table candidate under task `bash-yrjguxja`; all eight PIDs passed argument verification. The production manifest SHA-256 is `0cf7681c63e7c25122afa71b2d615449de009853dac5bc4512244214b2a8b457`. The first batches are still running, so `production_accepted=false`; startup and regression success do not replace per-device fresh-proof acceptance. See Chinese theory section 225, performance section 351, and reproduction section 8.550.
 
-
 ### New certification at 9503999 and quarantine of an incomplete recovery output
 
 For `9503999`, both curves have exact rank one, trivial torsion, saturation index one, and complete empty integral-point sets, strictly excluding both descent classes. The derived whole-number proof has `ne=13075,after=0,time=23002` and no solutions, creating **one new certification**, not a deduplication. The proof SHA-256 is `d6e9cc3f2bb8057c675039ad8e5586e02233b9f0223cfb40f59d1ecc76c330aa`; the whole-number report SHA-256 is `ecc4bac9350bfb55eb0bf3e6673b707f68cd2ace25ccc891c8c6dc4d36be2897`. The duplicate GPU process was stopped only after independent proof validation, and first-batch acceptance can verify such independent evidence.
 
 The main-search recovery reported a single raw-evidence conflict because `7193921_fulldescent.txt` lacks the required `CHUNK_FINISHED`. The alternate full proof is valid, so only the incomplete output and its log were quarantined; no valid evidence was deleted. The quarantine report SHA-256 is `c1d5b5abc11acf6a7254004c6c6a09fab792eafc644285dad02ff7c37614eb12`, and the main search has resumed recovery. Recovery conflicts and new mathematical certifications are distinct evidence levels. See Chinese theory sections 226–227, performance section 352, and reproduction section 8.551.
-
-
 
 ### Two independent certifications and parallel main-search recovery
 
@@ -2850,15 +2601,11 @@ Independent v67 whole-number proofs with empty solution sets have certified `962
 
 Main-search recovery no longer enumerates and sorts every raw path merely to test whether any log exists. Recovery and final collection now use at most 16 readers while preserving path order, conflicts, solution checks, and all solver mathematics. Real-GP smoke tests for fresh execution, full resume, and incremental resume all passed; the report SHA-256 is `41ae143ad9db18cac45f0c3e17273850ea19e103ac3c61dad109ff1f977a0d5d`. The revised scheduler SHA-256 is `b620d709e0be24a598d871e500ee8a74eb3c3eb06af504307d2e0ce22c518cf5`. The main search has restarted recovery with 256 workers and the v68 candidate, but fresh-production acceptance remains incomplete. See Chinese theory sections 228–229, performance sections 353–354, and reproduction sections 8.552–8.553.
 
-
-
 ### Two existing empty tables close 7227199 and extend the contiguous prefix
 
 For `7227199`, the curves with `$K=699867$` and `$K=460497941358768$` already had complete empty integral-point certificates but were absent from the v67 table. An independent derived solver adds exactly these two empty tables, with no removed source lines; curves still lacking generators retain the strict fallback. Both tables were activated in the real run, which then completed the whole integer with no solutions in **8.421 GP seconds**, or about **22.050 seconds** including smoke tests, verification, and merging. It added one certification and extended the contiguous prefix from **7,227,198 to 7,231,463**.
 
 The proof SHA-256 is `25c3967e53f25fbdd796b16c5fd4351c4ad9af89e17b16ba7a4036f5ca0c62d8`; the report SHA-256 is `6597ff17bb44f258c70736a98a4315f2103725258f06d82db3b61ee2100a66a6`. The tables alone were not treated as a whole-number proof, and the global production solver has not been changed by this targeted experiment. See Chinese theory section 230, performance section 355, and reproduction section 8.554.
-
-
 
 ### v68 main-production acceptance passed; contiguous prefix exceeds 7.24 million
 
@@ -2866,13 +2613,9 @@ The optimized main search completed historical recovery and is running v68 with 
 
 The main search's complete `fullreduced` proof also closed `7231464` with an empty solution set. Its SHA-256 is `d6d8a4a6c5e1d51044fb6c0d14ffc36107f25306cb9cf74454dd059eff3777d0`. A duplicate direct computation was stopped only after this independent proof was verified, with the contiguous prefix then at **7,242,501**. An optional mid-search batch reacceptance was rejected because the running process and current scheduler have different source hashes; no hash was falsified, and the earlier valid mid acceptance is unaffected. See Chinese theory section 231, performance section 356, and reproduction section 8.555.
 
-
-
 ### Full project regression passed for parallel recovery
 
 A fresh full `make smoke` run using the v69 manifest passed the v67 frontier, v68 main solver, v69 GPU-worker snapshot, and all existing mathematical and evidence checks. It took **1,018.822 internal seconds and 1,021.467 wall seconds**. The log SHA-256 is `623d41bb8d1274549adfef948dff0acb1d666ecd7619c1d37564b903680a24c4`; the result SHA-256 is `df032f72bf69b50eb4b192d8ebc233bec1ae446a622c434036bcc3e09a47e196`. Concurrent production load differed from the earlier regression, so no timing ratio is claimed. See Chinese theory section 232, performance section 357, and reproduction section 8.556.
-
-
 
 ### v70 candidate recovers 142 complete curve tables
 
@@ -2880,21 +2623,15 @@ A systematic coverage audit found 158 curves absent from v67. Sixteen are legacy
 
 Real-GP lookups for all known and unknown keys, the first 1,000 integers, all 26 witnesses, and actual descent-class preflight checks passed in about **57.579 seconds** for preflight. The initial candidate manifest SHA-256 is `e0f1a956a26ced454ec28b80b8e781e2d0190912b95d314c5dca7375367bedf4`. The unified v70 also completed `7227199` directly with both empty tables activated and no solutions, taking **15.738 GP seconds** without replacing the existing proof or counting a new certification. Its report SHA-256 is `7773168bc54062b865d91a37cf6d744db4eb0b229ea6a7e41d3d2165e80dfe67`. Joint full regression for the v70 frontier, v68 main solver, and v69 GPU worker is running; production has not been switched. See Chinese theory section 234, performance section 359, and reproduction section 8.558.
 
-
-
 ### 9001407 certified; all eight v69 first-batch reports accepted
 
 The extended strict computation for `9001407` completed with an empty solution set in **2,055.618 GP seconds**, adding one certification. Its proof SHA-256 is `588a2d613ff2ae7af1e600035c20d2eaaee2d7167d627a633fed1a8001498c0a`; earlier timeouts and negative local-sieve probes were never treated as badness proofs.
 
 The eight first GPU reports comprise four complete and four partial batches. Acceptance verified 36 per-integer proofs, including four independent proofs, with zero rejections or conflicts, zero new certifications, and 36 deduplications. The acceptance SHA-256 is `9c8c9d634ba42ee5f35ba829c7cc477faa913f15b383c9c969346493df2bcb6b`. v69 now records main, mid, and GPU production acceptance with overall `production_accepted=true`. Eight workers have resumed under task `bash-xkdaeami`, preserving coverage of historical unresolved integers. See Chinese theory section 235, performance section 360, and reproduction section 8.559.
 
-
-
 ### v70 joint regression passed; controlled handoff is still validating
 
 The v70 joint full regression passed in **1,567.561 internal seconds and 1,570.934 wall seconds**, with log SHA-256 `88d6681ab013e74d33e7c889e3cae450d40079d1dba09ed89e6d6cd96227be28`. A read-only dry run verified the old and new solvers and active integers. The actual frozen handoff is still salvaging and validating evidence; the production entry point and production-acceptance status have not been changed. The eight-device GPU restart verification SHA-256 is `ba047be71aa17b6aedd106f131f1ac91da6b179824e6db851ac058cb2715fab5`. See Chinese theory section 236, performance section 361, and reproduction section 8.560.
-
-
 
 ### v70 handoff completed and 24-worker production started
 
@@ -2902,15 +2639,11 @@ The v70 salvage adopted six active integers and quarantined 34 outputs for 17 un
 
 Task `bash-o0uwv0qa`, PID 203240, is running the 3,954-table v70 solver, with duplicate watcher `bash-ll7potm8`. The frozen first batch contains 41 fresh complete results, all accepted with 10 new certifications, 31 deduplications, and zero rejections. The acceptance SHA-256 is `ce489ee22740bf7705acba16b504031a2f90254eb624e34853772f11cfd82650`, and v70 now records `production_changed=true` and `production_accepted=true`. See Chinese theory section 237, performance section 362, and reproduction section 8.561.
 
-
-
 ### v71 main and GPU candidates reach 3,954-table frontier plus 3,986-table backends
 
 The v71 candidate retains the accepted v70 frontier while expanding both the main-search and GPU candidates to **3,986 tables**, adding 170 and 163 tables relative to current production. All 4,972 nonlegacy certificate files passed with zero rejections or conflicts. Old tables and non-table source code are unchanged, and lookup, main preflight, and all 26 GPU witnesses passed.
 
 A real isolated GPU worker activated the target empty table at `7208319` and completed the whole integer with no solutions in **199.079 GP seconds**, or **205.513 seconds** by the worker. The integration SHA-256 is `f2eda5fdfdf1852b0f2d4421e4c731992443d786765ce8093b07a22093572ca8`. Joint full regression is running; production has not been switched. See Chinese theory section 238, performance section 363, and reproduction section 8.562.
-
-
 
 ### A modulus-27 obstruction closes 7248277 in 11.620 GP seconds
 
@@ -2918,15 +2651,11 @@ For `7248277`, the `$`\delta=7$` class has 27 curve residue pairs modulo 27 but 
 
 The class certificate SHA-256 is `839627998e588c1da2eb3cc13605b584c1b800f7b3dbed05a83bb998a6da685e`, and the whole-number report SHA-256 is `fd2426d321e11e6bed6f70c28008423b8475c253e6d557ce39d658f4b9c3fa5f`. Powers of two require a separate 2-adic derivation and are not included in this claim. A byte-identical `src` copy is undergoing full preflight. See Chinese theory section 240, performance section 364, and reproduction section 8.564.
 
-
-
 ### v71 regression passed; v72 modulus-27 combination starts validation
 
 The modulus-27 solver passed full preflight in about **53.257 seconds**, including the first 1,000 integers, all 26 witnesses, and actual descent checks. The v71 joint regression passed in **1,405.701 internal seconds and 1,408.231 wall seconds**, with log SHA-256 `3af92b37e800b8e8883f5b55aca305ad2cd4fe436a4662496cd0f98d0adb820d`.
 
 To avoid consecutive production handoffs, v71 was not deployed. v72 adds modulus 27 only to the frontier, which has the appropriate joint-local filter interface; the main and GPU solvers retain their verified 3,986 tables and strict fallbacks. Joint full regression is running. The initial v72 manifest SHA-256 is `1831d626adb0661ebd3f48e7a8d252f0484fb6fb904853f28bd3a2146a900046`, and current production is unchanged. See Chinese theory section 241, performance section 365, and reproduction section 8.565.
-
-
 
 ### Modulus-27 exclusion generalizes to 63 residue classes
 
@@ -2934,21 +2663,15 @@ For fixed `$`\delta=7$` and `$`m=1$`, the modulus-27 filter depends only on `$`n
 
 The period must account for divisibility and the quotient by 343, not just `$`n\bmod27$`. The second parameter `$`m`$` is the cubic factor, not the original integer. This is a descent-class exclusion rule, not a whole-integer classification. See Chinese theory section 242 and reproduction section 8.566.
 
-
-
 ### The 63 modulus-27 zero classes reduce to five patterns
 
 The 24 nontrivial zero classes split into four constant patterns, `$`qh=18,12,21,3`$`, with six residue classes each; the remaining 39 classes have no curve residue pairs. None of those four values is a quadratic residue modulo 27, so there are rigorously no survivors. For `7248277`, every `$`qh`$` is 18, showing why modulus 9 misses this 3-adic information while modulus 27 captures it.
 
 The pattern report SHA-256 is `2784e372a8e0d0f160091688f1363b51d8f5ad7f125f72578c128f923e41c16a`; the decomposition SHA-256 is `dfc6edbb113209a0371f5ba7f378c189f627a14a76a239b7e325cd39fa467712`. These remain descent-class filters, not whole-integer classifications. See Chinese theory section 243 and reproduction section 8.567.
 
-
-
 ### Existing complete proofs close more prefix gaps without recomputation
 
 The integers `7257167`, `7258567`, and `7258621` already had complete empty-solution proofs. They were rechecked individually and merged through the same evidence rules, producing deduplications rather than new certifications. The report SHA-256 values are `ab27123b55b61d47f0a53c5a54927ee17927c010ec1165ce7f1e56a3f1f109ce` and `c36ef5de538a0a5e64a53dba48082ff0d7566ef55f1d18f805af56a058fd17f0`. At the latest report there are **7,409,252 certified integers**, a contiguous prefix through **7,259,812**, and no conflicts. See Chinese theory section 244, performance section 367, and reproduction section 8.568.
-
-
 
 ### v72 audit mismatch fixed; 3,954-table candidate restored and rerun
 
@@ -2956,16 +2679,11 @@ The first v72 regression failed because its bulk audit still referenced v70, not
 
 The corrected manifest SHA-256 is `93ecd2e1de4f0ab3245ef7e36809e504d817757bfa8eb961ce090709a86d5622`. Joint regression has restarted with separate `retry1` evidence paths; the initial failure and rejected rebuild remain preserved, and no handoff has occurred. See Chinese theory section 245, performance section 368, and reproduction section 8.569.
 
-
-
 ### v72 regression retry: certificate-specific pair counts replace a hardcoded 9
 
 The second v72 regression failed because the test harness required nine curve pairs even though modulus 27 has 27. Independent enumeration and real GP both confirm 27 pairs with zero survivors. The assertion now reads the count from each certificate, so both the old modulus-9 and new modulus-27 cases pass. The regression script SHA-256 is `716a811905b2c8244cf65f69ba5ec716ab2f9c1fb75adb3c50b8a5ca2a1f6889`, and the verification report SHA-256 is `d441fd3ab5cb75b3a2dd2124dab7a61573fd8ee87aa4beb9beb2c6a212a92422`.
 
 The current manifest SHA-256 is `06b6ea396da1f3228fc88314a8cecb66cee17f7523852f4435a1c3a5f35cb492`. A second full regression retry is running, with no production handoff yet. See Chinese theory section 248, performance section 370, and reproduction section 8.571.
-
-
-
 
 ### v72 regression and the first 23 fresh frontier proofs pass
 
@@ -2973,17 +2691,11 @@ The second v72 full regression passed with exit code 0, taking **1378.116 second
 
 Controlled handoffs have completed and the frontier, main, middle-range, and GPU workers have resumed on the new candidates. All first **23 fresh complete frontier proofs** passed individual verification: 16 new certifications and 7 deduplicated proofs, with no rejection or conflict. At that acceptance snapshot, **7,423,232 integers were certified**, the contiguous prefix was **7,271,552**, and the verification SHA-256 was `18d3633769f83740d8f1248d200dbc41b90660277b5297cd7c5dab3c5b05b4c5`. The other three components still await their own fresh-proof acceptance. The ten-million classification is not complete. See Chinese theory section 251, performance section 371, and reproduction section 8.574.
 
-
-
-
 ### Indexed recovery removes the main-search startup bottleneck
 
 A full restart had to inspect **3,837,032 old logs**. After confirming a conflict-free checkpoint with no missing indexed sources, the scheduler was frozen with no active GP and restarted through the existing `--resume-index-only` path. It immediately resumed 256 workers and produced 299 local complete results in about **101.3 seconds**. Final full log collection remains required; the index is not a new proof.
 
 The first **16 fresh complete proofs** passed acceptance with zero new certifications, 16 deduplicated candidates, and no rejection. The verification SHA-256 is `3db3b985417f1a8198cfdf1685acbda5ec52980417c4d41aa98ddce33ec57629`. Frontier and main-search production are now accepted; the middle range and GPU still require their own fresh-batch checks. See Chinese theory section 252, performance section 372, and reproduction section 8.575.
-
-
-
 
 ### GPU accepts 57 proofs; the larger-stack candidate enters full regression
 
@@ -2991,17 +2703,11 @@ An independent v72 proof certified `9504431` with an empty solution set in about
 
 The larger-stack candidate certified `8002751` with an empty solution set in about **394.347 seconds**. Only the GP stack limit changes; all 3,986 table entries and the remaining mathematical code are unchanged. Known witnesses and every table lookup passed. The v73 full project regression is running, and neither the main nor middle-range production solver has been switched. See Chinese theory section 253, performance section 373, and reproduction section 8.576.
 
-
-
-
 ### SPLITLIM is a major bottleneck in the middle-range retries
 
 Controlled tests show that `8013633` finishes in about one second with the original 1GB solver and `SPLITLIM=10000`. With the default value 1000, both 16-way and 32-way splitting exceeded 120 seconds. The smaller CRT modulus set leaves a difficult Thue candidate, while 10000 filters all 166 norm elements in this example.
 
 The real main scheduler, with `SPLITLIM=10000`, certified the integer in **0.8 seconds** and printed `RANGE_CERTIFIED`. Thus the earlier larger-stack single-case gain cannot be attributed solely to the stack. v73 remains the stack-variable baseline; v74 adds the explicit CRT environment and awaits full regression. Production has not switched. See Chinese theory section 254, performance section 374, and reproduction section 8.577.
-
-
-
 
 ### v73 baseline passes; v74 keeps only the SPLITLIM correction
 
@@ -3009,26 +2715,17 @@ The v73 larger-stack candidate passed full regression in **1471.267 seconds inte
 
 v74 keeps the current 3,986-table solver unchanged and only sets `SPLITLIM=10000` explicitly. Its full project regression is running. Read-only handoff checks for main and middle-range production passed, but production has not switched; the GPU remains on the accepted v72 version. See Chinese theory section 255, performance section 375, and reproduction section 8.578.
 
-
-
-
 ### Empty-solution proofs completed for 8005423 and 8013633
 
 For `8005423`, bounded curve recovery established exact rank one but not enough generators, so it could not exclude the descent class. Continuing with complete Thue enumeration produced an empty-solution proof in about **1652.465 seconds**, with proof SHA-256 `04319946a0c2c820095cae58504781ef643de8f0d55f933109b12d1ecea9125f`. The same batch also completed `8013633`; the report SHA-256 is `4b93d415edc366ade8f6e4ea2cb096f6eefa884fc03e1b3a35dbd007b2b3a4e5`.
 
 No new non-cube good integer was found, and these cases do not imply that every hard integer is fast. The minimal v74 `SPLITLIM=10000` candidate remains in full regression, with no production switch yet. See Chinese theory section 256, performance section 376, and reproduction section 8.579.
 
-
-
-
 ### The K62208 curve table excludes a class, not yet the whole integer
 
 The rank-one generator `[52,280]` for `K=62208` has been saturated, and the complete integral-point set is only `$`(52,-280),(52,280)`$`. The target descent class requires `$`24\mid X`$`, but 52 is not divisible by 24, so the class is rigorously excluded. The derived solver reports all 36 `$`\delta=12$` classes with `unresolved=[]`; the certificate SHA-256 is `0c7bab2347d2f8e3adc666216c9c61de805733310bc379c846dc389458950d9c`.
 
 This is a class-level proof only. A large Thue enumeration for `7276608` is still running, so the integer is not yet certified. The minimal v74 `SPLITLIM` candidate is also still in full regression, and production has not switched. See Chinese theory section 257, performance section 377, and reproduction section 8.580.
-
-
-
 
 ### v74 SPLITLIM correction is deployed and accepted in production
 
@@ -3038,17 +2735,11 @@ The main handoff salvaged **100 complete in-flight proofs**. Sixteen fresh main-
 
 The accepted v74 manifest SHA-256 is `72a6fff4f271b97d9ce60e1b31e98b8e6d3aa8283b96e89ec4422a560ce0b93d`. A 16-integer experiment also showed that not every difficult case is instantaneous, so single-case gains cannot be extrapolated to the whole range. The complete proof for `7276608` is still running. See Chinese theory section 258, performance section 378, and reproduction section 8.581.
 
-
-
-
 ### First proof attempt timed out; the 4132-table candidate passes lookup checks
 
 The first derived-solver attempt for `7276608` reached 3600 seconds without a complete proof or numerical error. This is not a badness certificate; an extended strict computation has started. The intermediate Thue solution was also checked against the original gcd and square conditions and does not provide a new good-integer witness.
 
 The standard bulk build produced **4132 verified curve tables**, including `K=62208`, with 5118 certificates and no rejection or conflict. After restoring modulus 27, all 4132 known keys and three unknown keys passed real-GP lookup checks. The report SHA-256 is `c4a663ff3fe6ce553b1140d843070665beb10f5f1f6ac7908ad9143d7dccd4f4`. This is only a table-level candidate: no full regression or production handoff has occurred, and v74 production is unchanged. See Chinese theory section 259, performance section 379, and reproduction section 8.583.
-
-
-
 
 ### v75 enters full regression with 178 additional curve tables
 
@@ -3056,26 +2747,17 @@ The **4132 complete curve tables**, including `K=62208`, have passed real-GP loo
 
 The first 3600-second attempt for `7276608` ended only in a timeout, and an extended strict computation is running. Table lookup checks, descent-class exclusions, and whole-integer proofs are distinct levels of evidence; none implies completion of the ten-million classification. See Chinese theory section 260, performance section 380, and reproduction section 8.584.
 
-
-
-
 ### 7277400 receives a complete empty-solution proof
 
 Independent v75 computation completed an empty-solution proof for `7277400` in about **3.085 seconds of GP time**. An optional `$`\delta=38`$` descent class triggered the driver's conservative unresolved status, but subsequent full Thue enumeration covered the original equation. The standard `retry_actions()` parser confirmed one valid whole-integer action, and adoption plus atomic merging added **one new certification** with no rejection or conflict.
 
 The proof SHA-256 is `a9efb52829b8e3ed5634fc7948c9f2102f29296d54e19175ff9ddd6dd0d846e1`; the merge report SHA-256 is `915c1c8144b3d7e27837e2b876ed059d297fa1f65e3c120ade8942019226a691`. No newly added curve key was used, so this gain is not evidence for the new tables. The contiguous prefix remains blocked by `7276608`. See Chinese theory section 261, performance section 381, and reproduction section 8.585.
 
-
-
-
 ### v75 preflight metadata fixed; full regression retry starts
 
 The first v75 regression failed because its preflight report still referenced the v72 solver hash, not because of a mathematical counterexample. No production handoff occurred. The failure log SHA-256 is `652e0e12815f78d810f14db06453bbad2f335b0964cdce448a2ea57598833e93`.
 
 A fresh preflight of the actual 4132-table solver passed the first 1000 integers, all 26 witness rows, and actual descent-solution checks in about **49.406 seconds**. The preflight report SHA-256 is `f2898c22fefc7aa4593ed4089813f9b3c68d7da1a318c55597216a19d8606760`, and the witness report SHA-256 is `420a9b2b95d675eb1d732899cc20cc28e92741ee71cb6060ac3fe39ce750ed2f`. Full regression has restarted as `bash-3swebxzs`; production is unchanged. See Chinese theory section 262, performance section 382, and reproduction section 8.586.
-
-
-
 
 ### v75 is deployed: 99 frontier proofs and a dedicated mid-range proof
 
@@ -3085,17 +2767,11 @@ The v75 full regression passed in **1278.583 seconds internally** and **1280.556
 
 The accepted v75 manifest SHA-256 is `888b1305acd5ddd97f29fc321480a1b60c6694946284df8e3611e5f400152eaa`. All production components are accepted, but the extended computation for `7276608` is still running and the ten-million task is not complete. See Chinese theory section 263, performance section 383, and reproduction section 8.587.
 
-
-
-
 ### A second batch of 16 middle-range proofs passes acceptance
 
 All **16 fresh complete proofs** in the second middle-range batch have valid whole-integer completion actions and empty solution sets, with no rejection or conflict. The automatic collector had already incorporated these integers, so the formal merge recorded zero new certifications and 16 deduplicated candidates rather than counting them twice. The acceptance snapshot had **7,436,673 certified integers**, a contiguous prefix of **7,276,607**, and the same **23 non-cube good integers with 26 witness rows**. It is not a final range certificate.
 
 For these 16 completed cases, internal GP solution times ranged from **26.487 to 65.604 seconds**, with median **38.1945 seconds**. This demonstrates continuing output from 16 middle-range workers, not a global throughput or a measured speedup over v74. The verification SHA-256 is `4957980ed734403ec389b33668e880732122940b57040501f6cc5b7b63d5df59`; the updated v75 manifest SHA-256 is `dd5227434c4ff12dfb5a6381ee7c88228b7ae57793700b446fd388fc907f2e0b`. The extended proof for `7276608` remains unresolved, and the ten-million classification continues. See Chinese theory section 264, performance section 384, and reproduction section 8.588.
-
-
-
 
 ### The linear-coprimality shortcut is rejected and 7276608 retracted
 
@@ -3105,17 +2781,11 @@ The invalid source has been quarantined and the append-only evidence chain now r
 
 A corrected sufficient condition is `$`g\nmid m`$`, ensuring that a prime factor survives division by `$`m`$`. If `$`g\mid m`$`, full Thue enumeration is mandatory. For `7276608`, `$`g=4`$` divides `$`m=12`$`, so the shortcut does not apply. Any revised candidate must pass all known witnesses and the full regression independently. See Chinese theory section 265, performance section 385, and reproduction section 8.589.
 
-
-
-
 ### The m-safe revision passes preflight but cannot settle 7276608
 
 The revised candidate explicitly requires `$`g\nmid m`$`. A separate computation for `288` preserved its valid witness `$`k=273,y=2856`$`. The full preflight passed the first 1000 integers, all 26 witness rows for 23 non-cube good integers, and the actual descent checks in **64.441 seconds**. Its SHA-256 is `b88e8b170bb44e71d8003f37f7dd669b054edc918f9d28c34f10e9c70fb2188d`. Seven safe exclusions occurred below 1000 and three in the full good-integer regression, while every legitimate witness was preserved.
 
 All 4132 known table keys and three unknown keys passed lookup checks. The candidate manifest SHA-256 is `d54794ad2616ff7cdc4ebe4c56b2e981f860ccfb24af33945bcabd8bf0bf942d`. Full regression is still running and production has not switched. For `7276608`, `$`g=4`$` divides `$`m=12`$`, so the rule cannot settle that integer; finite 2-adic probes through modulus 2048 also leave necessary residue classes. See Chinese theory section 266, performance section 386, and reproduction section 8.590.
-
-
-
 
 ### v76 passes full regression and resumes 24 frontier workers
 
@@ -3123,38 +2793,23 @@ The m-safe candidate passed the full project regression with exit code 0 in **19
 
 The frozen old scheduler exited after `SIGTERM` and `SIGCONT`, releasing the startup locks. Production is now running 24 v76 workers as task `bash-l3mpvl76`, PID 1788503, with solver SHA-256 `9ca04523703e947098d1d0c39e33c9ebb3ce7f1d0b3b584f889799575cefdcbb`. Main, middle-range, and GPU configurations are unchanged. Fresh production proofs are still being accepted, local timing results are mixed, and no uniform speedup is claimed. `7276608` remains unresolved and the ten-million task is not complete. See Chinese theory section 267, performance section 388, and reproduction section 8.592.
 
-
-
-
 ### v76 completes production acceptance with 285 fresh proofs
 
 All **285 fresh complete proofs** in the first v76 production batch passed action, witness, log, and parallel-certification checks. The atomic merge added **25 new certifications** and deduplicated **260 candidates**, with no rejection or conflict. The verification SHA-256 is `f0ea1e7088d679059447c833eeb9e1f20779dbca605b75dce46946bbe1478081`; the accepted manifest SHA-256 is `01778781389591def128367c691ac81e1e962b9cc584709eea5d1caaed5b102d`.
 
 The acceptance snapshot contains **7,442,981 certified integers**, with the same **23 non-cube good integers and 26 witness rows**. The v76 frontier continues with 24 workers; main, middle-range, and GPU configurations are unchanged. Local GP timings do not support a uniform speedup claim. `7276608` is still unresolved, the contiguous prefix is **7,276,607**, and the ten-million task continues. See Chinese theory section 268, performance section 389, and reproduction section 8.593.
 
-
-
-
 ### Multi-representative candidate shows no incremental benefit
 
 The multi-representative candidate passed preflight but had the same exclusion counts as v76. In a 24-integer production sample, 15 outputs had valid complete actions and 9 timed out without certificates, with no witness mismatch and **zero additional exclusions relative to v76**. No full regression or production handoff will be started; v76 remains in production. The evaluation SHA-256 is `6e370bc73cba2536ce505edd8fff4afe1e7267e18597365bc6147161d20c98c2`. See Chinese theory section 269, performance section 390, and reproduction section 8.594.
-
-
-
 
 ### The modulus-3 probe is refuted; 7280064 remains unresolved
 
 Every residue is cubic modulo 3, so `$`D\equiv2\pmod3`$` does not exclude an original solution. Although the modulus-3 candidate passed known-witness preflight, the actual computation for `7280064` remained unresolved after 300 seconds. It was not adopted and no production handoff occurred. The negative-result SHA-256 is `315606a68978aaaa75a185f698ba401617bde77c81a919e348bb21ca7c195e0b`. See Chinese theory section 270, performance section 391, and reproduction section 8.595.
 
-
-
-
 ### The third batch of 16 middle-range proofs passes
 
 All 16 fresh middle-range proofs passed with no rejection or conflict. Automatic collection had already incorporated these integers, so formal acceptance recorded zero new certifications and 16 deduplicated candidates. The verification SHA-256 is `1a531111dd5267910b51f37e7503e8a00aa187d67c569144e305b17a16f7ebb3`. GP times range from 0.196 to 125.280 seconds with median 1.660 seconds; neither the deduplicated count nor the median is a global throughput estimate. The snapshot has 7,445,445 certified integers, contiguous prefix 7,276,607, and the same 23 non-cube good integers with 26 witness rows. See Chinese theory section 271, performance section 392, and reproduction section 8.596.
-
-
-
 
 ### 2666 more proofs accepted; deferred cases classified
 
@@ -3162,15 +2817,9 @@ All **2666 fresh complete proofs** in the second v76 batch passed with no reject
 
 Nine deferred cases consist of eight pure timeouts and one `$`e_PREC`$` error for `7285249`; none is a badness certificate. The audit SHA-256 is `007c4da83357408c9d147487ed507375a0ffa77b795da118e77661c6abfb270f`. An independent 512-digit precision recovery is running for `7285249`, while other cases are not blindly repeated. The contiguous prefix remains 7,276,607, with 23 non-cube good integers and 26 witness rows. See Chinese theory section 272, performance section 393, and reproduction section 8.597.
 
-
-
-
 ### 7285249 is certified bad after 512-digit recovery
 
 The 512-digit recovery produced a complete empty-solution proof for `7285249` in **152.819 seconds of GP time** and about **163.037 seconds of driver time**. The atomic merge added **one new certification** with no rejection or conflict. The proof SHA-256 is `5a509d5d61f8e57e4ff9cf9aad8565dcff7c38142aa4480cfe45da9d7011e35b`; the merge report SHA-256 is `3de513d25f16e27edf65c5da2f22f345df0a36f7cfbac8feb695e1e438ad4e2a`. The snapshot has 7,447,121 certified integers and the same 23 non-cube good integers with 26 witness rows; the contiguous prefix remains blocked by `7276608`. See Chinese theory section 273, performance section 394, and reproduction section 8.598.
-
-
-
 
 ### Reduced solver clears all eight pure timeouts; prefix 7293185
 
@@ -3178,31 +2827,19 @@ All eight pure-timeout integers satisfy the cubic-factor condition. Using the pr
 
 These results do not use the retracted coprimality shortcut. They use the existing `thue_crt_reduced_cuberoot.gp`, SHA-256 `0b65232da2199fe5b174d8fcc0d32f9975aa967f50529a2a6ea912644c224506`. Together with the precision recovery for `7285249`, all nine initially deferred integers are now resolved, while the same **23 non-cube good integers and 26 witness rows** remain. See Chinese theory section 274, performance section 395, and reproduction section 8.599.
 
-
-
-
 ### Two more deferred cases resolved; prefix 7295499
 
 The reduced solver completed empty-solution proofs for `7293186` in about **17.878 seconds** and `7293672` in about **2.561 seconds**, adding one certification each. The contiguous prefix advanced through **7,293,671 to 7,295,499**, with no rejection or conflict and the same 23 non-cube good integers and 26 witness rows.
 
 Ten deferred integers have now been resolved by the reduced path. The latest audit has no uncertified deferred integers, but this is only a snapshot; future difficult cases still require complete proofs. See Chinese theory section 275, performance section 396, and reproduction section 8.600.
 
-
-
-
 ### Reduced is a fallback, not a universal first choice
 
 In a 24-integer comparison, 22 valid proofs had identical solution sets. The reduced path was faster in **7 cases and slower in 15**, with median time ratio **0.785**; two further cases timed out. Only two cases had original v76 time above 10 seconds, insufficient to choose an early-switch threshold. The v76 main path remains unchanged, with reduced used as a deferred fallback. The comparison SHA-256 is `81ed7a1154d9a5c4ee78564a67dfed43c5f4f58254671a1b57cf6e1d1833e3ad`. See Chinese theory section 276, performance section 397, and reproduction section 8.601.
 
-
-
-
 ### Fourth middle-range batch adds 10 certifications
 
 All **16 fresh middle-range proofs** passed acceptance. The atomic merge added **10 new certifications** and deduplicated **6 candidates**, with no rejection or conflict. The verification SHA-256 is `23fe4d2a44b004c4d90c34494fbb1fede642c12f7b903d5fd5c98cbdb72d0c77`. GP times range from 0.604 to 124.730 seconds with median 6.662 seconds. The snapshot contains 7,450,960 certified integers, contiguous prefix 7,295,499, and 23 non-cube good integers with 26 witness rows. New-versus-duplicate counts depend on collection timing and cannot be extrapolated as a fixed ratio. See Chinese theory section 277, performance section 398, and reproduction section 8.602.
-
-
-
 
 ### Three more deferred cases resolved; prefix 7296541
 
@@ -3210,17 +2847,11 @@ The reduced fallback completed empty-solution proofs for `7295500` and `7295616`
 
 Thirteen deferred integers have now been resolved by the reduced fallback, and the latest audit again has no uncertified deferred integers. The 23 non-cube good integers and 26 witness rows are unchanged. This supports fallback use only, not universal reduced-first scheduling. See Chinese theory section 278, performance section 399, and reproduction section 8.603.
 
-
-
-
 ### 7296542 certified by reduced fallback; prefix 7297073
 
 The reduced fallback produced a complete empty-solution proof for `7296542` in **27.403 seconds of GP time** and about **30.762 seconds of driver time**, adding one certification with no rejection or conflict. The proof SHA-256 is `02530a923725d52bb9594a8561dafd1f936cc009c6937ccb8c5895a3df5e420a`; the merge report SHA-256 is `46edc913d80197e59db530297838f96278cd40107117964097fe74580b0c25a5`.
 
 The contiguous prefix is now **7,297,073**. Fourteen deferred integers have been resolved by the reduced fallback, and the latest audit again has no uncertified deferred integers. The 23 non-cube good integers and 26 witness rows are unchanged. See Chinese theory section 279, performance section 400, and reproduction section 8.604.
-
-
-
 
 ### Fifteen deferred recoveries; prefix passes 7.3 million
 
@@ -3228,17 +2859,11 @@ The reduced fallback produced a complete empty-solution proof for `7297074` in *
 
 The contiguous prefix is now **7,300,249**. Fifteen deferred integers have been resolved by the reduced fallback, with no currently uncertified deferred integer and the same 23 non-cube good integers and 26 witness rows. The reduced path directly uses `$`\mathrm{thueinit}(x^3-d,1)`$`, unlike the v76 compact initialization, but remains a fallback rather than a universal first choice. See Chinese theory section 280, performance section 401, and reproduction section 8.605.
 
-
-
-
 ### Fifth middle-range batch and first throughput checkpoint
 
 All **16 fresh middle-range proofs** passed, adding **8 certifications** and deduplicating **8 candidates**, with no rejection or conflict. The verification SHA-256 is `2f14759fe9b1b0ea8b32e5b2af444f94b0776b76be683fa5e998bad47c4e4d45`. GP times range from 0.262 to 111.047 seconds with median about 3.126 seconds.
 
 The first steady window lasted **3321.546 seconds**: **3630 new global certifications** and **2977 additional frontier results**. No deferred integer was uncertified at the checkpoint; the contiguous prefix was 7,300,249 and the same 23 non-cube good integers with 26 witness rows remained. The checkpoint SHA-256 is `5c4523ff9e3af4d9913bb2e794f42b35838acb65a9c8aba2089f7ab3764b3991`. These rates include every parallel path and recovery and cannot be extrapolated into a completion estimate. See Chinese theory section 281, performance section 402, and reproduction section 8.606.
-
-
-
 
 ### Sixth middle-range batch; third large acceptance running
 
@@ -3246,24 +2871,15 @@ All **16 fresh middle-range proofs** passed, adding **3 certifications** and ded
 
 The third v76 acceptance of roughly ten thousand proofs is still running and must not yet be called successful. No deferred integer is currently uncertified; the contiguous prefix is 7,300,249 and the same 23 non-cube good integers with 26 witness rows remain. See Chinese theory section 282, performance section 403, and reproduction section 8.607.
 
-
-
-
 ### Driver times show a long tail
 
 For the 9983 complete results in the third-batch report, median driver time is about **16.511 seconds**, P99 is about **78.712 seconds**, **214 cases exceed 60 seconds**, and **3 exceed 300 seconds**. The slowest is `7299503` at about **560.816 seconds**. These are driver times, not pure GP timings or proof acceptance.
 
 The timing summary SHA-256 is `8e7b8902824a89b23f629fba55a33da253fd1f597c34b90d2326d0d8e618b19a`; the formal third acceptance is still running. See Chinese theory section 283, performance section 404, and reproduction section 8.608.
 
-
-
-
 ### Seventh middle-range batch adds three certifications
 
 All **16 fresh middle-range proofs** passed, adding **3 certifications** and deduplicating **13 candidates**, with no rejection or conflict. The verification SHA-256 is `8c0108e022c3a97b5326fd46ac6aa2667639c54098ec6b072830514d676ca988`. GP times range from 0.458 to 146.680 seconds with median about 8.996 seconds. The snapshot contains 7,454,790 certified integers, contiguous prefix 7,300,249, and 23 non-cube good integers with 26 witness rows. The third large acceptance is still running. See Chinese theory section 284, performance section 405, and reproduction section 8.609.
-
-
-
 
 ### Third batch accepted; eighth middle-range batch all new
 
@@ -3271,24 +2887,15 @@ All **9983 fresh v76 proofs** in the third batch passed with no rejection or con
 
 All **16 middle-range proofs** in the eighth batch passed, and **all 16 were new certifications**, with verification SHA-256 `54acb0349d34e8f9ff4a4853c8bc640a4c9196e91971af9096f032eb90838800`. GP times range from 0.244 to 58.747 seconds with median about 3.581 seconds. These count differences reflect collection timing, not different proof standards. The contiguous prefix is 7,300,249, with 23 non-cube good integers and 26 witness rows. See Chinese theory section 285, performance section 406, and reproduction section 8.610.
 
-
-
-
 ### 7300250 certified by reduced fallback; prefix 7301846
 
 The reduced fallback produced a complete empty-solution proof for `7300250` in **4.355 seconds of GP time** and about **4.423 seconds of driver time**, adding one certification with no rejection or conflict. The proof SHA-256 is `022144b289c96a25858ebc5f39096c37b3b23c8c733791abf5b3549d5dca2c8a`; the merge report SHA-256 is `c2cb625207158dc6d31ca91ff6d2573e51f657f0da6a096ede9247b6ca87046d`.
 
 The contiguous prefix is now **7,301,846**. Sixteen deferred integers have been resolved by the reduced fallback, and the latest audit has no uncertified deferred integers. The 23 non-cube good integers and 26 witness rows are unchanged. See Chinese theory section 286, performance section 407, and reproduction section 8.611.
 
-
-
-
 ### Ninth middle-range batch adds three certifications
 
 All **16 fresh middle-range proofs** passed, adding **3 certifications** and deduplicating **13 candidates**, with no rejection or conflict. The verification SHA-256 is `b7a4f51a4be6f33e2bbcb3630a57a0be7f7ca0c9a51b5c3694d89d7c6859829b`. GP times range from 0.269 to 162.101 seconds with median about 2.729 seconds. The snapshot contains 7,455,148 certified integers, contiguous prefix 7,301,846, and 23 non-cube good integers with 26 witness rows. See Chinese theory section 287, performance section 408, and reproduction section 8.612.
-
-
-
 
 ### Tenth middle-range batch; natural lock wait
 
@@ -3296,17 +2903,11 @@ All **16 fresh middle-range proofs** passed, adding **3 certifications** and ded
 
 Most of the roughly 463-second wall time was spent waiting for the frontier collector to release `global_evidence.lock`. No process was killed and no lock file was deleted, so this is not the proof-solving time. The snapshot has 7,455,186 certified integers, contiguous prefix 7,301,846, and 23 non-cube good integers with 26 witness rows. See Chinese theory section 288, performance section 409, and reproduction section 8.613.
 
-
-
-
 ### Eleventh middle-range batch and second throughput checkpoint
 
 All **16 fresh middle-range proofs** passed, adding **1 certification** and deduplicating **15 candidates**, with no rejection or conflict. The verification SHA-256 is `aa75e506a5442a07d134ad4547660beb4b56839596bbddcda32926a8edda93de`. GP times range from 0.261 to 68.878 seconds with median about 13.266 seconds.
 
 The second window lasted **7409.009 seconds**, adding **4556 global certifications** and **2978 frontier results**. The frontier had no active integers, but a real incremental collector was running and external activity was zero, indicating collection wait rather than scheduler death. The checkpoint SHA-256 is `1593daf7f49ec3c918cc52f6817b37ea0886badf72e7bcf374fca7a310959840`. No deferred integer is currently uncertified; the prefix is 7,301,846. See Chinese theory section 289, performance section 410, and reproduction section 8.614.
-
-
-
 
 ### Twelfth middle-range batch adds six certifications
 
@@ -3314,31 +2915,19 @@ All **16 fresh middle-range proofs** passed, adding **6 certifications** and ded
 
 The snapshot contains 7,455,568 certified integers, contiguous prefix 7,301,846, and 23 non-cube good integers with 26 witness rows. Incremental collection must retain necessary revalidation of unresolved old proofs; any cache needs both mtime and parser-version awareness. See Chinese theory section 290, performance section 411, and reproduction section 8.615.
 
-
-
-
 ### Frontier proof cache passes invalidation tests; regression running
 
 The candidate caches only unchanged-file parsing results within one process. Signatures include proof and companion-log paths and `st_mtime_ns`, with at most 20,000 entries. Tests confirm one parse for unchanged files, recomputation after proof or log changes, and bounded eviction. Proofs, the solver, and global evidence semantics are unchanged.
 
 The candidate SHA-256 is `22ecf055878a31875986f4d80fe080f896c1f72791a28755fe92b645313716e4`; the regression script SHA-256 is `ae34975e5ab07f36d5e30eb41366ae5be410f53245f139878c859b064516f71e`, and the manifest SHA-256 is `01288a0558778c3980069d38c16f68c66e0cff286b8703d40a824cb61da9c080`. Full regression is running, production has not switched, and the thirteenth middle-range batch is also being accepted. See Chinese theory section 291, performance section 412, and reproduction section 8.616.
 
-
-
-
 ### Thirteenth middle-range batch adds six certifications
 
 All **16 fresh middle-range proofs** passed, adding **6 certifications** and deduplicating **10 candidates**, with no rejection or conflict. The verification SHA-256 is `cc67e7c231b81f6feac4ed8cda1a04fe417f2d4edee7ca47d0e443f8b4825a14`. GP times range from 0.418 to 89.605 seconds with median about 7.776 seconds. The snapshot contains 7,455,729 certified integers, contiguous prefix 7,301,846, and 23 non-cube good integers with 26 witness rows. The cache full regression is still running and production has not switched. See Chinese theory section 292, performance section 413, and reproduction section 8.617.
 
-
-
-
 ### Fourteenth middle-range batch adds three certifications
 
 All **16 fresh middle-range proofs** passed, adding **3 certifications** and deduplicating **13 candidates**, with no rejection or conflict. The verification SHA-256 is `ccad1c2252dd76a57a2fb36beec8d10a169d72ce518a139d3c57fdf27efd0ed6`. GP times range from 0.500 to 174.716 seconds with median about 8.787 seconds. The snapshot contains 7,455,879 certified integers, contiguous prefix 7,301,846, and 23 non-cube good integers with 26 witness rows. The cache full regression is still running and production has not switched. See Chinese theory section 293, performance section 414, and reproduction section 8.618.
-
-
-
 
 ### Cache accepted in production with 75 fresh proofs
 
@@ -3346,17 +2935,11 @@ All **75 fresh production proofs** passed, adding **50 certifications** and dedu
 
 The real 100-case microbenchmark took about 0.425 seconds for initial parsing and 0.286 seconds for cached repeated calls, with identical results. The cache avoids repeated text parsing but does not claim order-of-magnitude speedup. The fifteenth middle-range batch added five certifications with verification SHA-256 `34d43aaa4024cd7219e1208eb77abdd1d742907bcccdfc692434452c660c4f90`. Main, middle-range, and GPU configurations are unchanged. See Chinese theory section 294, performance section 416, and reproduction section 8.619.
 
-
-
-
 ### Sixteenth middle-range batch and cache-window baseline
 
 All **16 fresh middle-range proofs** passed, adding **6 certifications** and deduplicating **10 candidates**, with no rejection or conflict. The verification SHA-256 is `b35cea3cd5f70ef9b7ae58d08c9b84e89bf1db53e1d4f3b5aa2974561a5aa314`. GP times range from 0.332 to 91.410 seconds with median about 4.232 seconds.
 
 The post-cache steady-window baseline `work/scheduler_cache_steady_window_start.json` has SHA-256 `d6e8f78baeafcb465dca02bafb9746b178d002e30d35380a4390215188a1b0fa`, recording 7,457,000 certified integers, 783 frontier results, and prefix 7,301,879. Future cache performance is measured from this point, not mixed with pre-cache history. See Chinese theory section 295, performance section 417, and reproduction section 8.620.
-
-
-
 
 ### Seventeenth middle-range batch and first cache checkpoint
 
@@ -3364,13 +2947,9 @@ All **16 fresh middle-range proofs** passed, adding **2 certifications** and ded
 
 The first post-cache checkpoint lasted **719.958 seconds**, adding **788 global certifications** and **653 frontier results**, about 1.095 and 0.907 per second respectively. The checkpoint SHA-256 is `a3442a12d31bebfec0b4538ebae695993c622f77267a347c312cf9e9f973e994`. These rates include every production path and lock wait and cannot be extrapolated into a completion estimate. No deferred integer is currently uncertified; the prefix is 7,301,879. See Chinese theory section 296, performance section 418, and reproduction section 8.621.
 
-
-
-
 ### Eighteenth middle-range batch adds ten certifications
 
 All **16 fresh middle-range proofs** passed, adding **10 certifications** and deduplicating **6 candidates**, with no rejection or conflict. The verification SHA-256 is `f9209d4034ea287fd99fbd6b31d638b9828a30b014eb093cb30a508cf1e5f566`. GP times range from 0.297 to 111.176 seconds with median about 6.191 seconds. The snapshot contains 7,458,215 certified integers, contiguous prefix 7,301,879, and 23 non-cube good integers with 26 witness rows. See Chinese theory section 297, performance section 419, and reproduction section 8.622.
-
 
 ### Nineteenth middle-range batch and corrected handoff metadata
 
@@ -3378,13 +2957,11 @@ All **16 fresh middle-range proofs** passed, adding **1 certification** and dedu
 
 A handoff summary had incorrectly reused the ninth batch's hash and counts. The original reports, file hashes, and disjoint integer sets establish that these are separate batches. Registration was corrected without repeating acceptance or merging evidence twice. The twentieth batch is running; no deferred integer is currently uncertified. See Chinese theory section 298, performance section 420, and reproduction section 8.623.
 
-
 ### Twentieth middle-range batch advances the prefix to 7,303,121
 
 All **16 fresh middle-range proofs** passed, adding **8 certifications** and deduplicating **8 candidates**, with no rejection or conflict. The verification SHA-256 is `f0592b359e953f11175c73ab993bb488adeb01cd1d2b010a408f48fe18b9d680`. GP times range from 0.440 to 90.974 seconds with median about 16.252 seconds. The snapshot contains 7,459,713 certified integers, contiguous prefix 7,303,121, and 23 non-cube good integers with 26 witness rows.
 
 The second post-cache checkpoint lasted 2,819.797 seconds, adding 2,933 global certifications and 2,586 frontier results. Its SHA-256 is `b5d5fc947207b3822dd8e4e3fff6472693fe059991583c108075d2741ec916c2`. These are mixed-production rates including lock waits, not a whole-range completion estimate. No deferred integer is currently uncertified; the twenty-first batch is running. See Chinese theory section 299, performance section 421, and reproduction section 8.624.
-
 
 ### Twenty-first and twenty-second batches; prefix 7,303,877
 
@@ -3392,13 +2969,11 @@ The twenty-first batch of 16 proofs added 2 certifications and deduplicated 14, 
 
 Documentation checks and all 18,023 listed checksums passed for the twentieth-batch record. Later manual acceptance uses 64 proofs per batch to reduce lock and registration overhead without reducing per-proof validation. See Chinese theory section 300, performance section 422, and reproduction section 8.625.
 
-
 ### Twenty-third batch validates all 64 proofs
 
 All **64 fresh middle-range proofs** passed, adding **2 certifications** and deduplicating **62 candidates**, with no rejection or conflict. The verification SHA-256 is `41e617ecc4b61d5f92d749972c3aaa41954005a4811aa3d55898dd4adb503fcd`. GP times range from 0.275 to 126.714 seconds with median about 4.050 seconds. The snapshot contains 7,461,671 certified integers, contiguous prefix 7,303,877, and 23 non-cube good integers with 26 witness rows.
 
 The larger batch changes only acceptance and registration granularity; every proof and companion log is still checked. Deduplicated proofs are not new throughput. The twenty-fourth batch is running. See Chinese theory section 301, performance section 423, and reproduction section 8.626.
-
 
 ### Batches 24–31: 512 proofs accepted, prefix 7,308,737
 
@@ -3406,13 +2981,11 @@ All **512 middle-range proofs** in batches 24–31 passed, adding **27 certifica
 
 Each batch has its own 64-proof verification report, with every proof and companion log checked. The combined documentation is only an index and does not change certification counts. The updated v76 manifest SHA-256 is `f0eb0d7fd18042be4a619c2e598ebf11833b461b29250f14341d50bbb3a52cde`. See Chinese theory section 302, performance section 424, and reproduction section 8.627.
 
-
 ### Modulo-81 local exclusions and batches 32–40
 
 The modulo-81 joint local rule yields **81 curve pairs and zero joint survivors** for the direct class $`n=18523,\delta=7`$ and the reduced class $`N=12691,d=37,m=7,\delta=7`$; the old local functions do not exclude either class. The direct certificate SHA-256 is `7d3cb4a2d933786572aeb5ce8ad9f7856c6bd15df9bb5d0688069ba13de5f323`, and the reduced certificate SHA-256 is `d17a8c54a25f36383877731fe35cc24fd01b48d92c0508a8cfafff037f9a1137`. All 26 non-cube witnesses are preserved. The rebuilt curve-table audit passes all 4132 table keys and unknown keys, and full project regression retry2 has passed in 1315.570 seconds internally. Controlled handoff is complete: 2 complete active proofs were adopted, 22 incomplete integers were quarantined without classification, and 15 new certifications were merged with no rejection. **All 53 fresh production proofs passed, and v78 is formally accepted.** The automatic collector merged first, so this batch adds 0 and deduplicates 53. The snapshot contains 7,485,869 certified integers, contiguous prefix 7,314,286, and 23 non-cube good integers with 26 witness rows. Current timings do not support a global speedup claim; the full ten-million classification continues.
 
 Batches 32–40 contain **576 accepted proofs**, adding **32 certifications** and deduplicating **544 candidates**, with no rejection or conflict. The fortieth snapshot has contiguous prefix **7,311,848** and 23 non-cube good integers with 26 witness rows. See Chinese theory sections 303–304, performance sections 425–426, and reproduction sections 8.628–8.629.
-
 
 ### Batches 41–47: 448 accepted proofs
 
@@ -3420,13 +2993,11 @@ Batches 41–47 contain **448 accepted proofs**, adding **57 certifications** an
 
 A zero-new-certification batch means the automatic collector merged first, not invalid proofs. An empty active frontier list must be distinguished from collection waits. No deferred integer is currently uncertified; batch 48 is running. See Chinese theory section 305, performance section 427, and reproduction section 8.631.
 
-
 ### Batches 48–53: 384 accepted proofs, prefix 7,320,402
 
 Batches 48–53 contain **384 accepted proofs**, adding **105 certifications** and deduplicating **279 candidates**, with no rejection or conflict. The fifty-third snapshot contains 7,490,780 certified integers, contiguous prefix 7,320,402, and 23 non-cube good integers with 26 witness rows.
 
 v78 is formally accepted and running. v76 remains as historical evidence. Long wall times in batches 49–50 mainly came from evidence-lock waits, not mathematical failure or a fixed throughput regression. Batch 54 is running. See Chinese theory section 309, performance section 431, and reproduction section 8.635.
-
 
 ### Modulo 81 gives substantial speedups on two production hits
 
@@ -3435,7 +3006,6 @@ For `7326719`, GP time falls from **218.438 to 77.170 seconds**, about **2.831x*
 The comparison report `work/mod81_production_hits_comparison.json` has SHA-256 `3f75569be4d434745b5272ba1acc2b1bd7a9c0eabe81e6bfc9c8cd169b17847d`. These are measured gains on modulo-81 hits, not a uniform speedup for the whole range. See Chinese theory section 310, performance section 432, and reproduction section 8.636.
 
 Higher-modulus probes give no new exclusion: `7320403` retains 189, 243, and 729 joint survivors modulo 81, 243, and 729 respectively. v79 was not started. The negative report SHA-256 is `3c3e482bf33f7cca91b73af972ebda26bfd6d8dc77852adc791250084558ffd2`. See Chinese theory section 311 and reproduction section 8.637.
-
 
 ### Batches 54–65: 768 accepted proofs, prefix 7,338,640
 
@@ -3487,99 +3057,75 @@ For the first gap 7403889, bounded rank-one curve recovery found no generator an
 
 Batches 95–102 contain **2,048 accepted proofs**, adding **35 certifications** and deduplicating **2,013 candidates**, with no rejection or conflict. The batch-102 snapshot contains 7,575,665 certified integers and prefix 7,411,838. Batches 99 and 102 were collected automatically before manual acceptance; no new segment does not mean that validation was skipped. The ten-million classification remains incomplete; see Chinese theory section 330, performance section 453, and reproduction section 8.657.
 
-
 The zero active-integer snapshot during the fourth collection was a collection wait, not scheduler termination. After another collection timeout, 14 integers were active and 1,805 were complete, with no uncertified deferred integer. The recovery snapshot contains 7,581,823 certified integers and contiguous prefix 7,414,414. See Chinese theory section 331, performance section 454, and reproduction section 8.658.
 
 Batches 103–106 contain **1,024 individually revalidated proofs**, adding **49 certifications** and deduplicating **975 candidates**, with no rejection or conflict. The batch-106 snapshot contains 7,582,076 certified integers and prefix 7,414,414, with 23 non-cube good integers and 26 witness rows. The ten-million classification remains incomplete; see Chinese theory section 332, performance section 455, and reproduction section 8.659.
 
-
 Batches 107–110 contain **1,024 individually revalidated proofs**, adding **31 certifications** and deduplicating **993 candidates**, with no rejection or conflict. The batch-110 snapshot contains 7,587,181 certified integers and contiguous prefix 7,422,784, with 23 non-cube good integers and 26 witness rows. The ten-million classification remains incomplete; see Chinese theory section 333, performance section 456, and reproduction section 8.660.
-
 
 For 7422785, bounded rank-one recovery again found no generator and produced no integral-point table. It was not used as a bad-integer certificate. The complete direct Thue path returned an empty solution set in **937.598 GP seconds**, and both source and primary proofs passed independent revalidation. The verification snapshot has contiguous prefix **7,426,426**. See Chinese theory section 334, performance section 457, and reproduction section 8.661.
 
 Batches 111–112 contain **512 accepted proofs**, adding **9 certifications** and deduplicating **503 candidates**, with no rejection or conflict. The batch-112 snapshot contains 7,590,550 certified integers and prefix 7,426,048, with 23 non-cube good integers and 26 witness rows. The ten-million classification remains incomplete; see Chinese theory section 335, performance section 458, and reproduction section 8.662.
 
-
 After the fifth real collection timeout, 13 integers were active and 2,227 were complete, with no uncertified deferred integer. The recovery snapshot contains 7,596,712 certified integers and contiguous prefix 7,430,064. Empty active lists during collection and evidence-lock waits were not treated as mathematical evidence. See Chinese theory section 336, performance section 459, and reproduction section 8.663.
 
 Batches 113–115 contain **768 individually revalidated proofs**, adding **8 certifications** and deduplicating **760 candidates**, with no rejection or conflict. The batch-115 snapshot contains 7,594,117 certified integers and prefix 7,427,936, with 23 non-cube good integers and 26 witness rows. The ten-million classification remains incomplete; see Chinese theory section 337, performance section 460, and reproduction section 8.664.
-
 
 For 7434449, both bounded rank-one curve recovery attempts found no generator and produced no integral-point table. The complete direct Thue path instead returned an empty solution set in **469.641 GP seconds**. Source and primary proofs passed independent validation; the snapshot prefix is **7,437,566**. See Chinese theory section 338, performance section 461, and reproduction section 8.665.
 
 Batches 116–119 contain **1,024 individually revalidated proofs**, adding **12 certifications** and deduplicating **1,012 candidates**, with no rejection or conflict. The batch-119 snapshot contains 7,599,905 certified integers and prefix 7,434,448, with 23 non-cube good integers and 26 witness rows. The ten-million classification remains incomplete; see Chinese theory section 339, performance section 462, and reproduction section 8.666.
 
-
 Batches 120–123 contain **1,024 individually revalidated proofs**, adding **18 certifications** and deduplicating **1,006 candidates**, with no rejection or conflict. The batch-123 snapshot contains 7,605,855 certified integers and contiguous prefix 7,438,282, with 23 non-cube good integers and 26 witness rows. The ten-million classification remains incomplete; see Chinese theory section 340, performance section 463, and reproduction section 8.667.
-
 
 For 7438283, effort-100 recovery reached the 600-second limit without complete rank output or an integral-point table; it was not used as a bad-integer certificate. The complete direct Thue path subsequently returned an empty solution set in **2,054.724 GP seconds**. Source and primary proofs passed independent validation, with snapshot prefix **7,448,546**. The sixth collection-timeout recovery has 11 active integers, 2,631 completed integers, and no uncertified deferred integer. See Chinese theory sections 341–342, performance sections 464–465, and reproduction sections 8.668–8.669.
 
 Batches 124–126 contain **768 individually revalidated proofs**, adding **24 certifications** and deduplicating **744 candidates**, with no rejection or conflict. The batch-126 snapshot contains 7,610,386 certified integers and prefix 7,438,282, with 23 non-cube good integers and 26 witness rows. The ten-million classification remains incomplete; see Chinese theory section 343, performance section 466, and reproduction section 8.670.
 
-
 Batches 127–130 contain **1,024 individually revalidated proofs**, adding **14 certifications** and deduplicating **1,010 candidates**, with no rejection or conflict. The batch-130 snapshot contains 7,615,772 certified integers and contiguous prefix 7,450,742, with 23 non-cube good integers and 26 witness rows. Batch 128 adds zero because automatic collection merged first; every proof was still checked individually. The ten-million classification remains incomplete; see Chinese theory section 344, performance section 467, and reproduction section 8.671.
 
-
 Batches 131–134 contain **1,024 individually revalidated proofs**, adding **11 certifications** and deduplicating **1,013 candidates**, with no rejection or conflict. The batch-134 snapshot contains 7,620,121 certified integers and contiguous prefix 7,454,536, with 23 non-cube good integers and 26 witness rows. Batch 133 adds zero because automatic collection merged first; all 256 proofs were still checked individually. The ten-million classification remains incomplete; see Chinese theory section 345, performance section 468, and reproduction section 8.672.
-
 
 After the seventh collection timeout, 15 integers were active and 3,018 were complete, with no uncertified deferred integer. The recovery snapshot contains 7,626,773 certified integers and contiguous prefix 7,460,908. See Chinese theory section 346, performance section 469, and reproduction section 8.673.
 
 Batches 135–138 contain **1,024 individually revalidated proofs**, adding **11 certifications** and deduplicating **1,013 candidates**, with no rejection or conflict. The batch-138 snapshot contains 7,625,673 certified integers and prefix 7,456,260, with 23 non-cube good integers and 26 witness rows. Batch 135 adds zero because automatic collection merged first; every proof was still checked. The ten-million classification remains incomplete; see Chinese theory section 347, performance section 470, and reproduction section 8.674.
 
-
 Batches 139–142 contain **1,024 individually revalidated proofs**, adding **31 certifications** and deduplicating **993 candidates**, with no rejection or conflict. The batch-142 snapshot contains 7,630,605 certified integers and contiguous prefix 7,462,992, with 23 non-cube good integers and 26 witness rows. The ten-million classification remains incomplete; see Chinese theory section 348, performance section 471, and reproduction section 8.675.
 
-
 Batches 143–146 contain **1,024 individually revalidated proofs**, adding **16 certifications** and deduplicating **1,008 candidates**, with no rejection or conflict. The batch-146 snapshot contains 7,635,652 certified integers and contiguous prefix 7,464,448, with 23 non-cube good integers and 26 witness rows. Batch 145 adds zero because automatic collection merged first; every proof was still checked. The ten-million classification remains incomplete; see Chinese theory section 349, performance section 472, and reproduction section 8.676.
-
 
 After the eighth collection timeout, 17 integers were active and 3,373 were complete, with no uncertified deferred integer. The recovery snapshot contains 7,640,614 certified integers and contiguous prefix 7,472,736. See Chinese theory section 350, performance section 473, and reproduction section 8.677.
 
 Batches 147–150 contain **1,024 individually revalidated proofs**, adding **15 certifications** and deduplicating **1,009 candidates**, with no rejection or conflict. The batch-150 snapshot contains 7,639,845 certified integers and prefix 7,469,310, with 23 non-cube good integers and 26 witness rows. Batches 149 and 150 add zero because automatic collection merged first; every proof was still checked. The ten-million classification remains incomplete; see Chinese theory section 351, performance section 474, and reproduction section 8.678.
 
-
 Batches 151–154 contain **1,024 individually revalidated proofs**, adding **21 certifications** and deduplicating **1,003 candidates**, with no rejection or conflict. The batch-154 snapshot contains 7,644,836 certified integers and contiguous prefix 7,478,392, with 23 non-cube good integers and 26 witness rows. The ten-million classification remains incomplete; see Chinese theory section 352, performance section 475, and reproduction section 8.679.
 
-
 Batches 155–158 contain **1,024 individually revalidated proofs**, adding **34 certifications** and deduplicating **990 candidates**, with no rejection or conflict. The batch-158 snapshot contains 7,649,487 certified integers and contiguous prefix 7,482,375, with 23 non-cube good integers and 26 witness rows. The ten-million classification remains incomplete; see Chinese theory section 353, performance section 476, and reproduction section 8.680.
-
 
 After the ninth collection timeout, 19 integers were active and 3,743 were complete, with no uncertified deferred integer. The recovery snapshot contains 7,655,682 certified integers and contiguous prefix 7,485,630. See Chinese theory section 354, performance section 477, and reproduction section 8.681.
 
 Batches 159–162 contain **1,024 individually revalidated proofs**, adding **33 certifications** and deduplicating **991 candidates**, with no rejection or conflict. The batch-162 snapshot contains 7,655,685 certified integers and prefix 7,485,630, with 23 non-cube good integers and 26 witness rows. Batch 161 adds zero because automatic collection merged first; every proof was still checked. The ten-million classification remains incomplete; see Chinese theory section 355, performance section 478, and reproduction section 8.682.
 
-
 Batches 163–166 contain **1,024 individually revalidated proofs**, adding **14 certifications** and deduplicating **1,010 candidates**, with no rejection or conflict. The batch-166 snapshot contains 7,660,675 certified integers and contiguous prefix 7,493,262, with 23 non-cube good integers and 26 witness rows. The ten-million classification remains incomplete; see Chinese theory section 356, performance section 479, and reproduction section 8.683.
-
 
 After the tenth collection timeout, 19 integers were active and 4,014 were complete, with no uncertified deferred integer. The recovery snapshot contains 7,669,296 certified integers and contiguous prefix 7,497,600. See Chinese theory section 357, performance section 480, and reproduction section 8.684.
 
 Batches 167–171 contain **1,280 individually revalidated proofs**, adding **20 certifications** and deduplicating **1,260 candidates**, with no rejection or conflict. The batch-171 snapshot contains 7,666,734 certified integers and prefix 7,496,048, with 23 non-cube good integers and 26 witness rows. Its longer wall time includes evidence-lock waiting, not a bad-integer conclusion. The ten-million classification remains incomplete; see Chinese theory section 358, performance section 481, and reproduction section 8.685.
 
-
 Batches 172–175 contain **1,024 individually revalidated proofs**, adding **27 certifications** and deduplicating **997 candidates**, with no rejection or conflict. The batch-175 snapshot contains 7,673,199 certified integers and contiguous prefix 7,504,512, with 23 non-cube good integers and 26 witness rows. The ten-million classification remains incomplete; see Chinese theory section 359, performance section 482, and reproduction section 8.686.
 
-
 Batches 176–180 contain **1,280 individually revalidated proofs**, adding **20 certifications** and deduplicating **1,260 candidates**, with no rejection or conflict. The batch-180 snapshot contains 7,678,514 certified integers and contiguous prefix 7,508,928, with 23 non-cube good integers and 26 witness rows. Batch 176 adds zero because automatic collection merged first; every proof was still checked. The ten-million classification remains incomplete; see Chinese theory section 360, performance section 483, and reproduction section 8.687.
-
 
 After the eleventh collection timeout, 24 integers were active and 4,361 were complete, with no uncertified deferred integer. The recovery snapshot contains 7,683,460 certified integers and contiguous prefix 7,511,040. See Chinese theory section 361, performance section 484, and reproduction section 8.688.
 
 Batches 181–184 contain **1,024 individually revalidated proofs**, adding **6 certifications** and deduplicating **1,018 candidates**, with no rejection or conflict. The batch-184 snapshot contains 7,683,501 certified integers and prefix 7,511,040, with 23 non-cube good integers and 26 witness rows. Batches 181 and 182 add zero because automatic collection merged first; every proof was still checked. The first batch-184 start failed only because the batch-183 report did not yet exist; the verified restart was not treated as mathematical evidence. The ten-million classification remains incomplete; see Chinese theory section 362, performance section 485, and reproduction section 8.689.
 
-
 Batches 185–188 contain **1,024 individually revalidated proofs**, adding **10 certifications** and deduplicating **1,014 candidates**, with no rejection or conflict. The batch-188 snapshot contains 7,687,397 certified integers and contiguous prefix 7,518,798, with 23 non-cube good integers and 26 witness rows. Batch 187 adds zero because automatic collection merged first; every proof was still checked. The ten-million classification remains incomplete; see Chinese theory section 363, performance section 486, and reproduction section 8.690.
-
 
 Batches 189–192 contain **1,024 individually revalidated proofs**, adding **8 certifications** and deduplicating **1,016 candidates**, with no rejection or conflict. The batch-192 snapshot contains 7,691,543 certified integers and contiguous prefix 7,522,526, with 23 non-cube good integers and 26 witness rows. The ten-million classification remains incomplete; see Chinese theory section 364, performance section 487, and reproduction section 8.691.
 
-
 ## Scalar-primitive filtering and current progress
 
-The integers 8984249, 9104369, 9149869, and 9219041 have all been rigorously classified as bad, independently audited, and appended to the evidence chain. The key observation is that if a remaining norm representative is an integer $`r>1`$, every binary element $`p-q\alpha=r\beta`$ in that scalar ideal has both coordinates divisible by $`r`$, contradicting the required coprimality of $`p`$ and $`q`$. Expanding factored matrices before recognizing scalar representatives avoids unnecessary Thue calls for 55, 165, 26, 7, 21, 29, and 87. This is an instance-specific exclusion, not a claim that every cubic right-hand side is unsolvable.
+The integers 8984249, 9104369, 9149869, and 9219041 have all been rigorously classified as bad, independently audited, and appended to the evidence chain. The key observation is that if a remaining norm representative is an integer $`r\gt 1`$, every binary element $`p-q\alpha=r\beta`$ in that scalar ideal has both coordinates divisible by $`r`$, contradicting the required coprimality of $`p`$ and $`q`$. Expanding factored matrices before recognizing scalar representatives avoids unnecessary Thue calls for 55, 165, 26, 7, 21, 29, and 87. This is an instance-specific exclusion, not a claim that every cubic right-hand side is unsolvable.
 
 The candidate preserved all 23 known non-cube good integers and all 26 witness rows in an independent regression. The production solver was not replaced in place. Batches 412–433 contain 90,112 independently audited proofs; the index `work/main_v75_recovery1_batches_412_433_index.json` records 9,335,338 certified integers and contiguous prefix 9,234,862 at its snapshot. The full ten-million classification is not complete. See Chinese theory sections 871–873, performance sections 996–997, and reproduction sections 9.203–9.204 for the proofs, exact timings, hashes, and commands.
 
@@ -3747,90 +3293,61 @@ Batches 514–829 contain 1,294,336 independently audited proofs, 1,294,323 per-
 
 Batches 514–837 contain 1,327,104 independently audited proofs, 1,327,091 per-batch distinct integers, and 72,270 new certifications. The summary `work/main_v75_recovery1_batches_514_837_summary.json` has SHA-256 `1ffb775549ec4b66de74429f1a3fe0a4d74f67fecd801ef3a5f92245e1542314`, with 9,845,598 certified integers and contiguous prefix 9,826,000 at its snapshot. The full ten-million range remains incomplete. See Chinese theory section 963, performance section 1073, and reproduction section 9.290.
 
-
 Batches 514–845 contain 1,359,872 independently audited proof paths, 1,359,859 per-batch distinct integers, and 73,344 new certifications. The summary `work/main_v75_recovery1_batches_514_845_summary.json` has SHA-256 `abf8e9a70482e2c2487a80ecb705ec5486e2be94af5be6d15be47859c5a5e5cb`, with 9,851,001 certified integers and contiguous prefix 9,828,498 at its snapshot. Batches 838–845 contain 32,768 complete proofs and 1,074 new certifications; batch 841 adds zero net certifications because other paths were collected first, but all 4,096 proofs were independently checked. There are no conflicts, and the full ten-million range remains incomplete. See Chinese theory section 964, performance section 1074, and reproduction section 9.291.
-
 
 Batches 514–853 contain 1,392,640 independently audited proof paths, 1,392,627 per-batch distinct integers, and 75,007 new certifications. The summary `work/main_v75_recovery1_batches_514_853_summary.json` has SHA-256 `5d44520bfbb9715773ea29347659cf8ec33983caff3739e4156e63af07e8a86b`, with 9,856,605 certified integers and contiguous prefix 9,837,912 at its snapshot. Batches 846–853 contain 32,768 complete proofs and 1,663 new certifications. Batch 853 adds only five net certifications because other paths were collected first, but all 4,096 proofs were independently checked. There are no conflicts, and the full ten-million range remains incomplete. See Chinese theory section 965, performance section 1075, and reproduction section 9.292.
 
-
 Batches 514–861 contain 1,425,408 independently audited proof paths, 1,425,395 per-batch distinct integers, and 75,714 new certifications. The summary `work/main_v75_recovery1_batches_514_861_summary.json` has SHA-256 `a30858c6318926f3584182b136df8850eb590b20dffb777a99dc92588496833d`, with 9,862,987 certified integers and contiguous prefix 9,842,133 at its snapshot. Batches 854–861 contain 32,768 complete proofs and 707 new certifications; batches 854 and 860 add zero net certifications, but all 4,096 proofs in each were independently checked. A fresh queue measurement finds 2,118 of 138,627 pending entries already certified elsewhere, about 1.527841%, so the productive scheduler continues without a restart. The full ten-million range remains incomplete. See Chinese theory section 966, performance section 1076, and reproduction section 9.293.
-
 
 Batches 514–869 contain 1,458,176 independently audited proof paths, 1,458,163 per-batch distinct integers, and 77,204 new certifications. The summary `work/main_v75_recovery1_batches_514_869_summary.json` has SHA-256 `50d1c0bbe797e959fae9259540d9347cf94f2f2d52e878f66e9ba35def824db8`, with 9,869,125 certified integers and contiguous prefix 9,850,286 at its snapshot. Batches 862–869 contain 32,768 complete proofs and 1,490 new certifications. Batch 865 adds zero net certifications, but all 4,096 proofs were independently checked. There are no conflicts, and the full ten-million range remains incomplete. See Chinese theory section 967, performance section 1077, and reproduction section 9.294.
 
-
 Batches 514–877 contain 1,490,944 independently audited proof paths, 1,490,931 per-batch distinct integers, and 79,122 new certifications. The summary `work/main_v75_recovery1_batches_514_877_summary.json` has SHA-256 `8cf8c18a2acc790f83decbefd8eb65d592c81c2be1bc311623a808c0bc458ace`, with 9,874,220 certified integers and contiguous prefix 9,854,208 at its snapshot. Batches 870–877 contain 32,768 complete proofs and 1,918 new certifications. A separate fixed-snapshot audit reparsed 4,096 tail adopted records and verified their statuses, clean logs, and proof/log hashes; its report `work/global_evidence_source_audit_tail_4096_v3.json` has SHA-256 `eef709b6c34ccfc7358a9542ac3751866377886c0b10c7a4f99e0eadc9949520`. This is only a partial audit, not a whole-range certificate. The full ten-million range remains incomplete. See Chinese theory section 968, performance section 1078, and reproduction section 9.295.
-
 
 Batches 514–885 contain 1,523,712 independently audited proof paths, 1,523,699 per-batch distinct integers, and 80,631 new certifications. The summary `work/main_v75_recovery1_batches_514_885_summary.json` has SHA-256 `5f564c236e4980c38219f5e6192a7507e8e7e6ddba5de3601ad9e877f6d8db5e`, with 9,878,799 certified integers and contiguous prefix 9,856,418 at its snapshot. Batches 878–885 contain 32,768 complete proofs and 1,509 new certifications. Batch 881 adds only one net certification, but all 4,096 proofs were independently checked. There are no conflicts, and the full ten-million range remains incomplete. See Chinese theory section 969, performance section 1079, and reproduction section 9.296.
 
-
 Batches 514–893 contain 1,556,480 independently audited proof paths, 1,556,467 per-batch distinct integers, and 82,521 new certifications. Batches 886–893 contribute 32,768 proofs and 1,890 new certifications; their summary SHA-256 is `6fddb62ca5b53e45b11eae3db3ae6f1a4a8ee0562c406ca1ef72706fee90192c`. A subsequent ordinal typo was stopped after batch 894 had already been accepted and independently audited, before batch 895 began. All 4,096 proofs were preserved, with 165 new certifications and no rewritten raw evidence. The summary `work/main_v75_recovery1_batches_514_894_summary.json` has SHA-256 `ce39db570911813d044c547f1d3a6a3bbc6f4b47270d46c749d77b8c53db8546`, with 9,888,694 certified integers and contiguous prefix 9,868,196. The continuation tool now rejects duplicate ordinals before acceptance, and batches 895–901 have resumed. The full ten-million range remains incomplete. See Chinese theory section 970, performance section 1080, and reproduction section 9.297.
-
 
 Batches 514–901 contain 1,589,248 independently audited proof paths, 1,589,235 per-batch distinct integers, and 83,484 new certifications. The summary `work/main_v75_recovery1_batches_514_901_summary.json` has SHA-256 `b94281702ec80b7ea401c8cc61aeaa86d6ac4265de9e8aa907b7d702cc0d327b`, with 9,890,808 certified integers and contiguous prefix 9,871,540 at its snapshot. Batches 895–901 contain 28,672 complete proofs and 798 new certifications. Batches 896, 900, and 901 each add zero net certifications, but all 4,096 proofs in each were independently checked. SHA-256 verification passed for 23,731 tracked project files. The full ten-million range remains incomplete. See Chinese theory section 971, performance section 1081, and reproduction section 9.298.
 
-
 Batches 514–909 contain 1,622,016 independently audited proof paths, 1,622,003 per-batch distinct integers, and 85,670 new certifications. The summary `work/main_v75_recovery1_batches_514_909_summary.json` has SHA-256 `f98e21a9f9095ce9edfc2d4098cf3b5eeda60877241cbe238d514ed214ddcba0`, with 9,896,666 certified integers and contiguous prefix 9,893,730 at its snapshot. Batches 902–909 contain 32,768 complete proofs and 2,186 new certifications. A fresh queue measurement finds only 1 of 104,566 pending entries already certified elsewhere, a potential overlap of about 0.000956334%, so the scheduler continues without a restart. The full ten-million range remains incomplete. See Chinese theory section 972, performance section 1082, and reproduction section 9.299.
-
 
 Batches 514–917 contain 1,654,784 independently audited proof paths, 1,654,771 per-batch distinct integers, and 87,304 new certifications. The summary `work/main_v75_recovery1_batches_514_917_summary.json` has SHA-256 `09f6ea66ff4e16ff873f070633e0cdb8140a94865f56a382a19b263e5adc04b6`, with 9,902,408 certified integers and contiguous prefix 9,897,454 at its snapshot. Batches 910–917 contain 32,768 complete proofs and 1,634 new certifications. A separate fixed-snapshot audit reparsed 4,096 tail adopted records and verified their statuses, clean logs, and proof/log hashes; its report `work/global_evidence_source_audit_tail_4096_v4.json` has SHA-256 `39c331d04c5c0ccb8af79a00ed7d63924d1e9fdf24ae57c2f5a5808e6211c46b`. The checkpoint remained unchanged, but this is only a partial audit. The full ten-million range remains incomplete. See Chinese theory section 973, performance section 1083, and reproduction section 9.300.
 
-
 Batches 514–925 contain 1,687,552 independently audited proof paths, 1,687,539 per-batch distinct integers, and 89,523 new certifications. The summary `work/main_v75_recovery1_batches_514_925_summary.json` has SHA-256 `d335a877dc3421b76977bd9eee84101095217b8ddb1fd36e2554d0cfa0e1599f`, with 9,909,148 certified integers and contiguous prefix 9,904,206 at its snapshot. Batches 918–925 contain 32,768 complete proofs and 2,219 new certifications. Batch 923 adds only 34 net certifications, but all 4,096 proofs were independently checked. There are no conflicts, and the full ten-million range remains incomplete. See Chinese theory section 974, performance section 1084, and reproduction section 9.301.
-
 
 Batches 514–933 contain 1,720,320 independently audited proof paths, 1,720,307 per-batch distinct integers, and 91,407 new certifications. The summary `work/main_v75_recovery1_batches_514_933_summary.json` has SHA-256 `3302a9ffafd6ad61528c87daf0a0532e8ba09576713ea9d979d2d20fd8aa5f08`, with 9,915,060 certified integers and contiguous prefix 9,908,542 at its snapshot. Batches 926–933 contain 32,768 complete proofs and 1,884 new certifications. Batch 932 adds only 19 net certifications, but all 4,096 proofs were independently checked. `make cube-check` passes. A later review corrects the earlier search note: the search mistakenly anchored `n=` at the start of a line, whereas cube-table lines begin with `m=`. The witness for $`215^3=9938375`$ was already present; the counts of 142 cubic good integers and 166 good integers overall are unchanged. The full ten-million range remains incomplete. See Chinese theory section 975, performance section 1085, and reproduction section 9.302.
 
-
 Batches 514–941 contain 1,753,088 independently audited proof paths, 1,753,075 per-batch distinct integers, and 93,550 new certifications. The summary `work/main_v75_recovery1_batches_514_941_summary.json` has SHA-256 `92e9718797b55a9b117be8ae4c7a6f797ed22bc667c1a3c8eee0827ddb1a39ef`, with 9,922,522 certified integers and contiguous prefix 9,918,270 at its snapshot. Batches 934–941 contain 32,768 complete proofs and 2,143 new certifications. Batch 939 adds zero net certifications, but all 4,096 proofs were independently checked. A separate fixed-snapshot audit reparsed 4,096 tail adopted records and verified their statuses, clean logs, and proof/log hashes; its report `work/global_evidence_source_audit_tail_4096_v6.json` has SHA-256 `715f36bab04e8216050689df948fa56b01f187c733242c180b05270609943abf`. This is only a partial audit, not a whole-range certificate. There are no conflicts, and the full ten-million range remains incomplete. See Chinese theory section 976, performance section 1086, and reproduction section 9.303.
-
 
 Batches 514–949 contain 1,785,856 independently audited proof paths, 1,785,843 per-batch distinct integers, and 94,908 new certifications. The summary `work/main_v75_recovery1_batches_514_949_summary.json` has SHA-256 `77ac5ef74a791f84086301f2808c3cd7146f97cda0dc23811364e6c4b375a0e7`, with 9,931,587 certified integers and contiguous prefix 9,928,812 at its snapshot. Batches 942–949 contain 32,768 complete proofs and 1,358 new certifications. Batch 949 adds zero net certifications, but all 4,096 proofs were independently checked. Documentation checks and SHA-256 verification of 23,831 tracked project files passed in a stable interval between acceptance groups; this does not replace the dynamic evidence audits. There are no conflicts, and the full ten-million range remains incomplete. See Chinese theory section 977, performance section 1087, and reproduction section 9.304.
 
-
 Batches 514–957 contain 1,818,624 independently audited proof paths, 1,818,611 per-batch distinct integers, and 96,315 new certifications. The summary `work/main_v75_recovery1_batches_514_957_summary.json` has SHA-256 `57bbf4a5abbd9bab180bf3afdbda2a3a51bb3d3a59317c40e0255fb4006144f6`, with 9,938,734 certified integers and contiguous prefix 9,933,840 at its snapshot. Batches 950–957 contain 32,768 complete proofs and 1,407 new certifications. Batch 957 independently reconfirms the existing witness for $`9938375=215^3`$, not a new good integer; the earlier search error has been corrected, and the total remains 166 good integers. A fixed-snapshot audit of 4,096 tail adopted records passed, with report `work/global_evidence_source_audit_tail_4096_v7.json` SHA-256 `8e5a2d910d9f903c3f52a252e3ef57d1b95c84991324272ed1bc3f3858070a1b`; it remains a partial audit. The full ten-million range remains incomplete. See Chinese theory section 978, performance section 1088, and reproduction section 9.305.
-
 
 Batches 514–965 contain 1,851,392 independently audited proof paths, 1,851,379 per-batch distinct integers, and 98,233 new certifications. The summary `work/main_v75_recovery1_batches_514_965_summary.json` has SHA-256 `b5ac8582ac533438530c9858f353649713acdffa7fcb18626e02e505c4c6bce1`, with 9,944,277 certified integers and contiguous prefix 9,941,440 at its snapshot. Batches 958–965 contain 32,768 complete proofs and 1,918 new certifications. Batch 963 adds zero net certifications, but all 4,096 proofs were independently checked. Batches 958 and 959 reconfirm the same existing cubic witness, without increasing the number of good integers. There are no conflicts, and the full ten-million range remains incomplete. See Chinese theory section 979, performance section 1089, and reproduction section 9.306.
 
-
 Source audit v8 checked 4,096 tail adopted records. Its report `work/global_evidence_source_audit_tail_4096_v8.json` has SHA-256 `2b7f04f14e4469cae1c3c5dd61ff49de77f2028d3a82218da2a3f3f34629f7cb`, with 9,952,519 certified integers and contiguous prefix 9,947,448 in the fixed snapshot. Every selected proof and log hash passed; this remains a partial audit. A separate read-only test also confirms that normalized `lookup_n()` fields differ in type from the raw chain fields expected by `audit_record()`. Using the actual raw format, the adopted record for 9938375 matches completely, with no change to production code or evidence. Documentation checks and SHA-256 verification of 23,863 tracked project files passed. See Chinese theory section 980, performance section 1090, reproduction section 9.307, and the final evidence-schema sections.
-
 
 Batches 514–973 contain 1,884,160 independently audited proof paths, 1,884,147 per-batch distinct integers, and 100,148 new certifications. The summary `work/main_v75_recovery1_batches_514_973_summary.json` has SHA-256 `e084511dc8960c01b3597ec190a698e1113ca873c90d545dc289156978ed6ec6`, with 9,956,994 certified integers and contiguous prefix 9,954,096 at its snapshot. Batches 966–973 contain 32,768 complete proofs and 1,915 new certifications. Batch 972 adds only one net certification, but all 4,096 proofs were independently checked. There are no conflicts, and the full ten-million range remains incomplete. See Chinese theory section 981, performance section 1091, and reproduction section 9.308.
 
-
 Source audit v9 checked 4,096 tail adopted records. Its report `work/global_evidence_source_audit_tail_4096_v9.json` has SHA-256 `469dc552cde25c05bcacf7d00bdfeec6e02434c25ef2791d602378e60766b354`, with 9,962,864 certified integers and contiguous prefix 9,957,880 in the fixed snapshot. Every selected proof and log hash passed, and the checkpoint remained unchanged throughout; this remains a partial audit. The historical-archive and release-review entry points have been checked, but they will only run after full-range closure. See Chinese theory section 982, performance section 1092, reproduction section 9.309, and the final evidence-schema section.
-
 
 Batches 514–981 contain 1,916,928 independently audited proof paths, 1,916,915 per-batch distinct integers, and 101,629 new certifications. The summary `work/main_v75_recovery1_batches_514_981_summary.json` has SHA-256 `7f727159ef90fac01528466caf662a2c3c0aee48433d1459906a87b37758577a`, with 9,968,001 certified integers and contiguous prefix 9,964,672 at its snapshot. Batches 974–981 contain 32,768 complete proofs and 1,481 new certifications. Batch 976 adds only two net certifications, but all 4,096 proofs were independently checked. There are no conflicts, and the full ten-million range remains incomplete. See Chinese theory section 983, performance section 1093, and reproduction section 9.310.
 
-
 Source audit v10 checked 4,096 tail adopted records. Its report `work/global_evidence_source_audit_tail_4096_v10.json` has SHA-256 `028bd1e4ab0ad3b43f97c32aa48b3f7b2e8012c90a38868ee55868acd3c7cb43`, with 9,968,001 certified integers and contiguous prefix 9,964,672 in the fixed snapshot. Every selected proof and log hash passed; this remains a partial audit. Documentation checks and SHA-256 verification of 23,919 tracked project files passed in the stable interval after batches 974–981. See Chinese theory section 984, performance section 1094, reproduction section 9.311, and the final evidence-schema section.
-
 
 Batches 514–989 contain 1,949,696 independently audited proof paths, 1,949,683 per-batch distinct integers, and 102,920 new certifications. The summary `work/main_v75_recovery1_batches_514_989_summary.json` has SHA-256 `95aba531c6921c9f58ef83ee4dd161d9936bfa843300c9fc79161df3e0c1a6da`, with 9,975,164 certified integers and contiguous prefix 9,970,462 at its snapshot. Batches 982–989 contain 32,768 complete proofs and 1,291 new certifications. A short plateau in the contiguous prefix is neither a stall nor a badness proof; targeted reproof continues. There are no conflicts, and the full ten-million range remains incomplete. See Chinese theory section 985, performance section 1095, and reproduction section 9.312.
 
-
 Source audit v11 checked 4,096 tail adopted records. Its report `work/global_evidence_source_audit_tail_4096_v11.json` has SHA-256 `46883dcd60229486fa3ab8cd42584e6e699790d7d1461ab19282e93b5f540f4b`, with 9,975,164 certified integers and contiguous prefix 9,970,462 in the fixed snapshot. Every selected proof and log hash passed; this remains a partial audit. Documentation checks and SHA-256 verification of 23,927 tracked project files passed in the stable interval after batches 982–989. See Chinese theory section 986, performance section 1096, reproduction section 9.313, and the final evidence-schema section.
-
 
 Batches 514–997 contain 1,982,464 independently audited proof paths, 1,982,451 per-batch distinct integers, and 104,874 new certifications. The summary `work/main_v75_recovery1_batches_514_997_summary.json` has SHA-256 `cc325ea553117200651ac9a7887c928f633bed55f40a383d5cf99c59c5eb1354`, with 9,981,314 certified integers and contiguous prefix 9,979,070 at its snapshot. Batches 990–997 contain 32,768 complete proofs and 1,954 new certifications. Batch 990 adds only ten net certifications, but all 4,096 proofs were independently checked. Documentation checks and SHA-256 verification of 23,941 tracked project files passed in the stable interval after this group. There are no conflicts, and the full ten-million range remains incomplete. See Chinese theory section 987, performance section 1097, and reproduction section 9.314.
 
-
 Source audit v12 checked 4,096 tail adopted records. Its report `work/global_evidence_source_audit_tail_4096_v12.json` has SHA-256 `51c0a0c67f0fdd9ca96550a5ca784c4bfd08cf76a0e75a520cf0b6322ca70cb3`, with 9,982,779 certified integers and contiguous prefix 9,979,646 in the fixed snapshot. Every selected proof and log hash passed; this remains a partial audit. See Chinese theory section 988, performance section 1098, reproduction section 9.315, and the final evidence-schema section.
-
 
 Batches 514–1005 contain 2,015,232 independently audited proof paths, 2,015,219 per-batch distinct integers, and 106,944 new certifications. The summary `work/main_v75_recovery1_batches_514_1005_summary.json` has SHA-256 `ed439192186ca4370052e71570e84396afa57a1aac52ca8423a8a0b95545cffe`, with 9,989,110 certified integers and contiguous prefix 9,983,550 at its snapshot. Batches 998–1005 contain 32,768 complete proofs and 2,070 new certifications, including the independently audited thousandth batch. Batch 1001 adds zero net certifications, but all 4,096 proofs were independently checked. Documentation checks and SHA-256 verification of 23,959 tracked project files passed in the stable interval after this group. There are no conflicts, and the full ten-million range remains incomplete. See Chinese theory section 989, performance section 1099, and reproduction section 9.316.
 
-
 Work has now started on the twelve-million range. An independent Python scan verifies 150 cubic good integers through twelve million, including eight in the extension interval. The current lower bound is 174 known good integers through twelve million. A pilot for the first 1,000 extension integers is running in the separate output directory `work/forward_cuberoot_12m`; the ten-million checkpoint is not being prematurely expanded, and a successful start is not a completed classification. See Chinese theory section 990, performance section 1100, and reproduction section 9.317.
 
-
 Batches 514–1013 contain 2,048,000 independently audited proof paths, 2,047,987 per-batch distinct integers, and 109,649 new certifications. The summary `work/main_v75_recovery1_batches_514_1013_summary.json` has SHA-256 `88a6e400de9c13be98ecf740ca6f268177eacdf8e2181b72caed38f70797668b`, with 9,998,985 certified integers and contiguous prefix 9,995,342 at its snapshot. Batches 1006–1013 contain 32,768 complete proofs and 2,705 new certifications, reaching 500 batches. Documentation checks and SHA-256 verification of 23,972 tracked project files passed in the stable interval after this group. There are no conflicts, and the full ten-million range remains incomplete at that snapshot. See Chinese theory section 991, performance section 1101, and reproduction section 9.318.
-
 
 ## Final source audit, source repair, and the twelve-million extension
 
@@ -3839,7 +3356,6 @@ The ten-million evidence index covers every integer from 1 through 10000000, but
 The tools are `experiments/diagnose_global_source_mismatches.py`, `experiments/reprove_missing_global_sources.py`, `experiments/repair_global_source_consistency.py`, `scripts/archive_global_evidence.py`, and `scripts/audit_global_archive.py`. The archive verifier reads one member at a time and checks proof semantics, log cleanliness, hashes, coverage, and witnesses. A 64-record real-data archive passed this verification, and a deliberately altered hash was rejected. These tool tests do not replace the complete source audit; final lists and timing are emitted only after that audit succeeds.
 
 The extension to twelve million uses three disjoint output directories covering 10000001–12000000. The first 1000 integers have been collected with `complete=true`, no conflicts, and no unresolved entries, with no new solution. `work/extension_12m_evidence.json` is separate from the frozen ten-million checkpoint. Its `complete` flag concerns only the two-million extension interval, while `whole_range_classification` remains false. Independent finite-cube verification found 150 good cube branches through twelve million, eight of them new. Together with the 166 good integers through ten million, this gives a current lower bound of 174 good integers through twelve million, not a final classification of that larger interval.
-
 
 ## Completed ten-million source review and active twelve-million scheduling
 
@@ -3851,9 +3367,7 @@ The extension now uses 128 CPU workers for 10001001–11000000, 64 CPU workers f
 
 The audited GPU pilot scheduled 128 integers and produced 127 complete proofs, with one unresolved integer. That case and eleven subsequent unresolved cases were all completed by independent full CPU fallbacks. The first 12-integer retry batch took about 184.178 seconds and ended with no unresolved entry. `experiments/retry_extension_gpu_unresolved.py` now watches for future unresolved cases, and `work/extension_12m_gpu_retry` is a fourth evidence source. The v79 cube-preimage filter passed exhaustive equivalence checks but had a total GP-time ratio of about 0.9954 over 61 complete main-path pairs. It showed no overall speedup and was not deployed. Detailed commands and evidence boundaries are documented in Chinese theory sections 993–994, performance section 1103, and reproduction section 9.324.
 
-
 Additional verification: with the default `--main-workers 0`, the balanced scheduler and original scheduler produced identical main-path semantics and solution sets for all 64 integers through 64; see `work/balanced_default_comparison.json`. A bounded-prefetch archive candidate produced byte-identical tar archives and JSON metadata and identical decompressed logical payloads for all compared outputs on a 512-record real-data sample, and passed independent partial-archive audits. The serial run took about 1.639 times as long as the eight-thread run in this sample, but this is not a promised speedup and the running serial archive was not replaced. See Chinese performance section 1104 and reproduction section 9.325.
-
 
 The two targeted empty-curve certificates in v80 each eliminate one final Thue candidate, and the full project regression passed. However, the total GP-time ratio over 64 ordinary extension integers was about 0.9846, so v80 showed no overall speedup and did not replace the production solver. A minimal v81 table adds only those two curves, for 4,134 keys in total; all inherited entries and unknown-key fallbacks passed real GP lookup checks. Its 64-integer comparison finished with a total GP-time ratio of about 0.9899, so it showed no overall speedup and was retained only for targeted fallback rather than production deployment. See Chinese theory section 995, performance section 1105, and reproduction section 9.326.
 
@@ -3871,10 +3385,9 @@ A complete inverted-Thue fallback certified 11750921 in 59.929 GP seconds and ab
 
 The final v75 standard regression passed in 1673.543 internal seconds and about 1676.076 seconds wall time; `certificates/final_regression_validation.json` has SHA-256 `53d20e712e4aae40740c4aa96a72364e90f2416fac0e7aaa0372aeddeae55c07`. A real rebuild preserves all 4,132 original v75 table entries, and all 7,081 candidate entries plus unknown-key fallbacks passed GP lookup. Production v75 was not changed. Full `make review` and release checksum validation are still being completed.
 
-
 ## Hensel-lift congruence sieves and the continuing twelve-million extension
 
-A new experimental classifier proves prime-square obstructions by reducing to base residues and constructing Hensel lifts. For an even $`\delta`$ and a prime $`p>3`$ not dividing $`\delta`$, it analyzes $`F(r,s,n)=(9r^3+3\delta/2)^2+3\delta^2/4-3ns^3`$ together with the square condition on $`3rsn(n^2-1)/\delta^3`$. Smooth base solutions cover every lift of $`n`$ by an explicit linear lift of $`s`$. Base-obstruction classes, the degenerate classes $`n\equiv0,\pm1\pmod p`$, and a possible non-unit $`s`$ route are handled separately. Uncovered classes cause an explicit failure rather than a badness assertion.
+A new experimental classifier proves prime-square obstructions by reducing to base residues and constructing Hensel lifts. For an even $`\delta`$ and a prime $`p\gt 3`$ not dividing $`\delta`$, it analyzes $`F(r,s,n)=(9r^3+3\delta/2)^2+3\delta^2/4-3ns^3`$ together with the square condition on $`3rsn(n^2-1)/\delta^3`$. Smooth base solutions cover every lift of $`n`$ by an explicit linear lift of $`s`$. Base-obstruction classes, the degenerate classes $`n\equiv0,\pm1\pmod p`$, and a possible non-unit $`s`$ route are handled separately. Uncovered classes cause an explicit failure rather than a badness assertion.
 
 All 25 comparisons with the previous exhaustive enumerator match exactly, including three large prime squares; the three prior runs took about 1076, 2926, and 3462 seconds, while the new classifier took about 0.09–0.10 seconds for each corresponding residue classification. This is a congruence-classification timing, not a whole-integer or whole-range speedup. An independent script constructed and checked 22,768 lifted solutions against the original congruence and square conditions. All 301 primes from 5 through 1999 are classified, with no uncovered base class. The 34 families with new obstructions contain 61,020 new residue classes and match the earlier independent audits. See `work/smooth_prime_scan_regression_v4.json`, `work/smooth_hensel_independent_lifts_v1.json`, and `work/delta4_prime_survey_coverage_acceptance_v1.json`.
 
@@ -3882,52 +3395,41 @@ A separate fast survey covers the special classes $`n\equiv\pm1+kp\pmod{p^2}`$ t
 
 The original 589 candidates associated with the first two $`\delta=2`$ families are now all closed. In particular, the timeout case 11592913 was subsequently proved in full by a 512-bit unit-balanced fallback in about 302 seconds, with no solution; its certificate and index were independently checked. Detailed mathematical derivations and proof boundaries are documented in Chinese sections 997–998 of `docs/theory.zh-CN.md`.
 
-
 The subsequent full run closed all 117 extended-special-class candidates in about 856.807 seconds, with no unresolved integer and no solution. Every proof, log, archive copy, targeted exclusion marker, per-prime audit, and index entry passed `experiments/accept_pm1_extended_batch.py`; all 117 integers are now indexed. These 117 non-cubic integers are proved bad, while no new non-cubic good integer was found. This is another completed candidate batch, not completion of the two-million extension. The verified lower bound through twelve million remains 174 good integers pending the complete classification. See `work/extension_12m_pm1_extended_batch_v1_acceptance.json` and Chinese theory section 999.
-
 
 The 512-bit unit-balanced proof for 10002127 completed in about 1663.404 seconds with no solution. Its proof, log, archive, and index all match, and the contiguous certified prefix of the extension advanced from 2126 to 2350. The next gap requires its own proof and is not inferred from this result.
 
 The special-class survey now covers all 2260 primes below 20000 and exactly reproduces the previous 1227-prime results. It identifies 116 further usable families above 9999, for 252 such families in total. Local prefiltering leaves 52 candidates: 47 for $`\delta=2`$ and five for $`\delta=4`$. The experimental v28 solver appends their 38 and five respective prime families to v27. These remain special-class proofs rather than complete prime classifications, and the 52 integers still require full proof and acceptance. See `work/pm1_fast_survey_to19999_v1.json`, `work/pm1_extended_solver_build_v28.json`, and Chinese theory section 1000.
 
-
 All 52 v28 candidates have now completed full proofs in about 386.453 seconds, with no unresolved integer and no solution. The parameterized acceptance tool checked every proof, log, archive, targeted exclusion, per-prime special-class audit, witness regression, and index entry; all 52 are indexed. These non-cubic integers are proved bad, and no new non-cubic good integer was found. See `work/extension_12m_pm1_extended_batch_v2_acceptance.json`. The full two-million extension remains unfinished.
-
 
 The special-class survey now covers 3243 primes below 30000 and exactly reproduces all previous 2260-prime results. It identifies 107 further families above 19999. Local prefiltering leaves 29 candidates: 21 for $`\delta=2`$ and eight for $`\delta=4`$. One was already certified before selection; v28's successor v29 produced 28 new complete proofs in about 859.183 seconds, with no solution. One certificate initially waited for the periodic evidence merge, but it is now indexed as well. All 29 requested integers have been reparsed from their adopted sources and are closed, with no new good integer. See `work/extension_12m_pm1_extended_batch_v3_acceptance.json` and `work/extension_12m_pm1_extended_batch_v3_index_closure.json`.
 
 For 10002351, the first direct Thue attempt hit the configured PARI stack limit, which is a resource failure rather than a badness proof. A retry with a larger stack is running; the integer remains unresolved and the contiguous prefix remains 2350 until a complete proof is accepted.
 
-
 The incremental 30000–39999 survey stores only the 958 new prime records and links the previous verified report by SHA-256 instead of duplicating historical residue lists. It identifies 108 new special-class families in about 25 seconds. Local prefiltering leaves 33 candidates, all of which completed full v30 proofs in about 507.043 seconds with no solution; all 33 passed acceptance and are indexed. See `work/extension_12m_pm1_extended_batch_v4_acceptance.json`.
 
 For 10002351, the direct Thue run returned `[[2,0]]`, showing that the strategy can finish. The custom postprocessing loop then produced GP syntax errors, so that log is not accepted as a certificate. A complete direct solver now calls `thue(tnf,D)` without supplied norm representatives while preserving all original filtering and reconstruction checks. Real-witness regression passed, and a full proof for 10002351 is running; the prefix remains 2350 until that proof is accepted.
-
 
 The full direct proof for 10002351 completed in about 2329.516 seconds with no solution and passed all acceptance checks. The contiguous certified prefix advanced from 2350 to 4750. Work on 10004751 is independent and remains in progress. All eight v31 candidates also completed and are indexed, with no new good integer.
 
 The first 50000–59999 incremental scan stopped at 55807 because the final non-unit lift check used a signed 64-bit square that can overflow above this threshold. The safeguard aborted the scan rather than producing a false classification; earlier accepted batches are below the threshold and are unaffected. `experiments/pm1_prime_family_fast_scan_v2.cpp` uses a 128-bit multiplication for this check. All 301 small-prime results and ten larger historical samples match, and the independent 55807 boundary case passes. See `work/pm1_fast_scan_v2_regression_v1.json`.
 
-
 The 128-bit scanner covered 924 primes from 50000 through 59999 and matched all 552 completed outputs from the older version. All 17 v32 candidates completed full proofs and are indexed. The next 878-prime segment identified 92 families; all 22 v33 candidates completed in about 196.657 seconds. Their certificates initially waited for the periodic merge, but all 22 are now indexed and verified in `work/extension_12m_pm1_extended_batch_v7_index_closure.json`.
 
 The builder now leaves an empty delta branch unchanged and reuses an existing audit only when its parsed content is identical to the independently recomputed audit. This is a compatibility fix, not a change to the mathematical filters. The 70000–79999 segment produced one eligible candidate, 10922287, whose full v34 proof is running. The direct proof for 10012463 is also still running; the contiguous prefix remains 12462 until another complete result is accepted.
-
 
 The 80000–89999 incremental survey identifies 97 families. Both v35 candidates completed full proofs in about 128.922 seconds and are now indexed. The 90000–99999 segment identifies 109 families and has one eligible integer, 11968321, whose full v36 proof completed in about 72.225 seconds with no solution and is now indexed. See the batch-v9 and batch-v10 index-closure reports. The latest evidence snapshot has 982918 distinct certified integers, while the contiguous prefix remains 12462.
 
 For 10012463, the direct run completed the D=8 and D=27 branches but reached its time limit during D=216. A longer complete run is in progress with the same mathematical strategy. The timeout is not treated as a badness proof.
 
-
 All four v38, two v39, and four v40 candidates have completed full proofs and are indexed, with no new good integer. The 140000–149999 and 150000–159999 segments identify 85 and 96 special-class families, respectively, but have no eligible candidates for either delta, so no v41 whole-integer task is launched.
 
 A guard audit also distinguishes the previous modulus from the current modulus. Programmatic evaluation gives $`106129^2=11263364641`$. Two historical build-report fallback fields contained a different value, but those versions added no delta-4 family and never used that field in their mathematical guards. The actual solvers and accepted proofs are unaffected. Subsequent versions read the previous modulus directly from the last guard in the solver. See `work/pm1_extended_guard_moduli_audit_v1.json`. The extended direct proof for 10012463 is still running, and the prefix remains 12462.
 
-
 Both v41 candidates and the single v42 candidate completed full proofs and are indexed, with no new good integer. The 180000–189999 and 190000–199999 segments identify 98 and 93 families but have no eligible candidates, so no v43 whole-integer task is needed.
 
 The extended direct proof for 10012463 completed in about 8083.633 seconds, advancing the contiguous prefix to 18992. The proof for 10018983 then completed in about 2729.061 seconds, advancing it to 19982. Both passed proof, log, archive, witness-regression, and index checks. The next integer, 10019983, is being proved independently; its result is not inferred from the earlier successes.
-
 
 ## Bounded special-class scanning and compact arithmetic guards
 
@@ -3935,7 +3437,7 @@ Batches v43–v46 closed 6, 21, 15, and 14 candidates, respectively, in about 12
 
 The direct full proofs for 10019983, 10025609, and 10027905 completed in about 2817.828, 3438.527, and 1430.706 seconds, respectively, advancing the contiguous extension prefix through 29440 integers. For 10029441, the outer task handle timed out but the original GP process continued; it was monitored rather than duplicated. Its complete proof finished after an observed process lifetime of about 8053.894 seconds, with no solution, and passed proof, log, archive, and index checks. The contiguous prefix then reached 34112. This timing is explicitly not a normal Python-driver wall time. `experiments/run_early_direct.py` and `experiments/accept_early_direct.py` now provide a reproducible driver and independent acceptance path, with a mathematical timeout rather than a short outer monitor timeout.
 
-The new bounded scanner uses a stronger simplification of the already proved special-class argument. For $`p\equiv1\pmod3`$, suppose delta squared is a cubic non-residue modulo $`p`$ and the required non-unit base root does not exist. If $`n=\varepsilon+kp`$ with $`\varepsilon=\pm1`$ and $`1\le k<p`$, then delta squared divided by $`n`$ is congruent to $`\varepsilon`$ times delta squared modulo $`p`$. Both signs are cubes, so this remains a cubic non-residue modulo $`p`$ and hence modulo $`p^2`$. Consequently all $`2(p-1)`$ classes can be represented by the exact arithmetic predicate $`(n\bmod p=1\land n\bmod p^2\ne1)\lor(n\bmod p=p-1\land(n+1)\bmod p^2\ne0)`$ (an earlier version of this paragraph wrote $`p-1`$ instead of $`p^2-1`$ for the negative excluded boundary; see the boundary audit and correction below). No large residue list or modular inverse is needed. The scanner still checks every base residue $`r=1,\ldots,p-1`$ for every emitted class.
+The new bounded scanner uses a stronger simplification of the already proved special-class argument. For $`p\equiv1\pmod3`$, suppose delta squared is a cubic non-residue modulo $`p`$ and the required non-unit base root does not exist. If $`n=\varepsilon+kp`$ with $`\varepsilon=\pm1`$ and $`1\le k\lt p`$, then delta squared divided by $`n`$ is congruent to $`\varepsilon`$ times delta squared modulo $`p`$. Both signs are cubes, so this remains a cubic non-residue modulo $`p`$ and hence modulo $`p^2`$. Consequently all $`2(p-1)`$ classes can be represented by the exact arithmetic predicate $`(n\bmod p=1\land n\bmod p^2\ne1)\lor(n\bmod p=p-1\land(n+1)\bmod p^2\ne0)`$ (an earlier version of this paragraph wrote $`p-1`$ instead of $`p^2-1`$ for the negative excluded boundary; see the boundary audit and correction below). No large residue list or modular inverse is needed. The scanner still checks every base residue $`r=1,\ldots,p-1`$ for every emitted class.
 
 For 10000001–12000000 and all 78,195 primes from 2000 through 999999, `experiments/pm1_bounded_candidate_scan_v1.cpp` produced 17,398 prime–delta special classes, 296,888 signed candidate rows, 148,444 integer–prime matches, and 143,952 distinct integers in about 32.582 internal seconds with eight threads. Independent comparisons against 89,456,760 residue classes in the preceding two full reports matched exactly, including all 168 and 176 prime–delta classes and all 1,674 and 1,630 candidate rows. These scans took about 0.331 and 0.372 seconds in the bounded implementation. The programs and report layouts differ, so these figures are not presented as a whole-range speedup. See `work/pm1_bounded_full_anchor_coverage_v1.json`.
 
@@ -3947,17 +3449,15 @@ The direct proof for 10034113 took about 1553.397 seconds and the one for 100412
 
 Version 2 of the bounded scanner replaces the modular-power cube in the root loop by an exact 128-bit $`r^3`$ followed by reduction. For the current prime bound this preserves every mathematical test. Across the full scan, every output line except `SECONDS` is identical to version 1. The measured internal times were about 32.582 and 24.294 seconds, a ratio of about 1.341 for this bounded scan only. See `work/pm1_bounded_candidate_scan_v2_regression.json` and Chinese section 1011.
 
-
 ## Zero-residue valuation classes
 
-A separate family with $`n=kp`$ and $`p\nmid k`$ gives a complementary obstruction. Let $`p>3`$ be prime to the even delta. In the joint descent congruences, unit $`r,s`$ make the square quantity have $`p`$-adic valuation exactly one, so it cannot be a square modulo $`p^2`$. If $`p`$ divides $`r`$ but not $`s`$, then $`F`$ is congruent to the nonzero constant three times delta squared modulo $`p`$. The same obstruction applies when both are non-units. The remaining case, with $`p`$ dividing $`s`$ but not $`r`$, requires the universal non-unit base root already analyzed in the Hensel classification. Consequently, exhaustive absence of that root modulo $`p`$ eliminates all $`p-1`$ nonzero classes $`kp\bmod p^2`$. The class $`n\equiv0\pmod{p^2}`$ is deliberately excluded from this assertion. No cubic-non-residue assumption is needed for this family.
+A separate family with $`n=kp`$ and $`p\nmid k`$ gives a complementary obstruction. Let $`p\gt 3`$ be prime to the even delta. In the joint descent congruences, unit $`r,s`$ make the square quantity have $`p`$-adic valuation exactly one, so it cannot be a square modulo $`p^2`$. If $`p`$ divides $`r`$ but not $`s`$, then $`F`$ is congruent to the nonzero constant three times delta squared modulo $`p`$. The same obstruction applies when both are non-units. The remaining case, with $`p`$ dividing $`s`$ but not $`r`$, requires the universal non-unit base root already analyzed in the Hensel classification. Consequently, exhaustive absence of that root modulo $`p`$ eliminates all $`p-1`$ nonzero classes $`kp\bmod p^2`$. The class $`n\equiv0\pmod{p^2}`$ is deliberately excluded from this assertion. No cubic-non-residue assumption is needed for this family.
 
 `experiments/pm0_bounded_candidate_scan_v1.cpp` checks every required base root and enumerates only multiples in the target interval. As an independent boundary test, all 279,841 pairs $`r,s`$ modulo $`23^2`$ were checked for 10051345, with no solution. That sample was already rejected by the old prefilter and is not counted as a new benefit. The complete p23 candidate list also matches an independent arithmetic construction exactly. A test-literal mistake in the first validation script was corrected without changing the scanner or the mathematics; the final regression is `work/pm0_bounded_candidate_scan_v1_regression.json`.
 
 For 10000001–12000000 and all 78,496 primes from 5 through 999999, the zero-class scan produced 113,400 prime–delta classes, 3,529,562 candidate rows, 1,764,781 integer–prime matches, and 959,587 distinct integers in about 106.497 internal seconds with eight threads. On a later evidence snapshot, 405,940 were still unresolved. The unchanged local prefilter then left **224 delta-2 and 21 delta-4 candidates**, with every matched prime greater than 2000. These are locally eligible candidates, not yet a count of bad integers. See `work/pm0_bounded_12m_to999999_v1_prefilter.json`.
 
 `experiments/build_pm0_bounded_solver.py` independently rechecks every selected prime and delta. Its guard stores only the prime set and tests the prime factors of each candidate together with the exact nonzero residue modulo the prime square. The acceptance tool distinguishes PM0 valuation certificates from PM1 cubic-non-residue certificates while preserving the same full-proof, real-witness, archive, and index requirements. `experiments/run_pm0_bounded_scan.py` provides a reproducible scan driver and has passed an end-to-end single-integer, single-prime regression. Full v50 integer results are accepted separately; no local candidate count is treated as a completed classification. Reproduction commands and the four unit/non-unit cases are detailed in Chinese section 1012.
-
 
 ## Completed PM0 batch and full guard compaction
 
@@ -3969,7 +3469,6 @@ For 10753969, the main computation and v50 produced distinct complete proofs wit
 
 The local comparison allowed the original Mordell table lookups but rejected `ellrank`, `bnfinit`, and Thue calls. All 631 directed target results and markers agree between v50 and compact v51, all 389 integer–prime PM1 predicate checks agree, and the complete standard output is identical after replacing millisecond timings. The same driver took about 26.071 seconds with v50 and 1.851 seconds with v51, a ratio of about 14.081 for this local driver including source loading only. This is not a whole-integer or whole-range speedup. Independent real-witness and whole-integer sample proofs have now passed. The sample consists of the eight fastest v50 proofs plus the former timeout 11251057, all recomputed in fresh directories with 512-bit precision. All nine completed with identical `base`, `strong`, `ne`, and `after` counts and identical solution sets. The real witnesses for 3, 4, and 20 also match v50. An acceptance-script path-type error occurred after all computations had completed; `experiments/accept_pm1_compact_sample.py` validates the existing outputs without rerunning them. See `work/pm1_compact_all_full_sample_acceptance_v51.json`. The compact proof of 11251057 took about 316.057 seconds versus about 628.573 seconds for the previous v50 retry, but background load was not controlled and this single case is not presented as a formal speedup. The production solver is unchanged, and neither the size reduction nor these regressions is completion of the twelve-million extension.
 
-
 ## Single-witness storage and bounded streaming prefilter
 
 A zero-class match requires only one valid prime witness per integer and delta; retaining every matching prime is redundant. `experiments/pm0_witness_compact_v1.cpp` keeps the smallest prime witness for each integer–delta pair. `experiments/run_pm0_witness_compaction.py` independently rereads the original scan and verifies every pair and every selected prime. The 3,529,562 original rows become 1,919,174 witness rows, while all 959,587 distinct integers and their candidate coverage are preserved. The two witness-index arrays use 16,000,000 bytes for this interval; this is not an estimate of total process or device memory. See `work/pm0_witness_5_to999999_v1_scan.json`.
@@ -3980,10 +3479,9 @@ With every candidate forcibly included, both drivers produced 752 delta-2 and 74
 
 The initial GP driver rebuilt the witness set for every integer and took about 331.175 seconds. Constructing the sets once per shard preserved every result and reduced the internal time to about 37.957 seconds, a measured ratio of about 8.725 for this streaming prefilter only. The source change is `work/pm0_witness_streaming_set_hoist.diff`. In normal index-skipping mode, a newer snapshot had 379,526 unresolved candidates but no locally eligible integer, as recorded in `work/pm0_witness_current_v2_prefilter.json`. This does not classify those remaining integers. Single-witness storage and streaming change memory use and scheduling, not the mathematical proof requirements; full twelve-million classification remains unfinished.
 
-
 ## Algebraic non-unit root criterion and direct witness scanner v3
 
-Both the PM0 valuation classes and the PM1 special classes need to decide whether the universal non-unit path exists. For a prime $`p>3`$ not dividing the even delta, when $`p`$ divides $`s`$ and not $`r`$, the descent congruence reduces to $`(9r^3+3\delta/2)^2+3\delta^2/4\equiv0\pmod p`$. Dividing by delta squared and setting $`t=3r^3/\delta`$ gives
+Both the PM0 valuation classes and the PM1 special classes need to decide whether the universal non-unit path exists. For a prime $`p\gt 3`$ not dividing the even delta, when $`p`$ divides $`s`$ and not $`r`$, the descent congruence reduces to $`(9r^3+3\delta/2)^2+3\delta^2/4\equiv0\pmod p`$. Dividing by delta squared and setting $`t=3r^3/\delta`$ gives
 $$
 (3t+3/2)^2+3/4=9(t^2+t+1/3)\equiv0\pmod p.
 $$
@@ -3992,7 +3490,6 @@ The discriminant is $`-1/3`$. If $`p\equiv2\pmod3`$, this is a quadratic non-res
 `experiments/pm0_root_criterion_regression.cpp` compared this criterion against exhaustive root enumeration for all 78,496 primes from 5 through 999999 and both deltas, 156,992 decisions in total. Every decision matched: 56,700 no-root primes for delta 2 and 56,700 for delta 4. See `work/pm0_root_criterion_all_primes_v1.json`. Direct witness scanner v1 avoids writing the all-matches file, v2 stores only two class flags per prime instead of candidate text, and v3 uses the algebraic root criterion. All produce byte-identical witness output with SHA-256 `231f4389c35a8e64fc5946dc04a3686f71398d77bf7d2f44e7427752a5b2214d`. The full bounded witness scan took about 212.324 seconds with exhaustive roots (v2) and **1.328 seconds** with the algebraic criterion (v3). This ratio applies only to the bounded witness scan, not to whole-integer proofs or the full range. See `work/pm0_root_criterion_direct_v3_acceptance.json`. Normal index-mode prefiltering on v3 witnesses examined 369,111 unresolved candidates in about 17.295 seconds and found no newly eligible integer.
 
 After a session interruption lost the tool task handles, a read-only process and checkpoint review confirmed that the CPU, GPU, collector, retry, and prefix processes were still alive and the 924-segment evidence chain was consistent, with 1,231,072 certified integers and contiguous prefix 59,726 at that snapshot. No production job was duplicated. A single-instance continuation monitor, `experiments/watch_early_direct_prefix.py`, now uses a non-blocking file lock, adopts the existing driver for 10059727, and performs independent acceptance and index closure before starting the next true gap. A duplicate-start test returned `EARLY_PREFIX_WATCH_ALREADY_RUNNING`. Early-prefix acceptance and index closure also accept independently verified alternate main-computation sources when the main job finishes the same integer first. Reproduction commands and full proof boundaries are given in Chinese section 1015.
-
 
 ## Single-test root criterion, prime bound twelve million, and PM1 boundary correction
 
@@ -4006,7 +3503,7 @@ Classifying all **788,058 primes** up to 12,000,001 took about **0.950 seconds**
 $$
 (n\bmod p=1\land n\bmod p^2\ne1)\lor(n\bmod p=p-1\land(n+1)\bmod p^2\ne0).
 $$
-The dedicated audit (`work/pm1_boundary_predicate_audit_v1.json`) confirms that all 35 PM1 primes used in v49 lie between 360,649 and 848,791, so $`p^2>12000000`$ and $`p<n`$; neither boundary residue occurs for those integers, leaving the v49 proofs and v50's inherited PM1 guards unaffected. PM0 predicates were exact. No v51 sample proof hit $`p^2-1`$ for a small prime; two v50 integers (`10778737` and `11829247`) satisfy $`n\equiv19^2-1\pmod{361}`$, and their logs show the PM0 guard fired first before any PM1 branch. The earlier v50-versus-v51 output comparison used the same old predicate on both sides and did not test those boundary residues. All builders and acceptance checks now use the exact predicate, and v52 has passed its independent audits:
+The dedicated audit (`work/pm1_boundary_predicate_audit_v1.json`) confirms that all 35 PM1 primes used in v49 lie between 360,649 and 848,791, so $`p^2\gt 12000000`$ and $`p\lt n`$; neither boundary residue occurs for those integers, leaving the v49 proofs and v50's inherited PM1 guards unaffected. PM0 predicates were exact. No v51 sample proof hit $`p^2-1`$ for a small prime; two v50 integers (`10778737` and `11829247`) satisfy $`n\equiv19^2-1\pmod{361}`$, and their logs show the PM0 guard fired first before any PM1 branch. The earlier v50-versus-v51 output comparison used the same old predicate on both sides and did not test those boundary residues. All builders and acceptance checks now use the exact predicate, and v52 has passed its independent audits:
 - Every one of the 111,022,673 residues across the 41 small moduli matches the original sets; the remaining 281 large moduli were checked with sparse sets after an initial dense $`p^2`$ allocation caused page thrashing (peak memory fell to about 16 MB). The old predicate differed on exactly two boundary residues per prime.
 - All 464 newly used large primes were exhaustively verified to have no base root for either delta in about 23.773 seconds (`work/special_v52_exhaustive_audit.txt`).
 - Nine strict GP boundary cases using `pm1_exact_special_class` extracted from v52 passed (`work/pm1_v52_gp_boundary_check.json`); an initial inline snippet mistakenly called GP's nonexistent `assert` and was rerun with `if(...,error(...))`, as noted in the acceptance record.
@@ -4016,7 +3513,6 @@ Batch 25 for the 464 candidates is running; whole-integer conclusions will be re
 
 The completed GP proof for 10059727, whose outer Python driver exited during the interruption before writing its report, was validated from the original proof and log files, archived, and indexed. The contiguous prefix advanced to 62,848, and the single-instance prefix monitor continues from 10062849.
 
-
 ## Reserve benchmark toward one hundred million
 
 To test scaling toward $`10^8`$, `special_witness_scan_v2.cpp` adds an output-prime threshold. On 10,000,001–12,000,000 with threshold 0, its 1,306,899 witness lines are identical to v1. A full scan over **90,000,000 integers** (10,000,001–100,000,000) and **5,761,453 primes** up to 100,000,001, using only **four threads** alongside production jobs, classified all primes in about **15.389 seconds** and finished the entire scan in about **31.798 seconds**. The two witness arrays use 720,000,000 bytes and peak child RSS was about 846,216 KB. Special witnesses cover **51,618,033** integers (about 57.35%), of which **5,592,342** have their smallest witness prime above twelve million. Combined with the bounded-memory streaming prefilter, special-candidate generation and local prefiltering are no longer a bottleneck at the hundred-million scale; full curve and Thue proofs of the locally eligible remainder remain the main cost. This benchmark is a throughput and coverage reserve only and classifies no integer beyond the current certified evidence. See `work/special_witness_10m_to100m_p100m_v2_scan.json` and Chinese section 1017.
@@ -4024,8 +3520,6 @@ To test scaling toward $`10^8`$, `special_witness_scan_v2.cpp` adds an output-pr
 The twenty-first GPU batch-32 production acceptance (`work/gpu_batch32_v2_twentyfirst_acceptance.json`) also passed, checking 1,662 batch reports and 52,512 complete proofs (45,036 since the twentieth round). All raw sections, log SHA-256 hashes, and reparsed per-integer sources were clean, with no new non-cubic solution; 508 GPU-unresolved integers remain queued for CPU fallback. The 927-segment append checkpoint was consistent at 1,239,517 certified integers.
 
 Reviewing the retry monitor also exposed repeated wasted work on 11942799, which had timed out across 18 batches on both the standard path (3600 s) and the norm-representative balanced fallback (900 s). A single run with the direct `thue(tnf,D)` solver (`experiments/thue_balanced_direct_v1.gp`, 512-bit precision) completed its full proof in about **2388.589 seconds** with no solution (`work/extension_12m_direct_retry_11942799_acceptance.json`). Once archived, it was automatically removed from the retry monitor's pending set, eliminating further repeated retries on this integer.
-
-
 
 ## Rational norm representatives, the large-regulator CF precision trap, and batch 25 closure
 
@@ -4035,33 +3529,27 @@ All **464 locally eligible candidates** from batch 25 (417 delta-2 and 47 delta-
 1. **Overly conservative CF error bound at large regulator.** For pure cubic fields $`\mathbb{Q}(\sqrt[3]{d})`$ with $`d\approx10^7`$, the regulator $`R`$ can reach millions ($`R\approx5.89\times10^6`$ for 10062849 and $`8.47\times10^6`$ for 11670511), so $`|\varepsilon_2|\approx e^{-R/2}`$. `CF_1stPass` uses $`|\varepsilon_2|\cdot2^{\mathrm{prec}-1}`$ as the inverse error bound on $`\arg(\varepsilon_2^2)/(2\pi)`$, demanding millions of bits before attempting continued-fraction reduction. In fact Baker's bound is only about $`1.5\times10^{17}`$, so roughly **131 bits** suffice to reduce the unit-exponent bound to $`B_0\approx1.33`$ in a single pass. Each failed precision check makes `LargeSols` double precision and rebuild `inithue` from the expanded fundamental unit (millions of digits).
 2. **Factored rational representatives bypassed the primitive filter.** For 11670511 and $`D=3112136=146^3`$, 20 norm representatives were reduced by the split-prime CRT filter to the single rational integer $`146`$, returned in factored matrix form `[2, 1; 73, 1]` (`t_MAT`). Because `primitive_reps` ran before `expandnorm` and only inspected `t_INT`/constant `t_POL`, it kept $`146`$ and passed it into the CF precision trap. Likewise, for 10062849 with $`D=8,512`$, the CRT survivors were the rational integers $`2`$ and $`8`$.
 
-**Exact criterion for dropping rational representatives.** Write $`n=dm^3`$ with $`d`$ cube-free; we solve $`p^3-dz^3=D`$ with $`z=mq`$ and $`\gcd(p,q)=1`$. A short valuation/trace argument proves that if $`\beta\in\mathcal{O}_K`$ and $`r\beta=p-z\theta\in\mathbb{Z}[\theta]`$ ($`r\in\mathbb{Z}_{>0}`$), then $`r\mid p`$ and $`r\mid z`$, even when $`\mathcal{O}_K\ne\mathbb{Z}[\theta]`$. Consequently, a rational representative $`\mu=r`$ with $`|r|>1`$ can yield $`\gcd(p,q)=1`$ only if $`r\mid m`$. Whenever $`r\nmid m`$ (in particular for all $`|r|>1`$ when $`n`$ is cube-free), $`\mu=r`$ can be discarded unconditionally. Moreover, PARI's `thue(tnf,D,ne)` runs Baker/CF only on the supplied representatives `ne`, while `MiddleSols` and `SmallSols` still exhaust all $`|z|\le x_3`$ using a bound $`x_3`$ independent of `ne`. The full proof is in Chinese section 1018.
+**Exact criterion for dropping rational representatives.** Write $`n=dm^3`$ with $`d`$ cube-free; we solve $`p^3-dz^3=D`$ with $`z=mq`$ and $`\gcd(p,q)=1`$. A short valuation/trace argument proves that if $`\beta\in\mathcal{O}_K`$ and $`r\beta=p-z\theta\in\mathbb{Z}[\theta]`$ ($`r\in\mathbb{Z}_{\gt 0}`$), then $`r\mid p`$ and $`r\mid z`$, even when $`\mathcal{O}_K\ne\mathbb{Z}[\theta]`$. Consequently, a rational representative $`\mu=r`$ with $`|r|\gt 1`$ can yield $`\gcd(p,q)=1`$ only if $`r\mid m`$. Whenever $`r\nmid m`$ (in particular for all $`|r|\gt 1`$ when $`n`$ is cube-free), $`\mu=r`$ can be discarded unconditionally. Moreover, PARI's `thue(tnf,D,ne)` runs Baker/CF only on the supplied representatives `ne`, while `MiddleSols` and `SmallSols` still exhaust all $`|z|\le x_3`$ using a bound $`x_3`$ independent of `ne`. The full proof is in Chinese section 1018.
 
 **Implementation and validation.** `experiments/thue_compact_filtered_direct_v1.gp` (builder `experiments/build_compact_filtered_direct_v1.py`, manifest `work/compact_filtered_direct_v1_manifest.json`) expands the CRT survivors first, drops rational $`r\nmid m`$, and calls `thue(tnf,D,nf)`:
 - Real witnesses 3, 4, and 20 reproduce all known solutions (`work/compact_filtered_direct_v1_smoke_report.json`).
-- A branch-by-branch regression (`experiments/audit_compact_filtered_thue_v1.gp`) compared valid primitive solutions against full `thue(tnf,D)` on **96 integers, 736 divisors $`D`$, and 1,476 norm representatives** across varied integral bases and $`m>1`$ cases: **all solution sets matched**, while only 40 representatives survived filtering (about 97.3% eliminated).
+- A branch-by-branch regression (`experiments/audit_compact_filtered_thue_v1.gp`) compared valid primitive solutions against full `thue(tnf,D)` on **96 integers, 736 divisors $`D`$, and 1,476 norm representatives** across varied integral bases and $`m\gt 1`$ cases: **all solution sets matched**, while only 40 representatives survived filtering (about 97.3% eliminated).
 - Unconditional whole-integer proofs completed in **221.304 s** for 11670511 (4,056 norm representatives, all filtered out), **118.905 s** for the prefix gap 10062849 (149 representatives, all filtered out; `work/extension_12m_early_10062849_direct_v2_acceptance.json`), and **31.768 s** for GPU-pending 11820231. An 8-integer pilot drawn from the 1,513 integers that had exhausted all six mainline retry stages (about 6,000 s of timeouts each) succeeded **8/8 in 54.395–202.155 s** (`work/compact_filtered_v1_hard_pilot_report.json`).
 
 The prefix continuation monitor now runs `--version 2` with this solver, and a single-instance stubborn-integer sweeper (`experiments/sweep_stubborn_compact_filtered_v1.py`) continuously reproves, archives, and independently verifies mainline last-stage timeouts. The production mainline solver is unchanged, and no unfinished interval is claimed as classified. The twenty-second GPU batch-32 acceptance (`work/gpu_batch32_v2_twentysecond_acceptance.json`) also passed, checking 1,710 batch reports and 54,018 complete proofs (8,982 new) with zero new non-cubic solutions.
-
-
 
 ## Fast unconditional class-group and unit certification at large regulator (v3)
 
 After the filtered-representative fix reduced whole-integer Thue work to a few seconds, profiling showed that **over 95% of stubborn-integer runtime** had moved to unconditional number-field certification (for 10062849, 115.8 of 119.7 seconds). Two new experimental PARI C libraries keep the exact same mathematical certification requirements while removing the dominant constant-factor bottlenecks:
 
 - **Class group (`experiments/pari_cubic_class_certify_bigfb_fastlll.c`).** PARI's `bnfcertify0` proves that every prime ideal $`P`$ up to Zimmert's bound $`B=\lceil e^{-1.37420604}\sqrt{|D_K|}\rceil`$ lies in the subgroup $`H\le\mathrm{Cl}(K)`$ generated by `bnf`'s tiny factor base (about 104 ideals, $`p\le509`$), forcing randomized smooth-relation search on every prime. The new library first builds an extended factor base $`V_{\mathrm{ext}}`$ of all prime ideals of norm $`\le L=20000`$ (about 2,300 ideals) and proves $`[Q]\in H`$ for each $`Q\in V_{\mathrm{ext}}`$ once via `isprincipal(bnf,Q)`. Random-walk iterations drop from 8,249 to **0** on a 64,336-prime slice. It also replaces PARI's general-purpose real-matrix `ZM_lll` inside the short-vector search with a pure-C double-precision 3D LLL on cached Cholesky matrices (with automatic fallback to `SPLIT`); every candidate relation is still verified by PARI's exact ideal-valuation check `factorgen`/`divide_p`. Across 24 cubic fields ($`h\in\{1,2,3,4,6,12\}`$), results and prime counts $`\pi(B)`$ match `bnfcertify0(bnf,1)` exactly. On the full Zimmert bound for 10069743 (863,837 primes up to 13,240,067), 4-worker wall time fell from **112.740 s to 7.680 s (14.7x)** (`work/audit_class_certify_bigfb_fastlll.txt`).
-- **Unit group (`experiments/pari_unit_certify_compact_parallel.c`).** Instead of expanding the multi-million-digit fundamental unit via `bnf_build_units` and reducing that polynomial modulo ~135,000 primes $`q`$, the library passes `bnf_compactfu` / `bnf_build_cycgen` factored matrices directly to PARI's native `famat_to_Fp_coprime`. All numerator and denominator primes of the factored generators are added to `bad`, so every evaluation at $`q\nmid\mathrm{bad}`$ lies in $`\mathbb{F}_q^\times`$. For the >99.99% of primes $`p\nmid 2h`$ where `beta` has a single column, the $`1\times1`$ rank test only checks $`\varepsilon^{(q-1)/p}\not\equiv1\pmod Q`$, avoiding $`O(\sqrt p)`$ discrete logarithms. When $`R>30`$, $`T_2(\varepsilon)>2^{30}`$ so PARI's `lowerboundforregulator` always falls back to `regulatorbound(bnf)`, which is called directly with identical bounds. Unit certification for 10062849 fell from **95.069 s to 6.682 s (14.2x)**, and for 11670511 to **8.563 s**, with bounds and prime counts identical to the original (`work/audit_unit_certify_compact_parallel.txt`).
+- **Unit group (`experiments/pari_unit_certify_compact_parallel.c`).** Instead of expanding the multi-million-digit fundamental unit via `bnf_build_units` and reducing that polynomial modulo ~135,000 primes $`q`$, the library passes `bnf_compactfu` / `bnf_build_cycgen` factored matrices directly to PARI's native `famat_to_Fp_coprime`. All numerator and denominator primes of the factored generators are added to `bad`, so every evaluation at $`q\nmid\mathrm{bad}`$ lies in $`\mathbb{F}_q^\times`$. For the >99.99% of primes $`p\nmid 2h`$ where `beta` has a single column, the $`1\times1`$ rank test only checks $`\varepsilon^{(q-1)/p}\not\equiv1\pmod Q`$, avoiding $`O(\sqrt p)`$ discrete logarithms. When $`R\gt 30`$, $`T_2(\varepsilon)\gt 2^{30}`$ so PARI's `lowerboundforregulator` always falls back to `regulatorbound(bnf)`, which is called directly with identical bounds. Unit certification for 10062849 fell from **95.069 s to 6.682 s (14.2x)**, and for 11670511 to **8.563 s**, with bounds and prime counts identical to the original (`work/audit_unit_certify_compact_parallel.txt`).
 
 Combining both libraries with the filtered-representative Thue path gives `experiments/thue_compact_filtered_direct_v3.gp` (manifest `work/compact_filtered_direct_v3_manifest.json`). Real witnesses 3, 4, and 20 pass; whole-integer unconditional proofs now take **9.084 s** for 10062849 (7.903 s certification, 0.675 s filtering) and **42.586 s** for 11670511 (4,056 norm representatives). On the 8-integer mainline-timeout pilot running 8-way concurrently, each integer finished in **9.702–22.123 s** (22.147 s total wall time, versus 211.851 s with v1 and ~6,000 s timeouts on the mainline), with no solutions (`work/compact_filtered_v3_hard_pilot_report.json`). The prefix continuation monitor (`--version 3`) and the stubborn-integer sweeper now use v3; the production mainline solver is unchanged. Full details and reproduction commands are in Chinese section 1019.
-
-
 
 ## v3 benchmark on mid-ladder mainline retries
 
 Beyond the completely stuck tail, the mainline retry funnel shows 12,091 integers reaching `fullcrtbalanced`, 10,198 reaching `fullcrthp` (1,200 s limit), and 5,311 reaching `fullcrtlong32` (1,800 s limit). A 12-integer sample (`work/v3_midretry_sample.txt`) drawn from integers that had already burned at least 1,770 s before reaching `fullcrtlong32` was reproved with v3 (512-bit precision, 8-way concurrent): **all 12 completed in 9.355–48.505 s each (48.511 s total wall time), zero unresolved, zero solutions** (`work/compact_filtered_v3_midretry_report.json`). Thus v3's representative filtering and fast unconditional certification compress the cost of the mainline's most expensive ~0.8% retry integers by about two orders of magnitude, making it a direct candidate for the hundred-million-scale mainline solver. The twenty-third GPU batch-32 acceptance (`work/gpu_batch32_v2_twentythird_acceptance.json`) also passed, checking 1,726 batch reports and 54,527 complete proofs with zero new non-cubic solutions.
-
-
 
 ## Removing the sequential batch bottleneck on 11,500,001–12,000,000
 
@@ -4074,21 +3562,15 @@ Because `run_gpu_batch_worker.py` calls `refresh_global_skip()` before every bat
 
 Two 300-integer pilot windows (`11510001–11510600`) produced 583 non-cube certificates, all independently verified via `inspect_source` with zero solutions and zero deferred integers. Running 48 workers alongside existing production achieved ~**2.1 integers/s** (>12x the GPU segment's prior rate). A 64-worker cooperative run over the full 11,500,001–12,000,000 segment is now active, cutting the estimated twelve-million completion horizon from nearly a month to roughly 1–2 days. See Chinese section 1021.
 
-
-
 ## Unified two-stage v76+v3 pipeline across the full twelve-million range
 
 The 64-worker cooperative segment on 11,500,001–12,000,000 reached **5.143 integers/s** (~91.5% solved directly in stage 1 by v76, ~30x the prior GPU-segment rate), and the contiguous certified prefix advanced to 306,384. Meanwhile, the legacy 128-worker `cpu_b` and 64-worker `cpu_c` schedulers together contributed only ~2.9 integers/s because ~0.8% of integers still burned thousands of seconds in the legacy retry ladder.
 
 Using the audited `experiments/repartition_12m_cpu.py` tool, both legacy schedulers were frozen, checked for any just-completed temporary proofs, cleaned of incomplete temporary files, and stopped with conflict-free checkpoint validation (`work/extension_12m_b_to_fast_v1_repartition.json` and `work/extension_12m_c_to_fast_v1_repartition.json`); no production script or locked solver file was modified. The CPU fleet is now unified under two cooperative v76+v3 drivers (`--tag 12m_ab` with 128 workers on 10,000,001–11,500,000, and `--tag 12m_d` with 96 workers on 11,500,001–12,000,000 avoiding active GPU batches), backed by the v3 stubborn sweeper collecting all `deferred_n` from `fast_segment_*_status.json`. At the transition, 1,287,383 integers were certified with ~712,617 remaining; the estimated time to full twelve-million closure is now roughly 10–12 hours. See Chinese section 1022.
 
-
-
 ## Stage-1 128-digit precision: eliminating duplicate certifications
 
 Early in the unified run, stage 1 (v76 at PARI's default 19-digit precision) frequently hit `e_PREC` inside `thue` or the 25 s cap, after which stage 2 (v3 at 512 digits) repeated the exact same class-group and unit certification from scratch. As shown in section 1018, CF reduction for these fields only needs ~131 bits (~40 decimal digits), and our C certifiers rely on `double`/word arithmetic independent of GP's `realprecision`. On a 12-integer sample that had just fallen through to v3, running v76 directly with `-D realprecision=128` solved **12/12 in 20.018–36.762 s each** (36.770 s total wall time at 12-way concurrency) with zero precision errors. Stage 1 of `run_fast_segment_12m_d.py` now runs at `-D realprecision=128` with a 75 s cap, allowing ~99% of integers to finish in a single pass without paying certification twice.
-
-
 
 ## Chunked GP workers and write-once archiving
 
@@ -4096,30 +3578,22 @@ Profiling stage 1 showed two engineering bottlenecks on top of the mathematical 
 1. **Per-integer GP startup.** Spawning a fresh GP process for every integer costs **0.3035–4.1514 s** even with an empty `NLIST` (parsing 115 KB of bulk tables and `dlopen`-ing five shared libraries), whereas post-certification sieve/norm work per integer is only 0.111–3.673 s. `experiments/thue_v76_chunk_runner.gp` wraps each integer in `BEGIN_N n` / `CHUNK_FINISHED n n` / `END_N n` markers (single-line GP loop, since top-level multi-line `for` mis-parses in GP). `run_fast_segment_12m_d.py` now runs chunks of 8 integers per GP process (25 s per-integer budget), harvests every completed per-integer section after standard `single_success` and clean-log checks, and sends only unfinished chunk-tail integers to v3 individually. On a 32-integer test window (`11621001–11621032`), 26 were harvested directly from chunks and 6 finished in v3, with 0 deferred and all 32 certificates independently verified.
 2. **Write-once archive without races.** Concurrent pipelines occasionally overwrote the same `<n>_fullCuberoot.txt` with different valid proofs for the same integer, invalidating the previously indexed SHA-256. Both `run_cuberoot_reproof.py` and the segment driver now publish certificates via atomic `os.link` (write-once, `.log` before `.txt`), writing to a `<n>_fullCuberoot_<hash16>.txt` sibling if an identical-named file with different bytes already exists. Indexed files are therefore immutable, while each report's `proof` and `certificate` remain byte-identical. Both main pipelines (128 and 96 workers) have been restarted in chunked mode. See Chinese section 1024.
 
-
-
 ## Pure-cubic prime splitting for class certification (v77 / v4)
 
-After chunking, profiling showed that ~54% of the remaining class-certification time was spent in PARI's generic `idealprimedec_limit_norm` and `pr_hnf`. For a pure cubic field $`K=\mathbb{Q}(\theta)`$ with $`\theta^3=d`$ cube-free, the index $`[\mathcal{O}_K:\mathbb{Z}[\theta]]`$ divides 6, so $`\mathbb{Z}[\theta]`$ is $`p`$-maximal for every prime $`p>3`$. Hence for $`p>3`$ with $`p\nmid d`$:
+After chunking, profiling showed that ~54% of the remaining class-certification time was spent in PARI's generic `idealprimedec_limit_norm` and `pr_hnf`. For a pure cubic field $`K=\mathbb{Q}(\theta)`$ with $`\theta^3=d`$ cube-free, the index $`[\mathcal{O}_K:\mathbb{Z}[\theta]]`$ divides 6, so $`\mathbb{Z}[\theta]`$ is $`p`$-maximal for every prime $`p\gt 3`$. Hence for $`p\gt 3`$ with $`p\nmid d`$:
 - For $`p\equiv2\pmod3`$, the unique degree-1 prime above $`p`$ corresponds to $`r=d^{(2p-1)/3}\bmod p`$ (one modular exponentiation); the degree-2 factor has norm $`p^2`$ above the Zimmert bound, and $`(p)=P_1P_2`$ is principal.
 - For $`p\equiv1\pmod3`$, $`d^{(p-1)/3}\not\equiv1`$ immediately skips inert primes (two-thirds of them); otherwise `Flx_roots` gives the three roots, and only two degree-1 primes need testing since $`(p)=P_1P_2P_3`$.
 - The HNF of $`P=\ker(\mathcal{O}_K\to\mathbb{F}_p, x\mapsto r)`$ in the integral basis $`[1,\omega_2,\omega_3]`$ is simply $`[p, -w_2, -w_3; 0,1,0; 0,0,1]`$ where $`w_i=\omega_i(r)\bmod p`$. Phase 1 also skips $`p\le L`$ entirely (already verified in Phase 0).
 
 `experiments/pari_cubic_class_certify_purecubic_v2.c` passed on 26 pure cubic fields (including $`d=4,9,12`$ and index-3 integral bases) with prime counts identical to `bnfcertify0` and zero fallbacks (`work/audit_class_certify_purecubic_v2.txt`). Back-to-back same-load comparisons on 10069743 measured **10.293 s vs 16.079 s** and **7.868 s vs 12.011 s** (1.53–1.56x faster than `bigfb_fastlll`, >20x faster than the original PARI certification; `work/compare_cert_v1_v2.txt`). Both pipelines, the prefix monitor, and the stubborn sweeper now run v77 (`thue_v77_chunk_runner.gp`) with v4 fallback (`thue_compact_filtered_direct_v4.gp`). See Chinese section 1025.
 
-
-
 ## Worker rebalancing and twenty-fourth GPU acceptance
 
 The twenty-fourth GPU batch-32 acceptance (`work/gpu_batch32_v2_twentyfourth_acceptance.json`) passed, checking 1,765 batch reports and 55,745 complete proofs with zero new non-cubic solutions. With v77/v4 chunk harvesting at 99.7–99.8% and zero deferred integers, per-worker throughput is equal across both segments; since ~420,153 uncertified integers remain in 11,500,001–12,000,000 versus ~259,659 in 10,000,001–11,500,000, the 224 workers were rebalanced from (128, 96) to **(88, 136)** so both segments finish together (~8 hours sooner on the critical path).
 
-
-
 ## Unit-certification bitset experiment and balanced twelve-million ETA
 
 `experiments/pari_unit_certify_purecubic_v2.c` tests a prime bitset with stride $`1+2kp`$ jumps, binary-search `bad`-prime filtering, and an inert-prime skip before `idealprimedec_limit_f`. An initial version that linearly scanned a precomputed prime array for each $`p`$ was slower (23.059 s vs 6.480 s on 10062849) despite passing all 26 fields; after switching to stride jumps plus the bitset and keeping PARI's native `modpr` evaluation, same-load timings were **6.095 s vs 7.581 s** on 10062849 (1.24x) and **9.469 s vs 9.230 s** on 11670511 (parity), all 26 fields matching (`work/test_unit_purev2.txt`). Because unit certification is now only ~30% of per-integer time, the 224-worker v77/v4 pipelines continue uninterrupted and this library is kept as a reserve component for the hundred-million scale. At 1,329,031 / 2,000,000 certified integers (66.45%), combined throughput is **~9.95 integers/s**, with balanced segment ETAs of ~17.7 h and ~19.3 h and zero conflicts.
-
-
 
 ## Child-CPU comparison at the hundred-million scale
 
@@ -4129,29 +3603,21 @@ Using `getrusage(RUSAGE_CHILDREN)` to measure total CPU across all forked certif
 
 Thus production `purecubic_v2` already achieves ~**15 CPU-seconds per full unconditional cubic class-group certification at $`10^8`$** (~16 s wall on 4 workers), and no SPF change is warranted. A diagnostic on prefix gap 10837044 showed its slow $`D=47137738832260686820`$ branch has 16,281-bit representatives and a single Thue solution $`(3612348,1)`$ rejected by $`3\nmid z`$; the prefix monitor is completing its whole-integer closure. Global progress stands at **1,339,409 / 2,000,000 certified (66.97%)** at **~10.38 integers/s** (~17–18 h remaining).
 
-
-
 ## Lazy unit certification for class-number-one large-$`D`$ branches (v78 / v5)
 
-Investigating prefix gap 10837044 ($`d=401372, m=3, h=1, R\approx114694`$) exposed a distinct slowdown unrelated to large regulators: on the `UNCONDITIONAL_FAST_FIELD` path ($`h=1, R>2000`$), `tnf` keeps the default unit-index bound $`\mathrm{Ind}=\lfloor5R\rfloor=573469`$. For the large divisor $`D=47137738832260686820`$, $`\mathrm{Ind}\ne1`$ forces PARI's `LargeSols` onto `get_Bx_LLL` plus an inflated `SmallSols` enumeration, stalling the integer for over 45 minutes, whereas $`\mathrm{Ind}=1`$ enables the fast CF + `TrySol` path.
+Investigating prefix gap 10837044 ($`d=401372, m=3, h=1, R\approx114694`$) exposed a distinct slowdown unrelated to large regulators: on the `UNCONDITIONAL_FAST_FIELD` path ($`h=1, R\gt 2000`$), `tnf` keeps the default unit-index bound $`\mathrm{Ind}=\lfloor5R\rfloor=573469`$. For the large divisor $`D=47137738832260686820`$, $`\mathrm{Ind}\ne1`$ forces PARI's `LargeSols` onto `get_Bx_LLL` plus an inflated `SmallSols` enumeration, stalling the integer for over 45 minutes, whereas $`\mathrm{Ind}=1`$ enables the fast CF + `TrySol` path.
 
-Because the unit-index bound depends only on the regulator lower bound (not the class group), v78/v5 now certify the unit group **lazily**—only when a divisor of an $`h=1, R>2000`$ field actually reaches `thue(tnf,D,nf)`—setting $`\mathrm{Ind}=1`$ and filling `compact_prime_info`, at zero extra cost for integers that never call `thue`. A GP copy-on-write subtlety (`cached_tnf[7][7]=1` detaches `cached_tnf[7]` from the previously aliased local `tnf`, caught by printing `tnf_Ind=573469 cached_Ind=1`) was fixed by refreshing `tnf=cached_tnf`. Integer 10837044 now finishes its unconditional proof in **15.746 s** (`work/compact_filtered_v5b_10837044_report.json`, >150x faster), and witnesses 3, 4, 20 pass. Both main pipelines, the prefix monitor, and the stubborn sweeper are now running v78/v5.
-
-
+Because the unit-index bound depends only on the regulator lower bound (not the class group), v78/v5 now certify the unit group **lazily**—only when a divisor of an $`h=1, R\gt 2000`$ field actually reaches `thue(tnf,D,nf)`—setting $`\mathrm{Ind}=1`$ and filling `compact_prime_info`, at zero extra cost for integers that never call `thue`. A GP copy-on-write subtlety (`cached_tnf[7][7]=1` detaches `cached_tnf[7]` from the previously aliased local `tnf`, caught by printing `tnf_Ind=573469 cached_Ind=1`) was fixed by refreshing `tnf=cached_tnf`. Integer 10837044 now finishes its unconditional proof in **15.746 s** (`work/compact_filtered_v5b_10837044_report.json`, >150x faster), and witnesses 3, 4, 20 pass. Both main pipelines, the prefix monitor, and the stubborn sweeper are now running v78/v5.
 
 ## Prefix gap 10837044 closed and twenty-fifth GPU acceptance
 
 The v5 prefix monitor completed and independently accepted the full unconditional proof of 10837044 in **24.958 s** (`work/extension_12m_early_10837044_direct_v5_acceptance.json`, no solutions), with the write-once archive publishing `<n>_fullCuberoot_2c919557198ac262.txt` alongside the existing certificate as designed. The twenty-fifth GPU batch-32 acceptance (`work/gpu_batch32_v2_twentyfifth_acceptance.json`) also passed, checking 1,794 batch reports and 56,390 complete proofs with zero new non-cubic solutions. Global certified coverage stands at ~**1.350 million / 2.000 million (67.48%)** with no conflicts.
-
-
 
 ## Final acceptance dry-run and `CUBE_DESCENT_DEFER` semantics
 
 `experiments/accept_extension_12m_final.py` is ready for final closure and passed a `--dry-run` (`work/extension_12m_prefinal_dryrun.json`): it verified the 958-segment append-chain hashes and re-hashed/re-validated 500 sampled certificates in 17.69 s, and independently re-verified via `validate_cube_proof(12000000)` that the cube-class good integers in 10,000,001–12,000,000 are exactly `10218313, 10360232, 10648000, 10793861, 11089567, 11239424, 11543176, 11697083`. In `--final` mode it requires all 2,000,000 integers certified with zero conflicts, re-hashes and re-validates every certificate and log, checks all cube-class witnesses against the extension solutions index, lists any non-cubic good integers, and writes the merged 1–12,000,000 good-integer list.
 
 On 10852864 ($`n=8^3\cdot21197`$), `reprove()` had rejected a complete 1.1 s proof solely because the optional cubic-descent heuristic printed `CUBE_DESCENT_DEFER` before returning 0 and falling through to exact `bnfisintnorm` + `thue` (`ne=480, after=0`). `reprove()` now inspects the executed solver's source to confirm that `CUBE_DESCENT_DEFER` returns 0 into the exact Thue path (never skipping a branch) before accepting such proofs; 10852864's existing proof passed this revalidation and was archived write-once. Global coverage is **1,358,681 / 2,000,000 (67.93%)** with zero new non-cubic good integers and zero conflicts.
-
-
 
 ## Shared odd-prime bitset for unit certification (v79 / v6)
 
@@ -4161,13 +3627,9 @@ On 10852864 ($`n=8^3\cdot21197`$), `reprove()` had rejected a complete 1.1 s pro
 
 Both the regular and the lazy $`h=1`$ unit certifications in v79 (`thue_v79_chunk_runner.gp`) and v6 (`thue_compact_filtered_direct_v6.gp`) now use `compact_v3` with the full fallback chain preserved; smoke witnesses 3, 4, 20 and whole-integer reproofs of 10062849 and 10837044 passed, and all four pipelines have transitioned to v79/v6. See Chinese section 1032.
 
-
-
 ## Twenty-sixth GPU acceptance and zero-extra-memory class certification experiment
 
 The twenty-sixth GPU batch-32 acceptance (`work/gpu_batch32_v2_twentysixth_acceptance.json`) passed, checking 1,832 batch reports and 56,925 complete proofs with zero new non-cubic solutions. Global coverage reached **1,372,662 / 2,000,000 (68.63%)** with contiguous prefix 866,969 and no conflicts. With unit certification reduced to 0.87 CPU-s, `experiments/pari_cubic_class_certify_purecubic_v4.c` tests three zero-extra-memory class-certification optimizations (exact `__int128` norm form, skipping `idealval(I,P)` when $`q\ne p`$, and scalar cube roots $`d^{(2p+1)/9}`$ / $`d^{(p+2)/9}`$ for $`p\equiv4,7\pmod9`$), All 26 cubic fields passed with zero fallbacks. `RUSAGE_CHILDREN` total CPU (`work/test_purecubic_v4_cpu.txt`): on 10069743, V4 used **3,474 ms vs 3,811 ms** for V2 (8.8% less CPU); on 99999989 ($`10^8`$), V4 used **14,142 ms vs 14,321 ms** (1.2% less CPU, with fallbacks reduced from 138 to 13). Because restarting the 224-worker fleet costs more ramp-up time than this marginal gain saves, production continues uninterrupted on v79/v6, and V4 is kept as a reserve component for the hundred-million scale.
-
-
 
 ## Integer-norm class certification (v5), fork-escape guard, and reverse-scan GPU fleet (v80 / v7 / v81)
 
@@ -4179,27 +3641,21 @@ Profiling under full production load showed that per-integer congruence sieving 
 
 The twenty-seventh GPU batch-32 acceptance (`work/gpu_batch32_v2_twentyseventh_acceptance.json`) verified 1,867 batch reports and 57,508 complete proofs with zero non-cubic solutions. A graceful drain recovered 1,768 additional completed proofs from in-flight chunks before switching both CPU segments (88 + 136 workers), the stubborn sweeper, the prefix monitor, and all 8 GPUs to v80 / v7 / v81. See Chinese section 1034.
 
-
-
 ## Hundred-million-scale reserve: Hensel modular valuation and direct cubic roots (`purecubic_v6`)
 
 Per-stage profiling of `purecubic_v5` showed PARI's `ZC_nfval` accounting for 37% of prime-scan CPU and `Flx_roots` for 16%. `experiments/pari_cubic_class_certify_purecubic_v6.c` (SHA-256 `3f1df9e66ab7ebd8cb16db85818ffd2c02608f0e4ac2460dece7b6f597c6f614`) addresses both:
-- For unramified $`q>200`$ with $`q\nmid 3d`$, every prime ideal above $`q`$ in the extended factor base has degree 1, so $`v_P(m)`$ equals the $`q`$-adic valuation of $`m(\hat r)`$ at the Hensel-lifted root $`\hat r`$ modulo $`q, q^2, q^4`$ (precomputed once per field in 64-bit integers), keeping the exact check $`\sum_{P\mid q} v_P(m) f_P = v_q(Q)`$ and falling back to `ZC_nfval` for small, ramified, or high-multiplicity cases.
+- For unramified $`q\gt 200`$ with $`q\nmid 3d`$, every prime ideal above $`q`$ in the extended factor base has degree 1, so $`v_P(m)`$ equals the $`q`$-adic valuation of $`m(\hat r)`$ at the Hensel-lifted root $`\hat r`$ modulo $`q, q^2, q^4`$ (precomputed once per field in 64-bit integers), keeping the exact check $`\sum_{P\mid q} v_P(m) f_P = v_q(Q)`$ and falling back to `ZC_nfval` for small, ramified, or high-multiplicity cases.
 - Cube roots of $`d\bmod p`$ for $`p\equiv1\pmod3`$ are extracted directly (a single modular power when $`p\equiv4,7\pmod9`$, Adleman–Manders–Miller when $`p\equiv1\pmod9`$) instead of generic polynomial root finding.
 
 All 26 small fields pass with zero fallbacks (`work/test_purecubic_v6b_cpu.txt`). Total CPU drops from 1,965 ms (v5) to **1,385 ms** on 10069743 ($`10^7`$, 67.5% below v2's 4,259 ms), and from 7,787 ms (v5) to **5,584 ms** on 99999989 ($`10^8`$, **61.0% below v2's 14,309 ms, a 2.56x speedup over v2**). The ongoing 12M run continues uninterrupted on v80/v7/v81; `purecubic_v6` is frozen under `build/pari_cubic_class_certify_purecubic_v6/` ready for the hundred-million campaign. See Chinese section 1035.
 
-
-
 ## Hundred-million solver chain (v82 / v8) and first GPU v81 acceptance
 
-Auditing unit certification for $`d\to10^8`$ showed that the shared odd-prime bitset in `unit_certify_compact_v4` was capped at $`Q_{\max}\le2\times10^9`$, which would force large-regulator fields into huge sieve allocations or slow BPSW fallbacks. `experiments/pari_unit_certify_compact_v5.c` keeps a small 125 KB bitset up to $`2\times10^6`$, then uses small-prime trial division plus **deterministic 64-bit Miller–Rabin over the first 9 prime bases** (unconditionally exact for all $`n<341{,}550{,}071{,}728{,}321`$), falling back to PARI only beyond that bound. It matched PARI `isprime` on all 200,001 odd integers in $`[10^6+1,1.4\times10^6+1]`$ (zero mismatches), matched v4's prime counts on 21 small fields and on 10062849 / 99999989 under both MR-only and hybrid modes, and ran at the same speed as v4 (918 ms vs 857 ms on 10062849; 104 ms vs 107 ms on 99999989) while removing the large-regulator ceiling.
+Auditing unit certification for $`d\to10^8`$ showed that the shared odd-prime bitset in `unit_certify_compact_v4` was capped at $`Q_{\max}\le2\times10^9`$, which would force large-regulator fields into huge sieve allocations or slow BPSW fallbacks. `experiments/pari_unit_certify_compact_v5.c` keeps a small 125 KB bitset up to $`2\times10^6`$, then uses small-prime trial division plus **deterministic 64-bit Miller–Rabin over the first 9 prime bases** (unconditionally exact for all $`n\lt 341{,}550{,}071{,}728{,}321`$), falling back to PARI only beyond that bound. It matched PARI `isprime` on all 200,001 odd integers in $`[10^6+1,1.4\times10^6+1]`$ (zero mismatches), matched v4's prime counts on 21 small fields and on 10062849 / 99999989 under both MR-only and hybrid modes, and ran at the same speed as v4 (918 ms vs 857 ms on 10062849; 104 ms vs 107 ms on 99999989) while removing the large-regulator ceiling.
 
 The hundred-million reserve solvers `experiments/thue_v82_chunk_runner.gp` and `experiments/thue_compact_filtered_direct_v8.gp` combine `purecubic_v6` and `unit_certify_compact_v5` (`work/reserve_100m_v82_v8_manifest.json`); both pass GP syntax checks and whole-integer smoke proofs at `CUBELIMIT=100000000` (`3, 10866970, 11550013, 12000000`, zero fallbacks, clean stderr; `work/smoke_100m_v82.json`).
 
 The first GPU v81 acceptance (`experiments/accept_gpu_v81_production.py`, `work/gpu_v81_first_acceptance.json`) independently re-hashed and verified all 58 batch reports and 928 complete proofs (zero unresolved, zero non-cubic good integers), and four GPU-certified integers cross-checked against CPU-only v80 matched every `base / strong / ne / after` count exactly. Global certified coverage stands at **1,446,825 / 2,000,000 (72.34%)** with contiguous prefix 898,816 and no conflicts. See Chinese section 1036.
-
-
 
 ## Bitmap evidence tracker for the hundred-million campaign and second GPU v81 acceptance
 
@@ -4209,73 +3665,63 @@ The second GPU v81 acceptance (`work/gpu_v81_second_acceptance.json`) verified 1
 
 The companion journal collector `experiments/journal_bitmap_collector_100m.py` checkpoints byte offsets in per-worker JSONL journals so each poll reads only newly appended bytes—no directory scans. On a full replay of 1,494,095 live records (`work/journal_collector_verification.json`), the first poll took 15.82 s and matched the official bitmap and prefix (916,450) bit-for-bit; an incremental no-op poll took **0.0002 s**. Differential testing also caught and fixed an unaligned byte-skip edge case (`8 - (pos & 7)`), verified across 20 randomized out-of-order arrival trials.
 
-
 ## Head-to-head v80 vs v79 audit, zero stubborn backlog, and GPU auto-rebalancing
 
 On six fresh production integers (`10924001—10924003`, `11660001—11660003`) under identical full load (`work/audit_v80_vs_v79_fresh.json`), **v80 finished in 58.24 s vs 123.07 s for v79 (2.11x faster end-to-end)**, with every `base / strong / ne / after` count and conclusion matching exactly. The stubborn sweeper has now cleared **all 1,941 historical stubborn integers** (`pending_uncertified = 0`), and the v80 main segments had zero deferred integers across their first 69,689 completions.
 
 The third and fourth GPU v81 acceptances verified **193 batch reports and 3,038 complete proofs** with zero non-cubic good integers. As shards `11500001—11625000` closed, GPUs 0 and 1 moved to reverse-scanning the `12m_ab` tail; `experiments/gpu_rebalance_on_finish.py` now automatically assigns each freed GPU the next 25,000-integer reverse block of `12m_ab`. Global coverage stands at **1,506,941 / 2,000,000 (75.35%)** with contiguous prefix 921,542 and zero conflicts. See Chinese section 1038.
 
-
 ## Precision loss on $`D=d\delta^3`$ and surgical `e_PREC` self-healing (v83 / v9_inv)
 
 Stubborn integer `11648825` exposed a genuine edge case: on $`D=d`$ and $`D=27d`$, PARI's `thue` raised `e_PREC` (`truncr`) even at 512-bit precision. When $`D=d\delta^3`$, the norm representative is $`\beta=\theta\delta`$ itself, so $`|\beta^{(2)}/\beta^{(3)}|=1`$ degenerates the logarithmic linear form in `LargeSols`. The inverted equation $`v_1^3-Cv_2^3=-E`$ reduces these two branches to tiny right-hand sides $`E=1`$ and $`E=27`$, solved unconditionally via `thueinit(x^3-C,1)` with every mapped solution checked against $`p^3-nq^3=D`$ (closing `11648825` as a bad integer in 149.0 s with `--allow-inverted`).
 
-To keep the main sieve's `NOINVERT=1` zero-overhead path intact, `experiments/thue_v83_chunk_runner.gp` and `experiments/thue_compact_filtered_direct_v9_inv.gp` now trigger a **surgical rescue only when `thue` raises `e_PREC`**: first try the inverted Thue equation if $`E<D`$, otherwise rebuild `tnf` at 2048-bit precision and retry. With global `NOINVERT=1`, `v9_inv` automatically rescued both branches of `11648825` and completed its full proof in 228.7 s. The stubborn sweeper (`experiments/sweep_stubborn_v9_inv.py`) has been upgraded to this self-healing solver for both the 12M tail and the hundred-million campaign. Global coverage stands at **1,532,055 / 2,000,000 (76.60%)** with contiguous prefix 930,963 and zero conflicts. See Chinese section 1039.
-
+To keep the main sieve's `NOINVERT=1` zero-overhead path intact, `experiments/thue_v83_chunk_runner.gp` and `experiments/thue_compact_filtered_direct_v9_inv.gp` now trigger a **surgical rescue only when `thue` raises `e_PREC`**: first try the inverted Thue equation if $`E\lt D`$, otherwise rebuild `tnf` at 2048-bit precision and retry. With global `NOINVERT=1`, `v9_inv` automatically rescued both branches of `11648825` and completed its full proof in 228.7 s. The stubborn sweeper (`experiments/sweep_stubborn_v9_inv.py`) has been upgraded to this self-healing solver for both the 12M tail and the hundred-million campaign. Global coverage stands at **1,532,055 / 2,000,000 (76.60%)** with contiguous prefix 930,963 and zero conflicts. See Chinese section 1039.
 
 ## End-to-end hundred-million stack pilot and sixth GPU v81 acceptance
 
 The complete hundred-million production stack is now assembled and verified end-to-end (`work/reserve_100m_e2e_pilot_summary.json`): `experiments/run_fast_segment_v82.py` (chunked `purecubic_v6` + `unit_certify_compact_v5` main sieve, `v9_inv` self-healing fallback, per-worker JSONL journal emission), `experiments/thue_gpu_batch_v83.gp` for GPU workers, and the byte-offset `JournalBitmapCollector` + 12.5 MB `BitmapEvidenceTracker`. On a 64-integer pilot (`10940001—10940064`, `CUBELIMIT=100000000`), the v82 main sieve proved all 64 integers with zero deferrals, and the journal collector verified all 64 certificate/log SHA-256 pairs and rebuilt the bitmap in **9.5 ms**. The sixth GPU v81 acceptance verified 280 batch reports and 4,428 complete proofs with zero non-cubic good integers, and the prefix watcher has been upgraded to `v9_inv` as well. See Chinese section 1040.
 
-
 ## Fallback `CUBELIMIT` fix, live-archive GPU deduplication, and auto-rebalancing validation
 
 Integer `10941048` ($`222^3`$) is covered by the finite cube-class proof, but `reprove()` had hardcoded `CUBELIMIT=10000000`, causing cube integers entering the fallback path to be reported as `cube_requires_independent_scan`. `reprove()` now defaults to `CUBELIMIT=12000000` (configurable up to $`10^8`$), and `10941048` passed fallback verification in 0.51 s. GPU workers now also check the live CPU archive directory before scheduling a batch, eliminating redundant work in the 10–15 minute index-lag band where CPU and GPU sweeps meet. When CPU overtook GPU 2's shard, `gpu_rebalance_on_finish.py` automatically reassigned GPU 2 to `[11425001, 11450000]` in `12m_ab`. The seventh and eighth GPU v81 acceptances verified **337 batch reports and 5,331 complete proofs** with zero non-cubic good integers. Global coverage stands at **1,570,673 / 2,000,000 (78.53%)** with contiguous prefix 941,047 and zero conflicts. See Chinese section 1041.
-
 
 ## Large-regulator field 10951039 closed, non-blocking process detection, and 80% milestone
 
 Integer `10951039` ($`h=1, R\approx9.64\times10^6`$) exceeded the 240 s fallback budget under `unit_v4` (which sieved up to $`2\times10^9`$), confirming the practical need for `unit_certify_compact_v5`: `v9_inv` proved it unconditionally in **271.4 s**. We also found `active_candidates()` hanging in `ps -eo args=` on `__access_remote_vm` whenever a GP process was in `D` state on the network filesystem; replacing `ps` with kernel-only `/proc/<pid>/stat` plus `fd/1` readlink reduced active-chunk detection from minutes to **0.0124 s**. The tenth GPU v81 acceptance verified 375 batch reports and 5,939 complete proofs. Global certified coverage has passed **80%: 1,608,919 / 2,000,000 (80.45%)**, with contiguous prefix 960,658 and zero conflicts. See Chinese section 1042.
 
-
 ## Final-acceptance hardening and CPU tail auto-rebalancer
 
 Pre-auditing `accept_extension_12m_final.py --final` caught two assertions that would have failed at closure: (1) 67,726 historical incomplete *alternative* files in the scan roots make `invalid_or_incomplete_candidates` non-empty (verified to have zero overlap with selected certificates and zero `SOLUTION` lines), and (2) cube integers emit `SEARCH_OK n cube` rather than `SOLUTION` lines, since cube witnesses come from the independent finite cube scan. `--final` now verifies zero overlap plus arithmetic validity of any witnesses in alternative files, checks cube-class certificate markers for $`216^3..228^3`$, and merges `validate_cube_proof(12000000)` witnesses with Thue witnesses. Benchmarking 2,000 certificates on 64 threads under full load took 4.57 s (~35–45 min projected for all 2,000,000). `cpu_rebalance_on_finish.py` will automatically move `12m_d`'s 136 workers onto the remaining `12m_ab` gaps if `12m_d` finishes first. Global coverage stands at **1,634,744 / 2,000,000 (81.74%)** with contiguous prefix 970,447 and zero conflicts. See Chinese section 1043.
-
 
 ## Bidirectional CPU rebalancing and GPU reassignment progress (>83% certified)
 
 `cpu_rebalance_on_finish.py` is now bidirectional: whichever CPU segment finishes first automatically shifts its workers onto the upper half of the other segment's remaining gaps. GPU 3 has also been automatically reassigned to `[11400001, 11425000]` in `12m_ab`, so GPUs 0–3 now reverse-scan the `12m_ab` tail while GPUs 4–7 sweep the top of `12m_d`. The fourteenth through sixteenth GPU v81 acceptances verified **517 batch reports and 8,209 complete proofs** with zero non-cubic good integers, and the stubborn sweeper remains at zero pending. Global coverage stands at **1,660,469 / 2,000,000 (83.02%)** with contiguous prefix 980,263 and zero conflicts. See Chinese section 1044.
 
-
 ## 85.6% certified; contiguous gap-free proof now extends past 11.39 million
 
 Global certified coverage has reached **1,712,339 / 2,000,000 (85.62%)** with 287,661 integers remaining and zero conflicts. Closing the last scattered prefix gaps linked up the previously certified blocks ahead of the frontier, jumping the **contiguous gap-free prefix by 396,489 integers to 1,392,343 (`11392343`)**—so every integer from 1 through 11,392,343 now has an unbroken chain of unconditional proofs (and `11392344` was proved in 17.9 s). The seventeenth through twenty-first GPU v81 acceptances verified **606 batch reports and 9,628 complete proofs** with zero non-cubic good integers. See Chinese section 1045.
-
 
 ## Gap-targeted GPU scheduling and approaching 90% (1.791M certified)
 
 `gpu_rebalance_on_finish.py` now reads the live uncertified intervals and assigns every free GPU directly to the highest genuine gap block (skipping ranges already handled by other GPUs). Prefix boundary integers `11405395` and `11414521` and stubborn integer `11797631` were all proved unconditionally by `v9_inv`, with the stubborn sweeper staying at zero pending. The twenty-second through twenty-eighth GPU v81 acceptances verified **768 batch reports and 12,218 complete proofs** with zero non-cubic good integers. Global certified coverage stands at **1,791,377 / 2,000,000 (89.57%)**, with contiguous prefix 1,422,101 (`11422101`), 208,623 integers remaining, and zero conflicts. See Chinese section 1046.
 
-
 ## Major discovery: new non-cubic good integer 11859210 (>90% certified)
 
 While sweeping `12m_d`, the v80 chunk solver found a genuine solution at **$`n=11859210`$** (certificate `11859210_fullCuberoot.txt`, SHA-256 `aaca54a748ea917b6b01f6cfd145c9e071c5851e9f02a6b1429a01656f08d34c`):
-$$S(11859210,\,21709458)=\sum_{i=21709458}^{33568667}i^3=6398174475^3=261919743466713654131433421875.$$
-All three independent arithmetic checks (direct summation, difference of squared triangular numbers, and $`nX(X^2+n^2-1)=8y^3`$ with $`X=55278125`$) pass. Here $`n=330\cdot33^3`$ ($`d=330, m=33`$), with primitive norm relation $`6138^3-330\cdot875^3=10175201322`$ on the $`D=365666209908714`$ branch. It is **5.27x larger than the previous largest non-cubic good integer (`2249390`)** and belongs to a new primitive family. Notably, CRT representative filtering reduced 524 norm representatives to exactly 1 (`after=1`), which `thue` resolved in 547 ms. This brings the known good-integer count up to 12,000,000 to **175** (166 up to 10M + 8 cubic good integers + `11859210`). Global certified coverage stands at **1,818,859 / 2,000,000 (90.94%)**, with contiguous prefix `11433486` and zero conflicts. See Chinese section 1047.
 
+$$
+S(11859210,\,21709458)=\sum_{i=21709458}^{33568667}i^3=6398174475^3=261919743466713654131433421875.
+$$
+
+All three independent arithmetic checks (direct summation, difference of squared triangular numbers, and $`nX(X^2+n^2-1)=8y^3`$ with $`X=55278125`$) pass. Here $`n=330\cdot33^3`$ ($`d=330, m=33`$), with primitive norm relation $`6138^3-330\cdot875^3=10175201322`$ on the $`D=365666209908714`$ branch. It is **5.27x larger than the previous largest non-cubic good integer (`2249390`)** and belongs to a new primitive family. Notably, CRT representative filtering reduced 524 norm representatives to exactly 1 (`after=1`), which `thue` resolved in 547 ms. This brings the known good-integer count up to 12,000,000 to **175** (166 up to 10M + 8 cubic good integers + `11859210`). Global certified coverage stands at **1,818,859 / 2,000,000 (90.94%)**, with contiguous prefix `11433486` and zero conflicts. See Chinese section 1047.
 
 ## 93.56% certified (1.871M); entering the final ~129k-integer stretch
 
 The thirty-first through thirty-sixth GPU v81 acceptances verified **933 batch reports and 14,857 complete proofs**. GPU 5 has been reassigned to a genuine top gap in `12m_ab` as CPU `12m_d` overtook its shard. Global certified coverage stands at **1,871,254 / 2,000,000 (93.56%)** with contiguous prefix `11454531`, 128,746 integers remaining, and zero conflicts. See Chinese section 1048.
 
-
 ## Approaching 95% (1.898M certified); final ~100k-integer sprint
 
 The thirty-seventh through fortieth GPU v81 acceptances verified **986 batch reports and 15,704 complete proofs**. Global certified coverage stands at **1,898,037 / 2,000,000 (94.90%)** with contiguous prefix `11464974` and 101,963 integers remaining (fewer than 110k across the live segment queues), zero conflicts, and zero pending stubborn integers. See Chinese section 1049.
-
-
 
 ## Complete classification through 12,000,000: final acceptance passed (175 good integers)
 
