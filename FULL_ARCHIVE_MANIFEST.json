@@ -1,0 +1,30 @@
+{
+  "status": "A240970_12M_LITE_GITHUB_PACKAGE",
+  "lite_file_count": 329,
+  "lite_total_bytes": 44728019,
+  "max_lite_file_bytes": 12588637,
+  "large_historical_files_in_full_repo": [],
+  "full_evidence_bundle_anchors": [
+    {
+      "path": "work/global_evidence.json",
+      "bytes": 4401507,
+      "sha256": "92d8d4fe964bceac0af3409bb7fcf92cfae86dd65764179ff6ae37056d401bec"
+    },
+    {
+      "path": "work/extension_12m_evidence.json",
+      "bytes": 12588637,
+      "sha256": "92336a6c1495f6b8c4873cf00b4a18269a43cd7f412de6c24929f19d031b4a8c"
+    },
+    {
+      "path": "certificates/original_success_logs.tar.gz",
+      "bytes": 1113804993,
+      "sha256": "15e014dd4de6de04578d019c87b487a8f295ca4bc93b9214e9eeab31193ee717"
+    },
+    {
+      "path": "certificates/archive_audit.json",
+      "bytes": 644,
+      "sha256": "14c2ce1eac7054a676cf0cedd79fed28df61d5c14e22cbe609a370a5022de129"
+    }
+  ],
+  "note": "The lite tree contains all result tables, docs, figures, solvers, C sources, and acceptance reports. To replay all 12,000,000 raw certificate records (make verify), place the full work/ evidence bundle alongside this directory; its checkpoints and chain roots are verified against the anchors above."
+}

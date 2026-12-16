@@ -1,0 +1,17 @@
+Ten-million campaign timing
+===========================
+total_seconds=2340857.042
+status: COMPLETE
+start_utc=2026-11-13T11:55:39Z
+end_utc=2026-12-10T14:09:56.042270Z
+
+The exhaustive ten-million search has started. The end time and total_seconds will be recorded after collection and independent verification.
+
+The ordinary solver was replaced by a validated equivalent optimized version at 2026-11-13T12:59:48Z; see solver_change.json. start_utc remains the first launch time. The final wall time will include startup validation, the controlled switch, resumed computation, and final audits rather than resetting the clock at the solver change.
+
+A second controlled resume enabled the certified cubic-RHS descent as a time-limited fallback; see descent_scheduler_change.json. The original start_utc is unchanged, and final timing will include both controlled resumes.
+
+Completion is based on the independently verified full-range source archive.
+archive_audit_sha256=14c2ce1eac7054a676cf0cedd79fed28df61d5c14e22cbe609a370a5022de129
+archive_metadata_sha256=b4813a26663530a4384c88a5a23f9d57440b3fb205071cfe3f625805d1d7fcc8
+The initial launch timestamp is preserved; this is wall time, not CPU time.

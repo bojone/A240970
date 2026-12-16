@@ -1,0 +1,28 @@
+{
+  "status": "BRANCH_PRUNING_H1_AND_NONSQUARE_D1_AUDIT_PASSED",
+  "purpose": "Independent direct-Thue audit of the two optional fast branch-pruning rules (h=1 and non-square D=1) with the skip conditions disabled",
+  "solver_base": "experiments/thue_compact_filtered_direct_v11_hiprec.gp (scratch copy with only the h==1 / D==1 skip lines disabled)",
+  "h1_branch_D_equals_n_n2_minus_1": {
+    "range": [
+      2,
+      100000
+    ],
+    "noncubic_integers_checked": 99999,
+    "valid_solutions_with_X_gt_n": 0,
+    "unresolved_after_retry": 0,
+    "note": "Sub-n Thue solutions such as n=192 (p=216,q=25,X=125<n) exist but all violate X>n (k>0)."
+  },
+  "d1_branch_nonsquare_noncubic": {
+    "range": [
+      2,
+      100000
+    ],
+    "valid_solutions_with_q_n_n2_minus_1_square": 0,
+    "positive_thue_solutions_in_2_to_20000": 48,
+    "unresolved": 0
+  },
+  "logs": [
+    "work/audit_h1_100k.log",
+    "work/audit_d1_100k.log"
+  ]
+}

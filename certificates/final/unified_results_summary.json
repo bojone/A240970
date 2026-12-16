@@ -1,0 +1,24 @@
+{
+  "status": "UNIFIED_RESULTS_1_TO_12000000_VERIFIED",
+  "range": [
+    1,
+    12000000
+  ],
+  "good_n_total": 175,
+  "good_n_1_to_1000000": 87,
+  "good_n_1_to_10000000": 166,
+  "good_n_10000001_to_12000000": 9,
+  "cubic_good_n": 151,
+  "noncubic_good_n": 24,
+  "primary_witnesses": 175,
+  "all_distinct_witnesses": 178,
+  "noncubic_witnesses": 27,
+  "files": [
+    "all_witnesses_1_to_12000000.tsv",
+    "cube_witnesses_1_to_12000000.tsv",
+    "good_n_1_to_12000000.txt",
+    "good_witnesses_1_to_12000000.tsv",
+    "noncube_good_n_1_to_12000000.txt",
+    "noncube_witnesses_1_to_12000000.tsv"
+  ]
+}

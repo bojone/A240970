@@ -1,0 +1,323 @@
+# Reproduction and Evidence-Regeneration Guide
+
+There are four different tasks: auditing the published result, running small regressions, certifying one difficult integer, and repeating the complete million-range search. They have very different costs.
+
+## 1. Requirements
+
+For the archived-result audit:
+
+- Python 3, using only the standard library;
+- a C++17 compiler for the independent cubic scan and legacy local-coverage check;
+- no GPU, Sage, Magma, or third-party Python package;
+- no access to the original working directory, because the compressed evidence is included.
+
+For fresh Thue computations:
+
+- PARI/GP, preferably version 2.19.0 with GMP support;
+- enough RAM for the selected number of worker processes;
+- the unconditional `thueinit(...,1)` mode, not a GRH-assisted substitute.
+
+Set the executable explicitly:
+
+```bash
+export GP=/path/to/gp
+/path/to/gp --version
+```
+
+The recorded production binary was built with the GMP 6.2.1 kernel. Other compatible PARI builds can be used, but numerical behavior and timings may differ.
+
+Optional auxiliary experiments require CUDA for the bounded GPU search and GMP/OpenMP for the integral-chart scanner. Neither is needed for the final proof.
+
+## 2. Audit the published results
+
+From the repository root:
+
+```bash
+make verify
+```
+
+This checks:
+
+- all 87 witnesses by direct summation and by the triangular-number identity;
+- the 24 non-cubic solutions and 65 cubic cases;
+- the auxiliary bounded-search data;
+- the complete million-entry certification index;
+- every archived file's SHA-256 and its proof semantics.
+
+Expected statuses include:
+
+```text
+RESULT_AUDIT_OK
+ARCHIVE_AUDIT_OK
+```
+
+Then run:
+
+```bash
+make audit
+```
+
+This additionally:
+
+- compiles and reruns the C++ cubic discriminant scanner;
+- repeats the cubic proof with an independent Python implementation;
+- recomputes the local divisor coverage of the legacy `NE_FINISHED` logs in C++;
+- compares those branches with the original logs.
+
+The expected legacy status is:
+
+```text
+LEGACY_LOCAL_COVERAGE_OK
+```
+
+These commands audit the supplied evidence. They do not repeat every Thue computation from scratch.
+
+## 3. Run real PARI regressions
+
+```bash
+make smoke GP=/path/to/gp
+```
+
+or directly:
+
+```bash
+python3 scripts/regression.py --gp /path/to/gp
+```
+
+The test covers both solvers on the first 1000 integers, all 24 solutions for the 21 non-cubic good integers, number-field cache reuse, rejection of `COUNTONLY` and selected-divisor output as certificates, and the independent-cubic-range guard.
+
+The recorded complete run took approximately 69.889 seconds. The expected final status is:
+
+```text
+ALL_PARI_REGRESSIONS_PASSED
+```
+
+A JSON report is written to `certificates/pari_regression.json`.
+
+## 4. Certify one integer
+
+A quick example:
+
+```bash
+python3 scripts/certify_one.py 3 --gp /path/to/gp --out work/single3
+```
+
+Both solvers should succeed and the final line should be `N_CERTIFIED 3`.
+
+The last difficult case:
+
+```bash
+python3 scripts/certify_one.py 989806 \
+  --gp /path/to/gp --timeout 600 --out work/single989806
+```
+
+The recorded ordinary and balanced runs took about 122.504 and 126.284 seconds, respectively. The outputs must contain `SEARCH_OK 989806` and `CHUNK_FINISHED 989806 989806`, without unresolved errors. If neither path completes, the program reports `UNRESOLVED`, which is not a badness proof.
+
+The single-number driver accepts $`1\le n\le10^6`$, matching the independently proved cubic range.
+
+## 5. Fresh small search
+
+```bash
+python3 scripts/run_search.py --gp /path/to/gp \
+  --start 1 --limit 1000 --workers 8 --out work/replay1000
+```
+
+The output directory is new, so the run cannot inherit the original million-range cache. At startup, the driver independently recomputes and verifies the 65 cubic cases and prints `CUBIC_CASES_VERIFIED 65`, rather than accepting `SEARCH_OK cube` without proof. Expected collection results are:
+
+```text
+certified_n = 1000
+solution_rows = 11
+good_n = 8
+unresolved_n = []
+complete = true
+RANGE_CERTIFIED 1 1000
+```
+
+The recorded end-to-end run took about 8 seconds. Important files include:
+
+```text
+work/replay1000/thue_retries/
+work/replay1000/certified_n.txt
+work/replay1000/solutions.tsv
+work/replay1000/search_index.tsv
+work/replay1000/unresolved_n.txt
+work/replay1000/collection.json
+```
+
+To collect the same outputs again without recomputing them:
+
+```bash
+python3 scripts/collect_results.py \
+  --out work/replay1000 --start 1 --limit 1000 --require-complete
+```
+
+A nonempty unresolved list means that more work is required; it is not a list of bad integers.
+
+## 6. Repeat the million-range search
+
+Use a fresh output directory and a copy of the project:
+
+```bash
+python3 scripts/run_search.py --gp /path/to/gp \
+  --start 1 --limit 1000000 \
+  --workers 288 --out work/million-fresh --resume
+```
+
+`--resume` reads only `work/million-fresh/certified_n.txt`, generated by the collector in that directory. A new directory therefore gives a fresh run, while a later invocation can continue from its own complete results.
+
+Resource considerations:
+
+- Each GP process is allowed approximately 1 GB of stack; choose the worker count accordingly.
+- On a smaller machine, start with 4 or 8 workers.
+- The original experiments produced about 1.1 GB of retry output; allow additional disk space for a fresh run.
+- The complete million-range certification took about 25 hours and 51 minutes from the first task record to the final result, including research and algorithm development. The last dynamic parallel stage took about 3 hours and 53 minutes. See [performance.zh-CN.md](performance.zh-CN.md) and [../certificates/timing.txt](../certificates/timing.txt) for the timing definitions; it was not a single batch run.
+- Do not extrapolate the 1000-integer timing linearly to the full range.
+- The default fallbacks include long ordinary-precision and 4096-bit unit-balanced attempts.
+
+After completion:
+
+```bash
+python3 scripts/collect_results.py \
+  --out work/million-fresh --start 1 --limit 1000000 --require-complete
+```
+
+Require `certified_n=1000000`, `unresolved_n=[]`, and `conflicts=[]`. Continue with `--resume` or certify individual unresolved integers before drawing any conclusion.
+
+Equivalent Make targets are:
+
+```bash
+make verify
+make audit
+make smoke GP=/path/to/gp
+make single N=989806 GP=/path/to/gp
+make search START=1 LIMIT=1000 WORKERS=8 OUT=work/replay1000 GP=/path/to/gp
+make collect START=1 LIMIT=1000 OUT=work/replay1000
+```
+
+## 7. Outside-range checks and larger limits
+
+The following reproduces an outside-range witness:
+
+```bash
+python3 scripts/run_search.py --gp /path/to/gp \
+  --start 11859210 --limit 11859210 \
+  --workers 1 --out work/outside11859210
+```
+
+The expected witness is $`(k,y)=(21709458,6398174475)`$.
+
+The solver sets `CUBELIMIT=1000000`. Cubic integers above this bound produce `cube_requires_independent_scan`; they are not silently treated as certified. Any larger complete search must first extend and verify the independent cubic enumeration. A complete classification through ten million is not part of the published result.
+
+## 8. Rebuild the result tables from the original workspace
+
+If the original workspace is available:
+
+```bash
+python3 scripts/import_data.py --source-root /path/to/original-workspace
+```
+
+The importer recomputes and checks the 87 good witnesses, the 24 non-cubic solutions, the 65 cubic solutions, the bounded GPU data, the integral-chart data, and the million-entry certified set before writing the normalized files. This step is unnecessary when using the self-contained release.
+
+## 9. Regenerate the evidence index and archive
+
+The original workspace must contain:
+
+```text
+thue_strict_chunks/
+thue_retries/
+certified_n.txt
+```
+
+Run:
+
+```bash
+python3 scripts/audit_history.py \
+  --source-root /path/to/original-workspace \
+  --extra-root work/completion/thue_retries
+```
+
+The script checks complete chunks, per-equation repairs, legacy `NE_FINISHED` records, and newly recomputed certificates. It refuses to produce a complete-looking index when valid proof sources are missing, and writes `missing_n.txt` instead.
+
+For such gaps:
+
+```bash
+python3 scripts/complete_missing.py \
+  --list certificates/missing_n.txt \
+  --gp /path/to/gp --workers 8 --out work/completion
+```
+
+The first 36 integers were recomputed because their historical completion evidence was inadequate. Another 20 interleaved legacy NE logs were rejected by the coverage check. A further review found that 4,004 additional legacy computations used norm representatives from an uncertified `bnf`, for which PARI explicitly makes completeness conditional on GRH. All these integers were recomputed with both unconditional solvers. Thus `recheck_n.txt` contains 4,060 integers in total, while `rejected_legacy_n.txt` contains 4,024 rejected legacy sources, including the 20 interleaved files.
+
+After recomputing rejected sources, replace them in the sealed archive:
+
+```bash
+python3 scripts/complete_missing.py \
+  --list certificates/rejected_legacy_n.txt \
+  --gp /path/to/gp --workers 8 --out work/completion
+python3 scripts/reject_legacy.py \
+  --list certificates/rejected_legacy_n.txt
+```
+
+The replacement script preserves the diagnostics, removes the inadequate sources, inserts the fresh proofs, and updates the index and hashes. A full rebuild through `audit_history.py` also respects the rejection list. If a fresh computation finds a new solution, the script stops for a result-table review instead of silently retaining the old answer.
+
+After rebuilding the archive:
+
+```bash
+python3 scripts/audit_archive.py
+```
+
+If the sealed archive and `search_index.tsv.gz` are complete but per-file hash generation timed out, rebuild the hash index and audit the proof semantics directly from the sealed archive in one pass:
+
+```bash
+python3 scripts/audit_archive.py --rebuild-hashes
+```
+
+This does not rerun the mathematical search or rescan the original directory. Use it only when the archive is closed and the certification index is complete. The independent legacy coverage check is still required:
+
+```bash
+mkdir -p build
+g++ -O3 -std=c++17 -fopenmp \
+  src/legacy_filter_check.cpp -o build/legacy_filter_check
+python3 scripts/verify_legacy.py --checker build/legacy_filter_check
+```
+
+## 10. Check file integrity
+
+Generate the release manifest:
+
+```bash
+make checksums
+```
+
+Verify it:
+
+```bash
+sha256sum -c SHA256SUMS
+```
+
+There are two distinct hash layers:
+
+- `SHA256SUMS` covers the published project files;
+- `source_hashes.tsv.gz` covers the individual original logs inside the compressed evidence archive.
+
+To run the result audit, independent recomputations, real PARI regressions, documentation checks, and the final manifest check in one command:
+
+```bash
+make release-check GP=/path/to/gp
+```
+
+This validates the archived proof and the solver; it does not rescan the entire million range from scratch.
+
+You can also run `make review` to check for uncertified legacy sources, verify all 4,060 two-path rechecks, confirm that 4,024 rejected legacy sources have been removed from the proof archive, and review timing and device-information consistency. This supplements, rather than replaces, the full archive-semantic audit in `make verify`.
+
+The manifest excludes `build/`, `work/`, temporary files, and itself.
+
+## 11. Common pitfalls
+
+- A zero process exit status is not a mathematical certificate.
+- `SEARCH_OK` without valid completion and branch-coverage semantics is insufficient.
+- A timeout is not a proof of badness.
+- More precision can make huge-unit cases slower, not necessarily faster.
+- A bounded GPU search cannot exclude arbitrarily large $`k`$.
+- The integral-chart scan does not cover every rational point.
+- `make verify` audits the archived proof; it does not repeat the full million-instance search.

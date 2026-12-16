@@ -1,0 +1,76 @@
+{
+  "status": "CAMPAIGN_TIMELINE_1_TO_12000000_DOCUMENTED",
+  "time_basis": "wall-clock UTC timestamps recorded in project timing artifacts; includes research, solver development, parallel search, gap repairs and full audits (not a single uninterrupted run of the final solver)",
+  "stages": [
+    {
+      "range": [
+        1,
+        1000000
+      ],
+      "start_utc": "2026-11-12T07:00:41.084000+00:00",
+      "end_utc": "2026-11-13T08:51:36.777000+00:00",
+      "wall_seconds": 93055.693,
+      "good_n": 87,
+      "source": "archive/million_pilot/certificates/timing.txt",
+      "source_sha256": "b5856783d9ad26b5fcf7bdc1027f80fa05720c16c850ffb60ca9c77209899b94",
+      "note": "Wall time from first task record to final witness table, including research, early searches, 288-worker final parallel stage (13981.555 s), repairs and verification."
+    },
+    {
+      "range": [
+        1,
+        10000000
+      ],
+      "start_utc": "2026-11-13T11:55:39+00:00",
+      "end_utc": "2026-12-10T14:09:56.042270+00:00",
+      "wall_seconds": 2340857.042,
+      "good_n_cumulative": 166,
+      "new_noncube_good_n": [
+        1997568,
+        2249390
+      ],
+      "source": "certificates/timing.txt",
+      "source_sha256": "cd005c369d85a0cee53541b886dd57777c6de17951f9fefc3d555baa7cc6cb0d",
+      "archive_audit": "certificates/archive_audit.json",
+      "archive_audit_sha256": "14c2ce1eac7054a676cf0cedd79fed28df61d5c14e22cbe609a370a5022de129",
+      "note": "Wall time from first 10M launch to completion of independent streaming archive audit (19,999,993 proof/log members verified, 12,266,484,602 uncompressed bytes). Includes solver evolution v1..v80, controlled resumes, repairs and audits."
+    },
+    {
+      "range": [
+        10000001,
+        12000000
+      ],
+      "first_segment_committed_utc": "2026-12-09T18:37:08.881949+00:00",
+      "range_closed_utc": "2026-12-14T21:37:10.085040+00:00",
+      "final_acceptance_completed_utc": "2026-12-14T21:53:32.469097+00:00",
+      "wall_seconds_to_range_closure": 442801.203,
+      "wall_seconds_including_final_acceptance": 443783.587,
+      "final_acceptance_seconds": 954.041,
+      "final_acceptance_workers": 128,
+      "final_v80_segment_12m_ab": {
+        "queued_uncertified_at_launch": 224630,
+        "wall_seconds": 20996.8,
+        "workers": 88
+      },
+      "final_v80_segment_12m_d": {
+        "queued_uncertified_at_launch": 366700,
+        "wall_seconds": 21666.9,
+        "workers": 136
+      },
+      "steady_state_throughput_integers_per_second": "26-28 (224 CPU workers + 8 GPUs)",
+      "good_n_in_segment": 9,
+      "new_noncube_good_n": [
+        11859210
+      ],
+      "source": "certificates/extension_12m_final_acceptance.json",
+      "source_sha256": "194a073924939d60c8b170ec4423674318c7fe3ce405dee03110b5c39cbbe9a3",
+      "note": "Wall span includes iterative algorithm upgrades (purecubic class/unit certification v2..v6, log-space compact Thue, fork-escape fix, safe rank-1 Thue module) and full re-hash final acceptance."
+    }
+  ],
+  "sum_of_stage_wall_seconds": 2877696.322,
+  "sum_of_stage_wall_days": 33.31,
+  "hardware_summary": {
+    "cpu": "2 server processors, 144 physical cores / 288 hardware threads, x86-64 Linux",
+    "gpu": "8 datacenter GPUs (used for bounded candidate search, GPU-side modular/norm prefiltering and batch assistance; final completeness proofs are CPU PARI/GP + independent C++ cube enumeration)",
+    "disclosure_policy": "Specific CPU/GPU models and total device RAM/VRAM are intentionally omitted; only core/device counts and per-process memory limits/consumption are reported."
+  }
+}

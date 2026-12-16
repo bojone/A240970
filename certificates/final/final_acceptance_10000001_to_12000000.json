@@ -1,0 +1,45 @@
+{
+  "status": "EXTENSION_12M_FULL_RANGE_AND_MERGED_1_TO_12M_ACCEPTED",
+  "range": [
+    10000001,
+    12000000
+  ],
+  "certified_n": 2000000,
+  "evidence_generation": "8e3f3dd9b4c04b138f275d84876d0dc8",
+  "segment_count": 1017,
+  "evidence_chain_sha256": "6d330383f23797683858f0b4d32a01592c1d21cced80b2b1a90b7dfe6d2730dd",
+  "all_2000000_source_files_rehashed_and_revalidated": true,
+  "nonselected_incomplete_alternative_files_audited": 67726,
+  "extension_cube_good_n": [
+    10218313,
+    10360232,
+    10648000,
+    10793861,
+    11089567,
+    11239424,
+    11543176,
+    11697083
+  ],
+  "extension_solution_rows": 9,
+  "extension_good_n": [
+    10218313,
+    10360232,
+    10648000,
+    10793861,
+    11089567,
+    11239424,
+    11543176,
+    11697083,
+    11859210
+  ],
+  "extension_noncube_good_n": [
+    11859210
+  ],
+  "known_good_n_1_to_12000000_count": 175,
+  "good_n_file": "work/good_n_through_12m.txt",
+  "good_n_file_sha256": "0e725974441ae0eeb6bbe11e04e23d5f80e09af2ac78b56834dd3870a8224cec",
+  "witnesses_file": "work/good_witnesses_through_12m.tsv",
+  "witnesses_file_sha256": "3eb526c638755c3e3b74ebfbcd1814ea89045e24ce47bc07c977aa180a3c8f73",
+  "seconds": 954.0406992500648,
+  "whole_range_classification": true
+}

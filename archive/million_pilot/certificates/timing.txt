@@ -1,0 +1,51 @@
+Million-range certification timeline (UTC)
+==========================================
+
+Scope
+-----
+These timestamps cover the work from the first recorded task message to the final verified result file. They include mathematical research, candidate searches, algorithm development, exact Thue certification, difficult-case repairs, and final audits. They do not represent one uninterrupted batch job.
+
+Timeline
+--------
+First recorded task message:             2026-11-12 07:00:41.084 UTC
+First bounded-search source timestamp:   2026-11-12 07:08:48.401 UTC
+Last dynamic stage started (estimated):  2026-11-13 04:42:55.084 UTC
+Last dynamic stage log completed:        2026-11-13 08:35:56.639 UTC
+Last full ordinary verification of 989806: 2026-11-13 08:50:50.019 UTC
+Final collection completed:              2026-11-13 08:51:34.308 UTC
+Final witness table generated:           2026-11-13 08:51:36.777 UTC
+
+Elapsed stages
+--------------
+Research, earlier searches, and earlier certification stages:
+  78134.000 seconds = 21 hours, 42 minutes, 14 seconds
+
+Last dynamic parallel stage:
+  13981.555 seconds = 3 hours, 53 minutes, 1.555 seconds
+
+Repairs and final verification after the last dynamic stage:
+  940.138 seconds = 15 minutes, 40.138 seconds
+
+Total from first task record to final witness table:
+  93055.693 seconds = 25 hours, 50 minutes, 55.693 seconds
+  Approximately 25.85 hours, or 25 hours and 51 minutes when rounded to the nearest minute.
+
+Dynamic-stage scope
+-------------------
+The last dynamic stage began with 662178 integers already certified by earlier work and had 337822 integers in its queue. It reported:
+
+  initial_certified=662178 todo=337822 workers=288
+  DYNAMIC_COORDINATOR_FINISHED new=337790 unresolved=32
+
+Thus the last dynamic stage was not, by itself, a complete million-range certification. Its final 32 unresolved cases required subsequent repair and collection.
+
+The last periodic status line had elapsed_seconds=12775.6. The complete background task's wall time was 13981.555 seconds because slow worker processes were still finishing. The latter is used for the stage duration.
+
+Evidence sources
+----------------
+- UTC timestamp of the initial task record.
+- File modification timestamps of the last dynamic log, the last complete 989806 verification, collector_final.txt, and final_good.tsv.
+- The dynamic coordinator's recorded wall time and its first/final status records.
+- GP's per-instance millisecond timings for representative difficult cases.
+
+All durations above are wall-clock measurements on a parallel system. Multiplying elapsed time by the number of workers would not give a reliable CPU-core-hour total: the active worker count varies substantially, especially during the final slow cases. No such CPU-core-hour estimate is claimed here.

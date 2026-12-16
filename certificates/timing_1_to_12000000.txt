@@ -1,0 +1,34 @@
+A240970_12M: Campaign wall-clock timeline (UTC)
+================================================
+Scope: complete unconditional classification of 1 <= n <= 12,000,000.
+Note: wall times include mathematical research, solver development, parallel search,
+difficult-case repairs, and independent full-range evidence audits. They are not a
+single uninterrupted run of the final solver.
+
+Stage 1: 1 .. 1,000,000 (pilot project, archived in archive/million_pilot/)
+  start_utc    = 2026-11-12T07:00:41.084000+00:00
+  end_utc      = 2026-11-13T08:51:36.777000+00:00
+  wall_seconds = 93055.693  (25 h 50 m 55.693 s)
+  good_n       = 87
+
+Stage 2: 1 .. 10,000,000
+  start_utc    = 2026-11-13T11:55:39+00:00
+  end_utc      = 2026-12-10T14:09:56.042270+00:00
+  wall_seconds = 2340857.042  (27 d 2 h 14 m 17.042 s)
+  good_n       = 166 cumulative (new non-cubic: 1997568, 2249390)
+  audit_basis  = certificates/archive_audit.json (19,999,993 proof/log members verified)
+
+Stage 3: 10,000,001 .. 12,000,000
+  first_segment_committed_utc       = 2026-12-09T18:37:08.881949+00:00
+  range_closed_utc                  = 2026-12-14T21:37:10.085040+00:00
+  final_acceptance_completed_utc    = 2026-12-14T21:53:32.469097+00:00
+  wall_seconds_to_range_closure     = 442801.203  (123.00 h)
+  wall_seconds_including_acceptance = 443783.587  (123.27 h)
+  final_acceptance_seconds          = 954.041  (128 threads, 2,000,000 certificates + logs re-hashed)
+  final_v80_segment_12m_ab          = 20996.8 s for 224,630 queued integers (88 CPU workers)
+  final_v80_segment_12m_d           = 21666.9 s for 366,700 queued integers (136 CPU workers)
+  good_n                            = 9 in segment (8 cubic + new non-cubic 11859210)
+
+Combined totals (1 .. 12,000,000)
+  good_n                = 175 (151 cubic + 24 non-cubic)
+  sum_of_stage_wall_s   = 2877696.322  (33.31 days)

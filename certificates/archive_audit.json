@@ -1,0 +1,17 @@
+{
+  "status": "ARCHIVE_AUDIT_OK",
+  "archive_format": "global_evidence_v4_streaming_v1",
+  "certified_n": 10000000,
+  "archive_members_verified": 19999993,
+  "archive_uncompressed_bytes": 12266484602,
+  "archive_sha256": "15e014dd4de6de04578d019c87b487a8f295ca4bc93b9214e9eeab31193ee717",
+  "checkpoint_generation": "932413dac4bb41429bd0d887a260e209",
+  "checkpoint_sha256": "92d8d4fe964bceac0af3409bb7fcf92cfae86dd65764179ff6ae37056d401bec",
+  "source_kinds": {
+    "global_full": 10000000
+  },
+  "noncube_solution_rows": 26,
+  "hash_index_rebuilt_from_archive": false,
+  "streaming_verification": true,
+  "whole_range_classification": true
+}

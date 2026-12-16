@@ -1,0 +1,42 @@
+{
+  "status": "A240970_12M_UNIFIED_VERIFICATION_PASSED",
+  "witness_tables": {
+    "good_n": 175,
+    "primary_witnesses": 175,
+    "all_witnesses": 178,
+    "direct_summation_checked_witnesses": 37,
+    "cubic_good_n": 151,
+    "noncubic_good_n": 24,
+    "noncubic_witnesses": 27,
+    "subset_chain_87_166_175": true
+  },
+  "evidence_chains": [
+    {
+      "range": [
+        1,
+        10000000
+      ],
+      "certified_n": 10000000,
+      "contiguous_prefix": 10000000,
+      "base_rows": 7155533,
+      "segment_count": 12878,
+      "total_records_replayed": 10083524,
+      "evidence_chain_sha256": "3c798bf6d8991839c9e2afaf732b442fb26d385cde265114ee76b692b3acae7c",
+      "noncubic_solution_rows_adopted": 26
+    },
+    {
+      "range": [
+        10000001,
+        12000000
+      ],
+      "certified_n": 2000000,
+      "contiguous_prefix": 2000000,
+      "base_rows": 19081,
+      "segment_count": 1017,
+      "total_records_replayed": 2000066,
+      "evidence_chain_sha256": "6d330383f23797683858f0b4d32a01592c1d21cced80b2b1a90b7dfe6d2730dd",
+      "noncubic_solution_rows_adopted": 1
+    }
+  ],
+  "seconds": 11.143
+}

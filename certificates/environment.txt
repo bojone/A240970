@@ -1,0 +1,19 @@
+Recorded computation environment for the ten-million campaign
+============================================================
+CPU: 2 server processors; 144 physical cores and 288 hardware threads in total.
+NUMA: 2 nodes.
+GPU: 8 data-center GPUs, reserved for optional bounded candidate searches only.
+Specific CPU/GPU models, GPU memory capacities, and host memory capacity are not listed.
+Memory requirement: each GP process has a stack limit of approximately 1 GB; choose the worker count to fit available memory.
+Operating system: Linux, x86-64.
+Python: 3.12.12.
+C++ compiler: g++ 11.4.0.
+PARI/GP: 2.19.0, x86-64 GMP-6.2.1 kernel, single-threaded per GP process.
+Planned main search: up to 288 concurrent GP worker processes.
+The final exhaustive badness certification is a CPU/PARI computation, not a bounded GPU search.
+
+Timing
+------
+The million-range campaign took 25 hours, 50 minutes and 55.693 seconds from the first task record to the final witness table. That total included research and algorithm development, and is not an estimate for this ten-million campaign.
+The final dynamic million-range stage took 13981.555 seconds, but was not a complete from-scratch run.
+No ten-million total elapsed time is claimed until the actual run and independent audit are complete.

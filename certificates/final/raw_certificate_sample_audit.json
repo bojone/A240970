@@ -1,0 +1,534 @@
+{
+  "status": "RAW_CERTIFICATE_AUDIT_PASSED",
+  "mode": "targeted_or_sampled",
+  "certificates_audited": 77,
+  "good_n_in_audit": [
+    3,
+    4,
+    20,
+    1849,
+    351231,
+    1997568,
+    2249390,
+    11859210
+  ],
+  "solution_rows_in_audit": 9,
+  "seconds": 6.179,
+  "sample": [
+    {
+      "n": 3,
+      "source": "work/thue_retries/000000/3_fullbalancedsplit.txt",
+      "status": "SEARCH_OK 3 base=1 strong=1 ne=1 after=1 time=78",
+      "solutions": [
+        [
+          3,
+          3,
+          6
+        ]
+      ]
+    },
+    {
+      "n": 4,
+      "source": "work/thue_retries/000000/4_fullbalancedsplit.txt",
+      "status": "SEARCH_OK 4 base=1 strong=1 ne=1 after=1 time=74",
+      "solutions": [
+        [
+          4,
+          11,
+          20
+        ]
+      ]
+    },
+    {
+      "n": 20,
+      "source": "work/thue_retries/20_fullcrt16.txt",
+      "status": "SEARCH_OK 20 base=8 strong=5 ne=11 after=3 time=33",
+      "solutions": [
+        [
+          20,
+          15,
+          70
+        ],
+        [
+          20,
+          3,
+          40
+        ]
+      ]
+    },
+    {
+      "n": 1849,
+      "source": "work/thue_retries/1849_fullcrt16.txt",
+      "status": "SEARCH_OK 1849 base=66 strong=19 ne=47 after=2 time=63",
+      "solutions": [
+        [
+          1849,
+          34228,
+          431548
+        ]
+      ]
+    },
+    {
+      "n": 351231,
+      "source": "work/thue_retries/351231_fullcrt16.txt",
+      "status": "SEARCH_OK 351231 base=907 strong=279 ne=47 after=7 time=1105",
+      "solutions": [
+        [
+          351231,
+          418489,
+          43104264
+        ]
+      ]
+    },
+    {
+      "n": 759503,
+      "source": "work/thue_retries/759503_fullcrtbalanced.txt",
+      "status": "SEARCH_OK 759503 base=9 strong=9 ne=23 after=1 time=144147",
+      "solutions": []
+    },
+    {
+      "n": 999457,
+      "source": "work/thue_retries/999457_fullcrt16.txt",
+      "status": "SEARCH_OK 999457 base=43 strong=43 ne=14 after=0 time=7892",
+      "solutions": []
+    },
+    {
+      "n": 1064062,
+      "source": "work/thue_retries/1064062_fullcrt16.txt",
+      "status": "SEARCH_OK 1064062 base=196 strong=85 ne=2601 after=1 time=58577",
+      "solutions": []
+    },
+    {
+      "n": 1109622,
+      "source": "work/thue_retries/1109622_fullcrt16.txt",
+      "status": "SEARCH_OK 1109622 base=31 strong=19 ne=8 after=1 time=11796",
+      "solutions": []
+    },
+    {
+      "n": 1314324,
+      "source": "work/thue_retries/000131/1314324_fullcrt16.txt",
+      "status": "SEARCH_OK 1314324 base=512 strong=151 ne=381 after=1 time=3172",
+      "solutions": []
+    },
+    {
+      "n": 1495683,
+      "source": "work/thue_retries/000149/1495683_fullcrt16.txt",
+      "status": "SEARCH_OK 1495683 base=54 strong=54 ne=197 after=0 time=6589",
+      "solutions": []
+    },
+    {
+      "n": 1559000,
+      "source": "work/thue_retries/000155/1559000_fullcrt16.txt",
+      "status": "SEARCH_OK 1559000 base=43 strong=12 ne=156 after=4 time=2154",
+      "solutions": []
+    },
+    {
+      "n": 1831991,
+      "source": "work/thue_retries/000183/1831991_fullcrt16.txt",
+      "status": "SEARCH_OK 1831991 base=41 strong=41 ne=57 after=0 time=20311",
+      "solutions": []
+    },
+    {
+      "n": 1892934,
+      "source": "work/thue_retries/000189/1892934_fullcrt16.txt",
+      "status": "SEARCH_OK 1892934 base=159 strong=72 ne=216 after=0 time=5434",
+      "solutions": []
+    },
+    {
+      "n": 1997568,
+      "source": "work/thue_retries/000199/1997568_fullcrt16.txt",
+      "status": "SEARCH_OK 1997568 base=173 strong=73 ne=2275 after=3 time=2508",
+      "solutions": [
+        [
+          1997568,
+          1108621,
+          283954536
+        ]
+      ]
+    },
+    {
+      "n": 2017741,
+      "source": "work/thue_retries/000201/2017741_fulldescent16.txt",
+      "status": "SEARCH_OK 2017741 base=109 strong=71 ne=5 after=0 inverted=0 time=19686",
+      "solutions": []
+    },
+    {
+      "n": 2244945,
+      "source": "work/thue_retries/000224/2244945_fulldescent16.txt",
+      "status": "SEARCH_OK 2244945 base=341 strong=163 ne=225 after=0 inverted=1 time=21197",
+      "solutions": []
+    },
+    {
+      "n": 2249390,
+      "source": "work/thue_retries/000224/2249390_fulldescent16.txt",
+      "status": "SEARCH_OK 2249390 base=2383 strong=271 ne=1327 after=3 inverted=0 time=3434",
+      "solutions": [
+        [
+          2249390,
+          2984768,
+          551564585
+        ]
+      ]
+    },
+    {
+      "n": 2427610,
+      "source": "work/thue_retries/000242/2427610_fulldescent16.txt",
+      "status": "SEARCH_OK 2427610 base=152 strong=105 ne=5 after=0 inverted=0 time=23421",
+      "solutions": []
+    },
+    {
+      "n": 2494600,
+      "source": "work/thue_retries/000249/2494600_fulldescent16.txt",
+      "status": "SEARCH_OK 2494600 base=33 strong=16 ne=9 after=0 inverted=0 time=603",
+      "solutions": []
+    },
+    {
+      "n": 3145262,
+      "source": "work/thue_retries/000314/3145262_fulldescent16.txt",
+      "status": "SEARCH_OK 3145262 base=71 strong=15 ne=5 after=0 inverted=0 time=24280",
+      "solutions": []
+    },
+    {
+      "n": 3218518,
+      "source": "work/thue_retries/000321/3218518_fulldescent16.txt",
+      "status": "SEARCH_OK 3218518 base=13 strong=6 ne=12 after=0 inverted=0 time=9536",
+      "solutions": []
+    },
+    {
+      "n": 3729383,
+      "source": "work/thue_retries/000372/3729383_fulldescent16.txt",
+      "status": "SEARCH_OK 3729383 base=68 strong=48 ne=6 after=0 inverted=0 time=11354",
+      "solutions": []
+    },
+    {
+      "n": 3874700,
+      "source": "work/thue_retries/000387/3874700_fulldescent16.txt",
+      "status": "SEARCH_OK 3874700 base=63 strong=43 ne=6 after=0 inverted=0 time=3510",
+      "solutions": []
+    },
+    {
+      "n": 3960823,
+      "source": "work/thue_retries/000396/3960823_fulldescent16.txt",
+      "status": "SEARCH_OK 3960823 base=16 strong=3 ne=2 after=0 inverted=0 time=30956",
+      "solutions": []
+    },
+    {
+      "n": 3981680,
+      "source": "work/thue_retries/000398/3981680_fulldescent16.txt",
+      "status": "SEARCH_OK 3981680 base=679 strong=297 ne=2105 after=0 inverted=0 time=4967",
+      "solutions": []
+    },
+    {
+      "n": 4171526,
+      "source": "work/forward_cuberoot/thue_retries/000417/4171526_fulldescent16.txt",
+      "status": "SEARCH_OK 4171526 base=57 strong=14 ne=29 after=0 inverted=0 time=11562",
+      "solutions": []
+    },
+    {
+      "n": 4292206,
+      "source": "work/forward_cuberoot/thue_retries/000429/4292206_fulldescent16.txt",
+      "status": "SEARCH_OK 4292206 base=12 strong=12 ne=2 after=0 inverted=0 time=48801",
+      "solutions": []
+    },
+    {
+      "n": 4335243,
+      "source": "work/forward_cuberoot/thue_retries/000433/4335243_fulldescent16.txt",
+      "status": "SEARCH_OK 4335243 base=31 strong=22 ne=10 after=0 inverted=1 time=48493",
+      "solutions": []
+    },
+    {
+      "n": 4492169,
+      "source": "work/forward_cuberoot/thue_retries/000449/4492169_fulldescent16.txt",
+      "status": "SEARCH_OK 4492169 base=343 strong=100 ne=618 after=0 inverted=0 time=21112",
+      "solutions": []
+    },
+    {
+      "n": 4736816,
+      "source": "work/forward_cuberoot/thue_retries/000473/4736816_fulldescent16.txt",
+      "status": "SEARCH_OK 4736816 base=41 strong=41 ne=337 after=0 inverted=0 time=2985",
+      "solutions": []
+    },
+    {
+      "n": 4757239,
+      "source": "work/forward_cuberoot/thue_retries/000475/4757239_fulldescent16.txt",
+      "status": "SEARCH_OK 4757239 base=223 strong=155 ne=51 after=0 inverted=2 time=14003",
+      "solutions": []
+    },
+    {
+      "n": 5244629,
+      "source": "work/forward_cuberoot/thue_retries/000524/5244629_fulldescent16.txt",
+      "status": "SEARCH_OK 5244629 base=155 strong=155 ne=155 after=1 inverted=0 time=151326",
+      "solutions": []
+    },
+    {
+      "n": 5520829,
+      "source": "work/forward_cuberoot/thue_retries/000552/5520829_fulldescent16.txt",
+      "status": "SEARCH_OK 5520829 base=615 strong=194 ne=343 after=0 inverted=0 time=50693",
+      "solutions": []
+    },
+    {
+      "n": 5528439,
+      "source": "work/forward_cuberoot/thue_retries/000552/5528439_fulldescent16.txt",
+      "status": "SEARCH_OK 5528439 base=35 strong=31 ne=91 after=0 inverted=0 time=1931",
+      "solutions": []
+    },
+    {
+      "n": 5979210,
+      "source": "work/forward_cuberoot/thue_retries/000597/5979210_fulldescent16.txt",
+      "status": "SEARCH_OK 5979210 base=13 strong=7 ne=7 after=0 inverted=0 time=66420",
+      "solutions": []
+    },
+    {
+      "n": 6098881,
+      "source": "work/forward_cuberoot/thue_retries/000609/6098881_fulldescent16.txt",
+      "status": "SEARCH_OK 6098881 base=31 strong=10 ne=1 after=1 inverted=0 time=57239",
+      "solutions": []
+    },
+    {
+      "n": 6544820,
+      "source": "work/forward_cuberoot/thue_retries/000654/6544820_fulldescent16.txt",
+      "status": "SEARCH_OK 6544820 base=19 strong=4 ne=0 after=0 inverted=0 time=34671",
+      "solutions": []
+    },
+    {
+      "n": 6907560,
+      "source": "work/forward_cuberoot/thue_retries/000690/6907560_fulldescent16.txt",
+      "status": "SEARCH_OK 6907560 base=20 strong=17 ne=14 after=1 inverted=0 time=8194",
+      "solutions": []
+    },
+    {
+      "n": 7077745,
+      "source": "work/forward_cuberoot/thue_retries/000707/7077745_fulldescent16.txt",
+      "status": "SEARCH_OK 7077745 base=2557 strong=1129 ne=588 after=0 inverted=0 time=22795",
+      "solutions": []
+    },
+    {
+      "n": 7305278,
+      "source": "work/forward_cuberoot/thue_retries/000730/7305278_fullCuberoot.txt",
+      "status": "SEARCH_OK 7305278 base=69 strong=29 ne=3 after=0 inverted=0 time=335",
+      "solutions": []
+    },
+    {
+      "n": 7451071,
+      "source": "work/forward_cuberoot/thue_retries/000745/7451071_fullCuberoot.txt",
+      "status": "SEARCH_OK 7451071 base=51 strong=51 ne=142 after=0 inverted=0 time=10655",
+      "solutions": []
+    },
+    {
+      "n": 7522832,
+      "source": "work/forward_cuberoot/thue_retries/000752/7522832_fulldescent16.txt",
+      "status": "SEARCH_OK 7522832 base=76 strong=53 ne=4 after=0 inverted=0 time=9599",
+      "solutions": []
+    },
+    {
+      "n": 7747018,
+      "source": "work/forward_cuberoot/thue_retries/000774/7747018_fulldescent16.txt",
+      "status": "SEARCH_OK 7747018 base=72 strong=56 ne=36 after=0 inverted=0 time=1733",
+      "solutions": []
+    },
+    {
+      "n": 8078651,
+      "source": "work/forward_cuberoot/thue_retries/000807/8078651_fulldescent16.txt",
+      "status": "SEARCH_OK 8078651 base=71 strong=30 ne=104 after=0 inverted=0 time=1435",
+      "solutions": []
+    },
+    {
+      "n": 8139073,
+      "source": "work/forward_cuberoot/thue_retries/000813/8139073_fulldescent16.txt",
+      "status": "SEARCH_OK 8139073 base=58 strong=58 ne=37 after=0 inverted=0 time=4563",
+      "solutions": []
+    },
+    {
+      "n": 8283095,
+      "source": "work/forward_cuberoot/thue_retries/000828/8283095_fulldescent16.txt",
+      "status": "SEARCH_OK 8283095 base=189 strong=189 ne=408 after=0 inverted=0 time=5105",
+      "solutions": []
+    },
+    {
+      "n": 8283347,
+      "source": "work/forward_cuberoot/thue_retries/000828/8283347_fulldescent16.txt",
+      "status": "SEARCH_OK 8283347 base=48 strong=23 ne=41 after=0 inverted=0 time=1580",
+      "solutions": []
+    },
+    {
+      "n": 8607517,
+      "source": "work/forward_cuberoot/thue_retries/000860/8607517_fulldescent16.txt",
+      "status": "SEARCH_OK 8607517 base=19 strong=19 ne=0 after=0 inverted=0 time=989",
+      "solutions": []
+    },
+    {
+      "n": 8800869,
+      "source": "work/forward_cuberoot/thue_retries/000880/8800869_fulldescent16.txt",
+      "status": "SEARCH_OK 8800869 base=53 strong=38 ne=2 after=0 inverted=0 time=95146",
+      "solutions": []
+    },
+    {
+      "n": 8827192,
+      "source": "work/forward_cuberoot/thue_retries/000882/8827192_fulldescent16.txt",
+      "status": "SEARCH_OK 8827192 base=115 strong=35 ne=572 after=3 inverted=0 time=4111",
+      "solutions": []
+    },
+    {
+      "n": 8870569,
+      "source": "work/forward_cuberoot/thue_retries/000887/8870569_fulldescent16.txt",
+      "status": "SEARCH_OK 8870569 base=275 strong=71 ne=105 after=0 inverted=0 time=1446",
+      "solutions": []
+    },
+    {
+      "n": 8942062,
+      "source": "work/forward_cuberoot/thue_retries/000894/8942062_fulldescent16.txt",
+      "status": "SEARCH_OK 8942062 base=128 strong=53 ne=75 after=0 inverted=0 time=306",
+      "solutions": []
+    },
+    {
+      "n": 9002038,
+      "source": "work/forward_cuberoot_gpu/thue_retries/000900/9002038_fullgpubatch.txt",
+      "status": "SEARCH_OK 9002038 base=127 strong=55 ne=7 after=0 inverted=0 time=95854",
+      "solutions": []
+    },
+    {
+      "n": 9003648,
+      "source": "work/forward_cuberoot_gpu/thue_retries/000900/9003648_fullgpubatch.txt",
+      "status": "SEARCH_OK 9003648 base=2 strong=2 ne=0 after=0 inverted=0 time=5739",
+      "solutions": []
+    },
+    {
+      "n": 9208853,
+      "source": "work/forward_cuberoot/thue_retries/000920/9208853_fulldescent16.txt",
+      "status": "SEARCH_OK 9208853 base=11 strong=11 ne=25 after=0 inverted=0 time=14040",
+      "solutions": []
+    },
+    {
+      "n": 9252577,
+      "source": "work/forward_cuberoot_gpu/thue_retries/000925/9252577_fullgpubatch.txt",
+      "status": "SEARCH_OK 9252577 base=18 strong=11 ne=75 after=0 inverted=0 time=50380",
+      "solutions": []
+    },
+    {
+      "n": 9322100,
+      "source": "work/forward_cuberoot/thue_retries/000932/9322100_fulldescent16.txt",
+      "status": "SEARCH_OK 9322100 base=255 strong=75 ne=59 after=0 inverted=0 time=316",
+      "solutions": []
+    },
+    {
+      "n": 9501156,
+      "source": "work/thue_retries/000950/9501156_fullgpubatch.txt",
+      "status": "SEARCH_OK 9501156 base=23 strong=23 ne=3 after=0 inverted=1 time=16811",
+      "solutions": []
+    },
+    {
+      "n": 9629603,
+      "source": "work/forward_cuberoot_gpu/thue_retries/000962/9629603_fullgpubatch.txt",
+      "status": "SEARCH_OK 9629603 base=41 strong=21 ne=109 after=0 inverted=0 time=62238",
+      "solutions": []
+    },
+    {
+      "n": 9664881,
+      "source": "work/forward_cuberoot/thue_retries/000966/9664881_fulldescent16.txt",
+      "status": "SEARCH_OK 9664881 base=107 strong=78 ne=30 after=0 inverted=0 time=1504",
+      "solutions": []
+    },
+    {
+      "n": 9790171,
+      "source": "work/forward_cuberoot/thue_retries/000979/9790171_fulldescent16.txt",
+      "status": "SEARCH_OK 9790171 base=685 strong=115 ne=1071 after=0 inverted=0 time=8417",
+      "solutions": []
+    },
+    {
+      "n": 9938375,
+      "source": "work/forward_cuberoot/thue_retries/000993/9938375_fulldescent16.txt",
+      "status": "SEARCH_OK 9938375 cube",
+      "solutions": []
+    },
+    {
+      "n": 10218313,
+      "source": "work/forward_cuberoot_12m_b/thue_retries/001021/10218313_fulldescent16.txt",
+      "status": "SEARCH_OK 10218313 cube",
+      "solutions": []
+    },
+    {
+      "n": 10652464,
+      "source": "work/forward_cuberoot_12m_b/thue_retries/001065/10652464_fulldescent16.txt",
+      "status": "SEARCH_OK 10652464 base=26 strong=13 ne=3 after=0 inverted=0 time=179",
+      "solutions": []
+    },
+    {
+      "n": 10671956,
+      "source": "work/forward_cuberoot_12m_b/thue_retries/001067/10671956_fulldescent16.txt",
+      "status": "SEARCH_OK 10671956 base=37 strong=22 ne=364 after=0 inverted=0 time=4193",
+      "solutions": []
+    },
+    {
+      "n": 10792462,
+      "source": "work/forward_cuberoot_12m_b/thue_retries/001079/10792462_fulldescent16.txt",
+      "status": "SEARCH_OK 10792462 base=29 strong=20 ne=2 after=0 inverted=0 time=255",
+      "solutions": []
+    },
+    {
+      "n": 10989294,
+      "source": "work/extension_12m_gpu_retry/thue_retries/001098/10989294_fullCuberoot.txt",
+      "status": "SEARCH_OK 10989294 base=77 strong=21 ne=4 after=0 inverted=0 time=167",
+      "solutions": []
+    },
+    {
+      "n": 11026957,
+      "source": "work/forward_cuberoot_12m_c/thue_retries/001102/11026957_fulldescent16.txt",
+      "status": "SEARCH_OK 11026957 base=43 strong=27 ne=11 after=0 inverted=0 time=6700",
+      "solutions": []
+    },
+    {
+      "n": 11422665,
+      "source": "work/extension_12m_gpu_retry/thue_retries/001142/11422665_fullCuberoot.txt",
+      "status": "SEARCH_OK 11422665 base=223 strong=223 ne=29 after=0 inverted=0 time=339",
+      "solutions": []
+    },
+    {
+      "n": 11476977,
+      "source": "work/extension_12m_gpu_retry/thue_retries/001147/11476977_fullCuberoot.txt",
+      "status": "SEARCH_OK 11476977 base=181 strong=181 ne=242 after=2 inverted=0 time=436",
+      "solutions": []
+    },
+    {
+      "n": 11677989,
+      "source": "work/extension_12m_gpu_retry/thue_retries/001167/11677989_fullCuberoot.txt",
+      "status": "SEARCH_OK 11677989 base=269 strong=155 ne=100 after=0 inverted=0 time=251",
+      "solutions": []
+    },
+    {
+      "n": 11859210,
+      "source": "work/extension_12m_gpu_retry/thue_retries/001185/11859210_fullCuberoot.txt",
+      "status": "SEARCH_OK 11859210 base=350 strong=51 ne=524 after=1 inverted=0 time=547",
+      "solutions": [
+        [
+          11859210,
+          21709458,
+          6398174475
+        ]
+      ]
+    },
+    {
+      "n": 11892738,
+      "source": "work/extension_12m_gpu_retry/thue_retries/001189/11892738_fullCuberoot.txt",
+      "status": "SEARCH_OK 11892738 base=117 strong=117 ne=3 after=0 inverted=0 time=88988",
+      "solutions": []
+    },
+    {
+      "n": 11966775,
+      "source": "work/extension_12m_gpu_retry/thue_retries/001196/11966775_fullCuberoot.txt",
+      "status": "SEARCH_OK 11966775 base=61 strong=46 ne=3 after=0 inverted=0 time=151",
+      "solutions": []
+    },
+    {
+      "n": 11970685,
+      "source": "work/extension_12m_gpu_retry/thue_retries/001197/11970685_fullCuberoot.txt",
+      "status": "SEARCH_OK 11970685 base=9063 strong=1200 ne=261493 after=0 inverted=0 time=274554",
+      "solutions": []
+    },
+    {
+      "n": 11995719,
+      "source": "work/extension_12m_gpu_retry/thue_retries/001199/11995719_fullCuberoot.txt",
+      "status": "SEARCH_OK 11995719 base=299 strong=195 ne=1451 after=1 inverted=0 time=1469",
+      "solutions": []
+    }
+  ]
+}

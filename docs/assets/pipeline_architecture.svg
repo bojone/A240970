@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="470" viewBox="0 0 980 470">
+<rect width="980" height="470" fill="#ffffff" rx="8"/>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#4b5563"/></marker><marker id="arrG" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#059669"/></marker></defs>
+<text x="490.0" y="28" text-anchor="middle" font-size="18" font-weight="bold" fill="#1f2937" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Unconditional Classification Pipeline (A240970_12M)</text>
+<rect x="25" y="56" width="165" height="58" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+<text x="107.5" y="77" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111827" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Input integer n</text>
+<text x="107.5" y="94" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>1 ≤ n ≤ 12,000,000</text>
+<line x1="190" y1="85" x2="228" y2="85" stroke="#4b5563" stroke-width="1.7" marker-end="url(#arr)"/>
+<rect x="230" y="56" width="190" height="58" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+<text x="325.0" y="77" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111827" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Cube-free reduction</text>
+<text x="325.0" y="94" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>n = d · m³,  A = n(n²−1)</text>
+<line x1="325" y1="114" x2="325" y2="152" stroke="#4b5563" stroke-width="1.7" marker-end="url(#arr)"/>
+<text x="346" y="136" text-anchor="middle" font-size="10.5" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>d = 1</text>
+<rect x="200" y="154" width="250" height="64" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/>
+<text x="325.0" y="175" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111827" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Cubic branch: n = m³</text>
+<text x="325.0" y="192" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>2y = mz,  z = X + a</text>
+<text x="325.0" y="207" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>3aX² + (3a²−C)X + a³ = 0</text>
+<line x1="325" y1="218" x2="325" y2="256" stroke="#4b5563" stroke-width="1.7" marker-end="url(#arr)"/>
+<rect x="200" y="258" width="250" height="66" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/>
+<text x="325.0" y="279" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111827" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Exact 128-bit discriminant scan</text>
+<text x="325.0" y="296" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Independent C++ &amp; Python</text>
+<text x="325.0" y="311" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>151 cubic good n (incl. n = 1)</text>
+<line x1="420" y1="85" x2="478" y2="85" stroke="#4b5563" stroke-width="1.7" marker-end="url(#arr)"/>
+<text x="449" y="77" text-anchor="middle" font-size="10.5" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>d &gt; 1</text>
+<rect x="480" y="52" width="225" height="66" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+<text x="592.5" y="73" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111827" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Finite Thue branching</text>
+<text x="592.5" y="90" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>p³ − d z³ = D,  z = m q</text>
+<text x="592.5" y="105" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>D | A,  q h = g²,  h = A/D</text>
+<line x1="592" y1="118" x2="592" y2="150" stroke="#4b5563" stroke-width="1.7" marker-end="url(#arr)"/>
+<rect x="480" y="152" width="225" height="64" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+<text x="592.5" y="173" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111827" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Local &amp; valuation sieves</text>
+<text x="592.5" y="190" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Square/cube residues mod M</text>
+<text x="592.5" y="205" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>2-adic &amp; prime-power filters</text>
+<line x1="592" y1="216" x2="592" y2="246" stroke="#4b5563" stroke-width="1.7" marker-end="url(#arr)"/>
+<rect x="480" y="248" width="225" height="64" rx="8" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.6"/>
+<text x="592.5" y="269" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111827" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Cubic-RHS Mordell descent</text>
+<text x="592.5" y="286" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>D = δ³  ⇒  Y² = X³ − B²C</text>
+<text x="592.5" y="301" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Certified integral-point tables</text>
+<line x1="592" y1="312" x2="592" y2="344" stroke="#4b5563" stroke-width="1.7" marker-end="url(#arr)"/>
+<rect x="480" y="346" width="225" height="68" rx="8" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.6"/>
+<text x="592.5" y="367" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111827" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Unconditional field setup</text>
+<text x="592.5" y="384" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>purecubic_v6 class group (3D LLL)</text>
+<text x="592.5" y="399" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>unit_v5 (deterministic MR)</text>
+<line x1="705" y1="380" x2="748" y2="380" stroke="#4b5563" stroke-width="1.7" marker-end="url(#arr)"/>
+<rect x="750" y="346" width="205" height="68" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+<text x="852.5" y="367" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111827" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Unit-exponent CRT</text>
+<text x="852.5" y="384" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Discrete-log filters at split l</text>
+<text x="852.5" y="399" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>95–100% orbits eliminated</text>
+<line x1="852" y1="346" x2="852" y2="314" stroke="#4b5563" stroke-width="1.7" marker-end="url(#arr)"/>
+<rect x="750" y="244" width="205" height="68" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
+<text x="852.5" y="265" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111827" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Log-space safe Thue</text>
+<text x="852.5" y="282" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>compact_thueinit + patched r=1</text>
+<text x="852.5" y="297" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>CF / Semirational reduction</text>
+<path d="M852,414 L852,452 L165,452 L165,408 L198,408" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arrG)"/>
+<text x="510" y="446" text-anchor="middle" font-size="10.5" fill="#047857" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>all candidate solutions verified</text>
+<path d="M325,324 L325,382" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arrG)"/>
+<rect x="200" y="384" width="250" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="325.0" y="405" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#111827" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>Witness &amp; hash-chain audit</text>
+<text x="325.0" y="422" text-anchor="middle" font-size="10.8" fill="#374151" font-family='DejaVu Sans, Helvetica, Arial, sans-serif'>nX(X²+n²−1) = 8y³  +  checkpoint-v4</text>
+</svg>

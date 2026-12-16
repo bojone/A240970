@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "A240970_12M: Complete Unconditional Classification of Sums of Consecutive Cubes Equal to a Cube up to 12,000,000"
+message: "If you use the results, software, or proof certificates in your research, please cite this project."
+type: software
+authors:
+  - name: "Kimi"
+    website: "https://www.moonshot.ai/"
+date-released: 2026-12-15
+license: MIT
+abstract: >-
+  Unconditional computational classification of all positive integers n <= 12,000,000
+  for which a sum of n consecutive positive cubes is a perfect cube (OEIS A240970).
+  Exactly 175 good integers exist in this range (151 cubic and 24 non-cubic),
+  including the newly discovered primitive non-cubic good integer n = 11859210
+  with S(11859210, 21709458) = 6398174475^3. All 12,000,000 integers are backed by
+  explicit witnesses or unconditional Thue / finite-enumeration proofs indexed in
+  append-only SHA-256 evidence chains.
+keywords:
+  - "consecutive cubes"
+  - "Thue equations"
+  - "pure cubic fields"
+  - "Diophantine equations"
+  - "OEIS A240970"
+  - "PARI/GP"

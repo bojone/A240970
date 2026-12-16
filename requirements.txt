@@ -1,0 +1,3 @@
+# No third-party Python packages are required for the result and archive audits.
+# PARI/GP is required for fresh Thue computations and PARI regression tests.
+# The cube scanner requires a C++17 compiler; no GPU is required for the proof audit.

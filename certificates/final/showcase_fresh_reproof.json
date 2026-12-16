@@ -1,0 +1,131 @@
+{
+  "status": "SHOWCASE_FRESH_REPROOF_PASSED",
+  "gp_binary": "/mnt/moonfs/sujianlin-b0/sci/lifangshu/pari-2.19.0-gmp/Olinux-x86_64/gp-sta",
+  "solver": "experiments/thue_compact_filtered_direct_v11_hiprec.gp",
+  "results": [
+    {
+      "n": 3,
+      "returncode": 0,
+      "status_line": "SEARCH_OK 3 base=1 strong=1 ne=1 after=1 inverted=0 time=48",
+      "solutions": [
+        [
+          3,
+          3,
+          6
+        ]
+      ],
+      "seconds": 0.058
+    },
+    {
+      "n": 4,
+      "returncode": 0,
+      "status_line": "SEARCH_OK 4 base=1 strong=1 ne=1 after=1 inverted=0 time=44",
+      "solutions": [
+        [
+          4,
+          11,
+          20
+        ]
+      ],
+      "seconds": 0.056
+    },
+    {
+      "n": 20,
+      "returncode": 0,
+      "status_line": "SEARCH_OK 20 base=7 strong=4 ne=8 after=2 inverted=0 time=61",
+      "solutions": [
+        [
+          20,
+          3,
+          40
+        ],
+        [
+          20,
+          15,
+          70
+        ]
+      ],
+      "seconds": 0.075
+    },
+    {
+      "n": 1849,
+      "returncode": 0,
+      "status_line": "SEARCH_OK 1849 base=66 strong=19 ne=46 after=1 inverted=0 time=71",
+      "solutions": [
+        [
+          1849,
+          34228,
+          431548
+        ]
+      ],
+      "seconds": 0.085
+    },
+    {
+      "n": 351231,
+      "returncode": 0,
+      "status_line": "SEARCH_OK 351231 base=907 strong=279 ne=42 after=2 inverted=0 time=374",
+      "solutions": [
+        [
+          351231,
+          418489,
+          43104264
+        ]
+      ],
+      "seconds": 0.383
+    },
+    {
+      "n": 1997568,
+      "returncode": 0,
+      "status_line": "SEARCH_OK 1997568 base=173 strong=73 ne=2275 after=1 inverted=0 time=1362",
+      "solutions": [
+        [
+          1997568,
+          1108621,
+          283954536
+        ]
+      ],
+      "seconds": 1.377
+    },
+    {
+      "n": 2249390,
+      "returncode": 0,
+      "status_line": "SEARCH_OK 2249390 base=2383 strong=271 ne=1327 after=3 inverted=0 time=1769",
+      "solutions": [
+        [
+          2249390,
+          2984768,
+          551564585
+        ]
+      ],
+      "seconds": 1.779
+    },
+    {
+      "n": 11476977,
+      "returncode": 0,
+      "status_line": "SEARCH_OK 11476977 base=181 strong=181 ne=242 after=2 inverted=0 time=419",
+      "solutions": [],
+      "seconds": 0.909
+    },
+    {
+      "n": 11859210,
+      "returncode": 0,
+      "status_line": "SEARCH_OK 11859210 base=350 strong=51 ne=524 after=1 inverted=0 time=525",
+      "solutions": [
+        [
+          11859210,
+          21709458,
+          6398174475
+        ]
+      ],
+      "seconds": 0.535
+    },
+    {
+      "n": 11995719,
+      "returncode": 0,
+      "status_line": "SEARCH_OK 11995719 base=299 strong=195 ne=1451 after=1 inverted=0 time=1404",
+      "solutions": [],
+      "seconds": 1.988
+    }
+  ],
+  "wall_seconds": 2.965
+}
